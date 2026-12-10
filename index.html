@@ -252,7 +252,7 @@
     <header class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-block w-4 h-4 bg-[#00f0ff] border border-white shadow-inner flex items-center justify-center text-[10px] text-black font-bold">★</span>
-        <span class="font-pixel text-[10px] sm:text-xs tracking-wider">TIME_CAPSULE_1440.EXE</span>
+        <span id="windowHeaderTitle" class="font-pixel text-[10px] sm:text-xs tracking-wider">TIME_CAPSULE_1440.EXE</span>
         <span id="adminBadge" class="hidden px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px] border border-black">ADMIN AKTİF</span>
       </div>
 
@@ -393,34 +393,54 @@
         <div class="flex items-center justify-between border-b-2 border-gray-500 pb-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 bg-[#ff00aa] text-white font-pixel text-[10px]">ADMIN_MODE</span>
-            <span class="font-bold text-xs sm:text-sm">Site Başlıkları ve Ayarları Düzenle</span>
+            <span class="font-bold text-xs sm:text-sm">Tüm Site Metinleri, Başlıklar & Ayarlar</span>
           </div>
           <button id="closeAdminBtn" class="win-btn px-2 py-0.5 text-xs font-bold">Kapat [X]</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="block font-bold mb-1">Ana Site Başlığı:</label>
-            <input id="editTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+            <label class="block font-bold mb-1">Pencere Üst Başlığı (.EXE):</label>
+            <input id="editWinTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
             <label class="block font-bold mb-1">Yönetici Şifresini Değiştir (İsteğe Bağlı):</label>
             <input id="editPasswordInput" type="password" placeholder="Yeni şifre belirlemek için yazın..." class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div class="md:col-span-2">
-            <label class="block font-bold mb-1">Alt Başlık / Açıklama Metni:</label>
+            <label class="block font-bold mb-1">1. Sekme Ana Başlığı (1440 Dakika):</label>
+            <input id="editTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-bold mb-1">1. Sekme Alt Başlığı / Açıklaması:</label>
             <input id="editSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div class="md:col-span-2">
             <label class="block font-bold mb-1">Üst Kayan Yazı (Marquee Duyurusu):</label>
             <input id="editMarqueeInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
+          <div>
+            <label class="block font-bold mb-1">2. Sekme Başlığı (South Park Çarkı):</label>
+            <input id="editSpTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">2. Sekme Açıklaması:</label>
+            <input id="editSpSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">3. Sekme Başlığı (BOING! Oyunu):</label>
+            <input id="editGameTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">3. Sekme Açıklaması:</label>
+            <input id="editGameSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-gray-700">Admin modu açıkken dolu kutulara tıklayarak notları düzenleyebilir veya silebilirsiniz.</span>
+          <span class="text-[11px] text-gray-700">Admin modu açıkken dolu kutulara tıklayıp notları, karakter galerisini ve Highscore tablosunu düzenleyebilir/silebilirsiniz.</span>
           <button id="saveAdminBtn" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">
-            DEĞİŞİKLİKLERİ KAYDET
+            TÜM METİNLERİ KAYDET
           </button>
         </div>
       </div>
@@ -493,10 +513,10 @@
         <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ffe600] text-black">
           SOUTH PARK // RANDOM EPISODE ROULETTE (S01 - S26)
         </div>
-        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
+        <h2 id="spTitleDisplay" class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
           SOUTH PARK RASTGELE BÖLÜM ÇARKI
         </h2>
-        <p class="text-xs text-gray-300 mt-1">
+        <p id="spSubtitleDisplay" class="text-xs text-gray-300 mt-1">
           Son sezon hariç Sezon 1'den Sezon 26'ya kadar tüm bölümler arasından veya sadece seçtiğin tek bir sezon içinden rastgele bölüm seç!
         </p>
       </div>
@@ -559,10 +579,10 @@
           <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">
             MINI-GAME // BOING_JUMPER.EXE
           </div>
-          <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
+          <h2 id="gameTitleDisplay" class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
             BOING! ZIPLAMA OYUNU
           </h2>
-          <p class="text-xs text-gray-300 mt-1">
+          <p id="gameSubtitleDisplay" class="text-xs text-gray-300 mt-1">
             Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta arka plan dünyası değişir!
           </p>
         </div>
@@ -657,6 +677,25 @@
               <span>EN YÜKSEK SKORLAR (TOP 10)</span>
               <span class="text-[#aaff00]">HALL OF FAME</span>
             </div>
+
+            <!-- SADECE YÖNETİCİ MODUNDA GÖRÜNEN HIGHSCORE KONTROL PANELİ -->
+            <div id="adminScoreControls" class="hidden mb-2 p-2 bg-[#ffe6f7] border border-[#ff00aa] text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-pixel text-[9px] text-[#ff00aa]">ADMIN HIGHSCORE KONTROLÜ</span>
+                <button type="button" id="adminClearScoresBtn" class="win-btn px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white">
+                  Tüm Tabloyu Sıfırla
+                </button>
+              </div>
+              <div class="grid grid-cols-12 gap-1.5">
+                <input id="adminAddScoreName" type="text" maxlength="18" placeholder="Oyuncu adı..." class="col-span-5 win-inset px-1.5 py-1 text-[11px]" />
+                <input id="adminAddScoreFloor" type="number" min="1" placeholder="Kat" class="col-span-3 win-inset px-1.5 py-1 text-[11px]" />
+                <input id="adminAddScoreVal" type="number" min="1" placeholder="Skor" class="col-span-4 win-inset px-1.5 py-1 text-[11px]" />
+              </div>
+              <button type="button" id="adminAddScoreBtn" class="win-btn-primary w-full py-1 text-[11px] font-bold cursor-pointer">
+                + TABLOYA SKOR EKLE
+              </button>
+            </div>
+
             <div class="win-inset overflow-hidden">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -665,6 +704,7 @@
                     <th class="p-2">OYUNCU</th>
                     <th class="p-2">KAT</th>
                     <th class="p-2">SKOR</th>
+                    <th id="adminScoreColHeader" class="hidden p-2 text-right">İŞLEM</th>
                   </tr>
                 </thead>
                 <tbody id="leaderboardBody" class="divide-y divide-gray-300"></tbody>
@@ -1276,9 +1316,14 @@
     }
 
     const DEFAULT_SETTINGS = {
+      winTitle: "TIME_CAPSULE_1440.EXE",
       title: "1440 DAKİKA // ZAMAN KAPSÜLÜ",
       subtitle: "Günün 1440 dakikasından birini seç, rengini belirle ve kalıcı notunu bırak. Doldurulan her dakika sonsuza dek kilitlenir!",
       marquee: "★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★",
+      spTitle: "SOUTH PARK RASTGELE BÖLÜM ÇARKI",
+      spSubtitle: "Son sezon hariç Sezon 1'den Sezon 26'ya kadar tüm bölümler arasından veya sadece seçtiğin tek bir sezon içinden rastgele bölüm seç!",
+      gameTitle: "BOING! ZIPLAMA OYUNU",
+      gameSubtitle: "Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta arka plan dünyası değişir!",
       adminPassword: "y2kadmin55"
     };
 
@@ -1292,10 +1337,7 @@
     let selectedColor = "#00f0ff";
     let isFirebaseReady = false;
     let db = null;
-
-    // =========================================================================
-    // Y2K SES EFEKTLERİ (SFX) & MÜZİK ÇALAR MOTORU
-    // =========================================================================
+    let currentLeaderboardData = [];
     let sfxEnabled = true;
     let audioCtx = null;
 
@@ -1678,11 +1720,11 @@
               applySiteSettingsUI();
             }
           });
-
-          const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(15));
+          const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qScores, (snap) => {
             const list = [];
-            snap.forEach(d => list.push(d.data()));
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            currentLeaderboardData = list;
             renderLeaderboard(list);
           });
 
@@ -1771,9 +1813,14 @@
     }
 
     function applySiteSettingsUI() {
+      document.getElementById("windowHeaderTitle").textContent = siteSettings.winTitle || DEFAULT_SETTINGS.winTitle;
       document.getElementById("siteTitleDisplay").textContent = siteSettings.title;
       document.getElementById("siteSubtitleDisplay").textContent = siteSettings.subtitle;
       document.getElementById("marqueeDisplay").textContent = siteSettings.marquee;
+      document.getElementById("spTitleDisplay").textContent = siteSettings.spTitle || DEFAULT_SETTINGS.spTitle;
+      document.getElementById("spSubtitleDisplay").textContent = siteSettings.spSubtitle || DEFAULT_SETTINGS.spSubtitle;
+      document.getElementById("gameTitleDisplay").textContent = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
+      document.getElementById("gameSubtitleDisplay").textContent = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
       document.title = siteSettings.title;
     }
 
@@ -2420,10 +2467,21 @@
         playSfx("win");
         adminBadge.classList.remove("hidden");
         adminPanel.classList.remove("hidden");
+        document.getElementById("adminScoreControls").classList.remove("hidden");
+        document.getElementById("adminScoreColHeader").classList.remove("hidden");
+
+        document.getElementById("editWinTitleInput").value = siteSettings.winTitle || DEFAULT_SETTINGS.winTitle;
         document.getElementById("editTitleInput").value = siteSettings.title;
         document.getElementById("editSubtitleInput").value = siteSettings.subtitle;
         document.getElementById("editMarqueeInput").value = siteSettings.marquee;
+        document.getElementById("editSpTitleInput").value = siteSettings.spTitle || DEFAULT_SETTINGS.spTitle;
+        document.getElementById("editSpSubtitleInput").value = siteSettings.spSubtitle || DEFAULT_SETTINGS.spSubtitle;
+        document.getElementById("editGameTitleInput").value = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
+        document.getElementById("editGameSubtitleInput").value = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
         document.getElementById("editPasswordInput").value = "";
+
+        renderCharacterGallery();
+        renderLeaderboard(currentLeaderboardData);
       } else {
         playSfx("error");
         await showSystemDialog({
@@ -2439,12 +2497,26 @@
     });
 
     document.getElementById("saveAdminBtn").addEventListener("click", async () => {
+      const newWinTitle = document.getElementById("editWinTitleInput").value.trim() || DEFAULT_SETTINGS.winTitle;
       const newTitle = document.getElementById("editTitleInput").value.trim() || DEFAULT_SETTINGS.title;
       const newSubtitle = document.getElementById("editSubtitleInput").value.trim() || DEFAULT_SETTINGS.subtitle;
       const newMarquee = document.getElementById("editMarqueeInput").value.trim() || DEFAULT_SETTINGS.marquee;
+      const newSpTitle = document.getElementById("editSpTitleInput").value.trim() || DEFAULT_SETTINGS.spTitle;
+      const newSpSubtitle = document.getElementById("editSpSubtitleInput").value.trim() || DEFAULT_SETTINGS.spSubtitle;
+      const newGameTitle = document.getElementById("editGameTitleInput").value.trim() || DEFAULT_SETTINGS.gameTitle;
+      const newGameSubtitle = document.getElementById("editGameSubtitleInput").value.trim() || DEFAULT_SETTINGS.gameSubtitle;
       const newPass = document.getElementById("editPasswordInput").value.trim();
 
-      const updated = { title: newTitle, subtitle: newSubtitle, marquee: newMarquee };
+      const updated = {
+        winTitle: newWinTitle,
+        title: newTitle,
+        subtitle: newSubtitle,
+        marquee: newMarquee,
+        spTitle: newSpTitle,
+        spSubtitle: newSpSubtitle,
+        gameTitle: newGameTitle,
+        gameSubtitle: newGameSubtitle
+      };
       if (newPass.length >= 4) {
         updated.adminPassword = newPass;
       }
@@ -2454,7 +2526,7 @@
       adminPanel.classList.add("hidden");
       await showSystemDialog({
         title: "AYARLAR KAYDEDİLDİ",
-        message: "Site başlıkları ve ayarları başarıyla güncellendi!"
+        message: "Sitedeki tüm başlıklar, metinler ve ayarlar başarıyla güncellendi!"
       });
     });
 
@@ -3003,32 +3075,136 @@
 
     try {
       const savedScores = localStorage.getItem("y2k_jumper_scores_v1");
-      if (savedScores) {
+      if (savedScores !== null) {
         localLeaderboard = JSON.parse(savedScores);
       } else {
         localLeaderboard = [
-          { name: "CyberKid99", floor: 124, score: 1240 },
-          { name: "PixelMaster", floor: 82, score: 820 },
-          { name: "NeoTokyo", floor: 51, score: 510 }
+          { id: "seed_1", name: "CyberKid99", floor: 124, score: 1240 },
+          { id: "seed_2", name: "PixelMaster", floor: 82, score: 820 },
+          { id: "seed_3", name: "NeoTokyo", floor: 51, score: 510 }
         ];
+        localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard));
       }
+      currentLeaderboardData = [...localLeaderboard];
     } catch (e) {}
 
-    function renderLeaderboard(list = localLeaderboard) {
+    function renderLeaderboard(list = currentLeaderboardData) {
+      currentLeaderboardData = list;
       const tbody = document.getElementById("leaderboardBody");
       const sorted = [...list].sort((a, b) => b.score - a.score).slice(0, 10);
-      if (sorted.length > 0) {
-        gameBestDisplay.textContent = sorted[0].score;
+      gameBestDisplay.textContent = sorted.length > 0 ? sorted[0].score : "0";
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="p-3 text-center text-gray-500 italic">Henüz kayıtlı skor yok.</td></tr>`;
+        return;
       }
+
       tbody.innerHTML = sorted.map((row, idx) => `
         <tr class="${idx === 0 ? 'bg-[#ffffcc] font-bold' : 'bg-white'}">
           <td class="p-2">${idx + 1}</td>
           <td class="p-2 text-[#000080] font-bold">${escapeHtml(row.name || "Oyuncu")}</td>
           <td class="p-2">${row.floor}. Kat</td>
           <td class="p-2 font-mono font-bold text-[#ff00aa]">${row.score}</td>
+          ${isAdmin ? `
+            <td class="p-2 text-right whitespace-nowrap">
+              <button type="button" data-edit-score="${row.id || idx}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold mr-1" title="Skoru Düzenle">✎</button>
+              <button type="button" data-del-score="${row.id || idx}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white" title="Skoru Sil">×</button>
+            </td>
+          ` : ''}
         </tr>
       `).join("");
+
+      if (isAdmin) {
+        tbody.querySelectorAll("[data-del-score]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetKey = btn.dataset.delScore;
+            const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
+            if (!targetRow) return;
+
+            if (isFirebaseReady && db && targetRow.id) {
+              try { await deleteDoc(doc(db, "jumper_scores", targetRow.id)); } catch (e) {}
+            } else {
+              localLeaderboard = localLeaderboard.filter(r => r !== targetRow);
+              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+              renderLeaderboard(localLeaderboard);
+            }
+            playSfx("lock");
+          });
+        });
+
+        tbody.querySelectorAll("[data-edit-score]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetKey = btn.dataset.editScore;
+            const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
+            if (!targetRow) return;
+
+            const newScoreRaw = await showSystemDialog({
+              title: "SKORU DÜZENLE",
+              message: `${targetRow.name} adlı oyuncunun yeni skorunu girin (Kat otomatik hesaplanır):`,
+              isPrompt: true,
+              placeholder: String(targetRow.score)
+            });
+            if (newScoreRaw === null) return;
+            const parsedScore = parseInt(newScoreRaw, 10);
+            if (isNaN(parsedScore) || parsedScore < 0) {
+              playSfx("error");
+              return;
+            }
+            const parsedFloor = Math.max(1, Math.floor(parsedScore / 10));
+
+            if (isFirebaseReady && db && targetRow.id) {
+              try {
+                await updateDoc(doc(db, "jumper_scores", targetRow.id), {
+                  score: parsedScore,
+                  floor: parsedFloor
+                });
+              } catch (e) {}
+            } else {
+              targetRow.score = parsedScore;
+              targetRow.floor = parsedFloor;
+              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+              renderLeaderboard(localLeaderboard);
+            }
+            playSfx("lock");
+          });
+        });
+      }
     }
+
+    document.getElementById("adminAddScoreBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const name = document.getElementById("adminAddScoreName").value.trim() || "AdminRecord";
+      const scoreVal = parseInt(document.getElementById("adminAddScoreVal").value, 10);
+      const floorInput = parseInt(document.getElementById("adminAddScoreFloor").value, 10);
+
+      if (isNaN(scoreVal) || scoreVal <= 0) {
+        playSfx("error");
+        return;
+      }
+      const floorVal = !isNaN(floorInput) && floorInput > 0 ? floorInput : Math.floor(scoreVal / 10);
+
+      await saveScoreToLeaderboard(name, floorVal, scoreVal);
+      document.getElementById("adminAddScoreName").value = "";
+      document.getElementById("adminAddScoreFloor").value = "";
+      document.getElementById("adminAddScoreVal").value = "";
+      playSfx("win");
+    });
+
+    document.getElementById("adminClearScoresBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      if (isFirebaseReady && db) {
+        for (const item of currentLeaderboardData) {
+          if (item.id) {
+            try { await deleteDoc(doc(db, "jumper_scores", item.id)); } catch (e) {}
+          }
+        }
+      } else {
+        localLeaderboard = [];
+        try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+        renderLeaderboard(localLeaderboard);
+      }
+      playSfx("lock");
+    });
 
     async function saveScoreToLeaderboard(name, floor, score) {
       if (score <= 0) return;
@@ -3039,6 +3215,7 @@
           return;
         } catch (e) {}
       }
+      entry.id = `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       localLeaderboard.push(entry);
       localLeaderboard.sort((a, b) => b.score - a.score);
       localLeaderboard = localLeaderboard.slice(0, 10);

@@ -1340,6 +1340,20 @@
     let currentLeaderboardData = [];
     let sfxEnabled = true;
     let audioCtx = null;
+    let deletedIds = { characters: [], scores: [] };
+
+    try {
+      const savedDel = localStorage.getItem("y2k_deleted_ids_v1");
+      if (savedDel) deletedIds = JSON.parse(savedDel);
+    } catch (e) {}
+
+    function markAsDeleted(type, id) {
+      if (!id) return;
+      if (!deletedIds[type].includes(id)) {
+        deletedIds[type].push(id);
+        try { localStorage.setItem("y2k_deleted_ids_v1", JSON.stringify(deletedIds)); } catch (e) {}
+      }
+    }
 
     function ensureAudioCtx() {
       if (!audioCtx) {
@@ -1723,18 +1737,31 @@
           const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qScores, (snap) => {
             const list = [];
-            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            snap.forEach(d => {
+              if (!deletedIds.scores.includes(d.id)) {
+                list.push({ id: d.id, ...d.data() });
+              }
+            });
             currentLeaderboardData = list;
             renderLeaderboard(list);
           });
 
           onSnapshot(collection(db, "characters"), (snap) => {
             const cloudChars = [];
-            snap.forEach(d => cloudChars.push({ id: d.id, ...d.data() }));
-            if (cloudChars.length > 0) {
-              savedCharacters = cloudChars.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-              try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (e) {}
-              renderCharacterGallery();
+            snap.forEach(d => {
+              if (!deletedIds.characters.includes(d.id)) {
+                cloudChars.push({ id: d.id, ...d.data() });
+              }
+            });
+            const localOnly = savedCharacters.filter(
+              lc => !deletedIds.characters.includes(lc.id) && !cloudChars.some(cc => cc.id === lc.id)
+            );
+            const merged = [...cloudChars, ...localOnly].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            savedCharacters = merged;
+            try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (e) {}
+            renderCharacterGallery();
+            if (selectedCharacterId !== "default" && !savedCharacters.some(c => c.id === selectedCharacterId)) {
+              applySelectedCharacter("default");
             }
           });
           return;
@@ -2368,14 +2395,20 @@
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           const delId = btn.dataset.delChar;
+          markAsDeleted("characters", delId);
           savedCharacters = savedCharacters.filter(c => c.id !== delId);
           try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
-          if (isFirebaseReady && db) {
-            try { await deleteDoc(doc(db, "characters", delId)); } catch (err) {}
-          }
           if (selectedCharacterId === delId) applySelectedCharacter("default");
           else renderCharacterGallery();
           playSfx("lock");
+
+          if (isFirebaseReady && db) {
+            try {
+              await deleteDoc(doc(db, "characters", delId));
+            } catch (err) {
+              console.warn("Firebase karakter silme izni uyarısı:", err);
+            }
+          }
         });
       });
     }
@@ -3121,14 +3154,20 @@
             const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
             if (!targetRow) return;
 
-            if (isFirebaseReady && db && targetRow.id) {
-              try { await deleteDoc(doc(db, "jumper_scores", targetRow.id)); } catch (e) {}
-            } else {
-              localLeaderboard = localLeaderboard.filter(r => r !== targetRow);
-              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
-              renderLeaderboard(localLeaderboard);
-            }
+            if (targetRow.id) markAsDeleted("scores", targetRow.id);
+            currentLeaderboardData = currentLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
+            localLeaderboard = localLeaderboard.filter(r => r !== targetRow && r.id !== targetRow.id);
+            try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+            renderLeaderboard(currentLeaderboardData);
             playSfx("lock");
+
+            if (isFirebaseReady && db && targetRow.id) {
+              try {
+                await deleteDoc(doc(db, "jumper_scores", targetRow.id));
+              } catch (e) {
+                console.warn("Firebase skor silme izni uyarısı:", e);
+              }
+            }
           });
         });
 
@@ -3152,20 +3191,22 @@
             }
             const parsedFloor = Math.max(1, Math.floor(parsedScore / 10));
 
+            targetRow.score = parsedScore;
+            targetRow.floor = parsedFloor;
+            try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+            renderLeaderboard(currentLeaderboardData);
+            playSfx("lock");
+
             if (isFirebaseReady && db && targetRow.id) {
               try {
                 await updateDoc(doc(db, "jumper_scores", targetRow.id), {
                   score: parsedScore,
                   floor: parsedFloor
                 });
-              } catch (e) {}
-            } else {
-              targetRow.score = parsedScore;
-              targetRow.floor = parsedFloor;
-              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
-              renderLeaderboard(localLeaderboard);
+              } catch (e) {
+                console.warn("Firebase skor güncelleme uyarısı:", e);
+              }
             }
-            playSfx("lock");
           });
         });
       }
@@ -3192,18 +3233,23 @@
 
     document.getElementById("adminClearScoresBtn").addEventListener("click", async () => {
       if (!isAdmin) return;
+      const toDelete = [...currentLeaderboardData];
+      toDelete.forEach(item => {
+        if (item.id) markAsDeleted("scores", item.id);
+      });
+      currentLeaderboardData = [];
+      localLeaderboard = [];
+      try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify([])); } catch (e) {}
+      renderLeaderboard([]);
+      playSfx("lock");
+
       if (isFirebaseReady && db) {
-        for (const item of currentLeaderboardData) {
+        for (const item of toDelete) {
           if (item.id) {
             try { await deleteDoc(doc(db, "jumper_scores", item.id)); } catch (e) {}
           }
         }
-      } else {
-        localLeaderboard = [];
-        try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
-        renderLeaderboard(localLeaderboard);
       }
-      playSfx("lock");
     });
 
     async function saveScoreToLeaderboard(name, floor, score) {

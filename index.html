@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --y2k-silver: #c0c0c0;
+      --y2k-silver-light: #dfdfdf;
+      --y2k-silver-dark: #808080;
+      --y2k-cobalt: #000080;
+      --y2k-cyan: #00f0ff;
+      --y2k-magenta: #ff00aa;
+      --y2k-lime: #aaff00;
+      --y2k-bg: #080b1a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--y2k-bg);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 0, 170, 0.14) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      font-family: 'Space Mono', monospace;
+      color: #111;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-pixel { font-family: 'Press Start 2P', cursive; }
+    .font-vt { font-family: 'VT323', monospace; }
+
+    .win-window {
+      background: var(--y2k-silver);
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #404040;
+      border-bottom: 3px solid #404040;
+      box-shadow: 0 0 0 1px #000, 10px 10px 0px rgba(0, 240, 255, 0.25);
+    }
+
+    .win-inset {
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0 #000000;
+    }
+
+    .win-inset-dark {
+      background: #060913;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0 #000000;
+    }
+
+    .win-btn {
+      background: var(--y2k-silver);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0 #000;
+      color: #000;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.05s;
+    }
+
+    .win-btn:active, .win-btn.active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0 #000;
+      transform: translate(1px, 1px);
+    }
+
+    .win-btn-primary {
+      background: linear-gradient(90deg, #00f0ff, #ff00aa);
+      color: #000;
+      font-weight: 700;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0 #000;
+    }
+
+    .win-titlebar {
+      background: linear-gradient(90deg, #000080 0%, #1084d0 55%, #ff00aa 100%);
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .marquee-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      background: #000;
+      color: var(--y2k-lime);
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    .marquee-content {
+      display: inline-block;
+      padding-left: 100%;
+      animation: y2k-marquee 26s linear infinite;
+    }
+
+    .marquee-wrap:hover .marquee-content {
+      animation-play-state: paused;
+    }
+
+    @keyframes y2k-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.22) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    .minute-cell {
+      aspect-ratio: 1 / 1;
+      min-width: 13px;
+      min-height: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .minute-cell:hover {
+      transform: scale(1.45);
+      z-index: 20;
+      border-color: #ffffff;
+      box-shadow: 0 0 8px #00f0ff, 0 0 2px #fff;
+    }
+
+    .minute-cell.filled {
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.5), inset -1px -1px 0 rgba(0,0,0,0.45);
+    }
+
+    .minute-cell.highlighted {
+      outline: 2px solid #aaff00;
+      outline-offset: 1px;
+      z-index: 25;
+      transform: scale(1.55);
+      animation: pulse-cell 0.8s infinite alternate;
+    }
+
+    @keyframes pulse-cell {
+      from { box-shadow: 0 0 4px #aaff00; }
+      to { box-shadow: 0 0 14px #aaff00, 0 0 6px #fff; }
+    }
+
+    .eq-bar {
+      width: 4px;
+      background: linear-gradient(to top, #00f0ff, #aaff00, #ff00aa);
+      transition: height 0.12s ease;
+    }
+
+    .y2k-tab {
+      background: #b0b0b0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      color: #222;
+      cursor: pointer;
+      transition: all 0.08s;
+    }
+
+    .y2k-tab.active-tab {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+      border-top: 2px solid #00f0ff;
+      border-left: 2px solid #00f0ff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    ::-webkit-scrollbar { width: 14px; height: 14px; }
+    ::-webkit-scrollbar-track { background: #dfdfdf; border-left: 1px solid #808080; }
+    ::-webkit-scrollbar-thumb {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 md:p-6">
+  <!-- CRT Tarama Çizgisi Katmanı -->
+  <div id="crtOverlay" class="crt-overlay"></div>
+
+  <!-- Fare Üzerine Gelince Açılan Retro Tooltip -->
+  <div id="hoverTooltip" class="hidden fixed z-50 pointer-events-none win-window p-2 text-xs max-w-[240px]">
+    <div class="flex items-center justify-between gap-3 border-b border-gray-500 pb-1 mb-1">
+      <span id="ttTime" class="font-pixel text-[10px] text-[#000080]">00:00</span>
+      <span id="ttStatus" class="px-1.5 py-0.5 text-[10px] font-bold bg-black text-[#aaff00]">BOŞ</span>
+    </div>
+    <div id="ttBody" class="text-[11px] leading-snug text-gray-900 break-words">
+      Bu dakikayı sahiplenmek için tıkla!
+    </div>
+  </div>
+
+  <!-- ANA PENCERE -->
+  <main class="max-w-[1380px] mx-auto win-window rounded-sm">
+    <!-- Üst Windows 2000 / Y2K Başlık Çubuğu -->
+    <header class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-4 h-4 bg-[#00f0ff] border border-white shadow-inner flex items-center justify-center text-[10px] text-black font-bold">★</span>
+        <span class="font-pixel text-[10px] sm:text-xs tracking-wider">TIME_CAPSULE_1440.EXE</span>
+        <span id="adminBadge" class="hidden px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px] border border-black">ADMIN AKTİF</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="toggleSfxBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="Arayüz Ses Efektlerini Aç/Kapat">
+          SFX: AÇIK
+        </button>
+        <button id="toggleCrtBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="CRT Ekran Çizgilerini Aç/Kapat">
+          CRT: AÇIK
+        </button>
+        <button id="adminToggleBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold bg-[#ff00aa] text-white">
+          [EDIT / YÖNETİCİ]
+        </button>
+        <div class="hidden sm:flex items-center gap-1 ml-1">
+          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">_</span>
+          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">□</span>
+          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Kayan Yazı (Marquee) Alanı -->
+    <div class="p-2 pb-0">
+      <div class="marquee-wrap py-1 px-2 font-vt text-lg tracking-wide">
+        <div id="marqueeDisplay" class="marquee-content">
+          ★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★
+        </div>
+      </div>
+    </div>
+
+    <!-- Y2K WINAMP / MINI CD PLAYER BARI -->
+    <div class="px-2 pt-2">
+      <div class="win-window p-2 bg-[#b8b8b8] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2">
+        <div class="win-inset-dark px-3 py-1.5 flex items-center justify-between gap-3 flex-1 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="shrink-0 text-center border-r border-gray-700 pr-2.5">
+              <div class="text-[9px] font-pixel text-[#ff00aa]">CD-DA</div>
+              <div id="playerTimeDisplay" class="font-vt text-xl text-[#aaff00] leading-none mt-0.5">00:00</div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="playerStatusLed" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span>
+                <span id="playerModeLabel" class="text-[10px] font-vt text-[#00f0ff] uppercase tracking-wider">DURDURULDU</span>
+              </div>
+              <div id="playerTrackTitle" class="font-vt text-lg text-white truncate">
+                01. Hit The Floor (Chiptune Loop)
+              </div>
+            </div>
+          </div>
+
+          <div id="visualizerBox" class="flex items-end gap-[2px] h-7 shrink-0 px-1">
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+            <div class="eq-bar h-1"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 shrink-0">
+          <button id="prevTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Önceki Parça">|&lt;&lt;</button>
+          <button id="playPauseBtn" class="win-btn-primary px-3 py-1 text-xs font-bold cursor-pointer" title="Oynat / Duraklat">▶ OYNAT</button>
+          <button id="stopTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Durdur">■</button>
+          <button id="nextTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Sonraki Parça">&gt;&gt;|</button>
+
+          <div class="flex items-center gap-1 bg-[#d0d0d0] border border-gray-500 px-2 py-1">
+            <span class="text-[10px] font-bold">VOL</span>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.55" class="w-14 sm:w-16 accent-[#000080] cursor-pointer" />
+          </div>
+
+          <label for="audioUploadInput" class="win-btn px-2.5 py-1 text-xs font-bold bg-[#00f0ff] text-black cursor-pointer flex items-center gap-1" title="Bilgisayarından MP3/OGG/WAV müzik ekle">
+            <span>+ MÜZİK YÜKLE</span>
+          </label>
+          <input id="audioUploadInput" type="file" accept="audio/*" multiple class="hidden" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Y2K ANA NAVİGASYON SEKMELERİ -->
+    <nav class="px-2 pt-2">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-[#9e9e9e] p-1.5 border-2 border-gray-600">
+        <button data-tab="capsule" class="y2k-tab active-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
+          <span>[01]</span> <span>1440 DAKİKA KAPSÜLÜ</span>
+        </button>
+        <button data-tab="southpark" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
+          <span>[02]</span> <span>SOUTH PARK ÇARKI</span>
+        </button>
+        <button data-tab="jumper" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
+          <span>[03]</span> <span>BOING! ZIPLAMA OYUNU</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 1: 1440 DAKİKA ZAMAN KAPSÜLÜ                        -->
+    <!-- ========================================================= -->
+    <section id="tab-capsule" class="tab-section p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="inline-block px-2 py-0.5 mb-2 text-[10px] font-pixel bg-[#00f0ff] text-black">
+              Y2K DIGITAL ARCHIVE // 00:00 - 23:59
+            </div>
+            <h1 id="siteTitleDisplay" class="font-pixel text-base sm:text-xl md:text-2xl text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa] leading-relaxed">
+              1440 DAKİKA // ZAMAN KAPSÜLÜ
+            </h1>
+            <p id="siteSubtitleDisplay" class="text-xs sm:text-sm text-gray-300 mt-2 max-w-2xl">
+              Günün 1440 dakikasından birini seç, rengini belirle ve kalıcı notunu bırak. Doldurulan her dakika sonsuza dek kilitlenir!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+            <div class="win-window p-2 text-center text-black min-w-[92px]">
+              <div class="text-[10px] font-bold text-gray-700">TOPLAM</div>
+              <div class="font-vt text-2xl font-bold text-[#000080]">1440</div>
+            </div>
+            <div class="win-window p-2 text-center text-black min-w-[92px]">
+              <div class="text-[10px] font-bold text-gray-700">DOLU KUTU</div>
+              <div id="statFilled" class="font-vt text-2xl font-bold text-[#ff00aa]">0</div>
+            </div>
+            <div class="win-window p-2 text-center text-black min-w-[92px]">
+              <div class="text-[10px] font-bold text-gray-700">BOŞ KUTU</div>
+              <div id="statEmpty" class="font-vt text-2xl font-bold text-emerald-700">1440</div>
+            </div>
+            <div class="win-window p-2 text-center text-black min-w-[92px]">
+              <div class="text-[10px] font-bold text-gray-700">DOLULUK</div>
+              <div id="statPercent" class="font-vt text-2xl font-bold text-black">%0.0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GİZLİ YÖNETİCİ (ADMIN EDIT) PANELİ -->
+      <div id="adminPanel" class="hidden mt-3 win-window p-3 border-2 border-[#ff00aa]">
+        <div class="flex items-center justify-between border-b-2 border-gray-500 pb-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 bg-[#ff00aa] text-white font-pixel text-[10px]">ADMIN_MODE</span>
+            <span class="font-bold text-xs sm:text-sm">Site Başlıkları ve Ayarları Düzenle</span>
+          </div>
+          <button id="closeAdminBtn" class="win-btn px-2 py-0.5 text-xs font-bold">Kapat [X]</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">Ana Site Başlığı:</label>
+            <input id="editTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Yönetici Şifresini Değiştir (İsteğe Bağlı):</label>
+            <input id="editPasswordInput" type="password" placeholder="Yeni şifre belirlemek için yazın..." class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-bold mb-1">Alt Başlık / Açıklama Metni:</label>
+            <input id="editSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-bold mb-1">Üst Kayan Yazı (Marquee Duyurusu):</label>
+            <input id="editMarqueeInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-gray-700">Admin modu açıkken dolu kutulara tıklayarak notları düzenleyebilir veya silebilirsiniz.</span>
+          <button id="saveAdminBtn" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">
+            DEĞİŞİKLİKLERİ KAYDET
+          </button>
+        </div>
+      </div>
+
+      <!-- Kontrol & Filtre Çubuğu -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold mr-1">GÖRÜNÜM:</span>
+          <button data-filter="all" class="filter-btn win-btn active px-2.5 py-1 text-xs font-bold">Tümü (1440)</button>
+          <button data-filter="empty" class="filter-btn win-btn px-2.5 py-1 text-xs font-bold">Boş Kutular</button>
+          <button data-filter="filled" class="filter-btn win-btn px-2.5 py-1 text-xs font-bold">Dolu Kutular</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label for="jumpTimeInput" class="text-xs font-bold">DAKİKAYA GİT:</label>
+          <input id="jumpTimeInput" type="text" placeholder="Örn: 14:23" maxlength="5" class="win-inset px-2 py-1 text-xs w-24 font-mono focus:outline-none" />
+          <button id="jumpTimeBtn" class="win-btn px-2.5 py-1 text-xs font-bold">BUL</button>
+        </div>
+      </div>
+
+      <!-- CANLI RENK İSTATİSTİKLERİ PANELİ -->
+      <div class="mt-3 win-window p-2.5 bg-[#cfcfcf]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-500 pb-1.5 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="px-1.5 py-0.5 bg-[#000080] text-[#00f0ff] font-pixel text-[9px]">COLOR_COUNTER</span>
+            <span class="font-bold text-xs text-black">RENK İSTATİSTİKLERİ (Tıklayarak Izgarada Filtrele)</span>
+          </div>
+          <button id="resetColorFilterBtn" class="hidden win-btn px-2 py-0.5 text-[11px] font-bold bg-[#aaff00]">
+            Tüm Renkleri Göster [×]
+          </button>
+        </div>
+        <div id="colorStatsContainer" class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-gray-600 italic text-[11px]">Henüz doldurulmuş kutu yok. İlk kutuyu boyadığında renk sayacı burada görünecek!</span>
+        </div>
+      </div>
+
+      <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
+      <div class="mt-3 win-inset-dark p-2 sm:p-3 overflow-x-auto">
+        <div class="min-w-[860px]">
+          <div class="flex items-center mb-1">
+            <div class="w-12 shrink-0 text-[10px] font-vt text-[#00f0ff] text-right pr-2">SAAT\DK</div>
+            <div id="minuteHeaderRow" class="grid gap-[2px] flex-1" style="grid-template-columns: repeat(60, minmax(0, 1fr));"></div>
+          </div>
+          <div id="gridContainer" class="space-y-[2px]"></div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-800">
+        <div class="flex items-center gap-4">
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block w-3.5 h-3.5 bg-[#060913] border border-gray-500"></span>
+            Boş Dakika (Tıkla & Sahiplen)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block w-3.5 h-3.5 bg-gradient-to-r from-[#00f0ff] to-[#ff00aa] border border-white"></span>
+            Kilitli Dakika (Notu Oku)
+          </span>
+        </div>
+        <div class="text-[11px] font-bold text-[#000080]">
+          * Her kutu yalnızca 1 kez doldurulabilir ve sonradan değiştirilemez.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 2: SOUTH PARK RASTGELE BÖLÜM ÇARKI (S01 - S26)       -->
+    <!-- ========================================================= -->
+    <section id="tab-southpark" class="tab-section hidden p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white mb-4">
+        <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ffe600] text-black">
+          SOUTH PARK // RANDOM EPISODE ROULETTE (S01 - S26)
+        </div>
+        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
+          SOUTH PARK RASTGELE BÖLÜM ÇARKI
+        </h2>
+        <p class="text-xs text-gray-300 mt-1">
+          Son sezon hariç Sezon 1'den Sezon 26'ya kadar tüm bölümler arasından veya sadece seçtiğin tek bir sezon içinden rastgele bölüm seç!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 win-window p-3 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500 mb-3">
+            <label for="spSeasonSelect" class="text-xs font-bold text-black">ÇARK HAVUZU:</label>
+            <select id="spSeasonSelect" class="win-inset px-2.5 py-1 text-xs font-bold flex-1 min-w-[200px] focus:outline-none">
+              <option value="all">TÜM SEZONLAR (S01–S26)</option>
+            </select>
+          </div>
+
+          <div class="relative flex items-center justify-center my-2 w-full max-w-[390px]">
+            <div class="absolute -top-2 z-20 flex flex-col items-center pointer-events-none">
+              <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[26px] border-t-[#ff00aa] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]"></div>
+            </div>
+            <canvas id="spWheelCanvas" width="380" height="380" class="w-full h-auto rounded-full border-4 border-black shadow-[0_0_20px_rgba(0,240,255,0.35)] bg-[#111]"></canvas>
+          </div>
+
+          <button id="spinWheelBtn" class="win-btn-primary mt-2 px-6 py-2.5 font-pixel text-xs sm:text-sm cursor-pointer">
+            ★ ÇARKI ÇEVİR ★
+          </button>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2">
+              SEÇİLEN BÖLÜM KARTI
+            </div>
+            <div id="spResultBox" class="win-inset-dark p-4 text-center text-white min-h-[175px] flex flex-col items-center justify-center">
+              <div class="text-xs text-gray-400 font-vt text-lg">Çarkı çevir ve ne izleyeceğini belirle!</div>
+            </div>
+            <div class="mt-2 flex justify-end">
+              <button id="spMarkWatchedBtn" disabled class="win-btn px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed">
+                ✓ İzlenenlere Ekle
+              </button>
+            </div>
+          </div>
+
+          <div class="win-window p-3">
+            <div class="flex items-center justify-between border-b border-gray-500 pb-1.5 mb-2">
+              <span class="font-bold text-xs">İZLENEN BÖLÜMLER (<span id="spWatchedCount">0</span>)</span>
+              <button id="spClearWatchedBtn" class="win-btn px-2 py-0.5 text-[10px] font-bold">Temizle</button>
+            </div>
+            <div id="spWatchedList" class="win-inset p-2 max-h-[210px] overflow-y-auto space-y-1 text-xs">
+              <div class="text-gray-500 italic text-[11px]">Henüz işaretlenen bölüm yok.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 3: BOING! ZIPLAMA OYUNU (DOODLE JUMP STYLE)         -->
+    <!-- ========================================================= -->
+    <section id="tab-jumper" class="tab-section hidden p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">
+            MINI-GAME // BOING_JUMPER.EXE
+          </div>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
+            BOING! ZIPLAMA OYUNU
+          </h2>
+          <p class="text-xs text-gray-300 mt-1">
+            Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta arka plan dünyası değişir!
+          </p>
+        </div>
+        <div class="win-window px-3 py-1.5 text-black text-center">
+          <div class="text-[10px] font-bold">AKTİF BÖLGE</div>
+          <div id="gameZoneBadge" class="font-pixel text-[10px] text-[#000080] mt-0.5">01. SARI STÜDYO</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="win-window p-2 w-full max-w-[420px]">
+            <div class="bg-black text-[#aaff00] px-3 py-1.5 mb-2 flex items-center justify-between font-vt text-xl border border-gray-600">
+              <span>KAT: <strong id="gameFloorDisplay" class="text-white">0</strong></span>
+              <span>SKOR: <strong id="gameScoreDisplay" class="text-[#00f0ff]">0</strong></span>
+              <span>REKOR: <strong id="gameBestDisplay" class="text-[#ff00aa]">0</strong></span>
+            </div>
+
+            <div class="relative w-full aspect-[3/4] bg-[#F5C32C] border-2 border-black overflow-hidden select-none">
+              <canvas id="jumperCanvas" width="390" height="520" class="w-full h-full block"></canvas>
+
+              <div id="milestoneBanner" class="hidden absolute top-10 left-1/2 -translate-x-1/2 bg-black/90 border-2 border-[#00f0ff] px-3 py-1.5 text-center pointer-events-none z-20 whitespace-nowrap">
+                <div class="font-pixel text-[9px] text-[#aaff00]">SEVİYE ATLADIN!</div>
+                <div id="milestoneTitle" class="font-vt text-lg text-white">50. KAT // Y2K SİBER GÖKYÜZÜ</div>
+              </div>
+
+              <div id="gameOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 text-center z-10">
+                <div class="win-window p-4 w-full max-w-[300px] text-black space-y-3">
+                  <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">BOING! HAZIR MISIN?</div>
+                  <p id="gameOverlayMsg" class="text-xs text-gray-800">
+                    İsmini yaz ve zıplamaya başla! Fare/parmak ile ekrana dokunup sürükleyerek de oynayabilirsin.
+                  </p>
+                  <div class="text-left">
+                    <label for="playerNameInput" class="block text-[11px] font-bold mb-1">Oyuncu Adın:</label>
+                    <input id="playerNameInput" type="text" maxlength="18" placeholder="Örn: CyberJumper" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <button id="startGameBtn" class="win-btn-primary w-full py-2 font-pixel text-xs cursor-pointer">
+                    ▶ OYUNU BAŞLAT
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <button id="touchLeftBtn" class="win-btn py-2.5 font-pixel text-xs active:bg-gray-400">◀ SOL</button>
+              <button id="touchRightBtn" class="win-btn py-2.5 font-pixel text-xs active:bg-gray-400">SAĞ ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4">
+          <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2.5 flex items-center justify-between">
+              <span>KARAKTER OLUŞTUR & KALICI GALERİ</span>
+              <span class="text-[#aaff00]">PERSISTENT SPRITES</span>
+            </div>
+            <p class="text-xs text-gray-800 mb-2">
+              Kendi çizdiğin <strong>Dururken</strong> ve <strong>Zıplarken</strong> görsellerini yükle; karakterin kalıcı olarak aşağıdaki galeriye kaydedilsin!
+            </p>
+            <div class="space-y-2 text-xs bg-[#d8d8d8] p-2.5 border border-gray-500">
+              <div>
+                <label for="customCharNameInput" class="block font-bold mb-1">Karakter Adı:</label>
+                <input id="customCharNameInput" type="text" maxlength="22" placeholder="Örn: Uzaylı Stan / Benim Karakterim" class="w-full win-inset px-2 py-1 text-xs focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-0.5">1. Dururken Görseli:</label>
+                  <input id="idleSpriteUpload" type="file" accept="image/*" class="w-full text-[11px]" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-0.5">2. Zıplarken Görseli:</label>
+                  <input id="jumpSpriteUpload" type="file" accept="image/*" class="w-full text-[11px]" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span id="spriteUploadHint" class="text-[10px] text-gray-700">Tek görsel yüklersen iki poz için de kullanılır.</span>
+                <button id="saveCustomCharBtn" type="button" class="win-btn-primary px-3 py-1 text-xs font-bold cursor-pointer">
+                  + GALERİYE KAYDET
+                </button>
+              </div>
+            </div>
+
+            <!-- Kayıtlı Karakterler Galerisi -->
+            <div class="mt-2.5">
+              <div class="text-[11px] font-bold mb-1.5 text-[#000080]">KAYITLI KARAKTERLER (Seçmek İçin Tıkla):</div>
+              <div id="characterGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[190px] overflow-y-auto p-1 win-inset bg-[#efefef]"></div>
+            </div>
+          </div>
+
+          <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
+              <span>EN YÜKSEK SKORLAR (TOP 10)</span>
+              <span class="text-[#aaff00]">HALL OF FAME</span>
+            </div>
+            <div class="win-inset overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-[#000080] text-white font-pixel text-[9px]">
+                    <th class="p-2">#</th>
+                    <th class="p-2">OYUNCU</th>
+                    <th class="p-2">KAT</th>
+                    <th class="p-2">SKOR</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody" class="divide-y divide-gray-300"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alt Durum Çubuğu (Status Bar) -->
+    <footer class="border-t-2 border-white bg-[#c0c0c0] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex items-center gap-2">
+        <span id="dbStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 border border-black"></span>
+        <span id="dbStatusText" class="font-bold">MOD: YEREL KALICI DEPOLAMA AKTİF</span>
+      </div>
+      <div class="font-mono text-gray-700">
+        Şu Anki Saat: <span id="liveClock" class="font-bold text-black">00:00:00</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: BOŞ DAKİKA DOLDURMA PENCERESİ                    -->
+  <!-- ========================================================= -->
+  <div id="claimModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="win-window w-full max-w-md">
+      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
+        <span class="font-pixel text-[10px]">DAKİKAYI SAHİPLEN // <span id="claimModalTime">00:00</span></span>
+        <button id="closeClaimModal" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+      </div>
+
+      <form id="claimForm" class="p-4 space-y-3 text-xs">
+        <div class="bg-[#ffffcc] border border-gray-600 p-2 text-[11px] text-black">
+          <strong>DİKKAT:</strong> Bu dakikayı kaydettiğinde seçtiğin renk ve not kalıcı olarak kilitlenir. Başkası veya sen daha sonra değiştiremezsin!
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1.5">1. Y2K Rengini Seç:</label>
+          <div id="swatchContainer" class="grid grid-cols-8 gap-1.5 mb-2"></div>
+          <div class="flex items-center gap-2">
+            <label for="customColorInput" class="text-[11px] font-bold">Özel Renk:</label>
+            <input id="customColorInput" type="color" value="#00f0ff" class="w-10 h-7 cursor-pointer border border-black bg-white p-0.5" />
+            <span id="selectedColorHex" class="font-mono font-bold px-2 py-0.5 bg-white border border-gray-500">#00F0FF</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="authorInput" class="block font-bold mb-1">2. Takma Adın / İmzan (İsteğe Bağlı):</label>
+          <input id="authorInput" type="text" maxlength="24" placeholder="Örn: CyberKid99 (Boş bırakılırsa: Anonim)" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="noteInput" class="font-bold">3. Bu Dakikaya Özel Notun (Zorunlu):</label>
+            <span id="charCounter" class="text-[11px] text-gray-600">0 / 500</span>
+          </div>
+          <textarea id="noteInput" rows="4" maxlength="500" required placeholder="Bu dakikaya tarihe geçecek bir not bırak..." class="w-full win-inset p-2 text-xs focus:outline-none resize-none"></textarea>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button type="button" id="cancelClaimBtn" class="win-btn px-3 py-1.5 text-xs font-bold">İptal</button>
+          <button type="submit" id="submitClaimBtn" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">
+            KUTUYU KİLİTLE VE KAYDET
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: DOLU (KİLİTLİ) DAKİKA GÖRÜNTÜLEME PENCERESİ      -->
+  <!-- ========================================================= -->
+  <div id="viewModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="win-window w-full max-w-md">
+      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
+        <span class="font-pixel text-[10px]">KİLİTLİ KAPSÜL // <span id="viewModalTime">00:00</span></span>
+        <button id="closeViewModal" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex items-center gap-3 p-2.5 bg-white border border-gray-500">
+          <div id="viewColorBox" class="w-12 h-12 border-2 border-black shrink-0 shadow-md"></div>
+          <div>
+            <div class="text-[11px] text-gray-600 font-bold">SAHİPLENEN KİŞİ:</div>
+            <div id="viewAuthor" class="font-bold text-sm text-[#000080]">Anonim</div>
+            <div class="text-[10px] font-mono text-gray-600 mt-0.5">
+              Renk Kodu: <span id="viewHex" class="font-bold">#00F0FF</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="font-bold mb-1">BIRAKILAN NOT:</div>
+          <div id="viewNote" class="win-inset p-3 text-xs sm:text-sm leading-relaxed min-h-[80px] whitespace-pre-wrap break-words bg-[#fdfdfd]"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-gray-700 pt-1">
+          <span>Kilitlenme: <strong id="viewTimestamp">-</strong></span>
+          <span class="px-2 py-0.5 bg-black text-[#aaff00] font-bold">SALT OKUNUR</span>
+        </div>
+
+        <!-- SADECE YÖNETİCİ MODUNDA GÖRÜNEN DÜZENLE / SİL PANELİ -->
+        <div id="adminCellControls" class="hidden border-t-2 border-[#ff00aa] pt-3 mt-2 space-y-2.5 bg-[#ffe6f7] p-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-pixel text-[9px] text-[#ff00aa]">ADMIN KUTU YETKİSİ</span>
+            <span id="adminEditCharCounter" class="text-[11px] font-bold text-gray-700">0 / 500</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-[11px] mb-0.5">Yazarı Düzenle:</label>
+              <input id="adminEditAuthor" type="text" maxlength="24" class="w-full win-inset px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block font-bold text-[11px] mb-0.5">Rengi Değiştir:</label>
+              <input id="adminEditColor" type="color" class="w-full h-7 border border-black bg-white p-0.5 cursor-pointer" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-[11px] mb-0.5">Notu Düzenle:</label>
+            <textarea id="adminEditNote" rows="3" maxlength="500" class="w-full win-inset p-2 text-xs resize-none"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="adminDeleteCellBtn" class="win-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white">
+              KUTUYU SİL / BOŞALT
+            </button>
+            <button type="button" id="adminSaveCellBtn" class="win-btn-primary px-3 py-1.5 text-xs font-bold cursor-pointer">
+              NOTU GÜNCELLE
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button id="okViewBtn" class="win-btn px-5 py-1.5 text-xs font-bold">TAMAM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: YÖNETİCİ ŞİFRE GİRİŞİ & SİSTEM BİLDİRİM PENCERESİ -->
+  <!-- ========================================================= -->
+  <div id="promptModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="win-window w-full max-w-sm">
+      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
+        <span id="promptTitle" class="font-pixel text-[10px]">SİSTEM MESAJI</span>
+        <button id="closePromptBtn" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+      </div>
+      <div class="p-4 text-xs space-y-3">
+        <p id="promptMessage" class="leading-relaxed"></p>
+        <input id="promptInput" type="password" placeholder="Şifreyi girin..." class="hidden w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+        <div class="flex justify-end gap-2">
+          <button id="promptCancelBtn" class="hidden win-btn px-3 py-1 text-xs font-bold">İptal</button>
+          <button id="promptConfirmBtn" class="win-btn-primary px-4 py-1 text-xs cursor-pointer">TAMAM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      runTransaction,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      addDoc,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    /**
+     * FIREBASE KONFİGÜRASYONU (Gürkan Y2K Canlı Bulut Bağlantısı)
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCRPc1UvA4PHDWhfslhoQ54YzsrW_fvCOY",
+      authDomain: "gurkany2k.firebaseapp.com",
+      projectId: "gurkany2k",
+      storageBucket: "gurkany2k.firebasestorage.app",
+      messagingSenderId: "487511959501",
+      appId: "1:487511959501:web:e83a6864e9a2e84d284684",
+      measurementId: "G-TQE1YKKNLZ"
+    };
+
+    /**
+     * YERLEŞİK MÜZİK LİSTESİ
+     * GitHub'a yüklerken müzik dosyaları index.html ile aynı klasörde olduğunda doğrudan çalar.
+     */
+    const BUILT_IN_TRACKS = [
+      { title: "01. Hit The Floor", src: "hit_the_floor_loop.MP3", synthPreset: "chiptune" },
+      { title: "02. End Of The Road", src: "song_end_of_the_road.ogg", synthPreset: "synthwave" },
+      { title: "03. Red Mist", src: "song_redmist.ogg", synthPreset: "vinyl" },
+      { title: "04. Snow", src: "song_snow.ogg", synthPreset: "lofi" }
+    ];
+
+    /**
+     * SOUTH PARK VERİ SETİ (SEZON 1 - SEZON 26 / SON SEZON HARİÇ)
+     */
+    const SOUTH_PARK_SEASONS = {
+      1: [
+        ["Cartman Gets an Anal Probe", "Uzaylılar Cartman'a alıcı yerleştirir ve Kyle'ın kardeşi Ike'ı kaçırır."],
+        ["Weight Gain 4000", "Cartman çevre yarışmasını kazanınca Kathie Lee Gifford kasabaya gelir."],
+        ["Volcano", "Stan'in amcası Jimbo çocukları ava götürür ama yanardağ patlamak üzeredir."],
+        ["Big Gay Al's Big Gay Boat Ride", "Stan'in köpeği Sparky evden kaçıp Big Gay Al'ın sığınağına gider."],
+        ["An Elephant Makes Love to a Pig", "Çocuklar genetik deneyle minyatür bir fil-domuz melezi üretmeye çalışır."],
+        ["Death", "Stan'in 102 yaşındaki büyükbabası hayatını sonlandırmak için Stan'den yardım ister."],
+        ["Pinkeye", "Morgdaki bir kaza sonucu kasabada zombi salgını başlar."],
+        ["Damien", "Şeytan'ın oğlu Damien kasabaya taşınır ve İsa ile boks maçı ayarlanır."],
+        ["Starvin' Marvin", "Çocuklar spor saati yerine yanlışlıkla Etiyopyalı aç bir çocuğu evlat edinir."],
+        ["Mr. Hankey, the Christmas Poo", "Kyle Noel'de konuşan neşeli yılbaşı karakteri Mr. Hankey ile tanışır."],
+        ["Tom's Rhinoplasty", "Mr. Garrison estetik ameliyat olur ve yerine gelen yedek öğretmen tüm erkekleri büyüler."],
+        ["Mecha-Streisand", "Barbra Streisand kadim bir üçgeni ele geçirip dev bir mekanik canavara dönüşür."],
+        ["Cartman's Mom Is a Dirty Slut", "Cartman gerçek babasının kim olduğunu bulmak için kasabayı araştırır."]
+      ],
+      2: [
+        ["Terrance and Phillip in Not Without My Anus", "Kanadalı ikili Terrance ve Phillip'in özel 1 Nisan macerası."],
+        ["Cartman's Mom Is Still a Dirty Slut", "Cartman'ın babasının kim olduğu fırtınalı bir gecede açıklanır."],
+        ["Chickenlover", "Okuma yazma bilmeyen Memur Barbrady kasabadaki kitap hırsızının peşine düşer."],
+        ["Ike's Wee Wee", "Kyle, Ike'ın sünnet törenini yanlış anlayıp onu kurtarmaya çalışır."],
+        ["Conjoined Fetus Lady", "Hemşire Gollum'un durumu için kasabada farkındalık haftası düzenlenir."],
+        ["The Mexican Staring Frog of Southern Sri Lanka", "Jimbo ile çocukların televizyon şovları reyting savaşına girer."],
+        ["City on the Edge of Forever", "Okul otobüsü uçurumun kenarında asılı kalınca çocuklar geçmiş anılarını anlatır."],
+        ["Summer Sucks", "Havai fişekler yasaklanınca kasaba dev bir yılan fişeği yakmaya karar verir."],
+        ["Chef's Chocolate Salty Balls", "Bağımsız film festivali kasabanın kanalizasyon sistemini çökertir."],
+        ["Chickenpox", "Ebeveynler çocuklara suçiçeği bulaştırmak için gizli pijama partisi düzenler."],
+        ["Roger Ebert Should Lay Off the Fatty Foods", "Planetarium gösterisi kasaba halkının beynini yıkamaya başlar."],
+        ["Clubhouses", "Stan ve Kyle kızları etkilemek için kendi ağaç evlerini inşa eder."],
+        ["Cow Days", "Çocuklar panayırdaki hileli oyundan Terrance & Phillip bebekleri kazanmaya çalışır."],
+        ["Chef Aid", "Chef'in yazdığı şarkıyı çalan plak şirketine karşı dev bir yardım konseri düzenlenir."],
+        ["Spookyfish", "Paralel evrenden gelen şeytani ikizler ve katil bir japon balığı kasabaya karışır."],
+        ["Merry Christmas, Charlie Manson!", "Cartman'ın akrabalarını ziyarete giden çocuklar hapisten kaçan Charles Manson ile karşılaşır."],
+        ["Gnomes", "Tweek ve çocuklar kahve dükkanı ödevi yaparken iç çamaşırı cüceleriyle tanışır."],
+        ["Prehistoric Ice Man", "Buzulda donmuş 1996 yılından kalma bir adam bulunur ve sergilenir."]
+      ],
+      3: [
+        ["Rainforest Shmainforest", "Koro gezisiyle Kosta Rika yağmur ormanlarına giden çocuklar kaybolur."],
+        ["Spontaneous Combustion", "Randy Marsh kasabadaki ani yanma vakalarının sırrını çözmeye çalışır."],
+        ["The Succubus", "Chef'in yeni nişanlısı çocuklara gizemli ve tehlikeli görünür."],
+        ["Jakovasaurs", "Nesli tükendiği sanılan aşırı gürültücü bir tür kasabaya yerleşir."],
+        ["Tweek vs. Craig", "Çocuklar sınıftaki en gergin iki öğrenciyi dövüştürmek için kışkırtır."],
+        ["Sexual Harassment Panda", "Okula gelen maskot panda dava furyası başlatır."],
+        ["Cat Orgy", "Meteor yağmuru gecesinde Cartman'a bakıcılık yapan Shelley'nin partisi kontrolden çıkar."],
+        ["Two Guys Naked in a Hot Tub", "Randy ve Gerald aynı jakuzide kalınca tuhaf bir gerginlik yaşanır."],
+        ["Jewbilee", "Kenny, Kyle ile birlikte Yahudi izci kampına katılır."],
+        ["Korn's Groovy Pirate Ghost Mystery", "Cadılar Bayramı'nda Korn grubu korsan hayalet gizemini çözer."],
+        ["Chinpokomon", "Japon oyuncak çılgınlığı tüm çocukları etkisi altına alır."],
+        ["Hooked on Monkey Fonics", "Cartman heceleme yarışması için davul çalan bir maymun alır."],
+        ["Starvin' Marvin in Space", "Starvin' Marvin uzaylı gemisi bulup halkı için yeni bir gezegen arar."],
+        ["The Red Badge of Gayness", "Cartman İç Savaş canlandırmasını gerçek bir isyana dönüştürür."],
+        ["Mr. Hankey's Christmas Classics", "South Park karakterlerinden unutulmaz yılbaşı şarkıları."],
+        ["Are You There God? It's Me, Jesus", "Milenyum gecesinde kasaba halkı Tanrı'nın görünmesini bekler."],
+        ["World Wide Recorder Concert", "4 milyon çocuk aynı anda flüt çalarken kahverengi nota krizi çıkar."]
+      ],
+      4: [
+        ["The Tooth Fairy's Tats 2000", "Çocuklar diş perisi efsanesini kullanarak para kazanma ağı kurar."],
+        ["Cartman's Silly Hate Crime 2000", "Cartman nefret suçu yasası yüzünden çocuk hapishanesine gönderilir."],
+        ["Timmy 2000", "Yeni öğrenci Timmy kasabanın en ünlü rock grubunun solisti olur."],
+        ["Quintuplets 2000", "Romanyalı beşiz sirk cambazları Stan'in evine sığınır."],
+        ["Cartman Joins NAMBLA", "Cartman kendine olgun arkadaşlar ararken yanlış gruba katılır."],
+        ["Cherokee Hair Tampons", "Kyle böbrek yetmezliği geçirince Cartman tek uyumlu donör çıkar."],
+        ["Chef Goes Nanners", "Kasaba bayrağının değiştirilip değiştirilmemesi büyük tartışma yaratır."],
+        ["Something You Can Do with Your Finger", "Cartman alışveriş merkezinde konser vermek için erkek müzik grubu kurar."],
+        ["Do the Handicapped Go to Hell?", "Çocuklar günah çıkarma ve cehennem korkusuyla paniğe kapılır."],
+        ["Probably", "Cartman kendi kilisesini kurar, cehennemde ise Saddam geri döner."],
+        ["4th Grade", "4. sınıfa geçen çocuklar eski 3. sınıf günlerine dönmek için zaman makinesi yaptırır."],
+        ["Trapper Keeper", "Cartman'ın süper bilgisayara dönüşen okul dosyası dünyayı tehdit eder."],
+        ["Helen Keller! The Musical", "4. sınıf öğrencileri Şükran Günü müzikali için canlı hindi arar."],
+        ["Pip", "Charles Dickens'ın Büyük Umutlar romanının Pip başrollü absürt uyarlaması."],
+        ["Fat Camp", "Cartman zayıflama kampına gönderilir ama gizlice abur cubur satar."],
+        ["The Wacky Molestation Adventure", "Çocuklar kasabadaki tüm yetişkinleri polise ihbar edip şehri ele geçirir."],
+        ["A Very Crappy Christmas", "Noel ruhu kaybolunca çocuklar kendi yılbaşı çizgi filmlerini çeker."]
+      ],
+      5: [
+        ["It Hits the Fan", "Televizyonda sansürsüz yasaklı bir kelime söylenince kasabada veba yayılır."],
+        ["Cripple Fight", "Timmy ile yeni izci Jimmy arasında epik bir kavga çıkar."],
+        ["Super Best Friends", "Stan, David Blaine tarikatını durdurmak için Süper En İyi Arkadaşlar'ı çağırır."],
+        ["Scott Tenorman Must Die", "Cartman kendisine sahte kıl satan Scott Tenorman'dan korkunç bir intikam alır."],
+        ["Terrance and Phillip: Behind the Blow", "Dağılan Terrance ve Phillip ikilisini çocuklar yeniden birleştirmeye çalışır."],
+        ["Cartmanland", "Cartman miras parasıyla kendi lunaparkını satın alır ve kimseyi içeri almaz."],
+        ["Proper Condom Use", "Okulda yanlış verilen cinsel eğitim kızlarla erkekleri savaşa sürükler."],
+        ["Towelie", "Çocukların oyun konsolunu geri almak için konuşan havlu Towelie ile yolu kesişir."],
+        ["Osama bin Laden Has Farty Pants", "Çocuklar yanlışlıkla Afganistan'a kargolanır ve mağarada Bin Ladin'le karşılaşır."],
+        ["How to Eat with Your Butt", "Kenny'nin arka yüzü süt kutusundaki kayıp çocuk ilanına basılır."],
+        ["The Entity", "Kyle'ın aşırı mızmız kuzeni Kyle kasabaya taşınır; Mr. Garrison ise yeni araç icat eder."],
+        ["Here Comes the Neighborhood", "Tolkien zengin komşuları kasabaya davet edince sınıf farkı krizi çıkar."],
+        ["Kenny Dies", "Kenny ölümcül bir hastalığa yakalanır ve Stan onu kurtarmak için kök hücre yasasını zorlar."],
+        ["Butters' Very Own Episode", "Butters ailesinin evlilik yıldönümü sırrını yanlışlıkla ortaya çıkarır."]
+      ],
+      6: [
+        ["Jared Has Aides", "Restoran reklamıyla zayıflayan Jared kasabada yanlış anlaşılır."],
+        ["Asspen", "Aileler kayak tatiline gider; Stan ise zorba bir kayakçıyla yarışmak zorunda kalır."],
+        ["Freak Strike", "Çocuklar talk-show ödülü kazanmak için Butters'ı kılık değiştirip yayına çıkarır."],
+        ["Fun with Veal", "Çocuklar dana etinin ne olduğunu öğrenince buzağıları Stan'in odasına kaçırır."],
+        ["The New Terrance and Phillip Movie Trailer", "Çocuklar yeni fragmanı izlemek için tüm kasabada çalışan televizyon arar."],
+        ["Professor Chaos", "Gruptan atılan Butters süper kötü karakter Profesör Kaos'a dönüşür."],
+        ["Simpsons Already Did It", "Profesör Kaos'un her şeytani planını daha önce Simpsonlar yapmıştır."],
+        ["Red Hot Catholic Love", "Kasabadaki yetişkinler inançlarını sorgulayıp ateist olmaya karar verir."],
+        ["Free Hat", "Çocuklar klasik filmlerin dijital olarak değiştirilmesini durdurmak için kampanya başlatır."],
+        ["Bebe's Boobs Destroy Society", "Bebe'nin ergenliğe girmesi sınıftaki tüm erkekleri ilkel mağara adamlarına çevirir."],
+        ["Child Abduction Is Not Funny", "Ebeveynler çocuk kaçırma haberlerinden korkup kasabanın etrafına Çin Seddi ördürür."],
+        ["A Ladder to Heaven", "Çocuklar şeker kuponunu almak için cennete uzanan bir merdiven inşa eder."],
+        ["The Return of the Fellowship of the Ring to the Two Towers", "Çocuklar yanlış video kasetini Butters'a götürmek için Yüzüklerin Efendisi macerasına çıkar."],
+        ["The Death Camp of Tolerance", "Mr. Garrison kovulmak için elinden geleni yapar ama hoşgörü ödülü kazanır."],
+        ["The Biggest Douche in the Universe", "Chef, Cartman'ın içindeki Kenny ruhunu çıkarmak için İskoçya'ya götürür."],
+        ["My Future Self 'n' Me", "Stan'in kapısına gelecekteki perişan hali olduğunu iddia eden bir adam gelir."],
+        ["Red Sleigh Down", "Cartman uslu listesine girmek için Noel Baba'yı Irak'a götürür ama kızak düşer."]
+      ],
+      7: [
+        ["Cancelled", "Dünyanın aslında uzaylılar tarafından çekilen bir reality şov olduğu ortaya çıkar."],
+        ["Krazy Kripples", "Jimmy ve Timmy kendi kulüplerini kurarken yanlışlıkla gerçek çeteye katılır."],
+        ["Toilet Paper", "Çocuklar sanat öğretmeninin evini tuvalet kağıdıyla kapladıktan sonra vicdan azabı çeker."],
+        ["I'm a Little Bit Country", "Kasaba savaş karşıtları ve destekçileri olarak ikiye bölünür; Cartman 1776'ya gider."],
+        ["Fat Butt and Pancake Head", "Cartman'ın el kuklası Jennifer Lopez müzik dünyasını sallamaya başlar."],
+        ["Lil' Crime Stoppers", "Çocuklar dedektiflik oynarken kendilerini gerçek bir uyuşturucu baskınında bulur."],
+        ["Red Man's Greed", "Yerli kumarhanesi kasabayı satın alıp otoyol yapmak ister."],
+        ["South Park Is Gay!", "Metroseksüel modası kasabadaki tüm erkekleri ele geçirir."],
+        ["Christian Rock Hard", "Cartman platin plak kazanmak için Hristiyan rock grubu Faith + 1'ı kurar."],
+        ["Grey Dawn", "Yaşlı sürücülerin ehliyetleri iptal edilince emekliler ayaklanır."],
+        ["Casa Bonita", "Cartman, Kyle'ın doğum günü partisine gidebilmek için Butters'ı sığınağa kilitler."],
+        ["All About Mormons", "Kasabaya taşınan aşırı nazik Mormon aile herkesi şaşırtır."],
+        ["Butt Out", "Sigara karşıtı tiyatro grubu okula gelir ve çocuklar yanlışlıkla okulu yakar."],
+        ["Raisins", "Wendy tarafından terk edilen Stan gotik çocuklara katılır; Butters ise Raisins garsonuna aşık olur."],
+        ["It's Christmas in Canada", "Ike'ın biyolojik ailesi onu Kanada'ya geri götürünce çocuklar kurtarmaya gider."]
+      ],
+      8: [
+        ["Good Times with Weapons", "Panayırdan ninja silahları alan çocuklar anime kahramanlarına dönüşür."],
+        ["Up the Down Steroid", "Cartman özel olimpiyatları kazanmak için engelli taklidi yapar; Jimmy steroid kullanır."],
+        ["The Passion of the Jew", "Cartman filmi bahane ederek yürüyüş düzenler; Stan ve Kyle bilet parasını geri ister."],
+        ["You Got F'd in the A", "Stan sokak dansı yarışması için kasabanın en iyi dansçılarını toplar."],
+        ["AWESOM-O", "Cartman, Butters'ın sırlarını öğrenmek için karton robot kılığına girer."],
+        ["The Jeffersons", "Kasabaya taşınan gizemli Mr. Jefferson tüm çocukları malikanesine davet eder."],
+        ["Goobacks", "3045 yılından gelen zaman yolcuları kasabadaki işleri ucuza yapmaya başlar."],
+        ["Douche and Turd", "Okul maskotu seçimi için kasabada hararetli bir seçim kampanyası başlar."],
+        ["Something Wall-Mart This Way Comes", "Dev süpermarket Wall-Mart kasabadaki tüm dükkanları bitirir."],
+        ["Pre-School", "Çocukların anaokulunda yaktığı zorba Trent Boyett hapisten çıkar."],
+        ["Quest for Ratings", "Çocukların sabah haber programı Craig'in hayvan videolarına yenilince format değiştirirler."],
+        ["Stupid Spoiled Whore Video Playset", "Paris Hilton kasabaya gelir ve Butters'ı evcil hayvanı olarak satın almak ister."],
+        ["Cartman's Incredible Gift", "Çatıdan düşen Cartman medyum olduğunu iddia edip polis soruşturmalarına karışır."],
+        ["Woodland Critter Christmas", "Ormandaki sevimli hayvanlar Stan'den doğacak kurtarıcıları için yardım ister."]
+      ],
+      9: [
+        ["Mr. Garrison's Fancy New Vagina", "Mr. Garrison ve Kyle estetik operasyonlarla bambaşka görünümlere kavuşur."],
+        ["Die Hippie, Die", "Kasabayı dev bir hippi müzik festivali sarınca Cartman dev bir matkapla müdahale eder."],
+        ["Wing", "Çocuklar yetenek ajansı kurup Çin mafyasının karısını şarkıcı yapar."],
+        ["Best Friends Forever", "Kenny cennet ile cehennem arasındaki savaşta altın PSP ile ordu yönetir."],
+        ["The Losing Edge", "Çocuklar yaz tatilini kurtarmak için beyzbol maçlarını bilerek kaybetmeye çalışır."],
+        ["The Death of Eric Cartman", "Çocuklar Cartman'ı tamamen görmezden gelince Cartman öldüğünü ve hayalet olduğunu sanır."],
+        ["Erection Day", "Jimmy yetenek yarışması öncesi yaşadığı fiziksel sorunu çözmeye çalışır."],
+        ["Two Days Before the Day After Tomorrow", "Stan ve Cartman yanlışlıkla kunduz barajını yıkınca küresel ısınma paniği başlar."],
+        ["Marjorine", "Erkekler kızların gelecek tahmin cihazını ele geçirmek için Butters'ı kız kılığına sokar."],
+        ["Follow That Egg!", "Mrs. Garrison eşcinsel evliliği engellemek için çocuklara yumurta bakma ödevi verir."],
+        ["Ginger Kids", "Cartman kızıl saçlı çocuklarla dalga geçince bir gece uykusunda kızıl saçlıya dönüşür."],
+        ["Trapped in the Closet", "Stan Scientology tarikatının yeni lideri ilan edilir; Tom Cruise dolaba kilitlenir."],
+        ["Free Willzyx", "Çocuklar akvaryumdaki katil balinanın aydan geldiğine inanıp onu aya göndermeye çalışır."],
+        ["Bloody Mary", "Meryem Ana heykeli mucizesi Randy'nin alkol sorununa çare gibi görünür."]
+      ],
+      10: [
+        ["The Return of Chef", "Chef kasabaya geri döner ama katıldığı gizli kulüp onu tamamen değiştirmiştir."],
+        ["Smug Alert!", "Kyle'ın ailesi San Francisco'ya taşınır; hibrit araç sahiplerinin kibri fırtına yaratır."],
+        ["Cartoon Wars Part I", "Family Guy'ın sansürsüz bölümü yayınlanmadan Cartman yayını durdurmak için yola çıkar."],
+        ["Cartoon Wars Part II", "Cartman ile Kyle televizyon binasında sansür ve ifade özgürlüğü için karşı karşıya gelir."],
+        ["A Million Little Fibers", "Towelie şapka takıp kılık değiştirerek kendi anı kitabını yayınlar."],
+        ["ManBearPig", "Al Gore çocukları yarı ayı yarı domuz yarı insan canavara karşı uyarır."],
+        ["Tsst", "Ünlü köpek eğitmeni Cesar Millan, Cartman'ı disipline sokmak için eve çağrılır."],
+        ["Make Love, Not Warcraft", "World of Warcraft'taki yenilmez oyuncuyu durdurmak için çocuklar aylarca seviye kasar."],
+        ["Mystery of the Urinal Deuce", "Okul tuvaletindeki gizemli olayı çözmek için Hardy Kardeşler göreve çağrılır."],
+        ["Miss Teacher Bangs a Boy", "Cartman okul koridoru devriyesi olur; Ike ise anaokulu öğretmeniyle kaçar."],
+        ["Hell on Earth 2006", "Şeytan dünyanın en büyük Cadılar Bayramı partisini düzenler."],
+        ["Go God Go", "Cartman Nintendo Wii çıkışını bekleyemeyince kendini dağda dondurur."],
+        ["Go God Go XII", "500 yıl gelecekte uyanan Cartman ateist gruplar arasındaki savaşın ortasına düşer."],
+        ["Stanley's Cup", "Stan minikler buz hokeyi takımının koçu olur ve takım profesyonel lige çıkar."]
+      ],
+      11: [
+        ["With Apologies to Jesse Jackson", "Randy yarışma programında yanlış kelime söyleyince kasabada dışlanır."],
+        ["Cartman Sucks", "Butters dönüşüm kampına gönderilir; Cartman ise şaka fotoğrafını arar."],
+        ["Lice Capades", "Sınıfta bit salgını çıkar ve saç derisindeki bitlerin hayatta kalma mücadelesi başlar."],
+        ["The Snuke", "Yeni Müslüman öğrenci kasabaya gelince Cartman terör komplosu kurar."],
+        ["Fantastic Easter Special", "Stan Paskalya tavşanlarının kadim sırrını keşfeder."],
+        ["D-Yikes!", "Mrs. Garrison yeni açılan lezbiyen barını korumak için 300 Spartalı tarzı savunma yapar."],
+        ["Night of the Living Homeless", "Kasaba evsiz akınına uğrayınca yetişkinler zombi filmindeki gibi mahsur kalır."],
+        ["Le Petit Tourette", "Cartman Tourette sendromu taklidi yaparak istediğini sansürsüz söylemeye başlar."],
+        ["More Crap", "Randy dünyanın en büyük rekorunu kırmak için Bono ile yarışa girer."],
+        ["Imaginationland Episode I", "Çocuklar hayal dünyasına gider ama teröristler hayal ülkesine saldırır."],
+        ["Imaginationland Episode II", "Pentagon hayal dünyasına portal açar; Cartman ise Kyle ile girdiği iddiayı kovalar."],
+        ["Imaginationland Episode III", "Butters hayal gücünü kullanarak kötü hayali karakterlere karşı ordu kurar."],
+        ["Guitar Queer-O", "Stan ve Kyle Guitar Hero oyununda 1 milyon puana ulaşmaya çalışır."],
+        ["The List", "Kızların sınıftaki erkekleri yakışıklılık sırasına dizdiği gizli liste çalınır."]
+      ],
+      12: [
+        ["Tonsil Trouble", "Bademcik ameliyatı sırasında Cartman'a yanlışlıkla HIV bulaşır."],
+        ["Britney's New Look", "Çocuklar Britney Spears'ı paparazzilerden kaçırıp Kuzey Kutbu'na götürmeye çalışır."],
+        ["Major Boobage", "Kediler yasaklanınca Kenny gizli bir boyut yolculuğuna çıkar."],
+        ["Canada on Strike", "Kanada daha fazla internet parası istemek için greve gider."],
+        ["Eek, a Penis!", "Cartman lise sınıfında hile yapmayı öğretir; Mr. Garrison ise eski bedenini geri ister."],
+        ["Over Logging", "Tüm dünyada internet kesilince Marsh ailesi Kaliforniya'ya göç eder."],
+        ["Super Fun Time", "1864 kasabası müzesine giden sınıf gerçek soyguncular tarafından rehin alınır."],
+        ["The China Probrem", "Cartman Çin'in dünyayı ele geçireceğinden korkup Butters ile gizli operasyona çıkar."],
+        ["Breast Cancer Show Ever", "Wendy ile Cartman okul çıkışı yumruk yumruğa kavga için sözleşir."],
+        ["Pandemic", "Perulu pan flüt grupları her köşeyi sarınca devlet hepsini Guantanamo'ya kapatır."],
+        ["Pandemic 2: The Startling", "Pan flüt grupları gidince kasabaya dev kobaylar saldırır; Randy el kamerasıyla kaydeder."],
+        ["About Last Night...", "2008 başkanlık seçimi gecesinde Obama ve McCain aslında elmas soygunu planlamaktadır."],
+        ["Elementary School Musical", "Okulda herkes bir anda şarkı söyleyip dans etmeye başlayınca çocuklar dışlanır."],
+        ["The Ungroundable", "Butters vampir çocuklara katılır; gotik çocuklar ise vampirlerle savaşa girer."]
+      ],
+      13: [
+        ["The Ring", "Kenny kız arkadaşıyla Jonas Brothers konserine gider ve saflık yüzüğü takar."],
+        ["The Coon", "Cartman süper kahraman Rakun kılığına girer ama gizemli Mysterion rolünü çalar."],
+        ["Margaritaville", "Ekonomik krizde Randy lüks tüketimi yasaklar; Kyle ise tüm borçları üstlenir."],
+        ["Eat, Pray, Queef", "Kanada televizyonundaki şaka kasabadaki kadınlar ve erkekler arasında gerilim yaratır."],
+        ["Fishsticks", "Jimmy ve Cartman'ın bulduğu kelime şakası Kanye West'i çileden çıkarır."],
+        ["Pinewood Derby", "Randy oğlunun oyuncak yarış arabasına süper iletken parça takınca uzaylılar gelir."],
+        ["Fatbeard", "Cartman kendi korsan tayfasını toplayıp Somali'ye yelken açar."],
+        ["Dead Celebrities", "Ike ölen ünlülerin hayaletlerini görmeye başlar; Michael Jackson Ike'ın bedenini ele geçirir."],
+        ["Butters' Bottom Bitch", "İlk öpücüğünü alan Butters okul bahçesinde öpücük şirketi kurar."],
+        ["W.T.F.", "Güreş kulübünden atılan çocuklar kendi dramatik güreş federasyonlarını kurar."],
+        ["Whale Whores", "Stan Japon balina avcılarını durdurmak için korsan televizyon ekibine katılır."],
+        ["The F Word", "Çocuklar gürültücü Harley motorcularını protesto etmek için kelimenin anlamını değiştirir."],
+        ["Dances with Smurfs", "Cartman okul anons sistemini ele geçirip Wendy'ye karşı komplo teorileri yayar."],
+        ["Pee", "Su parkındaki havuz suyu seviyesi yükselince felaket filmi senaryosu yaşanır."]
+      ],
+      14: [
+        ["Sexual Healing", "Ünlülerin garip davranışları bilimsel bir bağımlılık testiyle araştırılır."],
+        ["The Tale of Scrotie McBoogerballs", "Çocuklar yasaklı bir kitap okumak ister ama yazdıkları iğrenç roman başyapıt ilan edilir."],
+        ["Medicinal Fried Chicken", "Randy tıbbi izin alabilmek için mikrodalgayla kendine garip bir yöntem uygular."],
+        ["You Have 0 Friends", "Stan Facebook hesabı açmak istemez ama arkadaşları onu zorla profil içine çeker."],
+        ["200", "Kasabanın dalga geçtiği tüm ünlüler birleşip South Park'a toplu dava açar."],
+        ["201", "Mecha-Streisand saldırırken Cartman gerçek babasının kim olduğunu nihayet öğrenir."],
+        ["Crippled Summer", "Jimmy ve Timmy yaz kampında yarışır; Towelie ise müdahale programına alınır."],
+        ["Poor and Stupid", "Cartman NASCAR pilotu olabilmek için fakir ve aptal olmaya çalışır."],
+        ["It's a Jersey Thing", "New Jersey kültürü batıya doğru yayılıp kasabayı işgal etmeye başlar."],
+        ["Insheeption", "Stan ve Mr. Mackey'nin biriktirme takıntısını çözmek için rüya katmanlarına inilir."],
+        ["Coon 2: Hindsight", "Meksika Körfezi'ndeki petrol sızıntısı karanlık bir boyutu uyandırır."],
+        ["Mysterion Rises", "Mysterion ölümsüzlüğünün lanetini ve güçlerinin kaynağını açıklar."],
+        ["Coon vs. Coon and Friends", "Cartman karanlık tanrı Cthulhu ile işbirliği yapıp eski takım arkadaşlarına saldırır."],
+        ["Crème Fraîche", "Randy yemek kanallarına bağımlı olunca okul kantininde şeflik yapmaya başlar."]
+      ],
+      15: [
+        ["HUMANCENTiPAD", "Kyle sözleşmeyi okumadan onaylayınca Apple'ın yeni deneysel cihazına dönüştürülür."],
+        ["Funnybot", "Almanların ürettiği komedi robotu tüm komedyenleri işsiz bırakır."],
+        ["Royal Pudding", "Kanada kraliyet düğününde prenses kaçırılınca Ike kurtarma görevine çağrılır."],
+        ["T.M.I.", "Cartman boy ölçüm tablosu yüzünden öfke kontrolü terapisine gönderilir."],
+        ["Crack Baby Athletic Association", "Cartman ve Kyle bebek basketbolu ligi kurup büyük paralar kazanır."],
+        ["City Sushi", "City Wok'un yanına Japon restoranı açılınca iki dükkan sahibi savaşa girer."],
+        ["You're Getting Old", "10 yaşına basan Stan'e her şey eskisi gibi keyifli gelmemeye başlar."],
+        ["Ass Burgers", "Stan'in depresyonunu gizli bir direniş örgütü Matrix sanır; Cartman ise özel burger satar."],
+        ["The Last of the Meheecans", "Sınır kovalamaca oyununda Butters yanlışlıkla Meksika'ya gidip halk kahramanı olur."],
+        ["Bass to Mouth", "Okuldaki dedikodu sitesi herkesin utanç verici sırlarını ifşa etmeye başlar."],
+        ["Broadway Bro Down", "Randy müzikallerin gizli alt metnini keşfedip kendi Broadway oyununu yazar."],
+        ["1%", "Cartman'ın düşük fiziksel test puanı tüm okulun not ortalamasını düşürür."],
+        ["A History Channel Thanksgiving", "Şükran Günü ödevi için History Channel izleyen çocuklar uzaylı teorilerine inanır."],
+        ["The Poor Kid", "Kenny'nin ailesi tutuklanınca Kenny koruyucu aileye verilir ve okulun en fakiri Cartman kalır."]
+      ],
+      16: [
+        ["Reverse Cowgirl", "Tuvalet kapağını açık bırakma tartışması güvenlik dairesi kurallarına dönüşür."],
+        ["Cash for Gold", "Stan büyükbabasının hediye ettiği kolyenin değersiz olduğunu öğrenince televizyon satış kanalını hedef alır."],
+        ["Faith Hilling", "İnternet meme akımları yüzünden gençler tren raylarında poz vermeye başlar."],
+        ["Jewpacabra", "Cartman Paskalya yumurtası avını sabote etmek için canavar efsanesi uydurur."],
+        ["Butterballs", "Stan zorbalık karşıtı bir müzik videosu çeker ve Hollywood'a açılır."],
+        ["I Should Have Never Gone Ziplining", "Çocukların dağda katıldığı zipline turu bitmek bilmeyen bir işkenceye dönüşür."],
+        ["Cartman Finds Love", "Cartman okula yeni gelen siyahi kızı Tolkien ile eşleştirmek için aşk tanrısı kesilir."],
+        ["Sarcastaball", "Randy Amerikan futbolunu güvenli hale getirmek için alaycı bir yeni spor icat eder."],
+        ["Raising the Bar", "Cartman obeziteyi hastalık ilan edip mobilite scooter kullanmaya başlar."],
+        ["Insecurity", "Kargo görevlileri kasabadaki evlilikleri tehdit edince erkekler güvenlik sistemi kurar."],
+        ["Going Native", "Butters öfke nöbetleri geçirince kökenlerini öğrenmek için Hawaii'ye gönderilir."],
+        ["A Nightmare on FaceTime", "Randy batmakta olan video kaset dükkanı satın alır ve ailece Cinnet filmine dönerler."],
+        ["A Scause for Applause", "İsa'nın sahtekarlıkla suçlanması üzerine bileklik akımı çöker."],
+        ["Obama Wins!", "Cartman başkanlık seçimi oy pusulalarını çalıp Star Wars hakları için pazarlık yapar."]
+      ],
+      17: [
+        ["Let Go, Let Gov", "Cartman devletin kendisini izlediğine inanıp NSA merkezine sızar."],
+        ["Informative Murder Porn", "Çocuklar ebeveynlerinin suç belgesellerini izlemesini engellemek için Minecraft şifresi koyar."],
+        ["World War Zimmerman", "Cartman, Tolkien'den korkup zombi istilası paniği çıkarır."],
+        ["Goth Kids 3: Dawn of the Posers", "Gotik çocuklar emo akımına dönüşen arkadaşlarını kurtarmak için birleşir."],
+        ["Taming Strange", "Ike erken ergenliğe girince Kyle kardeşini geri kazanmaya çalışır."],
+        ["Ginger Cow", "Cartman bir ineği kızıla boyayınca Orta Doğu'da barış sağlanır."],
+        ["Black Friday", "Kara Cuma indirimleri yaklaşırken çocuklar PS4 ve Xbox One kamplarına bölünür."],
+        ["A Song of Ass and Fire", "Konsol savaşları Game of Thrones ihanetleriyle kızışır."],
+        ["Titties and Dragons", "Kara Cuma kapıları açılır ve iki konsol ordusu alışveriş merkezinde çarpışır."],
+        ["The Hobbit", "Wendy photoshop gerçeğini anlatmaya çalışır ama Kanye West kendi hikayesini savunur."]
+      ],
+      18: [
+        ["Go Fund Yourself", "Çocuklar okuldan ayrılıp hiçbir iş yapmadan bağış toplayan şirket kurar."],
+        ["Gluten Free Ebola", "Glutenin tehlikeli olduğu ortaya çıkınca kasaba glutensiz diyete geçer."],
+        ["The Cissy", "Cartman özel tuvalet kullanabilmek için cinsiyet beyanında bulunur; Randy ise Lorde çıkar."],
+        ["Handicar", "Timmy engelli ulaşım servisi kurar ve taksicilerle Wacky Races yarışına girer."],
+        ["The Magic Bush", "Çocuklar drone uçururken mahalledeki gizli görüntüleri kaydeder."],
+        ["Freemium Isn't Free", "Stan ücretsiz görünümlü Kanada mobil oyununa bağımlı olup servet harcar."],
+        ["Grounded Vindaloop", "Butters sanal gerçeklik gözlüğü taktığını sanıp gerçek hayatta çılgınlıklar yapar."],
+        ["Cock Magic", "Kenny'nin gizli kart oyunu turnuvası kasabada yeraltı bahislerine dönüşür."],
+        ["#REHASH", "Kyle kardeşiyle oyun oynamak ister ama Ike sadece YouTube yayıncısı PewDiePie izler."],
+        ["#HappyHolograms", "Hologram ünlüler gerçek dünyaya sızar ve yılbaşı yayını kontrolden çıkar."]
+      ],
+      19: [
+        ["Stunning and Brave", "Okula atanan yeni PC Müdür politik doğruculuk kurallarını sertçe uygular."],
+        ["Where My Country Gone?", "Mr. Garrison sınır duvarı vaatleriyle başkanlık yarışına katılır."],
+        ["The City Part of Town", "Kasaba imajını yenilemek için Kenny'nin fakir mahallesine lüks bölge kurar."],
+        ["You're Not Yelping", "Cartman kendini yemek eleştirmeni ilan edip restoranlardan bedava yemek ister."],
+        ["Safe Space", "Cartman sosyal medyadaki olumsuz yorumları filtrelemesi için Butters'ı görevlendirir."],
+        ["Tweek x Craig", "Asyalı öğrenciler Tweek ve Craig'in çizimlerini yapınca ikili sevgili rolü yapar."],
+        ["Naughty Ninjas", "Polis teşkilatı kovulunca kasabada kaos çıkar; çocuklar ninja kostümleri giyer."],
+        ["Sponsored Content", "Okul gazetesindeki haberler gizli reklamlarla dolunca Jimmy gerçeğin peşine düşer."],
+        ["Truth and Advertising", "Reklamların insan formuna bürünüp kasabayı ele geçirdiği ortaya çıkar."],
+        ["PC Principal Final Justice", "Kasaba halkı reklam istilasına karşı silahlanıp son savaşa hazırlanır."]
+      ],
+      20: [
+        ["Member Berries", "Nostalji üzümleri kasaba halkını geçmişe bağımlı hale getirir."],
+        ["Skank Hunt", "Gerald internet trolü olarak okulda büyük bir kriz başlatır."],
+        ["The Damned", "Cartman sosyal medyasını kapatınca bambaşka, sakin bir insana dönüşür."],
+        ["Wieners Out", "Erkekler kızların toplu ayrılığına karşı kendi protestolarını başlatır."],
+        ["Douche and a Danish", "Danimarka trol avcısı sistemi kurunca Gerald paniğe kapılır."],
+        ["Fort Collins", "Danimarka sistemi bir şehrin tüm internet geçmişini halka açar."],
+        ["Oh, Jeez", "Mr. Garrison başkan seçilir; Gerald ise Danimarka'ya gizli göreve gönderilir."],
+        ["Members Only", "Nostalji üzümleri Pentagon'u ele geçirir; Cartman sevgilisiyle Mars projesine katılır."],
+        ["Not Funny", "Cartman Mars kolonisinde kadınların espri anlayışından şüphe etmeye başlar."],
+        ["The End of Serialization as We Know It", "İnternet sıfırlanır ve dünya dijital geçmişinden kurtulur."]
+      ],
+      21: [
+        ["White People Renovating Houses", "Akıllı hoparlörler kasabadaki işçilerin yerini alınca ev tadilat şovu başlar."],
+        ["Put It Down", "Tweek nükleer savaş korkusuyla panik atak geçirir; Cartman dikkat çekmeye çalışır."],
+        ["Holiday Special", "Randy Kolomb Günü tatilini kurtarmak için kendi DNA testini yaptırır."],
+        ["Franchise Prequel", "Çocukların süper kahraman franchise planını Mark Zuckerberg sabote eder."],
+        ["Hummels & Heroin", "Stan'in büyükbabası huzurevindeki Hummel figürü mafyasına karşı yardım ister."],
+        ["Sons a Witches", "Cadılar Bayramı kampında yetişkinler büyücü ayini yaparken biri kaybolur."],
+        ["Doubling Down", "Kyle, Heidi'yi Cartman'dan kurtarmaya çalışır ama Heidi Cartman'a dönüşür."],
+        ["Moss Piglets", "Timmy ve Jimmy bilim fuarı için su ayıları üzerinde deney yapar."],
+        ["Super Hard PCness", "Terrance ve Phillip'in yeni dizisi PC Müdür ve Strong Woman arasında yasak aşk başlatır."],
+        ["Splatty Tomato", "Başkan Garrison kasabada korku saçarken çocuklar onu yakalamaya çalışır."]
+      ],
+      22: [
+        ["Dead Kids", "Okulda silahlı saldırı haberleri sıradanlaşırken Sharon hariç kimse umursamaz."],
+        ["A Boy and a Priest", "Peder Maxi ile Butters arasında beklenmedik bir dostluk kurulur."],
+        ["The Problem with a Poo", "Mr. Hankey attığı tweetler yüzünden kasabadan sürgün edilir."],
+        ["Tegridy Farms", "Randy şehir hayatını bırakıp ailesiyle çiftlik kurar."],
+        ["The Scoots", "Cadılar Bayramı'nda elektrikli scooterlar şeker toplama dengesini bozar."],
+        ["Time to Get Cereal", "ManBearPig'in gerçek olduğu ortaya çıkar ve kasabaya saldırır."],
+        ["Nobody Got Cereal?", "Kasaba halkı yıllar önce ManBearPig ile yaptıkları anlaşmanın bedelini öder."],
+        ["Buddha Box", "Cartman insanlarla iletişim kurmamak için kafasına karton kutu geçirir."],
+        ["Unfulfilled", "Kasabaya dev Amazon deposu açılır ama işçiler greve gider."],
+        ["Bike Parade", "Bisiklet geçit töreni için kargo gelmeyince çocuklar Amazon deposuna yürür."]
+      ],
+      23: [
+        ["Mexican Joker", "Randy çiftlik ürünlerini satabilmek için ICE baskınlarıyla işbirliği yapar."],
+        ["Band in China", "Randy ürünlerini Çin'de satmaya çalışır; çocuklar ise Çin sansürüne uygun film çeker."],
+        ["Shots!!!", "Cartman aşı iğnesinden kaçmak için domuz gibi kaçmaya başlar."],
+        ["Let Them Eat Goo", "Okul kantini bitki bazlı ete geçince Cartman kalp krizi geçirir."],
+        ["Tegridy Farms Halloween Special", "Cadılar Bayramı partisinde Butters mumya lanetiyle karşılaşır."],
+        ["Season Finale", "Randy hapse girer ama avukatı Başkan Garrison olur."],
+        ["Board Girls", "Strong Woman kadınlar spor yarışmasında beklenmedik bir rakiple karşılaşır."],
+        ["Turd Burglars", "Kasabadaki kadınlar sağlıklı bağırsak florası için gizli operasyon düzenler."],
+        ["Basic Cable", "Scott Malkinson şeker hastası yeni kıza hava atmak için kablo TV bağlatmaya çalışır."],
+        ["Christmas Snow", "Randy yılbaşı ruhunu canlandırmak için özel beyaz karışımlı kar satar."]
+      ],
+      24: [
+        ["The Pandemic Special", "Karantina günlerinde Randy salgının başlangıcındaki gizli rolünü fark eder."],
+        ["South ParQ Vaccination Special", "Kasaba aşı sırası için ikiye bölünür; çocuklar öğretmenlerine aşı bulmaya çalışır."]
+      ],
+      25: [
+        ["Pajama Day", "Pijama günü iptal edilince okulda özgürlük direnişi başlar."],
+        ["The Big Fix", "Randy çiftliğine siyahi ortak ararken Tolkien'in gerçek adını öğrenir."],
+        ["City People", "Cartman'ın annesi emlakçı olunca Cartman kendi emlak şirketini kurar."],
+        ["Back to the Cold War", "Soğuk Savaş gerilimi geri dönünce Mr. Mackey nükleer sığınak tatbikatı başlatır."],
+        ["Help, My Teenager Hates Me!", "Çocuklar airsoft silahlarıyla ergenlerle takım olup savaşır."],
+        ["Credigree Weed St. Patrick's Day Special", "Aziz Patrick Günü'nde Randy ve Steve karşı karşıya gelir."]
+      ],
+      26: [
+        ["Cupid Ye", "Cartman'ın hayali aşk meleği okulda komplo teorileri yaymaya başlar."],
+        ["The Worldwide Privacy Tour", "Kanada prensi ve eşi mahremiyet istemek için dünya turuna çıkıp South Park'a taşınır."],
+        ["Japanese Toilet", "Randy akıllı Japon tuvaleti satın alınca kasabanın statü sembolü değişir."],
+        ["Deep Learning", "Stan ödevlerini ve kız arkadaşına mesajlarını ChatGPT'ye yazdırmaya başlar."],
+        ["DikinBaus Hot Dogs", "Butters maaşıyla Cartman'ın eski sosisli dükkanını satın alıp başarılı bir işletmeye çevirir."],
+        ["Spring Break", "Bahar tatilinde Randy eski parti günlerine döner; Garrison ise eski alışkanlıklarıyla sınanır."]
+      ]
+    };
+
+    const Y2K_SWATCHES = [
+      "#00f0ff", "#ff00aa", "#aaff00", "#ffe600",
+      "#ff3b30", "#ff9500", "#af52de", "#007aff",
+      "#34c759", "#ff2d55", "#5ac8fa", "#ffcc00",
+      "#ffffff", "#a2845e", "#64d2ff", "#bf5af2"
+    ];
+
+    const COLOR_NAMES_TR = {
+      "#00f0ff": "Siber Turkuaz",
+      "#ff00aa": "Neon Pembe",
+      "#aaff00": "Limon Yeşili",
+      "#ffe600": "Altın Sarı",
+      "#ff3b30": "Kırmızı",
+      "#ff9500": "Turuncu",
+      "#af52de": "Mor",
+      "#007aff": "Elektrik Mavi",
+      "#34c759": "Zümrüt Yeşili",
+      "#ff2d55": "Mercan Kırmızı",
+      "#5ac8fa": "Gökyüzü Mavisi",
+      "#ffcc00": "Kehribar",
+      "#ffffff": "Beyaz",
+      "#a2845e": "Bronz",
+      "#64d2ff": "Buz Mavisi",
+      "#bf5af2": "Orkide Moru"
+    };
+
+    function getColorLabel(hex) {
+      const norm = (hex || "#00f0ff").toLowerCase();
+      return COLOR_NAMES_TR[norm] || norm.toUpperCase();
+    }
+
+    const DEFAULT_SETTINGS = {
+      title: "1440 DAKİKA // ZAMAN KAPSÜLÜ",
+      subtitle: "Günün 1440 dakikasından birini seç, rengini belirle ve kalıcı notunu bırak. Doldurulan her dakika sonsuza dek kilitlenir!",
+      marquee: "★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★",
+      adminPassword: "y2kadmin55"
+    };
+
+    let minutesData = {};
+    let siteSettings = { ...DEFAULT_SETTINGS };
+    let isAdmin = false;
+    let currentFilter = "all";
+    let selectedColorFilter = null;
+    let activeMinuteKey = null;
+    let viewingMinuteKey = null;
+    let selectedColor = "#00f0ff";
+    let isFirebaseReady = false;
+    let db = null;
+
+    // =========================================================================
+    // Y2K SES EFEKTLERİ (SFX) & MÜZİK ÇALAR MOTORU
+    // =========================================================================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSfx(type = "click") {
+      if (!sfxEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.045);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } else if (type === "lock") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          osc.frequency.setValueAtTime(1046.5, now + 0.14);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "boing") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === "tick") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(1100, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        } else if (type === "win") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          osc.frequency.setValueAtTime(1046.5, now + 0.27);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+      } catch (e) {}
+    }
+
+    // CD Player Değişkenleri
+    let playlist = [...BUILT_IN_TRACKS];
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let htmlAudio = new Audio();
+    htmlAudio.volume = 0.55;
+    let synthTimer = null;
+    let synthStep = 0;
+    let elapsedSeconds = 0;
+    let clockTimer = null;
+
+    const playerTrackTitle = document.getElementById("playerTrackTitle");
+    const playerTimeDisplay = document.getElementById("playerTimeDisplay");
+    const playerModeLabel = document.getElementById("playerModeLabel");
+    const playerStatusLed = document.getElementById("playerStatusLed");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const eqBars = document.querySelectorAll(".eq-bar");
+
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateVisualizer() {
+      eqBars.forEach(bar => {
+        if (isPlaying) {
+          const h = Math.floor(4 + Math.random() * 22);
+          bar.style.height = `${h}px`;
+        } else {
+          bar.style.height = "4px";
+        }
+      });
+    }
+
+    function stopSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    function startSynth(preset) {
+      stopSynth();
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const patterns = {
+        chiptune: { tempo: 155, type: "square", notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
+        synthwave: { tempo: 240, type: "sawtooth", notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 261.63, 293.66] },
+        vinyl: { tempo: 360, type: "triangle", notes: [349.23, 440.00, 523.25, 659.25, 587.33, 493.88, 392.00, 329.63] },
+        lofi: { tempo: 420, type: "sine", notes: [261.63, 311.13, 392.00, 466.16, 392.00, 311.13, 293.66, 349.23] }
+      };
+
+      const cfg = patterns[preset] || patterns.chiptune;
+      synthStep = 0;
+
+      synthTimer = setInterval(() => {
+        if (!isPlaying || !audioCtx) return;
+        const vol = parseFloat(document.getElementById("volumeSlider").value || "0.55") * 0.12;
+        if (vol <= 0.001) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = cfg.type;
+        osc.frequency.setValueAtTime(cfg.notes[synthStep % cfg.notes.length], now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + (cfg.tempo / 1000) * 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + (cfg.tempo / 1000) * 0.92);
+        synthStep++;
+        updateVisualizer();
+      }, cfg.tempo);
+    }
+
+    function updatePlayerUI() {
+      const track = playlist[currentTrackIdx];
+      playerTrackTitle.textContent = track ? track.title : "Parça Yok";
+      playPauseBtn.textContent = isPlaying ? "❚❚ DURAKLAT" : "▶ OYNAT";
+      playerModeLabel.textContent = isPlaying ? "ÇALIYOR" : "DURDURULDU";
+      playerStatusLed.className = isPlaying
+        ? "inline-block w-2 h-2 rounded-full bg-[#aaff00] shadow-[0_0_6px_#aaff00]"
+        : "inline-block w-2 h-2 rounded-full bg-gray-500";
+      if (!isPlaying) updateVisualizer();
+    }
+
+    function playCurrentTrack() {
+      const track = playlist[currentTrackIdx];
+      if (!track) return;
+      stopSynth();
+      htmlAudio.pause();
+      isPlaying = true;
+      updatePlayerUI();
+
+      if (track.src) {
+        htmlAudio.src = track.src;
+        htmlAudio.play().catch(() => {
+          startSynth(track.synthPreset || "chiptune");
+        });
+      } else {
+        startSynth(track.synthPreset || "chiptune");
+      }
+
+      if (!clockTimer) {
+        clockTimer = setInterval(() => {
+          if (!isPlaying) return;
+          if (track.src && !htmlAudio.paused) {
+            playerTimeDisplay.textContent = formatDuration(htmlAudio.currentTime);
+            updateVisualizer();
+          } else {
+            elapsedSeconds++;
+            playerTimeDisplay.textContent = formatDuration(elapsedSeconds);
+          }
+        }, 500);
+      }
+    }
+
+    function pauseTrack() {
+      isPlaying = false;
+      stopSynth();
+      htmlAudio.pause();
+      updatePlayerUI();
+    }
+
+    function stopTrack() {
+      isPlaying = false;
+      stopSynth();
+      htmlAudio.pause();
+      htmlAudio.currentTime = 0;
+      elapsedSeconds = 0;
+      playerTimeDisplay.textContent = "00:00";
+      updatePlayerUI();
+    }
+
+    htmlAudio.addEventListener("ended", () => {
+      currentTrackIdx = (currentTrackIdx + 1) % playlist.length;
+      elapsedSeconds = 0;
+      playCurrentTrack();
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) pauseTrack();
+      else playCurrentTrack();
+    });
+
+    document.getElementById("stopTrackBtn").addEventListener("click", () => {
+      playSfx("click");
+      stopTrack();
+    });
+
+    document.getElementById("prevTrackBtn").addEventListener("click", () => {
+      playSfx("click");
+      currentTrackIdx = (currentTrackIdx - 1 + playlist.length) % playlist.length;
+      elapsedSeconds = 0;
+      playerTimeDisplay.textContent = "00:00";
+      if (isPlaying) playCurrentTrack();
+      else updatePlayerUI();
+    });
+
+    document.getElementById("nextTrackBtn").addEventListener("click", () => {
+      playSfx("click");
+      currentTrackIdx = (currentTrackIdx + 1) % playlist.length;
+      elapsedSeconds = 0;
+      playerTimeDisplay.textContent = "00:00";
+      if (isPlaying) playCurrentTrack();
+      else updatePlayerUI();
+    });
+
+    document.getElementById("volumeSlider").addEventListener("input", (e) => {
+      htmlAudio.volume = parseFloat(e.target.value);
+    });
+
+    document.getElementById("audioUploadInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const startIndex = playlist.length;
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const num = String(startIndex + idx + 1).padStart(2, "0");
+        playlist.push({
+          title: `${num}. ${file.name}`,
+          src: url,
+          synthPreset: "chiptune"
+        });
+      });
+      currentTrackIdx = startIndex;
+      elapsedSeconds = 0;
+      playSfx("win");
+      playCurrentTrack();
+      e.target.value = "";
+    });
+
+    // =========================================================================
+    // SEKME GEÇİŞLERİ
+    // =========================================================================
+    const tabButtons = document.querySelectorAll(".y2k-tab");
+    const tabSections = document.querySelectorAll(".tab-section");
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        const target = btn.dataset.tab;
+        tabButtons.forEach(b => b.classList.remove("active-tab"));
+        btn.classList.add("active-tab");
+
+        tabSections.forEach(sec => {
+          sec.classList.toggle("hidden", sec.id !== `tab-${target}`);
+        });
+
+        if (target === "southpark") drawSpWheel();
+        if (target === "jumper") drawJumperScene();
+      });
+    });
+
+    // =========================================================================
+    // MODAL & UYARI SİSTEMİ
+    // =========================================================================
+    const promptModal = document.getElementById("promptModal");
+    const promptTitle = document.getElementById("promptTitle");
+    const promptMessage = document.getElementById("promptMessage");
+    const promptInput = document.getElementById("promptInput");
+    const promptCancelBtn = document.getElementById("promptCancelBtn");
+    const promptConfirmBtn = document.getElementById("promptConfirmBtn");
+    const closePromptBtn = document.getElementById("closePromptBtn");
+
+    function showSystemDialog({ title = "SİSTEM MESAJI", message = "", isPrompt = false, placeholder = "" }) {
+      return new Promise((resolve) => {
+        promptTitle.textContent = title;
+        promptMessage.textContent = message;
+        promptInput.value = "";
+        promptInput.placeholder = placeholder;
+
+        if (isPrompt) {
+          promptInput.classList.remove("hidden");
+          promptCancelBtn.classList.remove("hidden");
+        } else {
+          promptInput.classList.add("hidden");
+          promptCancelBtn.classList.add("hidden");
+        }
+
+        promptModal.classList.remove("hidden");
+        if (isPrompt) setTimeout(() => promptInput.focus(), 50);
+
+        const cleanup = (val) => {
+          promptModal.classList.add("hidden");
+          promptConfirmBtn.onclick = null;
+          promptCancelBtn.onclick = null;
+          closePromptBtn.onclick = null;
+          promptInput.onkeydown = null;
+          resolve(val);
+        };
+
+        promptConfirmBtn.onclick = () => {
+          playSfx("click");
+          cleanup(isPrompt ? promptInput.value : true);
+        };
+        promptCancelBtn.onclick = () => {
+          playSfx("click");
+          cleanup(null);
+        };
+        closePromptBtn.onclick = () => {
+          playSfx("click");
+          cleanup(null);
+        };
+        promptInput.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            cleanup(promptInput.value);
+          }
+        };
+      });
+    }
+
+    // =========================================================================
+    // VERİTABANI KATMANI (FIREBASE + LOCALSTORAGE KALICILIĞI)
+    // =========================================================================
+    function initStorage() {
+      const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
+      if (hasConfig) {
+        try {
+          const app = initializeApp(FIREBASE_CONFIG);
+          db = getFirestore(app);
+          isFirebaseReady = true;
+
+          document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black";
+          document.getElementById("dbStatusText").textContent = "MOD: CANLI BULUT VERİTABANI (HERKESLE EŞZAMANLI)";
+
+          onSnapshot(collection(db, "minutes"), (snapshot) => {
+            minutesData = {};
+            snapshot.forEach((docSnap) => {
+              minutesData[docSnap.id] = docSnap.data();
+            });
+            refreshAllCells();
+          });
+
+          onSnapshot(doc(db, "settings", "general"), (docSnap) => {
+            if (docSnap.exists()) {
+              siteSettings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
+              applySiteSettingsUI();
+            }
+          });
+
+          const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(15));
+          onSnapshot(qScores, (snap) => {
+            const list = [];
+            snap.forEach(d => list.push(d.data()));
+            renderLeaderboard(list);
+          });
+
+          onSnapshot(collection(db, "characters"), (snap) => {
+            const cloudChars = [];
+            snap.forEach(d => cloudChars.push({ id: d.id, ...d.data() }));
+            if (cloudChars.length > 0) {
+              savedCharacters = cloudChars.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+              try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (e) {}
+              renderCharacterGallery();
+            }
+          });
+          return;
+        } catch (err) {
+          console.error("Firebase hatası:", err);
+        }
+      }
+
+      // Yerel Kalıcı Depolama (localStorage) Yedeği
+      try {
+        const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
+        if (savedMins) minutesData = JSON.parse(savedMins);
+
+        const savedSet = localStorage.getItem("y2k_1440_settings_v2");
+        if (savedSet) siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
+      } catch (e) {}
+
+      applySiteSettingsUI();
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem("y2k_1440_minutes_v2", JSON.stringify(minutesData));
+        localStorage.setItem("y2k_1440_settings_v2", JSON.stringify(siteSettings));
+      } catch (e) {}
+    }
+
+    async function claimMinuteInDB(minuteKey, payload) {
+      if (isFirebaseReady && db) {
+        const docRef = doc(db, "minutes", minuteKey);
+        await runTransaction(db, async (transaction) => {
+          const existing = await transaction.get(docRef);
+          if (existing.exists()) {
+            throw new Error("ALREADY_CLAIMED");
+          }
+          transaction.set(docRef, payload);
+        });
+      } else {
+        if (minutesData[minuteKey]) {
+          throw new Error("ALREADY_CLAIMED");
+        }
+        minutesData[minuteKey] = payload;
+        persistLocalState();
+        refreshAllCells();
+      }
+    }
+
+    async function updateMinuteInDB(minuteKey, updates) {
+      if (isFirebaseReady && db) {
+        await updateDoc(doc(db, "minutes", minuteKey), updates);
+      } else if (minutesData[minuteKey]) {
+        minutesData[minuteKey] = { ...minutesData[minuteKey], ...updates };
+        persistLocalState();
+        refreshAllCells();
+      }
+    }
+
+    async function deleteMinuteInDB(minuteKey) {
+      if (isFirebaseReady && db) {
+        await deleteDoc(doc(db, "minutes", minuteKey));
+      } else {
+        delete minutesData[minuteKey];
+        persistLocalState();
+        refreshAllCells();
+      }
+    }
+
+    async function saveSettingsInDB(newSettings) {
+      siteSettings = { ...siteSettings, ...newSettings };
+      applySiteSettingsUI();
+      if (isFirebaseReady && db) {
+        await setDoc(doc(db, "settings", "general"), siteSettings, { merge: true });
+      } else {
+        persistLocalState();
+      }
+    }
+
+    function applySiteSettingsUI() {
+      document.getElementById("siteTitleDisplay").textContent = siteSettings.title;
+      document.getElementById("siteSubtitleDisplay").textContent = siteSettings.subtitle;
+      document.getElementById("marqueeDisplay").textContent = siteSettings.marquee;
+      document.title = siteSettings.title;
+    }
+
+    // =========================================================================
+    // 1440 KUTU IZGARASI & ETKİLEŞİM
+    // =========================================================================
+    const cellElements = {};
+    const hoverTooltip = document.getElementById("hoverTooltip");
+    const ttTime = document.getElementById("ttTime");
+    const ttStatus = document.getElementById("ttStatus");
+    const ttBody = document.getElementById("ttBody");
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function build1440Grid() {
+      const minuteHeaderRow = document.getElementById("minuteHeaderRow");
+      const gridContainer = document.getElementById("gridContainer");
+
+      for (let m = 0; m < 60; m++) {
+        const lbl = document.createElement("div");
+        lbl.className = "text-[9px] font-vt text-gray-400 text-center select-none";
+        lbl.textContent = m % 5 === 0 ? pad2(m) : "·";
+        minuteHeaderRow.appendChild(lbl);
+      }
+
+      for (let h = 0; h < 24; h++) {
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "flex items-center";
+
+        const hourLabel = document.createElement("div");
+        hourLabel.className = "w-12 shrink-0 text-xs font-vt text-[#00f0ff] text-right pr-2 select-none font-bold";
+        hourLabel.textContent = `${pad2(h)}:00`;
+        rowWrap.appendChild(hourLabel);
+
+        const rowCells = document.createElement("div");
+        rowCells.className = "grid gap-[2px] flex-1";
+        rowCells.style.gridTemplateColumns = "repeat(60, minmax(0, 1fr))";
+
+        for (let m = 0; m < 60; m++) {
+          const key = `${pad2(h)}:${pad2(m)}`;
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "minute-cell";
+          cell.dataset.time = key;
+          cell.setAttribute("aria-label", `Saat ${key}`);
+
+          cell.addEventListener("mouseenter", (e) => showTooltip(e, key));
+          cell.addEventListener("mousemove", (e) => moveTooltip(e));
+          cell.addEventListener("mouseleave", hideTooltip);
+          cell.addEventListener("click", () => handleCellClick(key));
+
+          cellElements[key] = cell;
+          rowCells.appendChild(cell);
+        }
+
+        rowWrap.appendChild(rowCells);
+        gridContainer.appendChild(rowWrap);
+      }
+    }
+
+    function refreshAllCells() {
+      let filledCount = 0;
+      const colorCounts = {};
+
+      Object.keys(cellElements).forEach((key) => {
+        const cell = cellElements[key];
+        const entry = minutesData[key];
+
+        if (entry) {
+          filledCount++;
+          const normColor = (entry.color || "#00f0ff").toLowerCase();
+          colorCounts[normColor] = (colorCounts[normColor] || 0) + 1;
+          cell.classList.add("filled");
+          cell.style.backgroundColor = entry.color || "#00f0ff";
+        } else {
+          cell.classList.remove("filled");
+          cell.style.backgroundColor = "";
+        }
+
+        if (selectedColorFilter) {
+          const matchesColor = entry && (entry.color || "").toLowerCase() === selectedColorFilter;
+          cell.style.opacity = matchesColor ? "1" : "0.12";
+        } else if (currentFilter === "all") {
+          cell.style.opacity = "1";
+        } else if (currentFilter === "filled") {
+          cell.style.opacity = entry ? "1" : "0.14";
+        } else if (currentFilter === "empty") {
+          cell.style.opacity = entry ? "0.14" : "1";
+        }
+      });
+
+      const emptyCount = 1440 - filledCount;
+      const pct = ((filledCount / 1440) * 100).toFixed(1);
+      document.getElementById("statFilled").textContent = filledCount;
+      document.getElementById("statEmpty").textContent = emptyCount;
+      document.getElementById("statPercent").textContent = `%${pct}`;
+
+      renderColorStatsPanel(colorCounts, filledCount);
+    }
+
+    function renderColorStatsPanel(colorCounts, totalFilled) {
+      const container = document.getElementById("colorStatsContainer");
+      const resetBtn = document.getElementById("resetColorFilterBtn");
+
+      if (selectedColorFilter) {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+
+      const entries = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        container.innerHTML = `<span class="text-gray-600 italic text-[11px]">Henüz doldurulmuş kutu yok. İlk kutuyu boyadığında renk sayacı burada görünecek!</span>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([hex, count]) => {
+        const isSelected = selectedColorFilter === hex;
+        const pct = totalFilled > 0 ? Math.round((count / totalFilled) * 100) : 0;
+        const label = getColorLabel(hex);
+        return `
+          <button type="button" data-color-stat="${hex}" class="win-btn px-2 py-1 flex items-center gap-2 text-left ${isSelected ? 'active ring-2 ring-[#ff00aa] bg-white' : ''}" title="${label} (${hex.toUpperCase()}) kutularını vurgula">
+            <span class="inline-block w-3.5 h-3.5 border border-black shrink-0" style="background-color: ${hex};"></span>
+            <span class="font-bold text-[11px] text-black">${escapeHtml(label)}:</span>
+            <span class="font-mono font-bold text-xs text-[#000080]">${count}</span>
+            <span class="text-[10px] text-gray-600">(%${pct})</span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-color-stat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playSfx("click");
+          const clickedHex = btn.dataset.colorStat;
+          selectedColorFilter = (selectedColorFilter === clickedHex) ? null : clickedHex;
+          refreshAllCells();
+        });
+      });
+    }
+
+    document.getElementById("resetColorFilterBtn").addEventListener("click", () => {
+      playSfx("click");
+      selectedColorFilter = null;
+      refreshAllCells();
+    });
+
+    function showTooltip(e, key) {
+      const entry = minutesData[key];
+      ttTime.textContent = key;
+      if (entry) {
+        ttStatus.textContent = isAdmin ? "KİLİTLİ (ADMIN)" : "KİLİTLİ";
+        ttStatus.style.backgroundColor = entry.color;
+        ttStatus.style.color = "#000";
+        const shortNote = entry.note.length > 75 ? entry.note.slice(0, 75) + "..." : entry.note;
+        ttBody.innerHTML = `<strong class="text-[#000080]">${escapeHtml(entry.author || "Anonim")}:</strong> ${escapeHtml(shortNote)}`;
+      } else {
+        ttStatus.textContent = "BOŞ";
+        ttStatus.style.backgroundColor = "#000";
+        ttStatus.style.color = "#aaff00";
+        ttBody.textContent = "Bu dakika henüz sahiplenilmemiş. Tıkla ve notunu bırak!";
+      }
+      hoverTooltip.classList.remove("hidden");
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const offset = 14;
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+      if (left + 250 > window.innerWidth) left = e.clientX - 250;
+      if (top + 100 > window.innerHeight) top = e.clientY - 100;
+      hoverTooltip.style.left = `${Math.max(8, left)}px`;
+      hoverTooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      hoverTooltip.classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Kutu Tıklama (Boşsa Doldur, Doluysa İncele / Admin Düzenle)
+    const claimModal = document.getElementById("claimModal");
+    const viewModal = document.getElementById("viewModal");
+    const adminCellControls = document.getElementById("adminCellControls");
+
+    function handleCellClick(key) {
+      playSfx("click");
+      const entry = minutesData[key];
+      if (entry) {
+        viewingMinuteKey = key;
+        document.getElementById("viewModalTime").textContent = key;
+        document.getElementById("viewColorBox").style.backgroundColor = entry.color;
+        document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
+        document.getElementById("viewHex").textContent = (entry.color || "#00F0FF").toUpperCase();
+        document.getElementById("viewNote").textContent = entry.note;
+        document.getElementById("viewTimestamp").textContent = entry.createdAtText || "Kaydedildi";
+
+        if (isAdmin) {
+          adminCellControls.classList.remove("hidden");
+          document.getElementById("adminEditAuthor").value = entry.author || "Anonim";
+          document.getElementById("adminEditColor").value = entry.color || "#00f0ff";
+          document.getElementById("adminEditNote").value = entry.note || "";
+          document.getElementById("adminEditCharCounter").textContent = `${(entry.note || "").length} / 500`;
+        } else {
+          adminCellControls.classList.add("hidden");
+        }
+
+        viewModal.classList.remove("hidden");
+      } else {
+        activeMinuteKey = key;
+        document.getElementById("claimModalTime").textContent = key;
+        document.getElementById("authorInput").value = "";
+        document.getElementById("noteInput").value = "";
+        document.getElementById("charCounter").textContent = "0 / 500";
+        claimModal.classList.remove("hidden");
+        setTimeout(() => document.getElementById("noteInput").focus(), 50);
+      }
+    }
+
+    // Admin Dolu Kutu Güncelleme & Silme
+    document.getElementById("adminEditNote").addEventListener("input", (e) => {
+      document.getElementById("adminEditCharCounter").textContent = `${e.target.value.length} / 500`;
+    });
+
+    document.getElementById("adminSaveCellBtn").addEventListener("click", async () => {
+      if (!isAdmin || !viewingMinuteKey) return;
+      const newNote = document.getElementById("adminEditNote").value.trim();
+      const newAuthor = document.getElementById("adminEditAuthor").value.trim() || "Anonim";
+      const newColor = document.getElementById("adminEditColor").value;
+
+      if (!newNote) {
+        playSfx("error");
+        await showSystemDialog({ title: "HATA", message: "Not alanı boş bırakılamaz!" });
+        return;
+      }
+
+      await updateMinuteInDB(viewingMinuteKey, {
+        note: newNote,
+        author: newAuthor,
+        color: newColor
+      });
+      playSfx("lock");
+      viewModal.classList.add("hidden");
+      await showSystemDialog({
+        title: "GÜNCELLENDİ",
+        message: `${viewingMinuteKey} dakikasının içeriği yönetici yetkisiyle güncellendi.`
+      });
+    });
+
+    document.getElementById("adminDeleteCellBtn").addEventListener("click", async () => {
+      if (!isAdmin || !viewingMinuteKey) return;
+      const keyToDelete = viewingMinuteKey;
+      await deleteMinuteInDB(keyToDelete);
+      playSfx("lock");
+      viewModal.classList.add("hidden");
+      await showSystemDialog({
+        title: "KUTU BOŞALTILDI",
+        message: `${keyToDelete} dakikası sıfırlandı ve tekrar herkesin doldurabileceği hale getirildi.`
+      });
+    });
+
+    // Renk Paleti & Doldurma Formu
+    function buildColorSwatches() {
+      const container = document.getElementById("swatchContainer");
+      const customColorInput = document.getElementById("customColorInput");
+      const selectedColorHex = document.getElementById("selectedColorHex");
+
+      const setColor = (hex) => {
+        selectedColor = hex;
+        customColorInput.value = hex;
+        selectedColorHex.textContent = hex.toUpperCase();
+      };
+
+      Y2K_SWATCHES.forEach((hex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "h-6 border border-black shadow-sm hover:scale-110 transition-transform cursor-pointer";
+        btn.style.backgroundColor = hex;
+        btn.title = hex;
+        btn.addEventListener("click", () => {
+          playSfx("click");
+          setColor(hex);
+        });
+        container.appendChild(btn);
+      });
+
+      customColorInput.addEventListener("input", (e) => {
+        setColor(e.target.value);
+      });
+    }
+
+    document.getElementById("noteInput").addEventListener("input", (e) => {
+      document.getElementById("charCounter").textContent = `${e.target.value.length} / 500`;
+    });
+
+    document.getElementById("closeClaimModal").addEventListener("click", () => {
+      playSfx("click");
+      claimModal.classList.add("hidden");
+    });
+    document.getElementById("cancelClaimBtn").addEventListener("click", () => {
+      playSfx("click");
+      claimModal.classList.add("hidden");
+    });
+    document.getElementById("closeViewModal").addEventListener("click", () => {
+      playSfx("click");
+      viewModal.classList.add("hidden");
+    });
+    document.getElementById("okViewBtn").addEventListener("click", () => {
+      playSfx("click");
+      viewModal.classList.add("hidden");
+    });
+
+    document.getElementById("claimForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeMinuteKey) return;
+
+      const noteVal = document.getElementById("noteInput").value.trim();
+      const authorVal = document.getElementById("authorInput").value.trim() || "Anonim";
+      if (!noteVal) return;
+
+      const submitBtn = document.getElementById("submitClaimBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "KİLİTLENİYOR...";
+
+      const now = new Date();
+      const createdAtText = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+      try {
+        await claimMinuteInDB(activeMinuteKey, {
+          minute: activeMinuteKey,
+          color: selectedColor,
+          author: authorVal,
+          note: noteVal,
+          createdAt: now.getTime(),
+          createdAtText
+        });
+        playSfx("lock");
+        claimModal.classList.add("hidden");
+        await showSystemDialog({
+          title: "BAŞARILI // KİLİTLENDİ",
+          message: `${activeMinuteKey} dakikası seçtiğin renkle kilitlendi ve kalıcı arşive eklendi!`
+        });
+      } catch (err) {
+        playSfx("error");
+        claimModal.classList.add("hidden");
+        await showSystemDialog({
+          title: "UYARI // KUTU DOLU",
+          message: err.message === "ALREADY_CLAIMED"
+            ? "Bu dakika az önce başka bir ziyaretçi tarafından dolduruldu ve kilitlendi!"
+            : "Kayıt sırasında bir hata oluştu."
+        });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "KUTUYU KİLİTLE VE KAYDET";
+      }
+    });
+
+    // Filtre & Arama
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedColorFilter = null;
+        currentFilter = btn.dataset.filter;
+        refreshAllCells();
+      });
+    });
+
+    function jumpToMinute() {
+      const raw = document.getElementById("jumpTimeInput").value.trim();
+      const match = raw.match(/^(\d{1,2})[:.](\d{2})$/);
+      if (!match) {
+        playSfx("error");
+        return;
+      }
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (h < 0 || h > 23 || m < 0 || m > 59) {
+        playSfx("error");
+        return;
+      }
+      const key = `${pad2(h)}:${pad2(m)}`;
+      const targetCell = cellElements[key];
+      if (targetCell) {
+        playSfx("click");
+        targetCell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        targetCell.classList.add("highlighted");
+        setTimeout(() => targetCell.classList.remove("highlighted"), 2600);
+      }
+    }
+
+    document.getElementById("jumpTimeBtn").addEventListener("click", jumpToMinute);
+    document.getElementById("jumpTimeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        jumpToMinute();
+      }
+    });
+
+    // Kalıcı Karakter Galerisi & Özel Karakter Görselleri
+    let savedCharacters = [];
+    let selectedCharacterId = "default";
+    let customIdleImg = null;
+    let customJumpImg = null;
+    let pendingIdleDataUrl = null;
+    let pendingJumpDataUrl = null;
+
+    try {
+      const rawChars = localStorage.getItem("y2k_saved_characters_v1");
+      if (rawChars) savedCharacters = JSON.parse(rawChars);
+      const rawSelectedChar = localStorage.getItem("y2k_selected_char_id_v1");
+      if (rawSelectedChar) selectedCharacterId = rawSelectedChar;
+    } catch (e) {}
+
+    function compressSpriteFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 140;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const off = document.createElement("canvas");
+            off.width = w;
+            off.height = h;
+            const octx = off.getContext("2d");
+            octx.drawImage(img, 0, 0, w, h);
+            resolve(off.toDataURL("image/png"));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applySelectedCharacter(charId) {
+      selectedCharacterId = charId;
+      try { localStorage.setItem("y2k_selected_char_id_v1", charId); } catch (e) {}
+
+      if (charId === "default") {
+        customIdleImg = null;
+        customJumpImg = null;
+        drawJumperScene();
+        renderCharacterGallery();
+        return;
+      }
+
+      const found = savedCharacters.find(c => c.id === charId);
+      if (!found) {
+        selectedCharacterId = "default";
+        customIdleImg = null;
+        customJumpImg = null;
+        drawJumperScene();
+        renderCharacterGallery();
+        return;
+      }
+
+      let loadedCount = 0;
+      const totalToLoad = found.jumpDataUrl && found.jumpDataUrl !== found.idleDataUrl ? 2 : 1;
+      const checkDone = () => {
+        loadedCount++;
+        if (loadedCount >= totalToLoad) drawJumperScene();
+      };
+
+      const idleObj = new Image();
+      idleObj.onload = () => {
+        customIdleImg = idleObj;
+        if (totalToLoad === 1) customJumpImg = idleObj;
+        checkDone();
+      };
+      idleObj.src = found.idleDataUrl;
+
+      if (totalToLoad === 2) {
+        const jumpObj = new Image();
+        jumpObj.onload = () => {
+          customJumpImg = jumpObj;
+          checkDone();
+        };
+        jumpObj.src = found.jumpDataUrl;
+      }
+
+      renderCharacterGallery();
+    }
+
+    function renderCharacterGallery() {
+      const grid = document.getElementById("characterGalleryGrid");
+      if (!grid) return;
+
+      const defaultSelected = selectedCharacterId === "default";
+      let html = `
+        <div data-select-char="default" class="cursor-pointer p-1.5 border-2 ${defaultSelected ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white'} flex flex-col items-center text-center">
+          <div class="w-11 h-11 bg-[#F5C32C] border border-black flex items-center justify-center font-pixel text-[9px] text-black mb-1">CHIBI</div>
+          <div class="text-[10px] font-bold truncate w-full">Varsayılan</div>
+          <span class="mt-0.5 px-1.5 py-0.2 text-[9px] font-bold ${defaultSelected ? 'bg-[#000080] text-[#aaff00]' : 'bg-gray-200 text-gray-700'}">
+            ${defaultSelected ? 'AKTİF' : 'SEÇ'}
+          </span>
+        </div>
+      `;
+
+      savedCharacters.forEach(char => {
+        const isSel = selectedCharacterId === char.id;
+        html += `
+          <div data-select-char="${char.id}" class="relative cursor-pointer p-1.5 border-2 ${isSel ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white'} flex flex-col items-center text-center">
+            ${isAdmin ? `<button type="button" data-del-char="${char.id}" class="absolute top-0.5 right-0.5 bg-red-600 text-white text-[9px] font-bold px-1 leading-tight" title="Karakteri Sil">×</button>` : ''}
+            <img src="${char.idleDataUrl}" alt="${escapeHtml(char.name)}" class="w-11 h-11 object-contain bg-[#F5C32C] border border-black mb-1" />
+            <div class="text-[10px] font-bold truncate w-full">${escapeHtml(char.name)}</div>
+            <span class="mt-0.5 px-1.5 py-0.2 text-[9px] font-bold ${isSel ? 'bg-[#000080] text-[#aaff00]' : 'bg-gray-200 text-gray-700'}">
+              ${isSel ? 'AKTİF' : 'SEÇ'}
+            </span>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+
+      grid.querySelectorAll("[data-select-char]").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.dataset.delChar) return;
+          playSfx("click");
+          applySelectedCharacter(card.dataset.selectChar);
+        });
+      });
+
+      grid.querySelectorAll("[data-del-char]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const delId = btn.dataset.delChar;
+          savedCharacters = savedCharacters.filter(c => c.id !== delId);
+          try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
+          if (isFirebaseReady && db) {
+            try { await deleteDoc(doc(db, "characters", delId)); } catch (err) {}
+          }
+          if (selectedCharacterId === delId) applySelectedCharacter("default");
+          else renderCharacterGallery();
+          playSfx("lock");
+        });
+      });
+    }
+
+    document.getElementById("idleSpriteUpload").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingIdleDataUrl = await compressSpriteFile(file);
+      document.getElementById("spriteUploadHint").textContent = `Dururken görseli hazır: ${file.name}`;
+      playSfx("click");
+    });
+
+    document.getElementById("jumpSpriteUpload").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingJumpDataUrl = await compressSpriteFile(file);
+      document.getElementById("spriteUploadHint").textContent = `Zıplarken görseli hazır: ${file.name}`;
+      playSfx("click");
+    });
+
+    document.getElementById("saveCustomCharBtn").addEventListener("click", async () => {
+      const baseImg = pendingIdleDataUrl || pendingJumpDataUrl;
+      if (!baseImg) {
+        playSfx("error");
+        await showSystemDialog({
+          title: "GÖRSEL SEÇİLMEDİ",
+          message: "Lütfen önce en az bir karakter görseli (Dururken veya Zıplarken) seçin!"
+        });
+        return;
+      }
+
+      const charName = document.getElementById("customCharNameInput").value.trim() || `Karakter #${savedCharacters.length + 1}`;
+      const newId = `char_${Date.now()}`;
+      const newCharObj = {
+        id: newId,
+        name: charName,
+        idleDataUrl: pendingIdleDataUrl || pendingJumpDataUrl,
+        jumpDataUrl: pendingJumpDataUrl || pendingIdleDataUrl,
+        createdAt: Date.now()
+      };
+
+      savedCharacters.push(newCharObj);
+      try {
+        localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters));
+      } catch (err) {}
+
+      if (isFirebaseReady && db) {
+        try {
+          await setDoc(doc(db, "characters", newId), newCharObj);
+        } catch (err) {}
+      }
+
+      pendingIdleDataUrl = null;
+      pendingJumpDataUrl = null;
+      document.getElementById("customCharNameInput").value = "";
+      document.getElementById("idleSpriteUpload").value = "";
+      document.getElementById("jumpSpriteUpload").value = "";
+      document.getElementById("spriteUploadHint").textContent = "Karakter kalıcı olarak galeriye eklendi!";
+
+      playSfx("lock");
+      applySelectedCharacter(newId);
+    });
+
+    // =========================================================================
+    // YÖNETİCİ (ADMIN EDIT) MODU (ŞİFRE HİÇBİR YERDE GÖSTERİLMEZ)
+    // =========================================================================
+    const adminToggleBtn = document.getElementById("adminToggleBtn");
+    const adminPanel = document.getElementById("adminPanel");
+    const adminBadge = document.getElementById("adminBadge");
+
+    adminToggleBtn.addEventListener("click", async () => {
+      playSfx("click");
+      if (isAdmin) {
+        adminPanel.classList.toggle("hidden");
+        return;
+      }
+
+      const entered = await showSystemDialog({
+        title: "YÖNETİCİ DOĞRULAMASI",
+        message: "Site başlıklarını ve kutu kayıtlarını düzenlemek için yönetici şifresini girin:",
+        isPrompt: true,
+        placeholder: "Şifre..."
+      });
+
+      if (entered === null) return;
+
+      if (entered === siteSettings.adminPassword) {
+        isAdmin = true;
+        playSfx("win");
+        adminBadge.classList.remove("hidden");
+        adminPanel.classList.remove("hidden");
+        document.getElementById("editTitleInput").value = siteSettings.title;
+        document.getElementById("editSubtitleInput").value = siteSettings.subtitle;
+        document.getElementById("editMarqueeInput").value = siteSettings.marquee;
+        document.getElementById("editPasswordInput").value = "";
+      } else {
+        playSfx("error");
+        await showSystemDialog({
+          title: "ERİŞİM REDDEDİLDİ",
+          message: "Girdiğiniz şifre hatalı!"
+        });
+      }
+    });
+
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      playSfx("click");
+      adminPanel.classList.add("hidden");
+    });
+
+    document.getElementById("saveAdminBtn").addEventListener("click", async () => {
+      const newTitle = document.getElementById("editTitleInput").value.trim() || DEFAULT_SETTINGS.title;
+      const newSubtitle = document.getElementById("editSubtitleInput").value.trim() || DEFAULT_SETTINGS.subtitle;
+      const newMarquee = document.getElementById("editMarqueeInput").value.trim() || DEFAULT_SETTINGS.marquee;
+      const newPass = document.getElementById("editPasswordInput").value.trim();
+
+      const updated = { title: newTitle, subtitle: newSubtitle, marquee: newMarquee };
+      if (newPass.length >= 4) {
+        updated.adminPassword = newPass;
+      }
+
+      await saveSettingsInDB(updated);
+      playSfx("lock");
+      adminPanel.classList.add("hidden");
+      await showSystemDialog({
+        title: "AYARLAR KAYDEDİLDİ",
+        message: "Site başlıkları ve ayarları başarıyla güncellendi!"
+      });
+    });
+
+    // =========================================================================
+    // SEKME 2: SOUTH PARK RASTGELE BÖLÜM ÇARKI (S01 - S26)
+    // =========================================================================
+    const spSeasonSelect = document.getElementById("spSeasonSelect");
+    const spWheelCanvas = document.getElementById("spWheelCanvas");
+    const spCtx = spWheelCanvas.getContext("2d");
+    const spResultBox = document.getElementById("spResultBox");
+    const spMarkWatchedBtn = document.getElementById("spMarkWatchedBtn");
+    const spWatchedList = document.getElementById("spWatchedList");
+    const spWatchedCount = document.getElementById("spWatchedCount");
+
+    let spWheelAngle = 0;
+    let spIsSpinning = false;
+    let lastSelectedEpisode = null;
+    let watchedEpisodes = [];
+
+    try {
+      const savedWatched = localStorage.getItem("y2k_sp_watched_v1");
+      if (savedWatched) watchedEpisodes = JSON.parse(savedWatched);
+    } catch (e) {}
+
+    function populateSouthParkDropdown() {
+      let totalCount = 0;
+      Object.keys(SOUTH_PARK_SEASONS).forEach(s => {
+        totalCount += SOUTH_PARK_SEASONS[s].length;
+      });
+      spSeasonSelect.options[0].textContent = `TÜM SEZONLAR (Sezon 1 – Sezon 26 / ${totalCount} Bölüm)`;
+
+      Object.keys(SOUTH_PARK_SEASONS).forEach(seasonNum => {
+        const opt = document.createElement("option");
+        opt.value = seasonNum;
+        opt.textContent = `Sadece Sezon ${pad2(seasonNum)} (${SOUTH_PARK_SEASONS[seasonNum].length} Bölüm)`;
+        spSeasonSelect.appendChild(opt);
+      });
+    }
+
+    function getActiveEpisodePool() {
+      const val = spSeasonSelect.value;
+      const pool = [];
+      if (val === "all") {
+        Object.keys(SOUTH_PARK_SEASONS).forEach(s => {
+          SOUTH_PARK_SEASONS[s].forEach((ep, idx) => {
+            pool.push({
+              season: Number(s),
+              episode: idx + 1,
+              code: `S${pad2(s)}E${pad2(idx + 1)}`,
+              title: ep[0],
+              summary: ep[1]
+            });
+          });
+        });
+      } else {
+        const s = Number(val);
+        (SOUTH_PARK_SEASONS[s] || []).forEach((ep, idx) => {
+          pool.push({
+            season: s,
+            episode: idx + 1,
+            code: `S${pad2(s)}E${pad2(idx + 1)}`,
+            title: ep[0],
+            summary: ep[1]
+          });
+        });
+      }
+      return pool;
+    }
+
+    function drawSpWheel() {
+      const w = spWheelCanvas.width;
+      const h = spWheelCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = cx - 10;
+
+      spCtx.clearRect(0, 0, w, h);
+
+      const mode = spSeasonSelect.value;
+      let items = [];
+      if (mode === "all") {
+        for (let s = 1; s <= 26; s++) items.push(`S${pad2(s)}`);
+      } else {
+        const eps = SOUTH_PARK_SEASONS[Number(mode)] || [];
+        items = eps.map((_, i) => `E${pad2(i + 1)}`);
+      }
+
+      const sliceAngle = (Math.PI * 2) / items.length;
+      const wheelColors = ["#00f0ff", "#ff00aa", "#aaff00", "#ffe600", "#ff5e00", "#9d4edd"];
+
+      items.forEach((label, i) => {
+        const start = spWheelAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        spCtx.beginPath();
+        spCtx.moveTo(cx, cy);
+        spCtx.arc(cx, cy, radius, start, end);
+        spCtx.closePath();
+        spCtx.fillStyle = wheelColors[i % wheelColors.length];
+        spCtx.fill();
+        spCtx.lineWidth = 2;
+        spCtx.strokeStyle = "#080b1a";
+        spCtx.stroke();
+
+        spCtx.save();
+        spCtx.translate(cx, cy);
+        spCtx.rotate(start + sliceAngle / 2);
+        spCtx.textAlign = "right";
+        spCtx.fillStyle = "#000000";
+        spCtx.font = "bold 12px 'Space Mono', monospace";
+        spCtx.fillText(label, radius - 14, 4);
+        spCtx.restore();
+      });
+
+      // Orta Göbek
+      spCtx.beginPath();
+      spCtx.arc(cx, cy, 34, 0, Math.PI * 2);
+      spCtx.fillStyle = "#080b1a";
+      spCtx.fill();
+      spCtx.lineWidth = 3;
+      spCtx.strokeStyle = "#ffffff";
+      spCtx.stroke();
+
+      spCtx.fillStyle = "#aaff00";
+      spCtx.font = "bold 10px 'Press Start 2P', monospace";
+      spCtx.textAlign = "center";
+      spCtx.fillText("SP", cx, cy + 4);
+    }
+
+    spSeasonSelect.addEventListener("change", () => {
+      playSfx("click");
+      drawSpWheel();
+    });
+
+    document.getElementById("spinWheelBtn").addEventListener("click", () => {
+      if (spIsSpinning) return;
+      const pool = getActiveEpisodePool();
+      if (!pool.length) return;
+
+      spIsSpinning = true;
+      playSfx("click");
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const mode = spSeasonSelect.value;
+      const sliceCount = mode === "all" ? 26 : pool.length;
+      const targetIndex = mode === "all" ? chosen.season - 1 : chosen.episode - 1;
+      const sliceAngle = (Math.PI * 2) / sliceCount;
+
+      // Üst ibre (-PI/2) hedef dilimin ortasına denk gelecek şekilde hedef açı
+      const targetSliceCenter = targetIndex * sliceAngle + sliceAngle / 2;
+      const desiredFinalMod = ((-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const currentMod = ((spWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const deltaMod = (desiredFinalMod - currentMod + Math.PI * 2) % (Math.PI * 2);
+
+      const totalRotation = Math.PI * 2 * 6 + deltaMod;
+      const startAngle = spWheelAngle;
+      const duration = 3400;
+      const startTime = performance.now();
+      let lastTickSlice = -1;
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const easeOut = 1 - Math.pow(1 - t, 3.5);
+        spWheelAngle = startAngle + totalRotation * easeOut;
+
+        const currentSlice = Math.floor((((spWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / sliceAngle);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          playSfx("tick");
+        }
+
+        drawSpWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          spIsSpinning = false;
+          lastSelectedEpisode = chosen;
+          playSfx("win");
+          renderSelectedEpisode(chosen);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    });
+
+    function renderSelectedEpisode(ep) {
+      spResultBox.innerHTML = `
+        <div class="px-2.5 py-0.5 bg-[#ff00aa] text-white font-pixel text-[10px] mb-2">
+          ${ep.code} // SEZON ${ep.season} - BÖLÜM ${ep.episode}
+        </div>
+        <div class="font-pixel text-xs sm:text-sm text-[#aaff00] leading-relaxed mb-2">
+          "${escapeHtml(ep.title)}"
+        </div>
+        <p class="text-xs text-gray-200 leading-relaxed max-w-md">
+          ${escapeHtml(ep.summary)}
+        </p>
+      `;
+      spMarkWatchedBtn.disabled = false;
+      spMarkWatchedBtn.classList.remove("opacity-50", "cursor-not-allowed");
+    }
+
+    function renderWatchedList() {
+      spWatchedCount.textContent = watchedEpisodes.length;
+      if (!watchedEpisodes.length) {
+        spWatchedList.innerHTML = `<div class="text-gray-500 italic text-[11px]">Henüz işaretlenen bölüm yok.</div>`;
+        return;
+      }
+      spWatchedList.innerHTML = watchedEpisodes.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[#f2f2f2] border border-gray-400 px-2 py-1">
+          <div class="truncate">
+            <strong class="text-[#000080]">${escapeHtml(item.code)}</strong> - ${escapeHtml(item.title)}
+          </div>
+          <button data-remove-sp="${idx}" class="text-red-700 font-bold px-1 hover:bg-red-100">×</button>
+        </div>
+      `).join("");
+
+      spWatchedList.querySelectorAll("[data-remove-sp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playSfx("click");
+          const idx = Number(btn.dataset.removeSp);
+          watchedEpisodes.splice(idx, 1);
+          localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+          renderWatchedList();
+        });
+      });
+    }
+
+    spMarkWatchedBtn.addEventListener("click", () => {
+      if (!lastSelectedEpisode) return;
+      playSfx("lock");
+      const exists = watchedEpisodes.some(w => w.code === lastSelectedEpisode.code);
+      if (!exists) {
+        watchedEpisodes.unshift(lastSelectedEpisode);
+        localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+        renderWatchedList();
+      }
+    });
+
+    document.getElementById("spClearWatchedBtn").addEventListener("click", () => {
+      playSfx("click");
+      watchedEpisodes = [];
+      localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+      renderWatchedList();
+    });
+
+    // =========================================================================
+    // SEKME 3: BOING! ZIPLAMA OYUNU (CHIBI KARAKTER + 50 KAT TEMA + SKOR TABLOSU)
+    // =========================================================================
+    const jumperCanvas = document.getElementById("jumperCanvas");
+    const jCtx = jumperCanvas.getContext("2d");
+    const gameOverlay = document.getElementById("gameOverlay");
+    const gameOverlayTitle = document.getElementById("gameOverlayTitle");
+    const gameOverlayMsg = document.getElementById("gameOverlayMsg");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const gameFloorDisplay = document.getElementById("gameFloorDisplay");
+    const gameScoreDisplay = document.getElementById("gameScoreDisplay");
+    const gameBestDisplay = document.getElementById("gameBestDisplay");
+    const gameZoneBadge = document.getElementById("gameZoneBadge");
+    const milestoneBanner = document.getElementById("milestoneBanner");
+    const milestoneTitle = document.getElementById("milestoneTitle");
+
+    // 50 Katta Bir Değişen Arka Plan Dünyaları
+    const FLOOR_ZONES = [
+      { minFloor: 0, name: "01. SARI STÜDYO", bgTop: "#F5C32C", bgBottom: "#F5C32C", gridColor: "rgba(0,0,0,0.06)", platFill: "#64C832", platTop: "#8EF058" },
+      { minFloor: 50, name: "02. Y2K SİBER GÖKYÜZÜ", bgTop: "#0055ff", bgBottom: "#00f0ff", gridColor: "rgba(255,255,255,0.22)", platFill: "#ffffff", platTop: "#ff00aa" },
+      { minFloor: 100, name: "03. VAPORWAVE GÜN BATIMI", bgTop: "#2b0945", bgBottom: "#ff2a85", gridColor: "rgba(255,230,0,0.18)", platFill: "#ffe600", platTop: "#00f0ff" },
+      { minFloor: 150, name: "04. GECE NEON IZGARASI", bgTop: "#070919", bgBottom: "#141d42", gridColor: "rgba(0,240,255,0.18)", platFill: "#ff00aa", platTop: "#aaff00" },
+      { minFloor: 200, name: "05. DERİN UZAY / MATRIX", bgTop: "#000000", bgBottom: "#041f0a", gridColor: "rgba(170,255,0,0.2)", platFill: "#aaff00", platTop: "#ffffff" }
+    ];
+
+    function getZoneForFloor(floor) {
+      let active = FLOOR_ZONES[0];
+      for (const z of FLOOR_ZONES) {
+        if (floor >= z.minFloor) active = z;
+      }
+      return active;
+    }
+
+    // Kullanıcının gönderdiği gözlüklü, bordo kareli gömlekli, benekli kravatlı chibi karakterin Canvas çizimi
+    function drawDefaultChibi(ctx, x, y, w, h, isJumping, facing) {
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      if (facing < 0) ctx.scale(-1, 1);
+
+      const scale = w / 64;
+      ctx.scale(scale, scale);
+
+      // Zıplarken yay/toz efekti ("BOING!")
+      if (isJumping) {
+        ctx.strokeStyle = "#1a1210";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, 34);
+        ctx.bezierCurveTo(6, 37, -8, 41, 4, 44);
+        ctx.bezierCurveTo(10, 46, -4, 49, 2, 52);
+        ctx.stroke();
+
+        // Ter damlacıkları
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#1a1210";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(-26, -24, 3, 2, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(27, -20, 3, 2, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 1. Bacaklar & Pantolon (Koyu Antrasit)
+      ctx.fillStyle = "#262629";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 2;
+      if (isJumping) {
+        // Zıplarken bükülü bacaklar
+        ctx.beginPath();
+        ctx.roundRect(-14, 15, 11, 13, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(3, 13, 12, 12, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ayakkabılar
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.ellipse(-9, 29, 6, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(11, 26, 6, 3.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Dururken düz bacaklar
+        ctx.beginPath();
+        ctx.roundRect(-12, 16, 10, 18, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(2, 16, 10, 18, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.ellipse(-7, 35, 6.5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(7, 35, 6.5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Gövde: Bordo Kareli Gömlek
+      ctx.fillStyle = "#682639";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14, -2, 28, 20, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kareli desen çizgileri
+      ctx.strokeStyle = "#3c1320";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-7, -2); ctx.lineTo(-7, 18);
+      ctx.moveTo(7, -2); ctx.lineTo(7, 18);
+      ctx.moveTo(-14, 5); ctx.lineTo(14, 5);
+      ctx.moveTo(-14, 12); ctx.lineTo(14, 12);
+      ctx.stroke();
+
+      // 3. Kollar (Dururken cepte, Zıplarken havada açık)
+      ctx.fillStyle = "#682639";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 2;
+      if (isJumping) {
+        // Sol kol yukarı açık
+        ctx.save();
+        ctx.translate(-14, 2);
+        ctx.rotate(-0.75);
+        ctx.beginPath();
+        ctx.roundRect(-16, -4, 17, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Sol el
+        ctx.fillStyle = "#f2c1b0";
+        ctx.beginPath();
+        ctx.arc(-18, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Sağ kol yukarı açık
+        ctx.save();
+        ctx.translate(14, 2);
+        ctx.rotate(0.75);
+        ctx.beginPath();
+        ctx.roundRect(-1, -4, 17, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Sağ el
+        ctx.fillStyle = "#f2c1b0";
+        ctx.beginPath();
+        ctx.arc(18, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Dururken cepte kollar
+        ctx.beginPath();
+        ctx.roundRect(-18, 0, 6, 17, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(12, 0, 6, 17, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 4. Mavi Sarı Benekli Kravat
+      ctx.fillStyle = "#2d4c73";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, 0);
+      ctx.lineTo(2.5, 0);
+      ctx.lineTo(4, 14);
+      ctx.lineTo(0, 18);
+      ctx.lineTo(-4, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Kravat benekleri
+      ctx.fillStyle = "#e8c44d";
+      ctx.beginPath();
+      ctx.arc(0, 5, 1.1, 0, Math.PI * 2);
+      ctx.arc(-1.2, 10, 1.1, 0, Math.PI * 2);
+      ctx.arc(1.2, 13, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. Kafa & Yüz
+      ctx.fillStyle = "#f2c1b0";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-19, -28, 38, 27, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      // Göz altları & Yorgun/Chill Gözler
+      ctx.strokeStyle = "#8c5c52";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-8, -11, 5.5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(8, -11, 5.5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // Göz beyazı & göz bebeği
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-8, -13, 5, 3.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(8, -13, 5, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#141010";
+      ctx.beginPath();
+      ctx.arc(-7.5, -13, 2, 0, Math.PI * 2);
+      ctx.arc(8.5, -13, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Üst göz kapağı (Chill bakış)
+      ctx.fillStyle = "#f2c1b0";
+      ctx.fillRect(-14, -17.5, 12, 3.8);
+      ctx.fillRect(2, -17.5, 12, 3.8);
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-13, -14); ctx.lineTo(-3, -14);
+      ctx.moveTo(3, -14); ctx.lineTo(13, -14);
+      ctx.stroke();
+
+      // Kare İnce Çerçeveli Gözlük
+      ctx.strokeStyle = "#2b2422";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-15, -18, 13, 10);
+      ctx.strokeRect(2, -18, 13, 10);
+      ctx.beginPath();
+      ctx.moveTo(-2, -14); ctx.lineTo(2, -14);
+      ctx.stroke();
+
+      // Ağız (Dururken düz çizgi, Zıplarken şaşkın "O" ağzı)
+      if (isJumping) {
+        ctx.fillStyle = "#7a232e";
+        ctx.beginPath();
+        ctx.ellipse(0, -5.5, 2.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -5.5);
+        ctx.lineTo(2.5, -5.5);
+        ctx.stroke();
+      }
+
+      // 6. Dağınık Koyu Kahverengi Saçlar
+      ctx.fillStyle = "#483024";
+      ctx.strokeStyle = "#141010";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-21, -17);
+      ctx.quadraticCurveTo(-25, -26, -16, -31);
+      ctx.quadraticCurveTo(-11, -38, -2, -33);
+      ctx.quadraticCurveTo(8, -39, 17, -31);
+      ctx.quadraticCurveTo(25, -26, 21, -17);
+      ctx.quadraticCurveTo(15, -23, 8, -21);
+      ctx.quadraticCurveTo(0, -25, -8, -21);
+      ctx.quadraticCurveTo(-15, -23, -21, -17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Oyun Fiziği ve Durumu
+    let gameRunning = false;
+    let gameAnimId = null;
+    let player = { x: 165, y: 380, w: 58, h: 68, vx: 0, vy: 0, facing: 1 };
+    let platforms = [];
+    let currentFloor = 0;
+    let maxScore = 0;
+    let lastMilestoneFloor = 0;
+    let keysPressed = { left: false, right: false };
+    let localLeaderboard = [];
+
+    try {
+      const savedScores = localStorage.getItem("y2k_jumper_scores_v1");
+      if (savedScores) {
+        localLeaderboard = JSON.parse(savedScores);
+      } else {
+        localLeaderboard = [
+          { name: "CyberKid99", floor: 124, score: 1240 },
+          { name: "PixelMaster", floor: 82, score: 820 },
+          { name: "NeoTokyo", floor: 51, score: 510 }
+        ];
+      }
+    } catch (e) {}
+
+    function renderLeaderboard(list = localLeaderboard) {
+      const tbody = document.getElementById("leaderboardBody");
+      const sorted = [...list].sort((a, b) => b.score - a.score).slice(0, 10);
+      if (sorted.length > 0) {
+        gameBestDisplay.textContent = sorted[0].score;
+      }
+      tbody.innerHTML = sorted.map((row, idx) => `
+        <tr class="${idx === 0 ? 'bg-[#ffffcc] font-bold' : 'bg-white'}">
+          <td class="p-2">${idx + 1}</td>
+          <td class="p-2 text-[#000080] font-bold">${escapeHtml(row.name || "Oyuncu")}</td>
+          <td class="p-2">${row.floor}. Kat</td>
+          <td class="p-2 font-mono font-bold text-[#ff00aa]">${row.score}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function saveScoreToLeaderboard(name, floor, score) {
+      if (score <= 0) return;
+      const entry = { name: name || "Anonim", floor, score, createdAt: Date.now() };
+      if (isFirebaseReady && db) {
+        try {
+          await addDoc(collection(db, "jumper_scores"), entry);
+          return;
+        } catch (e) {}
+      }
+      localLeaderboard.push(entry);
+      localLeaderboard.sort((a, b) => b.score - a.score);
+      localLeaderboard = localLeaderboard.slice(0, 10);
+      try {
+        localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard));
+      } catch (e) {}
+      renderLeaderboard(localLeaderboard);
+    }
+
+    function initJumperGame() {
+      const W = jumperCanvas.width;
+      const H = jumperCanvas.height;
+
+      player = { x: W / 2 - 29, y: H - 110, w: 58, h: 68, vx: 0, vy: -11.5, facing: 1 };
+      platforms = [];
+      currentFloor = 0;
+      maxScore = 0;
+      lastMilestoneFloor = 0;
+
+      gameFloorDisplay.textContent = "0";
+      gameScoreDisplay.textContent = "0";
+      gameZoneBadge.textContent = FLOOR_ZONES[0].name;
+
+      // Başlangıç taban platformu
+      platforms.push({ x: W / 2 - 48, y: H - 35, w: 96, h: 14, floorNum: 0, moving: false, dir: 1 });
+
+      const gap = 58;
+      for (let i = 1; i <= 11; i++) {
+        const fNum = i;
+        const isMoving = fNum >= 30 && Math.random() < 0.3;
+        platforms.push({
+          x: Math.random() * (W - 76),
+          y: H - 35 - i * gap,
+          w: 76,
+          h: 14,
+          floorNum: fNum,
+          moving: isMoving,
+          dir: Math.random() < 0.5 ? 1 : -1
+        });
+      }
+    }
+
+    function showMilestoneToast(floor) {
+      const z = getZoneForFloor(floor);
+      milestoneTitle.textContent = `${floor}. KAT // ${z.name}`;
+      milestoneBanner.classList.remove("hidden");
+      playSfx("win");
+      setTimeout(() => {
+        milestoneBanner.classList.add("hidden");
+      }, 2400);
+    }
+
+    function updateJumperPhysics() {
+      const W = jumperCanvas.width;
+      const H = jumperCanvas.height;
+
+      // Yatay kontrol
+      const moveSpeed = 5.4;
+      if (keysPressed.left) {
+        player.vx = -moveSpeed;
+        player.facing = -1;
+      } else if (keysPressed.right) {
+        player.vx = moveSpeed;
+        player.facing = 1;
+      } else {
+        player.vx *= 0.82;
+      }
+
+      player.x += player.vx;
+      if (player.x + player.w < 0) player.x = W;
+      if (player.x > W) player.x = -player.w;
+
+      // Yerçekimi
+      player.vy += 0.36;
+      player.y += player.vy;
+
+      // Hareketli platformlar
+      platforms.forEach(p => {
+        if (p.moving) {
+          p.x += p.dir * 1.8;
+          if (p.x <= 0 || p.x + p.w >= W) p.dir *= -1;
+        }
+      });
+
+      // Platforma basma kontrolü (sadece düşerken)
+      if (player.vy > 0) {
+        const footY = player.y + player.h;
+        const prevFootY = footY - player.vy;
+        for (const p of platforms) {
+          const withinX = player.x + player.w * 0.72 > p.x && player.x + player.w * 0.28 < p.x + p.w;
+          if (withinX && prevFootY <= p.y + 6 && footY >= p.y) {
+            player.vy = -11.6;
+            playSfx("boing");
+            if (p.floorNum > currentFloor) {
+              currentFloor = p.floorNum;
+              maxScore = currentFloor * 10;
+              gameFloorDisplay.textContent = currentFloor;
+              gameScoreDisplay.textContent = maxScore;
+
+              const zone = getZoneForFloor(currentFloor);
+              gameZoneBadge.textContent = zone.name;
+
+              const milestone = Math.floor(currentFloor / 50) * 50;
+              if (milestone >= 50 && milestone > lastMilestoneFloor) {
+                lastMilestoneFloor = milestone;
+                showMilestoneToast(milestone);
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      // Kamera yukarı kaydırma
+      if (player.y < H * 0.42 && player.vy < 0) {
+        const diff = H * 0.42 - player.y;
+        player.y = H * 0.42;
+        platforms.forEach(p => {
+          p.y += diff;
+        });
+      }
+
+      // Aşağıda kalan platformları silip yukarıya yenilerini üretme
+      platforms = platforms.filter(p => p.y < H + 30);
+      while (platforms.length < 12) {
+        const highest = platforms.reduce((minP, p) => (p.y < minP.y ? p : minP), platforms[0]);
+        const nextFloor = highest.floorNum + 1;
+        const isMoving = nextFloor >= 25 && Math.random() < Math.min(0.55, 0.2 + nextFloor / 400);
+        platforms.push({
+          x: Math.random() * (W - 76),
+          y: highest.y - 58,
+          w: 76,
+          h: 14,
+          floorNum: nextFloor,
+          moving: isMoving,
+          dir: Math.random() < 0.5 ? 1 : -1
+        });
+      }
+
+      // Aşağı düşme (Oyun Bitti)
+      if (player.y > H + 20) {
+        gameRunning = false;
+        playSfx("error");
+        const pName = playerNameInput.value.trim() || "CyberJumper";
+        saveScoreToLeaderboard(pName, currentFloor, maxScore);
+        gameOverlayTitle.textContent = "OYUN BİTTİ!";
+        gameOverlayMsg.textContent = `${pName}, ${currentFloor}. kata ulaştın ve ${maxScore} puan topladın!`;
+        document.getElementById("startGameBtn").textContent = "↻ TEKRAR OYNA";
+        gameOverlay.classList.remove("hidden");
+      }
+    }
+
+    function drawJumperScene() {
+      const W = jumperCanvas.width;
+      const H = jumperCanvas.height;
+      const zone = getZoneForFloor(currentFloor);
+
+      // Arka Plan Gradyanı
+      const grad = jCtx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, zone.bgTop);
+      grad.addColorStop(1, zone.bgBottom);
+      jCtx.fillStyle = grad;
+      jCtx.fillRect(0, 0, W, H);
+
+      // Arka Plan Y2K Izgarası
+      jCtx.strokeStyle = zone.gridColor;
+      jCtx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 26) {
+        jCtx.beginPath();
+        jCtx.moveTo(gx, 0);
+        jCtx.lineTo(gx, H);
+        jCtx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 26) {
+        jCtx.beginPath();
+        jCtx.moveTo(0, gy);
+        jCtx.lineTo(W, gy);
+        jCtx.stroke();
+      }
+
+      // Platformlar
+      platforms.forEach(p => {
+        jCtx.fillStyle = zone.platFill;
+        jCtx.strokeStyle = "#111111";
+        jCtx.lineWidth = 2;
+        jCtx.beginPath();
+        jCtx.roundRect(p.x, p.y, p.w, p.h, 6);
+        jCtx.fill();
+        jCtx.stroke();
+
+        // Üst parlama şeridi
+        jCtx.fillStyle = zone.platTop;
+        jCtx.fillRect(p.x + 4, p.y + 2, p.w - 8, 3);
+
+        if (p.floorNum > 0 && p.floorNum % 10 === 0) {
+          jCtx.fillStyle = "#000";
+          jCtx.font = "bold 9px 'Space Mono', monospace";
+          jCtx.textAlign = "center";
+          jCtx.fillText(`${p.floorNum}`, p.x + p.w / 2, p.y + 11);
+        }
+      });
+
+      // Karakter Çizimi (Zıplarken vs Dururken/Düşerken)
+      const isJumpingPose = player.vy < -1.5;
+      const activeSprite = isJumpingPose ? (customJumpImg || customIdleImg) : customIdleImg;
+
+      if (activeSprite) {
+        jCtx.save();
+        jCtx.translate(player.x + player.w / 2, player.y + player.h / 2);
+        if (player.facing < 0) jCtx.scale(-1, 1);
+        jCtx.drawImage(activeSprite, -player.w / 2, -player.h / 2, player.w, player.h);
+        jCtx.restore();
+      } else {
+        drawDefaultChibi(jCtx, player.x, player.y, player.w, player.h, isJumpingPose, player.facing);
+      }
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+      updateJumperPhysics();
+      drawJumperScene();
+      gameAnimId = requestAnimationFrame(gameLoop);
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+      playSfx("click");
+      if (gameAnimId) cancelAnimationFrame(gameAnimId);
+      initJumperGame();
+      gameOverlay.classList.add("hidden");
+      gameRunning = true;
+      gameLoop();
+    });
+
+    // Klavye Kontrolleri
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keysPressed.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysPressed.right = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keysPressed.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysPressed.right = false;
+    });
+
+    // Dokunmatik & Mobil Buton Kontrolleri
+    const touchLeftBtn = document.getElementById("touchLeftBtn");
+    const touchRightBtn = document.getElementById("touchRightBtn");
+
+    ["mousedown", "touchstart"].forEach(evt => {
+      touchLeftBtn.addEventListener(evt, (e) => { e.preventDefault(); keysPressed.left = true; });
+      touchRightBtn.addEventListener(evt, (e) => { e.preventDefault(); keysPressed.right = true; });
+    });
+    ["mouseup", "mouseleave", "touchend"].forEach(evt => {
+      touchLeftBtn.addEventListener(evt, () => { keysPressed.left = false; });
+      touchRightBtn.addEventListener(evt, () => { keysPressed.right = false; });
+    });
+
+    // Canvas Üzerinde Sürükleyerek Oynama
+    jumperCanvas.addEventListener("touchmove", (e) => {
+      if (!gameRunning) return;
+      const rect = jumperCanvas.getBoundingClientRect();
+      const touchX = e.touches[0].clientX - rect.left;
+      const scaleX = jumperCanvas.width / rect.width;
+      const targetX = touchX * scaleX - player.w / 2;
+      player.facing = targetX < player.x ? -1 : 1;
+      player.x = targetX;
+    }, { passive: true });
+
+    // =========================================================================
+    // GENEL ARAYÜZ KONTROLLERİ & BAŞLATMA
+    // =========================================================================
+    document.getElementById("toggleSfxBtn").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = sfxEnabled ? "SFX: AÇIK" : "SFX: KAPALI";
+      if (sfxEnabled) playSfx("click");
+    });
+
+    document.getElementById("toggleCrtBtn").addEventListener("click", (e) => {
+      playSfx("click");
+      const crt = document.getElementById("crtOverlay");
+      const hidden = crt.classList.toggle("hidden");
+      e.target.textContent = hidden ? "CRT: KAPALI" : "CRT: AÇIK";
+    });
+
+    function startLiveClock() {
+      const el = document.getElementById("liveClock");
+      const update = () => {
+        const now = new Date();
+        el.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    // Başlangıç Kurulumu
+    build1440Grid();
+    buildColorSwatches();
+    populateSouthParkDropdown();
+    drawSpWheel();
+    renderWatchedList();
+    initJumperGame();
+    renderCharacterGallery();
+    applySelectedCharacter(selectedCharacterId);
+    drawJumperScene();
+    renderLeaderboard();
+    initStorage();
+    refreshAllCells();
+    startLiveClock();
+  </script>
+</body>
+</html>

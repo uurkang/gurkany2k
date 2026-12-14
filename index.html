@@ -326,8 +326,8 @@
             <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.55" class="w-14 sm:w-16 accent-[#000080] cursor-pointer" />
           </div>
 
-          <label for="audioUploadInput" class="win-btn px-2.5 py-1 text-xs font-bold bg-[#00f0ff] text-black cursor-pointer flex items-center gap-1" title="Bilgisayarından MP3/OGG/WAV müzik ekle">
-            <span>+ MÜZİK YÜKLE</span>
+          <label for="audioUploadInput" id="audioUploadLabel" class="win-btn px-2.5 py-1 text-xs font-bold bg-[#00f0ff] text-black cursor-pointer flex items-center gap-1" title="MP3/OGG/WAV seçerek kalıcı bulut listesine ekle">
+            <span>+ KALICI ŞARKI YÜKLE</span>
           </label>
           <input id="audioUploadInput" type="file" accept="audio/*" multiple class="hidden" />
         </div>
@@ -441,11 +441,18 @@
 
           <!-- YÖNETİCİ MÜZİK LİSTESİ (CD PLAYER) DÜZENLEYİCİ -->
           <div class="md:col-span-2 border-t-2 border-gray-500 pt-2.5 mt-1">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="font-bold text-[#000080]">CD Çalar Kalıcı Müzik Listesi (Sil / Yeni Şarkı Ekle):</label>
-              <span class="text-[10px] text-gray-700">GitHub'daki dosya adını (örn: <code>yeni_sarki.mp3</code>) veya MP3/OGG linkini yazın</span>
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+              <label class="font-bold text-[#000080]">CD Çalar Kalıcı Müzik Listesi (Sil / Dosyadan veya URL'den Ekle):</label>
+              <span class="text-[10px] text-gray-700">Bilgisayardan kalıcı MP3/OGG yükleyin veya URL/dosya adı girin</span>
             </div>
             <div id="adminPlaylistContainer" class="win-inset p-2 max-h-[150px] overflow-y-auto space-y-1 mb-2 bg-[#f5f5f5]"></div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              <label for="adminAudioFileUpload" class="win-btn px-2.5 py-1 text-xs font-bold bg-[#aaff00] text-black cursor-pointer">
+                📁 Dosyadan Kalıcı Şarkı Yükle (MP3/OGG/WAV)
+              </label>
+              <input id="adminAudioFileUpload" type="file" accept="audio/*" multiple class="hidden" />
+              <span id="adminAudioUploadStatus" class="text-[10px] font-bold text-[#000080]"></span>
+            </div>
             <div class="grid grid-cols-12 gap-1.5">
               <input id="adminNewTrackTitle" type="text" placeholder="Şarkı Adı (Örn: 05. Retro Wave)" class="col-span-5 win-inset px-2 py-1 text-xs focus:outline-none" />
               <input id="adminNewTrackSrc" type="text" placeholder="Dosya Adı / URL (Örn: retro.mp3)" class="col-span-5 win-inset px-2 py-1 text-xs focus:outline-none" />
@@ -1780,70 +1787,103 @@
       if (isAdmin) renderAdminPlaylistEditor();
     }
 
-    document.getElementById("audioUploadInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
+    async function handlePersistentAudioUpload(files, statusCallback) {
       if (!files.length) return;
-
       const startIndex = playlist.length;
-      playerModeLabel.textContent = "BULUTA YÜKLENİYOR...";
+      playerModeLabel.textContent = "KALICI YÜKLENİYOR...";
+      if (statusCallback) statusCallback("Yükleniyor...");
+
+      let uploadedCount = 0;
 
       for (let idx = 0; idx < files.length; idx++) {
         const file = files[idx];
         const trackId = `trk_${Date.now()}_${idx}`;
         const num = String(startIndex + idx + 1).padStart(2, "0");
-        const trackTitle = `${num}. ${file.name}`;
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        const trackTitle = `${num}. ${cleanName}`;
         let persistentSrc = null;
 
-        // 1. Önce Firebase Storage'a yüklemeyi dene (Büyük MP3/OGG/WAV dosyaları için kalıcı bulut URL'si)
+        // 1. Önce Firebase Storage'a yükle (Tüm ziyaretçilerde kalıcı çalışır)
         if (isFirebaseReady && storage) {
           try {
-            const fileRef = storageRef(storage, `uploaded_tracks/${trackId}_${file.name}`);
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const fileRef = storageRef(storage, `uploaded_tracks/${trackId}_${safeName}`);
             await uploadBytes(fileRef, file);
             persistentSrc = await getDownloadURL(fileRef);
           } catch (storageErr) {
-            console.warn("Firebase Storage yükleme uyarısı, Firestore fallback deneniyor:", storageErr);
+            console.warn("Firebase Storage yükleme uyarısı:", storageErr);
           }
         }
 
-        // 2. Storage kapalıysa ve dosya < 700 KB ise DataURL olarak Firestore'a kaydet
-        if (!persistentSrc && file.size <= 700 * 1024) {
+        // 2. Storage kapalıysa ve dosya <= 900 KB ise Base64 DataURL olarak Firestore'a göm
+        if (!persistentSrc && file.size <= 900 * 1024) {
           try {
             persistentSrc = await fileToDataUrl(file);
           } catch (err) {}
         }
 
+        if (!persistentSrc) {
+          playSfx("error");
+          await showSystemDialog({
+            title: "DOSYA BOYUTU UYARISI",
+            message: `"${file.name}" dosyası kalıcı bulut limiti (900 KB) üzerinde ve Firebase Storage izni kapalı. Daha küçük/sıkıştırılmış bir MP3/OGG yükleyin veya Firebase Storage kurallarını açın.`
+          });
+          continue;
+        }
+
         const trackObj = {
           id: trackId,
           title: trackTitle,
-          src: persistentSrc || URL.createObjectURL(file),
+          src: persistentSrc,
           synthPreset: "chiptune",
           createdAt: Date.now()
         };
 
-        if (persistentSrc) {
-          cloudUploadedTracks.push(trackObj);
-          try {
-            const existingLocal = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]");
-            existingLocal.push(trackObj);
-            localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(existingLocal));
-          } catch (err) {}
+        cloudUploadedTracks.push(trackObj);
+        try {
+          const existingLocal = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]");
+          existingLocal.push(trackObj);
+          localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(existingLocal));
+        } catch (err) {}
 
-          if (isFirebaseReady && db) {
-            try {
-              await setDoc(doc(db, "tracks", trackId), trackObj);
-            } catch (err) {
-              console.warn("Firestore tracks yazma uyarısı:", err);
-            }
+        if (isFirebaseReady && db) {
+          try {
+            await setDoc(doc(db, "tracks", trackId), trackObj);
+          } catch (err) {
+            console.warn("Firestore tracks yazma uyarısı:", err);
           }
         }
 
         playlist.push(trackObj);
+        adminDraftPlaylist.push(trackObj);
+        uploadedCount++;
       }
 
-      currentTrackIdx = startIndex;
-      elapsedSeconds = 0;
-      playSfx("win");
-      playCurrentTrack();
+      if (uploadedCount > 0) {
+        currentTrackIdx = playlist.length - uploadedCount;
+        elapsedSeconds = 0;
+        playSfx("win");
+        playCurrentTrack();
+        if (isAdmin) renderAdminPlaylistEditor();
+        if (statusCallback) statusCallback(`✓ ${uploadedCount} şarkı kalıcı olarak eklendi!`);
+      } else {
+        updatePlayerUI();
+        if (statusCallback) statusCallback("");
+      }
+    }
+
+    document.getElementById("audioUploadInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      await handlePersistentAudioUpload(files);
+      e.target.value = "";
+    });
+
+    document.getElementById("adminAudioFileUpload").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      const statusEl = document.getElementById("adminAudioUploadStatus");
+      await handlePersistentAudioUpload(files, (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      });
       e.target.value = "";
     });
 

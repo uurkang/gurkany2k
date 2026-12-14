@@ -336,7 +336,7 @@
 
     <!-- Y2K ANA NAVİGASYON SEKMELERİ -->
     <nav class="px-2 pt-2">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-[#9e9e9e] p-1.5 border-2 border-gray-600">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 bg-[#9e9e9e] p-1.5 border-2 border-gray-600">
         <button data-tab="capsule" class="y2k-tab active-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
           <span>[01]</span> <span>1440 DAKİKA KAPSÜLÜ</span>
         </button>
@@ -345,6 +345,9 @@
         </button>
         <button data-tab="jumper" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
           <span>[03]</span> <span>BOING! ZIPLAMA OYUNU</span>
+        </button>
+        <button data-tab="crossy" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
+          <span>[04]</span> <span>CROSSY Y2K</span>
         </button>
       </div>
     </nav>
@@ -517,6 +520,25 @@
           * Her kutu yalnızca 1 kez doldurulabilir ve sonradan değiştirilemez.
         </div>
       </div>
+
+      <!-- KRONOLOJİK NOT AKIŞI (GÜNCELDEN GEÇMİŞE) -->
+      <div class="mt-4 win-window p-3 bg-[#d0d0d0]">
+        <div class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px]">TIMELINE_LOG</span>
+            <span class="font-pixel text-[10px] sm:text-xs">KRONOLOJİK NOT AKIŞI (GÜNCELDEN GEÇMİŞE)</span>
+          </div>
+          <span id="chronologicalCountBadge" class="px-2 py-0.5 bg-black text-[#00f0ff] font-mono text-[11px] font-bold">
+            0 KAYIT
+          </span>
+        </div>
+
+        <div id="chronologicalNotesList" class="win-inset-dark p-2.5 max-h-[340px] overflow-y-auto space-y-2 text-xs">
+          <div class="text-gray-400 italic text-center py-6 font-vt text-lg">
+            Henüz doldurulmuş kutu yok. İlk dakikayı sahiplendiğinde notun burada en üstte görünecek!
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ========================================================= -->
@@ -585,13 +607,13 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SEKME 3: BOING! ZIPLAMA OYUNU (DOODLE JUMP STYLE)         -->
+    <!-- SEKME 3: BOING! ZIPLAMA OYUNU (CHIBI KARAKTER)            -->
     <!-- ========================================================= -->
     <section id="tab-jumper" class="tab-section hidden p-3 sm:p-4">
       <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">
-            MINI-GAME // BOING_JUMPER.EXE
+          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">
+            ARCADE // BOING_JUMPER.EXE
           </div>
           <h2 id="gameTitleDisplay" class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
             BOING! ZIPLAMA OYUNU
@@ -601,8 +623,8 @@
           </p>
         </div>
         <div class="win-window px-3 py-1.5 text-black text-center">
-          <div class="text-[10px] font-bold">AKTİF BÖLGE</div>
-          <div id="gameZoneBadge" class="font-pixel text-[10px] text-[#000080] mt-0.5">01. SARI STÜDYO</div>
+          <div class="text-[10px] font-bold">AKTİF DÜNYA</div>
+          <div id="gameZoneBadge" class="font-pixel text-[10px] text-[#000080] mt-0.5">KAT 0-49: SARI STÜDYO</div>
         </div>
       </div>
 
@@ -618,16 +640,16 @@
             <div class="relative w-full aspect-[3/4] bg-[#F5C32C] border-2 border-black overflow-hidden select-none">
               <canvas id="jumperCanvas" width="390" height="520" class="w-full h-full block"></canvas>
 
-              <div id="milestoneBanner" class="hidden absolute top-10 left-1/2 -translate-x-1/2 bg-black/90 border-2 border-[#00f0ff] px-3 py-1.5 text-center pointer-events-none z-20 whitespace-nowrap">
-                <div class="font-pixel text-[9px] text-[#aaff00]">SEVİYE ATLADIN!</div>
-                <div id="milestoneTitle" class="font-vt text-lg text-white">50. KAT // Y2K SİBER GÖKYÜZÜ</div>
+              <div id="milestoneBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 win-window px-3 py-1.5 text-center pointer-events-none">
+                <div class="font-pixel text-[9px] text-[#ff00aa]">YENİ BÖLGE AÇILDI!</div>
+                <div id="milestoneTitle" class="font-bold text-xs text-black mt-0.5">50. KAT // SİBER GECE</div>
               </div>
 
               <div id="gameOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 text-center z-10">
                 <div class="win-window p-4 w-full max-w-[300px] text-black space-y-3">
-                  <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">BOING! HAZIR MISIN?</div>
+                  <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">BOING! HAZIR</div>
                   <p id="gameOverlayMsg" class="text-xs text-gray-800">
-                    İsmini yaz ve zıplamaya başla! Fare/parmak ile ekrana dokunup sürükleyerek de oynayabilirsin.
+                    Platformlara basarak yukarı zıpla! Her 50 katta yeni bir dünya açılır.
                   </p>
                   <div class="text-left">
                     <label for="playerNameInput" class="block text-[11px] font-bold mb-1">Oyuncu Adın:</label>
@@ -641,73 +663,58 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2 mt-2">
-              <button id="touchLeftBtn" class="win-btn py-2.5 font-pixel text-xs active:bg-gray-400">◀ SOL</button>
-              <button id="touchRightBtn" class="win-btn py-2.5 font-pixel text-xs active:bg-gray-400">SAĞ ▶</button>
+              <button id="touchLeftBtn" class="win-btn py-2.5 font-pixel text-xs">◀ SOL</button>
+              <button id="touchRightBtn" class="win-btn py-2.5 font-pixel text-xs">SAĞ ▶</button>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-6 space-y-4">
           <div class="win-window p-3">
-            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2.5 flex items-center justify-between">
-              <span>KARAKTER OLUŞTUR & KALICI GALERİ</span>
-              <span class="text-[#aaff00]">PERSISTENT SPRITES</span>
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
+              <span>KARAKTER GALERİSİ & YÜKLEME</span>
+              <span class="text-[#aaff00]">BOING! + CROSSY</span>
             </div>
-            <p class="text-xs text-gray-800 mb-2">
-              Kendi çizdiğin <strong>Dururken</strong> ve <strong>Zıplarken</strong> görsellerini yükle; karakterin kalıcı olarak aşağıdaki galeriye kaydedilsin!
-            </p>
             <div class="space-y-2 text-xs bg-[#d8d8d8] p-2.5 border border-gray-500">
-              <div>
-                <label for="customCharNameInput" class="block font-bold mb-1">Karakter Adı:</label>
-                <input id="customCharNameInput" type="text" maxlength="22" placeholder="Örn: Uzaylı Stan / Benim Karakterim" class="w-full win-inset px-2 py-1 text-xs focus:outline-none" />
-              </div>
+              <input id="customCharNameInput" type="text" maxlength="22" placeholder="Karakter Adı (Örn: Gözlüklü Chibi)" class="w-full win-inset px-2 py-1 text-xs focus:outline-none" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label class="block font-bold mb-0.5">1. Dururken Görseli:</label>
-                  <input id="idleSpriteUpload" type="file" accept="image/*" class="w-full text-[11px]" />
+                  <label class="block text-[10px] font-bold mb-0.5">Dururken PNG:</label>
+                  <input id="idleSpriteUpload" type="file" accept="image/*" class="text-[11px] w-full" />
                 </div>
                 <div>
-                  <label class="block font-bold mb-0.5">2. Zıplarken Görseli:</label>
-                  <input id="jumpSpriteUpload" type="file" accept="image/*" class="w-full text-[11px]" />
+                  <label class="block text-[10px] font-bold mb-0.5">Zıplarken PNG:</label>
+                  <input id="jumpSpriteUpload" type="file" accept="image/*" class="text-[11px] w-full" />
                 </div>
               </div>
-              <div class="flex items-center justify-between pt-1">
-                <span id="spriteUploadHint" class="text-[10px] text-gray-700">Tek görsel yüklersen iki poz için de kullanılır.</span>
-                <button id="saveCustomCharBtn" type="button" class="win-btn-primary px-3 py-1 text-xs font-bold cursor-pointer">
-                  + GALERİYE KAYDET
-                </button>
-              </div>
+              <div id="spriteUploadHint" class="text-[10px] text-gray-700 italic">Yüklenen karakterler siteye kalıcı olarak kaydedilir.</div>
+              <button id="saveCustomCharBtn" type="button" class="win-btn-primary w-full py-1 text-xs font-bold cursor-pointer">
+                + KARAKTERİ KALICI GALERİYE KAYDET
+              </button>
             </div>
-
-            <!-- Kayıtlı Karakterler Galerisi -->
-            <div class="mt-2.5">
-              <div class="text-[11px] font-bold mb-1.5 text-[#000080]">KAYITLI KARAKTERLER (Seçmek İçin Tıkla):</div>
-              <div id="characterGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[190px] overflow-y-auto p-1 win-inset bg-[#efefef]"></div>
+            <div class="mt-2">
+              <div class="text-[11px] font-bold mb-1 text-[#000080]">KAYITLI KARAKTERLER:</div>
+              <div id="characterGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[175px] overflow-y-auto p-1 win-inset bg-[#efefef]"></div>
             </div>
           </div>
 
           <div class="win-window p-3">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
               <span>EN YÜKSEK SKORLAR (TOP 10)</span>
-              <span class="text-[#aaff00]">HALL OF FAME</span>
+              <span class="text-[#aaff00]">BOING! LEGENDS</span>
             </div>
 
-            <!-- SADECE YÖNETİCİ MODUNDA GÖRÜNEN HIGHSCORE KONTROL PANELİ -->
-            <div id="adminScoreControls" class="hidden mb-2 p-2 bg-[#ffe6f7] border border-[#ff00aa] text-xs space-y-2">
+            <div id="adminScoreControls" class="hidden bg-[#ffe6f7] border border-[#ff00aa] p-2 mb-2 text-xs space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="font-pixel text-[9px] text-[#ff00aa]">ADMIN HIGHSCORE KONTROLÜ</span>
-                <button type="button" id="adminClearScoresBtn" class="win-btn px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white">
-                  Tüm Tabloyu Sıfırla
-                </button>
+                <button type="button" id="adminClearScoresBtn" class="win-btn px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white">Tümünü Sıfırla</button>
               </div>
-              <div class="grid grid-cols-12 gap-1.5">
-                <input id="adminAddScoreName" type="text" maxlength="18" placeholder="Oyuncu adı..." class="col-span-5 win-inset px-1.5 py-1 text-[11px]" />
-                <input id="adminAddScoreFloor" type="number" min="1" placeholder="Kat" class="col-span-3 win-inset px-1.5 py-1 text-[11px]" />
-                <input id="adminAddScoreVal" type="number" min="1" placeholder="Skor" class="col-span-4 win-inset px-1.5 py-1 text-[11px]" />
+              <div class="grid grid-cols-12 gap-1">
+                <input id="adminAddScoreName" type="text" placeholder="İsim" class="col-span-5 win-inset px-1.5 py-1 text-xs" />
+                <input id="adminAddScoreFloor" type="number" placeholder="Kat" class="col-span-3 win-inset px-1.5 py-1 text-xs" />
+                <input id="adminAddScoreVal" type="number" placeholder="Skor" class="col-span-2 win-inset px-1.5 py-1 text-xs" />
+                <button type="button" id="adminAddScoreBtn" class="col-span-2 win-btn px-1 py-1 text-[10px] font-bold bg-[#aaff00]">+EKLE</button>
               </div>
-              <button type="button" id="adminAddScoreBtn" class="win-btn-primary w-full py-1 text-[11px] font-bold cursor-pointer">
-                + TABLOYA SKOR EKLE
-              </button>
             </div>
 
             <div class="win-inset overflow-hidden">
@@ -722,6 +729,115 @@
                   </tr>
                 </thead>
                 <tbody id="leaderboardBody" class="divide-y divide-gray-300"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 4: CROSSY Y2K (CROSSY ROAD TARZI KARŞIDAN KARŞIYA)   -->
+    <!-- ========================================================= -->
+    <section id="tab-crossy" class="tab-section hidden p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#00f0ff] text-black">
+            ARCADE // CROSSY_Y2K.EXE
+          </div>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#aaff00] drop-shadow-[2px_2px_0px_#ff00aa]">
+            CROSSY Y2K // KARŞIDAN KARŞIYA
+          </h2>
+          <p class="text-xs text-gray-300 mt-1">
+            Ok tuşları (↑ ↓ ← →), W A S D veya dokunmatik yön butonlarıyla yollardan, siber trenlerden ve nehir kütüklerinden geç!
+          </p>
+        </div>
+        <div class="win-window px-3 py-1.5 text-black text-center">
+          <div class="text-[10px] font-bold">AKTİF KARAKTER</div>
+          <div id="crossyActiveCharBadge" class="font-pixel text-[10px] text-[#000080] mt-0.5">Varsayılan Chibi</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="win-window p-2 w-full max-w-[420px]">
+            <div class="bg-black text-[#aaff00] px-3 py-1.5 mb-2 flex items-center justify-between font-vt text-xl border border-gray-600">
+              <span>ADIM: <strong id="crossyScoreDisplay" class="text-white">0</strong></span>
+              <span>REKOR: <strong id="crossyBestDisplay" class="text-[#ff00aa]">0</strong></span>
+            </div>
+
+            <div class="relative w-full aspect-[3/4] bg-[#1a2e1a] border-2 border-black overflow-hidden select-none">
+              <canvas id="crossyCanvas" width="390" height="520" class="w-full h-full block"></canvas>
+
+              <div id="crossyOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 text-center z-10">
+                <div class="win-window p-4 w-full max-w-[300px] text-black space-y-3">
+                  <div id="crossyOverlayTitle" class="font-pixel text-xs text-[#000080]">CROSSY Y2K HAZIR!</div>
+                  <p id="crossyOverlayMsg" class="text-xs text-gray-800">
+                    Arabalara çarpma, nehre düşme ve ekranın gerisinde kalma! BOING! sekmesindeki karakter galerisi burada da geçerlidir.
+                  </p>
+                  <div class="text-left">
+                    <label for="crossyPlayerNameInput" class="block text-[11px] font-bold mb-1">Oyuncu Adın:</label>
+                    <input id="crossyPlayerNameInput" type="text" maxlength="18" placeholder="Örn: CyberCrosser" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <button id="startCrossyBtn" class="win-btn-primary w-full py-2 font-pixel text-xs cursor-pointer">
+                    ▶ KARŞIYA GEÇ
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dokunmatik / Fare D-Pad Kontrolleri -->
+            <div class="grid grid-cols-3 gap-1.5 mt-2 max-w-[240px] mx-auto">
+              <div></div>
+              <button id="crossyBtnUp" class="win-btn py-2 font-pixel text-xs">▲</button>
+              <div></div>
+              <button id="crossyBtnLeft" class="win-btn py-2 font-pixel text-xs">◀</button>
+              <button id="crossyBtnDown" class="win-btn py-2 font-pixel text-xs">▼</button>
+              <button id="crossyBtnRight" class="win-btn py-2 font-pixel text-xs">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4">
+          <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
+              <span>KARAKTER SEÇİMİ & HIZLI YÜKLEME</span>
+              <span class="text-[#aaff00]">SHARED GALLERY</span>
+            </div>
+            <p class="text-xs text-gray-800 mb-2">
+              Kendi çizdiğin karakteri buraya yükle veya kayıtlı galeriden seç; hem <strong>Crossy Y2K</strong> hem de <strong>BOING!</strong> oyununda kalıcı olarak kullan!
+            </p>
+            <div class="space-y-2 text-xs bg-[#d8d8d8] p-2.5 border border-gray-500">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="crossyQuickCharName" type="text" maxlength="22" placeholder="Karakter Adı..." class="win-inset px-2 py-1 text-xs focus:outline-none" />
+                <input id="crossyQuickSpriteUpload" type="file" accept="image/*" class="text-[11px]" />
+              </div>
+              <button id="crossySaveCharBtn" type="button" class="win-btn-primary w-full py-1 text-xs font-bold cursor-pointer">
+                + KARAKTERİ KALICI GALERİYE EKLE & SEÇ
+              </button>
+            </div>
+            <div class="mt-2">
+              <div class="text-[11px] font-bold mb-1 text-[#000080]">KAYITLI KARAKTERLER:</div>
+              <div id="crossyCharacterGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[175px] overflow-y-auto p-1 win-inset bg-[#efefef]"></div>
+            </div>
+          </div>
+
+          <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
+              <span>CROSSY Y2K EN YÜKSEK SKORLAR (TOP 10)</span>
+              <span class="text-[#aaff00]">ROAD LEGENDS</span>
+            </div>
+            <div class="win-inset overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-[#000080] text-white font-pixel text-[9px]">
+                    <th class="p-2">#</th>
+                    <th class="p-2">OYUNCU</th>
+                    <th class="p-2">ADIM SKORU</th>
+                    <th id="adminCrossyScoreColHeader" class="hidden p-2 text-right">İŞLEM</th>
+                  </tr>
+                </thead>
+                <tbody id="crossyLeaderboardBody" class="divide-y divide-gray-300"></tbody>
               </table>
             </div>
           </div>
@@ -894,10 +1010,13 @@
       orderBy,
       limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-    /**
-     * FIREBASE KONFİGÜRASYONU (Gürkan Y2K Canlı Bulut Bağlantısı)
-     */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCRPc1UvA4PHDWhfslhoQ54YzsrW_fvCOY",
       authDomain: "gurkany2k.firebaseapp.com",
@@ -1352,14 +1471,17 @@
     let selectedColor = "#00f0ff";
     let isFirebaseReady = false;
     let db = null;
+    let storage = null;
+    let cloudUploadedTracks = [];
     let currentLeaderboardData = [];
+    let currentCrossyLeaderboardData = [];
     let sfxEnabled = true;
     let audioCtx = null;
-    let deletedIds = { characters: [], scores: [] };
+    let deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [] };
 
     try {
       const savedDel = localStorage.getItem("y2k_deleted_ids_v1");
-      if (savedDel) deletedIds = JSON.parse(savedDel);
+      if (savedDel) deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [], ...JSON.parse(savedDel) };
     } catch (e) {}
 
     function markAsDeleted(type, id) {
@@ -1621,19 +1743,103 @@
       htmlAudio.volume = parseFloat(e.target.value);
     });
 
-    document.getElementById("audioUploadInput").addEventListener("change", (e) => {
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function rebuildMergedPlaylist() {
+      const base = Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0
+        ? siteSettings.customPlaylist.map(t => ({ ...t }))
+        : BUILT_IN_TRACKS.map(t => ({ ...t }));
+
+      let localTracks = [];
+      try {
+        const rawLocal = localStorage.getItem("y2k_uploaded_tracks_v1");
+        if (rawLocal) localTracks = JSON.parse(rawLocal);
+      } catch (e) {}
+
+      const mergedUploaded = [...cloudUploadedTracks];
+      localTracks.forEach(lt => {
+        if (!deletedIds.tracks.includes(lt.id) && !mergedUploaded.some(ct => ct.id === lt.id)) {
+          mergedUploaded.push(lt);
+        }
+      });
+
+      const prevTitle = playlist[currentTrackIdx]?.title;
+      playlist = [...base, ...mergedUploaded];
+      adminDraftPlaylist = [...base, ...mergedUploaded];
+
+      const foundIdx = playlist.findIndex(t => t.title === prevTitle);
+      currentTrackIdx = foundIdx >= 0 ? foundIdx : 0;
+      if (!isPlaying) updatePlayerUI();
+      if (isAdmin) renderAdminPlaylistEditor();
+    }
+
+    document.getElementById("audioUploadInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+
       const startIndex = playlist.length;
-      files.forEach((file, idx) => {
-        const url = URL.createObjectURL(file);
+      playerModeLabel.textContent = "BULUTA YÜKLENİYOR...";
+
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        const trackId = `trk_${Date.now()}_${idx}`;
         const num = String(startIndex + idx + 1).padStart(2, "0");
-        playlist.push({
-          title: `${num}. ${file.name}`,
-          src: url,
-          synthPreset: "chiptune"
-        });
-      });
+        const trackTitle = `${num}. ${file.name}`;
+        let persistentSrc = null;
+
+        // 1. Önce Firebase Storage'a yüklemeyi dene (Büyük MP3/OGG/WAV dosyaları için kalıcı bulut URL'si)
+        if (isFirebaseReady && storage) {
+          try {
+            const fileRef = storageRef(storage, `uploaded_tracks/${trackId}_${file.name}`);
+            await uploadBytes(fileRef, file);
+            persistentSrc = await getDownloadURL(fileRef);
+          } catch (storageErr) {
+            console.warn("Firebase Storage yükleme uyarısı, Firestore fallback deneniyor:", storageErr);
+          }
+        }
+
+        // 2. Storage kapalıysa ve dosya < 700 KB ise DataURL olarak Firestore'a kaydet
+        if (!persistentSrc && file.size <= 700 * 1024) {
+          try {
+            persistentSrc = await fileToDataUrl(file);
+          } catch (err) {}
+        }
+
+        const trackObj = {
+          id: trackId,
+          title: trackTitle,
+          src: persistentSrc || URL.createObjectURL(file),
+          synthPreset: "chiptune",
+          createdAt: Date.now()
+        };
+
+        if (persistentSrc) {
+          cloudUploadedTracks.push(trackObj);
+          try {
+            const existingLocal = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]");
+            existingLocal.push(trackObj);
+            localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(existingLocal));
+          } catch (err) {}
+
+          if (isFirebaseReady && db) {
+            try {
+              await setDoc(doc(db, "tracks", trackId), trackObj);
+            } catch (err) {
+              console.warn("Firestore tracks yazma uyarısı:", err);
+            }
+          }
+        }
+
+        playlist.push(trackObj);
+      }
+
       currentTrackIdx = startIndex;
       elapsedSeconds = 0;
       playSfx("win");
@@ -1660,6 +1866,7 @@
 
         if (target === "southpark") drawSpWheel();
         if (target === "jumper") drawJumperScene();
+        if (target === "crossy") drawCrossyScene();
       });
     });
 
@@ -1725,16 +1932,41 @@
     // =========================================================================
     // VERİTABANI KATMANI (FIREBASE + LOCALSTORAGE KALICILIĞI)
     // =========================================================================
+    function fallbackToLocalStorage() {
+      isFirebaseReady = false;
+      document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-black";
+      document.getElementById("dbStatusText").textContent = "MOD: YEREL DEPOLAMA AKTİF (FİREBASE İZİN BEKLENİYOR)";
+      try {
+        const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
+        if (savedMins) minutesData = JSON.parse(savedMins);
+
+        const savedSet = localStorage.getItem("y2k_1440_settings_v2");
+        if (savedSet) siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
+      } catch (e) {}
+
+      applySiteSettingsUI();
+      rebuildMergedPlaylist();
+      refreshAllCells();
+    }
+
     function initStorage() {
       const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
       if (hasConfig) {
         try {
           const app = initializeApp(FIREBASE_CONFIG);
           db = getFirestore(app);
+          storage = getStorage(app);
           isFirebaseReady = true;
 
           document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black";
           document.getElementById("dbStatusText").textContent = "MOD: CANLI BULUT VERİTABANI (HERKESLE EŞZAMANLI)";
+
+          const handleSnapshotError = (colName) => (err) => {
+            console.warn(`Firestore (${colName}) izin uyarısı:`, err.code || err.message);
+            if (err.code === "permission-denied") {
+              fallbackToLocalStorage();
+            }
+          };
 
           onSnapshot(collection(db, "minutes"), (snapshot) => {
             minutesData = {};
@@ -1742,14 +1974,27 @@
               minutesData[docSnap.id] = docSnap.data();
             });
             refreshAllCells();
-          });
+          }, handleSnapshotError("minutes"));
 
           onSnapshot(doc(db, "settings", "general"), (docSnap) => {
             if (docSnap.exists()) {
               siteSettings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
               applySiteSettingsUI();
             }
-          });
+          }, handleSnapshotError("settings"));
+
+          onSnapshot(collection(db, "tracks"), (snap) => {
+            const list = [];
+            snap.forEach(d => {
+              if (!deletedIds.tracks.includes(d.id)) {
+                list.push({ id: d.id, ...d.data() });
+              }
+            });
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            cloudUploadedTracks = list;
+            rebuildMergedPlaylist();
+          }, handleSnapshotError("tracks"));
+
           const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qScores, (snap) => {
             const list = [];
@@ -1760,7 +2005,19 @@
             });
             currentLeaderboardData = list;
             renderLeaderboard(list);
-          });
+          }, handleSnapshotError("jumper_scores"));
+
+          const qCrossyScores = query(collection(db, "crossy_scores"), orderBy("score", "desc"), limit(25));
+          onSnapshot(qCrossyScores, (snap) => {
+            const list = [];
+            snap.forEach(d => {
+              if (!deletedIds.crossyScores.includes(d.id)) {
+                list.push({ id: d.id, ...d.data() });
+              }
+            });
+            currentCrossyLeaderboardData = list;
+            renderCrossyLeaderboard(list);
+          }, handleSnapshotError("crossy_scores"));
 
           onSnapshot(collection(db, "characters"), (snap) => {
             const cloudChars = [];
@@ -1779,23 +2036,14 @@
             if (selectedCharacterId !== "default" && !savedCharacters.some(c => c.id === selectedCharacterId)) {
               applySelectedCharacter("default");
             }
-          });
+          }, handleSnapshotError("characters"));
           return;
         } catch (err) {
           console.error("Firebase hatası:", err);
         }
       }
 
-      // Yerel Kalıcı Depolama (localStorage) Yedeği
-      try {
-        const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
-        if (savedMins) minutesData = JSON.parse(savedMins);
-
-        const savedSet = localStorage.getItem("y2k_1440_settings_v2");
-        if (savedSet) siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
-      } catch (e) {}
-
-      applySiteSettingsUI();
+      fallbackToLocalStorage();
     }
 
     function persistLocalState() {
@@ -1896,10 +2144,21 @@
       `).join("");
 
       box.querySelectorAll("[data-del-track]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           playSfx("click");
           const idx = Number(btn.dataset.delTrack);
-          adminDraftPlaylist.splice(idx, 1);
+          const removed = adminDraftPlaylist.splice(idx, 1)[0];
+          if (removed && removed.id) {
+            markAsDeleted("tracks", removed.id);
+            cloudUploadedTracks = cloudUploadedTracks.filter(t => t.id !== removed.id);
+            try {
+              const loc = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]").filter(t => t.id !== removed.id);
+              localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(loc));
+            } catch (e) {}
+            if (isFirebaseReady && db) {
+              try { await deleteDoc(doc(db, "tracks", removed.id)); } catch (e) {}
+            }
+          }
           renderAdminPlaylistEditor();
         });
       });
@@ -2023,17 +2282,25 @@
       document.getElementById("statPercent").textContent = `%${pct}`;
 
       renderColorStatsPanel(colorCounts, filledCount);
+      renderChronologicalNotes();
     }
 
-    function renderColorStatsPanel(colorCounts, totalFilled) {
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderColorStatsPanel(colorCounts, filledCount) {
       const container = document.getElementById("colorStatsContainer");
       const resetBtn = document.getElementById("resetColorFilterBtn");
+      if (!container) return;
 
-      if (selectedColorFilter) {
-        resetBtn.classList.remove("hidden");
-      } else {
-        resetBtn.classList.add("hidden");
-      }
+      if (selectedColorFilter) resetBtn.classList.remove("hidden");
+      else resetBtn.classList.add("hidden");
 
       const entries = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
@@ -2042,24 +2309,22 @@
       }
 
       container.innerHTML = entries.map(([hex, count]) => {
+        const pct = ((count / filledCount) * 100).toFixed(0);
         const isSelected = selectedColorFilter === hex;
-        const pct = totalFilled > 0 ? Math.round((count / totalFilled) * 100) : 0;
-        const label = getColorLabel(hex);
         return `
-          <button type="button" data-color-stat="${hex}" class="win-btn px-2 py-1 flex items-center gap-2 text-left ${isSelected ? 'active ring-2 ring-[#ff00aa] bg-white' : ''}" title="${label} (${hex.toUpperCase()}) kutularını vurgula">
-            <span class="inline-block w-3.5 h-3.5 border border-black shrink-0" style="background-color: ${hex};"></span>
-            <span class="font-bold text-[11px] text-black">${escapeHtml(label)}:</span>
-            <span class="font-mono font-bold text-xs text-[#000080]">${count}</span>
-            <span class="text-[10px] text-gray-600">(%${pct})</span>
+          <button type="button" data-filter-color="${hex}" class="win-btn px-2 py-1 flex items-center gap-1.5 text-[11px] ${isSelected ? 'active ring-2 ring-[#ff00aa] bg-[#ffffcc]' : ''}">
+            <span class="inline-block w-3 h-3 border border-black shrink-0" style="background-color:${hex};"></span>
+            <span class="font-bold">${escapeHtml(getColorLabel(hex))}</span>
+            <span class="px-1 bg-black text-[#aaff00] font-mono text-[10px]">${count} (%${pct})</span>
           </button>
         `;
       }).join("");
 
-      container.querySelectorAll("[data-color-stat]").forEach(btn => {
+      container.querySelectorAll("[data-filter-color]").forEach(btn => {
         btn.addEventListener("click", () => {
           playSfx("click");
-          const clickedHex = btn.dataset.colorStat;
-          selectedColorFilter = (selectedColorFilter === clickedHex) ? null : clickedHex;
+          const hex = btn.dataset.filterColor;
+          selectedColorFilter = selectedColorFilter === hex ? null : hex;
           refreshAllCells();
         });
       });
@@ -2075,125 +2340,36 @@
       const entry = minutesData[key];
       ttTime.textContent = key;
       if (entry) {
-        ttStatus.textContent = isAdmin ? "KİLİTLİ (ADMIN)" : "KİLİTLİ";
-        ttStatus.style.backgroundColor = entry.color;
+        ttStatus.textContent = "DOLU";
+        ttStatus.style.backgroundColor = entry.color || "#00f0ff";
         ttStatus.style.color = "#000";
-        const shortNote = entry.note.length > 75 ? entry.note.slice(0, 75) + "..." : entry.note;
-        ttBody.innerHTML = `<strong class="text-[#000080]">${escapeHtml(entry.author || "Anonim")}:</strong> ${escapeHtml(shortNote)}`;
+        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${escapeHtml(entry.note || "")}`;
       } else {
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
         ttStatus.style.color = "#aaff00";
-        ttBody.textContent = "Bu dakika henüz sahiplenilmemiş. Tıkla ve notunu bırak!";
+        ttBody.textContent = "Bu dakikayı sahiplenmek için tıkla!";
       }
       hoverTooltip.classList.remove("hidden");
       moveTooltip(e);
     }
 
     function moveTooltip(e) {
-      const offset = 14;
-      let left = e.clientX + offset;
-      let top = e.clientY + offset;
-      if (left + 250 > window.innerWidth) left = e.clientX - 250;
-      if (top + 100 > window.innerHeight) top = e.clientY - 100;
-      hoverTooltip.style.left = `${Math.max(8, left)}px`;
-      hoverTooltip.style.top = `${Math.max(8, top)}px`;
+      const x = Math.min(window.innerWidth - 255, e.clientX + 14);
+      const y = Math.min(window.innerHeight - 110, e.clientY + 14);
+      hoverTooltip.style.left = `${Math.max(8, x)}px`;
+      hoverTooltip.style.top = `${Math.max(8, y)}px`;
     }
 
     function hideTooltip() {
       hoverTooltip.classList.add("hidden");
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // Kutu Tıklama (Boşsa Doldur, Doluysa İncele / Admin Düzenle)
     const claimModal = document.getElementById("claimModal");
     const viewModal = document.getElementById("viewModal");
-    const adminCellControls = document.getElementById("adminCellControls");
 
-    function handleCellClick(key) {
-      playSfx("click");
-      const entry = minutesData[key];
-      if (entry) {
-        viewingMinuteKey = key;
-        document.getElementById("viewModalTime").textContent = key;
-        document.getElementById("viewColorBox").style.backgroundColor = entry.color;
-        document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
-        document.getElementById("viewHex").textContent = (entry.color || "#00F0FF").toUpperCase();
-        document.getElementById("viewNote").textContent = entry.note;
-        document.getElementById("viewTimestamp").textContent = entry.createdAtText || "Kaydedildi";
-
-        if (isAdmin) {
-          adminCellControls.classList.remove("hidden");
-          document.getElementById("adminEditAuthor").value = entry.author || "Anonim";
-          document.getElementById("adminEditColor").value = entry.color || "#00f0ff";
-          document.getElementById("adminEditNote").value = entry.note || "";
-          document.getElementById("adminEditCharCounter").textContent = `${(entry.note || "").length} / 500`;
-        } else {
-          adminCellControls.classList.add("hidden");
-        }
-
-        viewModal.classList.remove("hidden");
-      } else {
-        activeMinuteKey = key;
-        document.getElementById("claimModalTime").textContent = key;
-        document.getElementById("authorInput").value = "";
-        document.getElementById("noteInput").value = "";
-        document.getElementById("charCounter").textContent = "0 / 500";
-        claimModal.classList.remove("hidden");
-        setTimeout(() => document.getElementById("noteInput").focus(), 50);
-      }
-    }
-
-    // Admin Dolu Kutu Güncelleme & Silme
-    document.getElementById("adminEditNote").addEventListener("input", (e) => {
-      document.getElementById("adminEditCharCounter").textContent = `${e.target.value.length} / 500`;
-    });
-
-    document.getElementById("adminSaveCellBtn").addEventListener("click", async () => {
-      if (!isAdmin || !viewingMinuteKey) return;
-      const newNote = document.getElementById("adminEditNote").value.trim();
-      const newAuthor = document.getElementById("adminEditAuthor").value.trim() || "Anonim";
-      const newColor = document.getElementById("adminEditColor").value;
-
-      if (!newNote) {
-        playSfx("error");
-        await showSystemDialog({ title: "HATA", message: "Not alanı boş bırakılamaz!" });
-        return;
-      }
-
-      await updateMinuteInDB(viewingMinuteKey, {
-        note: newNote,
-        author: newAuthor,
-        color: newColor
-      });
-      playSfx("lock");
-      viewModal.classList.add("hidden");
-      await showSystemDialog({
-        title: "GÜNCELLENDİ",
-        message: `${viewingMinuteKey} dakikasının içeriği yönetici yetkisiyle güncellendi.`
-      });
-    });
-
-    document.getElementById("adminDeleteCellBtn").addEventListener("click", async () => {
-      if (!isAdmin || !viewingMinuteKey) return;
-      const keyToDelete = viewingMinuteKey;
-      await deleteMinuteInDB(keyToDelete);
-      playSfx("lock");
-      viewModal.classList.add("hidden");
-      await showSystemDialog({
-        title: "KUTU BOŞALTILDI",
-        message: `${keyToDelete} dakikası sıfırlandı ve tekrar herkesin doldurabileceği hale getirildi.`
-      });
-    });
-
-    // Renk Paleti & Doldurma Formu
     function buildColorSwatches() {
-      const container = document.getElementById("swatchContainer");
+      const swatchContainer = document.getElementById("swatchContainer");
       const customColorInput = document.getElementById("customColorInput");
       const selectedColorHex = document.getElementById("selectedColorHex");
 
@@ -2201,59 +2377,76 @@
         selectedColor = hex;
         customColorInput.value = hex;
         selectedColorHex.textContent = hex.toUpperCase();
+        swatchContainer.querySelectorAll("button").forEach(b => {
+          b.style.outline = b.dataset.color.toLowerCase() === hex.toLowerCase() ? "2px solid #000" : "none";
+        });
       };
 
-      Y2K_SWATCHES.forEach((hex) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "h-6 border border-black shadow-sm hover:scale-110 transition-transform cursor-pointer";
-        btn.style.backgroundColor = hex;
-        btn.title = hex;
+      swatchContainer.innerHTML = Y2K_SWATCHES.map(hex => `
+        <button type="button" data-color="${hex}" class="w-full h-6 border border-black cursor-pointer" style="background-color:${hex};"></button>
+      `).join("");
+
+      swatchContainer.querySelectorAll("button").forEach(btn => {
         btn.addEventListener("click", () => {
           playSfx("click");
-          setColor(hex);
+          setColor(btn.dataset.color);
         });
-        container.appendChild(btn);
       });
 
-      customColorInput.addEventListener("input", (e) => {
-        setColor(e.target.value);
-      });
+      customColorInput.addEventListener("input", (e) => setColor(e.target.value));
+      setColor("#00f0ff");
+    }
+
+    function handleCellClick(key) {
+      playSfx("click");
+      const entry = minutesData[key];
+      if (!entry) {
+        activeMinuteKey = key;
+        document.getElementById("claimModalTime").textContent = key;
+        document.getElementById("noteInput").value = "";
+        document.getElementById("charCounter").textContent = "0 / 500";
+        claimModal.classList.remove("hidden");
+      } else {
+        viewingMinuteKey = key;
+        document.getElementById("viewModalTime").textContent = key;
+        document.getElementById("viewColorBox").style.backgroundColor = entry.color || "#00f0ff";
+        document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
+        document.getElementById("viewHex").textContent = (entry.color || "#00f0ff").toUpperCase();
+        document.getElementById("viewNote").textContent = entry.note || "";
+        document.getElementById("viewTimestamp").textContent = entry.createdAtText || "-";
+
+        const adminControls = document.getElementById("adminCellControls");
+        if (isAdmin) {
+          adminControls.classList.remove("hidden");
+          document.getElementById("adminEditAuthor").value = entry.author || "Anonim";
+          document.getElementById("adminEditColor").value = entry.color || "#00f0ff";
+          document.getElementById("adminEditNote").value = entry.note || "";
+          document.getElementById("adminEditCharCounter").textContent = `${(entry.note || "").length} / 500`;
+        } else {
+          adminControls.classList.add("hidden");
+        }
+        viewModal.classList.remove("hidden");
+      }
     }
 
     document.getElementById("noteInput").addEventListener("input", (e) => {
       document.getElementById("charCounter").textContent = `${e.target.value.length} / 500`;
     });
+    document.getElementById("adminEditNote").addEventListener("input", (e) => {
+      document.getElementById("adminEditCharCounter").textContent = `${e.target.value.length} / 500`;
+    });
 
-    document.getElementById("closeClaimModal").addEventListener("click", () => {
-      playSfx("click");
-      claimModal.classList.add("hidden");
-    });
-    document.getElementById("cancelClaimBtn").addEventListener("click", () => {
-      playSfx("click");
-      claimModal.classList.add("hidden");
-    });
-    document.getElementById("closeViewModal").addEventListener("click", () => {
-      playSfx("click");
-      viewModal.classList.add("hidden");
-    });
-    document.getElementById("okViewBtn").addEventListener("click", () => {
-      playSfx("click");
-      viewModal.classList.add("hidden");
-    });
+    document.getElementById("closeClaimModal").addEventListener("click", () => claimModal.classList.add("hidden"));
+    document.getElementById("cancelClaimBtn").addEventListener("click", () => claimModal.classList.add("hidden"));
+    document.getElementById("closeViewModal").addEventListener("click", () => viewModal.classList.add("hidden"));
+    document.getElementById("okViewBtn").addEventListener("click", () => viewModal.classList.add("hidden"));
 
     document.getElementById("claimForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeMinuteKey) return;
-
-      const noteVal = document.getElementById("noteInput").value.trim();
-      const authorVal = document.getElementById("authorInput").value.trim() || "Anonim";
-      if (!noteVal) return;
-
-      const submitBtn = document.getElementById("submitClaimBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "KİLİTLENİYOR...";
-
+      const note = document.getElementById("noteInput").value.trim();
+      if (!note) return;
+      const author = document.getElementById("authorInput").value.trim() || "Anonim";
       const now = new Date();
       const createdAtText = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
@@ -2261,76 +2454,70 @@
         await claimMinuteInDB(activeMinuteKey, {
           minute: activeMinuteKey,
           color: selectedColor,
-          author: authorVal,
-          note: noteVal,
-          createdAt: now.getTime(),
+          author,
+          note,
+          createdAt: Date.now(),
           createdAtText
         });
         playSfx("lock");
         claimModal.classList.add("hidden");
-        await showSystemDialog({
-          title: "BAŞARILI // KİLİTLENDİ",
-          message: `${activeMinuteKey} dakikası seçtiğin renkle kilitlendi ve kalıcı arşive eklendi!`
-        });
       } catch (err) {
         playSfx("error");
         claimModal.classList.add("hidden");
         await showSystemDialog({
-          title: "UYARI // KUTU DOLU",
-          message: err.message === "ALREADY_CLAIMED"
-            ? "Bu dakika az önce başka bir ziyaretçi tarafından dolduruldu ve kilitlendi!"
-            : "Kayıt sırasında bir hata oluştu."
+          title: "KUTU DOLU",
+          message: "Bu dakika az önce başka biri tarafından sahiplenildi!"
         });
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "KUTUYU KİLİTLE VE KAYDET";
       }
     });
 
-    // Filtre & Arama
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
+    document.getElementById("adminSaveCellBtn").addEventListener("click", async () => {
+      if (!isAdmin || !viewingMinuteKey) return;
+      const author = document.getElementById("adminEditAuthor").value.trim() || "Anonim";
+      const color = document.getElementById("adminEditColor").value || "#00f0ff";
+      const note = document.getElementById("adminEditNote").value.trim();
+      if (!note) return;
+      await updateMinuteInDB(viewingMinuteKey, { author, color, note });
+      playSfx("lock");
+      viewModal.classList.add("hidden");
+    });
+
+    document.getElementById("adminDeleteCellBtn").addEventListener("click", async () => {
+      if (!isAdmin || !viewingMinuteKey) return;
+      await deleteMinuteInDB(viewingMinuteKey);
+      playSfx("lock");
+      viewModal.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         playSfx("click");
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        selectedColorFilter = null;
         currentFilter = btn.dataset.filter;
         refreshAllCells();
       });
     });
 
-    function jumpToMinute() {
+    document.getElementById("jumpTimeBtn").addEventListener("click", () => {
       const raw = document.getElementById("jumpTimeInput").value.trim();
-      const match = raw.match(/^(\d{1,2})[:.](\d{2})$/);
+      const match = raw.match(/^(\d{1,2}):(\d{2})$/);
       if (!match) {
         playSfx("error");
         return;
       }
-      const h = Number(match[1]);
-      const m = Number(match[2]);
-      if (h < 0 || h > 23 || m < 0 || m > 59) {
-        playSfx("error");
-        return;
-      }
-      const key = `${pad2(h)}:${pad2(m)}`;
-      const targetCell = cellElements[key];
-      if (targetCell) {
+      const key = `${pad2(Number(match[1]))}:${match[2]}`;
+      const cell = cellElements[key];
+      if (cell) {
         playSfx("click");
-        targetCell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-        targetCell.classList.add("highlighted");
-        setTimeout(() => targetCell.classList.remove("highlighted"), 2600);
-      }
-    }
-
-    document.getElementById("jumpTimeBtn").addEventListener("click", jumpToMinute);
-    document.getElementById("jumpTimeInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        jumpToMinute();
+        cell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        cell.classList.add("highlighted");
+        setTimeout(() => cell.classList.remove("highlighted"), 2600);
+      } else {
+        playSfx("error");
       }
     });
 
-    // Kalıcı Karakter Galerisi & Özel Karakter Görselleri
     let savedCharacters = [];
     let selectedCharacterId = "default";
     let customIdleImg = null;
@@ -2340,52 +2527,42 @@
 
     try {
       const rawChars = localStorage.getItem("y2k_saved_characters_v1");
-      if (rawChars) savedCharacters = JSON.parse(rawChars);
-      const rawSelectedChar = localStorage.getItem("y2k_selected_char_id_v1");
-      if (rawSelectedChar) selectedCharacterId = rawSelectedChar;
+      if (rawChars) savedCharacters = JSON.parse(rawChars).filter(c => !deletedIds.characters.includes(c.id));
+      const rawSel = localStorage.getItem("y2k_selected_char_v1");
+      if (rawSel) selectedCharacterId = rawSel;
     } catch (e) {}
 
     function compressSpriteFile(file) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 140;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const off = document.createElement("canvas");
-            off.width = w;
-            off.height = h;
-            const octx = off.getContext("2d");
-            octx.drawImage(img, 0, 0, w, h);
-            resolve(off.toDataURL("image/png"));
+            const canvas = document.createElement("canvas");
+            const maxDim = 128;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/png"));
           };
-          img.onerror = reject;
           img.src = ev.target.result;
         };
-        reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
     function applySelectedCharacter(charId) {
       selectedCharacterId = charId;
-      try { localStorage.setItem("y2k_selected_char_id_v1", charId); } catch (e) {}
-
+      try { localStorage.setItem("y2k_selected_char_v1", charId); } catch (e) {}
       if (charId === "default") {
         customIdleImg = null;
         customJumpImg = null;
+        const badge = document.getElementById("crossyActiveCharBadge");
+        if (badge) badge.textContent = "Varsayılan Chibi";
         drawJumperScene();
+        drawCrossyScene();
         renderCharacterGallery();
         return;
       }
@@ -2395,16 +2572,25 @@
         selectedCharacterId = "default";
         customIdleImg = null;
         customJumpImg = null;
+        const badge = document.getElementById("crossyActiveCharBadge");
+        if (badge) badge.textContent = "Varsayılan Chibi";
         drawJumperScene();
+        drawCrossyScene();
         renderCharacterGallery();
         return;
       }
+
+      const badge = document.getElementById("crossyActiveCharBadge");
+      if (badge) badge.textContent = found.name;
 
       let loadedCount = 0;
       const totalToLoad = found.jumpDataUrl && found.jumpDataUrl !== found.idleDataUrl ? 2 : 1;
       const checkDone = () => {
         loadedCount++;
-        if (loadedCount >= totalToLoad) drawJumperScene();
+        if (loadedCount >= totalToLoad) {
+          drawJumperScene();
+          drawCrossyScene();
+        }
       };
 
       const idleObj = new Image();
@@ -2428,61 +2614,119 @@
     }
 
     function renderCharacterGallery() {
-      const grid = document.getElementById("characterGalleryGrid");
-      if (!grid) return;
+      const targetIds = ["characterGalleryGrid", "crossyCharacterGalleryGrid"];
+      targetIds.forEach(gridId => {
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
 
-      const defaultSelected = selectedCharacterId === "default";
-      let html = `
-        <div data-select-char="default" class="cursor-pointer p-1.5 border-2 ${defaultSelected ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white'} flex flex-col items-center text-center">
-          <div class="w-11 h-11 bg-[#F5C32C] border border-black flex items-center justify-center font-pixel text-[9px] text-black mb-1">CHIBI</div>
-          <div class="text-[10px] font-bold truncate w-full">Varsayılan</div>
-          <span class="mt-0.5 px-1.5 py-0.2 text-[9px] font-bold ${defaultSelected ? 'bg-[#000080] text-[#aaff00]' : 'bg-gray-200 text-gray-700'}">
-            ${defaultSelected ? 'AKTİF' : 'SEÇ'}
-          </span>
-        </div>
-      `;
-
-      savedCharacters.forEach(char => {
-        const isSel = selectedCharacterId === char.id;
-        html += `
-          <div data-select-char="${char.id}" class="relative cursor-pointer p-1.5 border-2 ${isSel ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white'} flex flex-col items-center text-center">
-            ${isAdmin ? `<button type="button" data-del-char="${char.id}" class="absolute top-0.5 right-0.5 bg-red-600 text-white text-[9px] font-bold px-1 leading-tight" title="Karakteri Sil">×</button>` : ''}
-            <img src="${char.idleDataUrl}" alt="${escapeHtml(char.name)}" class="w-11 h-11 object-contain bg-[#F5C32C] border border-black mb-1" />
-            <div class="text-[10px] font-bold truncate w-full">${escapeHtml(char.name)}</div>
-            <span class="mt-0.5 px-1.5 py-0.2 text-[9px] font-bold ${isSel ? 'bg-[#000080] text-[#aaff00]' : 'bg-gray-200 text-gray-700'}">
-              ${isSel ? 'AKTİF' : 'SEÇ'}
-            </span>
+        const defaultCard = `
+          <div data-select-char="default" class="cursor-pointer border-2 p-1.5 text-center transition-colors ${selectedCharacterId === 'default' ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white hover:border-[#000080]'}">
+            <div class="w-10 h-10 mx-auto bg-[#F5C32C] border border-black flex items-center justify-center font-pixel text-[8px] text-black">CHIBI</div>
+            <div class="font-bold text-[10px] truncate mt-1">Varsayılan Chibi</div>
           </div>
         `;
-      });
 
-      grid.innerHTML = html;
+        const customCards = savedCharacters.map(ch => {
+          const isSel = selectedCharacterId === ch.id;
+          return `
+            <div class="relative border-2 p-1.5 text-center transition-colors ${isSel ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white hover:border-[#000080]'}">
+              ${isAdmin ? `<button type="button" data-del-char="${escapeHtml(ch.id)}" class="absolute top-0.5 right-0.5 bg-red-600 text-white w-4 h-4 text-[10px] font-bold flex items-center justify-center border border-black" title="Karakteri Sil">×</button>` : ''}
+              <div data-select-char="${escapeHtml(ch.id)}" class="cursor-pointer">
+                <img src="${ch.idleDataUrl}" alt="${escapeHtml(ch.name)}" class="w-10 h-10 mx-auto object-contain border border-gray-300 bg-[#f8f8f8]" />
+                <div class="font-bold text-[10px] truncate mt-1">${escapeHtml(ch.name)}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
 
-      grid.querySelectorAll("[data-select-char]").forEach(card => {
-        card.addEventListener("click", (e) => {
-          if (e.target.dataset.delChar) return;
-          playSfx("click");
-          applySelectedCharacter(card.dataset.selectChar);
+        grid.innerHTML = defaultCard + customCards;
+
+        grid.querySelectorAll("[data-select-char]").forEach(el => {
+          el.addEventListener("click", () => {
+            playSfx("click");
+            applySelectedCharacter(el.dataset.selectChar);
+          });
         });
+
+        if (isAdmin) {
+          grid.querySelectorAll("[data-del-char]").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              const charId = btn.dataset.delChar;
+              markAsDeleted("characters", charId);
+              savedCharacters = savedCharacters.filter(c => c.id !== charId);
+              try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
+              if (selectedCharacterId === charId) {
+                applySelectedCharacter("default");
+              } else {
+                renderCharacterGallery();
+              }
+              playSfx("lock");
+              if (isFirebaseReady && db) {
+                try { await deleteDoc(doc(db, "characters", charId)); } catch (err) {}
+              }
+            });
+          });
+        }
+      });
+    }
+
+    function renderChronologicalNotes() {
+      const listEl = document.getElementById("chronologicalNotesList");
+      const countBadge = document.getElementById("chronologicalCountBadge");
+      if (!listEl || !countBadge) return;
+
+      const entries = Object.values(minutesData).sort((a, b) => {
+        const timeA = a.createdAt || 0;
+        const timeB = b.createdAt || 0;
+        if (timeB !== timeA) return timeB - timeA;
+        return (b.minute || "").localeCompare(a.minute || "");
       });
 
-      grid.querySelectorAll("[data-del-char]").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const delId = btn.dataset.delChar;
-          markAsDeleted("characters", delId);
-          savedCharacters = savedCharacters.filter(c => c.id !== delId);
-          try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
-          if (selectedCharacterId === delId) applySelectedCharacter("default");
-          else renderCharacterGallery();
-          playSfx("lock");
+      countBadge.textContent = `${entries.length} KAYIT`;
 
-          if (isFirebaseReady && db) {
-            try {
-              await deleteDoc(doc(db, "characters", delId));
-            } catch (err) {
-              console.warn("Firebase karakter silme izni uyarısı:", err);
-            }
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-gray-400 italic text-center py-6 font-vt text-lg">
+            Henüz doldurulmuş kutu yok. İlk dakikayı sahiplendiğinde notun burada en üstte görünecek!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = entries.map((item) => {
+        const hex = item.color || "#00f0ff";
+        const colorName = getColorLabel(hex);
+        const minuteKey = item.minute || "00:00";
+        const author = item.author || "Anonim";
+        const dateText = item.createdAtText || "Kayıtlı";
+
+        return `
+          <div data-jump-minute="${escapeHtml(minuteKey)}" class="cursor-pointer bg-[#0e1326] hover:bg-[#172040] border border-gray-700 hover:border-[#00f0ff] p-2.5 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-1.5 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-3.5 h-3.5 border border-white shrink-0" style="background-color: ${hex};"></span>
+                <span class="px-1.5 py-0.5 bg-black text-[#aaff00] font-pixel text-[9px] border border-gray-600">${escapeHtml(minuteKey)}</span>
+                <span class="text-[11px] font-bold text-[#00f0ff]">${escapeHtml(colorName)}</span>
+                <span class="text-[11px] text-gray-400">•</span>
+                <span class="text-xs font-bold text-white">${escapeHtml(author)}</span>
+              </div>
+              <div class="text-[10px] font-mono text-gray-400">${escapeHtml(dateText)}</div>
+            </div>
+            <div class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.note || "")}</div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-jump-minute]").forEach(card => {
+        card.addEventListener("click", () => {
+          const minKey = card.dataset.jumpMinute;
+          const targetCell = cellElements[minKey];
+          if (targetCell) {
+            playSfx("click");
+            targetCell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+            targetCell.classList.add("highlighted");
+            setTimeout(() => targetCell.classList.remove("highlighted"), 2600);
           }
         });
       });
@@ -2746,25 +2990,20 @@
         spCtx.translate(cx, cy);
         spCtx.rotate(start + sliceAngle / 2);
         spCtx.textAlign = "right";
-        spCtx.fillStyle = "#000000";
-        spCtx.font = "bold 12px 'Space Mono', monospace";
+        spCtx.fillStyle = "#080b1a";
+        spCtx.font = "bold 11px 'Press Start 2P', monospace";
         spCtx.fillText(label, radius - 14, 4);
         spCtx.restore();
       });
 
-      // Orta Göbek
+      // Merkez Göbek
       spCtx.beginPath();
-      spCtx.arc(cx, cy, 34, 0, Math.PI * 2);
+      spCtx.arc(cx, cy, 28, 0, Math.PI * 2);
       spCtx.fillStyle = "#080b1a";
       spCtx.fill();
       spCtx.lineWidth = 3;
-      spCtx.strokeStyle = "#ffffff";
+      spCtx.strokeStyle = "#00f0ff";
       spCtx.stroke();
-
-      spCtx.fillStyle = "#aaff00";
-      spCtx.font = "bold 10px 'Press Start 2P', monospace";
-      spCtx.textAlign = "center";
-      spCtx.fillText("SP", cx, cy + 4);
     }
 
     spSeasonSelect.addEventListener("change", () => {
@@ -2778,90 +3017,63 @@
       if (!pool.length) return;
 
       spIsSpinning = true;
-      playSfx("click");
+      spMarkWatchedBtn.disabled = true;
+      spMarkWatchedBtn.classList.add("opacity-50", "cursor-not-allowed");
 
       const chosen = pool[Math.floor(Math.random() * pool.length)];
-      const mode = spSeasonSelect.value;
-      const sliceCount = mode === "all" ? 26 : pool.length;
-      const targetIndex = mode === "all" ? chosen.season - 1 : chosen.episode - 1;
-      const sliceAngle = (Math.PI * 2) / sliceCount;
-
-      // Üst ibre (-PI/2) hedef dilimin ortasına denk gelecek şekilde hedef açı
-      const targetSliceCenter = targetIndex * sliceAngle + sliceAngle / 2;
-      const desiredFinalMod = ((-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      const currentMod = ((spWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      const deltaMod = (desiredFinalMod - currentMod + Math.PI * 2) % (Math.PI * 2);
-
-      const totalRotation = Math.PI * 2 * 6 + deltaMod;
+      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
       const startAngle = spWheelAngle;
-      const duration = 3400;
+      const duration = 2600;
       const startTime = performance.now();
-      let lastTickSlice = -1;
+      let lastTick = 0;
 
       function animateSpin(now) {
         const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / duration);
-        const easeOut = 1 - Math.pow(1 - t, 3.5);
-        spWheelAngle = startAngle + totalRotation * easeOut;
+        const progress = Math.min(1, elapsed / duration);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        spWheelAngle = startAngle + extraSpins * ease;
+        drawSpWheel();
 
-        const currentSlice = Math.floor((((spWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / sliceAngle);
-        if (currentSlice !== lastTickSlice) {
-          lastTickSlice = currentSlice;
+        if (elapsed - lastTick > 110) {
+          lastTick = elapsed;
           playSfx("tick");
         }
 
-        drawSpWheel();
-
-        if (t < 1) {
+        if (progress < 1) {
           requestAnimationFrame(animateSpin);
         } else {
           spIsSpinning = false;
           lastSelectedEpisode = chosen;
           playSfx("win");
-          renderSelectedEpisode(chosen);
+          spResultBox.innerHTML = `
+            <div class="px-2 py-0.5 bg-[#ffe600] text-black font-pixel text-[10px] mb-2">${chosen.code}</div>
+            <div class="font-pixel text-xs sm:text-sm text-[#00f0ff] mb-2 leading-relaxed">${escapeHtml(chosen.title)}</div>
+            <p class="text-xs text-gray-300 leading-relaxed">${escapeHtml(chosen.summary)}</p>
+          `;
+          spMarkWatchedBtn.disabled = false;
+          spMarkWatchedBtn.classList.remove("opacity-50", "cursor-not-allowed");
         }
       }
-
       requestAnimationFrame(animateSpin);
     });
 
-    function renderSelectedEpisode(ep) {
-      spResultBox.innerHTML = `
-        <div class="px-2.5 py-0.5 bg-[#ff00aa] text-white font-pixel text-[10px] mb-2">
-          ${ep.code} // SEZON ${ep.season} - BÖLÜM ${ep.episode}
-        </div>
-        <div class="font-pixel text-xs sm:text-sm text-[#aaff00] leading-relaxed mb-2">
-          "${escapeHtml(ep.title)}"
-        </div>
-        <p class="text-xs text-gray-200 leading-relaxed max-w-md">
-          ${escapeHtml(ep.summary)}
-        </p>
-      `;
-      spMarkWatchedBtn.disabled = false;
-      spMarkWatchedBtn.classList.remove("opacity-50", "cursor-not-allowed");
-    }
-
     function renderWatchedList() {
       spWatchedCount.textContent = watchedEpisodes.length;
-      if (!watchedEpisodes.length) {
+      if (watchedEpisodes.length === 0) {
         spWatchedList.innerHTML = `<div class="text-gray-500 italic text-[11px]">Henüz işaretlenen bölüm yok.</div>`;
         return;
       }
-      spWatchedList.innerHTML = watchedEpisodes.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-[#f2f2f2] border border-gray-400 px-2 py-1">
-          <div class="truncate">
-            <strong class="text-[#000080]">${escapeHtml(item.code)}</strong> - ${escapeHtml(item.title)}
-          </div>
-          <button data-remove-sp="${idx}" class="text-red-700 font-bold px-1 hover:bg-red-100">×</button>
+      spWatchedList.innerHTML = watchedEpisodes.map((ep, idx) => `
+        <div class="flex items-center justify-between bg-[#f4f4f4] border border-gray-400 px-2 py-1">
+          <span class="truncate"><strong>${escapeHtml(ep.code)}</strong> - ${escapeHtml(ep.title)}</span>
+          <button type="button" data-del-watched="${idx}" class="text-red-600 font-bold ml-2">×</button>
         </div>
       `).join("");
 
-      spWatchedList.querySelectorAll("[data-remove-sp]").forEach(btn => {
+      spWatchedList.querySelectorAll("[data-del-watched]").forEach(btn => {
         btn.addEventListener("click", () => {
-          playSfx("click");
-          const idx = Number(btn.dataset.removeSp);
-          watchedEpisodes.splice(idx, 1);
-          localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+          watchedEpisodes.splice(Number(btn.dataset.delWatched), 1);
+          try { localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes)); } catch (e) {}
           renderWatchedList();
         });
       });
@@ -2870,10 +3082,9 @@
     spMarkWatchedBtn.addEventListener("click", () => {
       if (!lastSelectedEpisode) return;
       playSfx("lock");
-      const exists = watchedEpisodes.some(w => w.code === lastSelectedEpisode.code);
-      if (!exists) {
+      if (!watchedEpisodes.some(w => w.code === lastSelectedEpisode.code)) {
         watchedEpisodes.unshift(lastSelectedEpisode);
-        localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+        try { localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes)); } catch (e) {}
         renderWatchedList();
       }
     });
@@ -2881,33 +3092,67 @@
     document.getElementById("spClearWatchedBtn").addEventListener("click", () => {
       playSfx("click");
       watchedEpisodes = [];
-      localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes));
+      try { localStorage.setItem("y2k_sp_watched_v1", JSON.stringify([])); } catch (e) {}
       renderWatchedList();
     });
 
+    // Crossy sekmesindeki hızlı karakter yükleme
+    let crossyPendingSprite = null;
+    document.getElementById("crossyQuickSpriteUpload").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      crossyPendingSprite = await compressSpriteFile(file);
+      playSfx("click");
+    });
+
+    document.getElementById("crossySaveCharBtn").addEventListener("click", async () => {
+      if (!crossyPendingSprite) {
+        playSfx("error");
+        await showSystemDialog({ title: "GÖRSEL SEÇİLMEDİ", message: "Lütfen önce bir karakter görseli seçin!" });
+        return;
+      }
+      const charName = document.getElementById("crossyQuickCharName").value.trim() || `Karakter #${savedCharacters.length + 1}`;
+      const newId = `char_${Date.now()}`;
+      const newCharObj = {
+        id: newId,
+        name: charName,
+        idleDataUrl: crossyPendingSprite,
+        jumpDataUrl: crossyPendingSprite,
+        createdAt: Date.now()
+      };
+      savedCharacters.push(newCharObj);
+      try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
+      if (isFirebaseReady && db) {
+        try { await setDoc(doc(db, "characters", newId), newCharObj); } catch (err) {}
+      }
+      crossyPendingSprite = null;
+      document.getElementById("crossyQuickCharName").value = "";
+      document.getElementById("crossyQuickSpriteUpload").value = "";
+      playSfx("lock");
+      applySelectedCharacter(newId);
+    });
+
     // =========================================================================
-    // SEKME 3: BOING! ZIPLAMA OYUNU (CHIBI KARAKTER + 50 KAT TEMA + SKOR TABLOSU)
+    // SEKME 3: BOING! ZIPLAMA OYUNU TANIMLARI
     // =========================================================================
     const jumperCanvas = document.getElementById("jumperCanvas");
     const jCtx = jumperCanvas.getContext("2d");
-    const gameOverlay = document.getElementById("gameOverlay");
-    const gameOverlayTitle = document.getElementById("gameOverlayTitle");
-    const gameOverlayMsg = document.getElementById("gameOverlayMsg");
-    const playerNameInput = document.getElementById("playerNameInput");
     const gameFloorDisplay = document.getElementById("gameFloorDisplay");
     const gameScoreDisplay = document.getElementById("gameScoreDisplay");
     const gameBestDisplay = document.getElementById("gameBestDisplay");
     const gameZoneBadge = document.getElementById("gameZoneBadge");
     const milestoneBanner = document.getElementById("milestoneBanner");
     const milestoneTitle = document.getElementById("milestoneTitle");
+    const gameOverlay = document.getElementById("gameOverlay");
+    const gameOverlayTitle = document.getElementById("gameOverlayTitle");
+    const gameOverlayMsg = document.getElementById("gameOverlayMsg");
+    const playerNameInput = document.getElementById("playerNameInput");
 
-    // 50 Katta Bir Değişen Arka Plan Dünyaları
     const FLOOR_ZONES = [
-      { minFloor: 0, name: "01. SARI STÜDYO", bgTop: "#F5C32C", bgBottom: "#F5C32C", gridColor: "rgba(0,0,0,0.06)", platFill: "#64C832", platTop: "#8EF058" },
-      { minFloor: 50, name: "02. Y2K SİBER GÖKYÜZÜ", bgTop: "#0055ff", bgBottom: "#00f0ff", gridColor: "rgba(255,255,255,0.22)", platFill: "#ffffff", platTop: "#ff00aa" },
-      { minFloor: 100, name: "03. VAPORWAVE GÜN BATIMI", bgTop: "#2b0945", bgBottom: "#ff2a85", gridColor: "rgba(255,230,0,0.18)", platFill: "#ffe600", platTop: "#00f0ff" },
-      { minFloor: 150, name: "04. GECE NEON IZGARASI", bgTop: "#070919", bgBottom: "#141d42", gridColor: "rgba(0,240,255,0.18)", platFill: "#ff00aa", platTop: "#aaff00" },
-      { minFloor: 200, name: "05. DERİN UZAY / MATRIX", bgTop: "#000000", bgBottom: "#041f0a", gridColor: "rgba(170,255,0,0.2)", platFill: "#aaff00", platTop: "#ffffff" }
+      { minFloor: 0, name: "KAT 0-49: SARI STÜDYO", bgTop: "#F9D648", bgBottom: "#E8A917", gridColor: "rgba(0,0,0,0.08)", platFill: "#00f0ff", platTop: "#ffffff" },
+      { minFloor: 50, name: "KAT 50-99: SİBER GECE", bgTop: "#140b3b", bgBottom: "#06091a", gridColor: "rgba(0,240,255,0.14)", platFill: "#ff00aa", platTop: "#ff99dd" },
+      { minFloor: 100, name: "KAT 100-149: MATRİX KODU", bgTop: "#032612", bgBottom: "#010d06", gridColor: "rgba(170,255,0,0.16)", platFill: "#aaff00", platTop: "#e6ff99" },
+      { minFloor: 150, name: "KAT 150+: UZAY BOŞLUĞU", bgTop: "#2b0927", bgBottom: "#09020f", gridColor: "rgba(255,0,170,0.16)", platFill: "#ffe600", platTop: "#ffffff" }
     ];
 
     function getZoneForFloor(floor) {
@@ -2953,29 +3198,19 @@
       }
 
       // 1. Bacaklar & Pantolon (Koyu Antrasit)
-      ctx.fillStyle = "#262629";
+      ctx.fillStyle = "#2b2b33";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
       if (isJumping) {
-        // Zıplarken bükülü bacaklar
         ctx.beginPath();
-        ctx.roundRect(-14, 15, 11, 13, 4);
+        ctx.roundRect(-14, 15, 10, 14, 3);
         ctx.fill();
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.roundRect(3, 13, 12, 12, 4);
+        ctx.roundRect(4, 13, 10, 14, 3);
         ctx.fill();
         ctx.stroke();
-
-        // Ayakkabılar
-        ctx.fillStyle = "#111";
-        ctx.beginPath();
-        ctx.ellipse(-9, 29, 6, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(11, 26, 6, 3.5, -0.2, 0, Math.PI * 2);
-        ctx.fill();
       } else {
         // Dururken düz bacaklar
         ctx.beginPath();
@@ -3608,6 +3843,399 @@
     }, { passive: true });
 
     // =========================================================================
+    // SEKME 4: CROSSY Y2K (CROSSY ROAD TARZI KARŞIDAN KARŞIYA OYUNU)
+    // =========================================================================
+    const crossyCanvas = document.getElementById("crossyCanvas");
+    const cCtx = crossyCanvas.getContext("2d");
+    const crossyOverlay = document.getElementById("crossyOverlay");
+    const crossyOverlayTitle = document.getElementById("crossyOverlayTitle");
+    const crossyOverlayMsg = document.getElementById("crossyOverlayMsg");
+    const crossyPlayerNameInput = document.getElementById("crossyPlayerNameInput");
+    const crossyScoreDisplay = document.getElementById("crossyScoreDisplay");
+    const crossyBestDisplay = document.getElementById("crossyBestDisplay");
+
+    const CROSSY_COLS = 9;
+    const CROSSY_TILE = 390 / CROSSY_COLS; // ~43.33px
+    let crossyRunning = false;
+    let crossyAnimId = null;
+    let crossyLanes = {};
+    let crossyPlayer = { col: 4, row: 0, x: 4 * CROSSY_TILE, hopTimer: 0, facing: 1 };
+    let crossyCameraRow = -2;
+    let crossyMaxRow = 0;
+    let crossyLocalScores = [];
+
+    try {
+      const savedCScores = localStorage.getItem("y2k_crossy_scores_v1");
+      if (savedCScores !== null) {
+        crossyLocalScores = JSON.parse(savedCScores);
+      } else {
+        crossyLocalScores = [
+          { id: "cseed_1", name: "RoadRunnerY2K", score: 42 },
+          { id: "cseed_2", name: "PixelHopper", score: 28 },
+          { id: "cseed_3", name: "CyberKid99", score: 19 }
+        ];
+        localStorage.setItem("y2k_crossy_scores_v1", JSON.stringify(crossyLocalScores));
+      }
+      currentCrossyLeaderboardData = [...crossyLocalScores];
+    } catch (e) {}
+
+    function renderCrossyLeaderboard(list = currentCrossyLeaderboardData) {
+      currentCrossyLeaderboardData = list;
+      const tbody = document.getElementById("crossyLeaderboardBody");
+      const sorted = [...list].sort((a, b) => b.score - a.score).slice(0, 10);
+      crossyBestDisplay.textContent = sorted.length > 0 ? sorted[0].score : "0";
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" class="p-3 text-center text-gray-500 italic">Henüz kayıtlı skor yok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((row, idx) => `
+        <tr class="${idx === 0 ? 'bg-[#ffffcc] font-bold' : 'bg-white'}">
+          <td class="p-2">${idx + 1}</td>
+          <td class="p-2 text-[#000080] font-bold">${escapeHtml(row.name || "Oyuncu")}</td>
+          <td class="p-2 font-mono font-bold text-[#ff00aa]">${row.score} Adım</td>
+          ${isAdmin ? `
+            <td class="p-2 text-right">
+              <button type="button" data-del-cscore="${row.id || idx}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white" title="Skoru Sil">×</button>
+            </td>
+          ` : ''}
+        </tr>
+      `).join("");
+
+      if (isAdmin) {
+        tbody.querySelectorAll("[data-del-cscore]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetKey = btn.dataset.delCscore;
+            const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
+            if (!targetRow) return;
+            if (targetRow.id) markAsDeleted("crossyScores", targetRow.id);
+            currentCrossyLeaderboardData = currentCrossyLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
+            crossyLocalScores = crossyLocalScores.filter(r => r !== targetRow && r.id !== targetRow.id);
+            try { localStorage.setItem("y2k_crossy_scores_v1", JSON.stringify(crossyLocalScores)); } catch (e) {}
+            renderCrossyLeaderboard(currentCrossyLeaderboardData);
+            playSfx("lock");
+            if (isFirebaseReady && db && targetRow.id) {
+              try { await deleteDoc(doc(db, "crossy_scores", targetRow.id)); } catch (e) {}
+            }
+          });
+        });
+      }
+    }
+
+    async function saveCrossyScore(name, score) {
+      if (score <= 0) return;
+      const entry = { name: name || "Anonim", score, createdAt: Date.now() };
+      if (isFirebaseReady && db) {
+        try {
+          await addDoc(collection(db, "crossy_scores"), entry);
+          return;
+        } catch (e) {}
+      }
+      entry.id = `clocal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      crossyLocalScores.push(entry);
+      crossyLocalScores.sort((a, b) => b.score - a.score);
+      crossyLocalScores = crossyLocalScores.slice(0, 10);
+      try { localStorage.setItem("y2k_crossy_scores_v1", JSON.stringify(crossyLocalScores)); } catch (e) {}
+      renderCrossyLeaderboard(crossyLocalScores);
+    }
+
+    function generateCrossyLane(row) {
+      if (row <= 1) {
+        return { type: "grass", obstacles: [0, 8] };
+      }
+      const difficulty = Math.min(1, row / 80);
+      const roll = Math.random();
+
+      if (roll < 0.25) {
+        // Çimen şerit (Ağaç/kaya engelleri)
+        const obs = [];
+        for (let c = 0; c < CROSSY_COLS; c++) {
+          if (Math.random() < 0.22 && c !== 4) obs.push(c);
+        }
+        return { type: "grass", obstacles: obs };
+      } else if (roll < 0.72) {
+        // Otoban şeridi (Y2K Neon Arabalar / Kamyonlar)
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const speed = (1.4 + Math.random() * 1.9 + difficulty * 1.6) * dir;
+        const carColors = ["#ff00aa", "#00f0ff", "#ffe600", "#ff3b30", "#aaff00"];
+        const color = carColors[Math.floor(Math.random() * carColors.length)];
+        const carW = Math.random() < 0.3 ? CROSSY_TILE * 1.8 : CROSSY_TILE * 1.25;
+        const count = Math.random() < 0.45 ? 2 : 3;
+        const cars = [];
+        const spacing = 390 / count;
+        for (let i = 0; i < count; i++) {
+          cars.push({ x: i * spacing + Math.random() * 25, w: carW, color });
+        }
+        return { type: "road", speed, cars };
+      } else {
+        // Siber Nehir şeridi (Yüzen Kütükler)
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const speed = (1.1 + Math.random() * 1.4 + difficulty * 1.1) * dir;
+        const logW = CROSSY_TILE * (2.1 + Math.random() * 0.8);
+        const logs = [
+          { x: 10, w: logW },
+          { x: 215, w: logW }
+        ];
+        return { type: "water", speed, logs };
+      }
+    }
+
+    function initCrossyGame() {
+      crossyLanes = {};
+      for (let r = -3; r <= 24; r++) {
+        crossyLanes[r] = generateCrossyLane(r);
+      }
+      crossyPlayer = { col: 4, row: 0, x: 4 * CROSSY_TILE, hopTimer: 0, facing: 1 };
+      crossyCameraRow = -2;
+      crossyMaxRow = 0;
+      crossyScoreDisplay.textContent = "0";
+    }
+
+    function moveCrossyPlayer(dCol, dRow) {
+      if (!crossyRunning) return;
+      const targetRow = crossyPlayer.row + dRow;
+      if (targetRow < Math.floor(crossyCameraRow)) return;
+
+      if (dCol !== 0) {
+        crossyPlayer.facing = dCol < 0 ? -1 : 1;
+        const newX = crossyPlayer.x + dCol * CROSSY_TILE;
+        if (newX < -5 || newX > 390 - CROSSY_TILE + 5) return;
+        const targetCol = Math.round(newX / CROSSY_TILE);
+        const lane = crossyLanes[targetRow];
+        if (lane && lane.type === "grass" && lane.obstacles.includes(targetCol)) {
+          playSfx("error");
+          return;
+        }
+        crossyPlayer.x = newX;
+        crossyPlayer.col = targetCol;
+      }
+
+      if (dRow !== 0) {
+        const targetCol = Math.round(crossyPlayer.x / CROSSY_TILE);
+        const lane = crossyLanes[targetRow];
+        if (lane && lane.type === "grass" && lane.obstacles.includes(targetCol)) {
+          playSfx("error");
+          return;
+        }
+        crossyPlayer.row = targetRow;
+        crossyPlayer.col = targetCol;
+      }
+
+      crossyPlayer.hopTimer = 8;
+      playSfx("boing");
+
+      if (crossyPlayer.row > crossyMaxRow) {
+        crossyMaxRow = crossyPlayer.row;
+        crossyScoreDisplay.textContent = crossyMaxRow;
+      }
+
+      // İlerideki şeritleri üret
+      for (let r = crossyPlayer.row + 1; r <= crossyPlayer.row + 18; r++) {
+        if (!crossyLanes[r]) crossyLanes[r] = generateCrossyLane(r);
+      }
+    }
+
+    function endCrossyGame(reasonMsg) {
+      crossyRunning = false;
+      playSfx("error");
+      const pName = crossyPlayerNameInput.value.trim() || "CyberCrosser";
+      saveCrossyScore(pName, crossyMaxRow);
+      crossyOverlayTitle.textContent = "OYUN BİTTİ!";
+      crossyOverlayMsg.textContent = `${reasonMsg} (${pName}: ${crossyMaxRow} adım!)`;
+      document.getElementById("startCrossyBtn").textContent = "↻ TEKRAR DENE";
+      crossyOverlay.classList.remove("hidden");
+    }
+
+    function updateCrossyPhysics() {
+      const W = crossyCanvas.width;
+
+      // Kamera otomatik yukarı kayar (ve oyuncu ileri gittikçe hızlanır)
+      const camSpeed = 0.014 + Math.min(0.025, crossyMaxRow * 0.00035);
+      crossyCameraRow += camSpeed;
+      if (crossyPlayer.row - 3.2 > crossyCameraRow) {
+        crossyCameraRow += (crossyPlayer.row - 3.2 - crossyCameraRow) * 0.12;
+      }
+
+      if (crossyPlayer.hopTimer > 0) crossyPlayer.hopTimer--;
+
+      // Şerit hareketleri
+      Object.values(crossyLanes).forEach(lane => {
+        if (lane.type === "road") {
+          lane.cars.forEach(car => {
+            car.x += lane.speed;
+            if (lane.speed > 0 && car.x > W + 20) car.x = -car.w - 20;
+            if (lane.speed < 0 && car.x + car.w < -20) car.x = W + 20;
+          });
+        } else if (lane.type === "water") {
+          lane.logs.forEach(log => {
+            log.x += lane.speed;
+            if (lane.speed > 0 && log.x > W + 20) log.x = -log.w - 20;
+            if (lane.speed < 0 && log.x + log.w < -20) log.x = W + 20;
+          });
+        }
+      });
+
+      // Ekranın altında kalma kontrolü
+      if (crossyPlayer.row < crossyCameraRow - 0.4) {
+        endCrossyGame("Ekranın gerisinde kaldın!");
+        return;
+      }
+
+      const currentLane = crossyLanes[crossyPlayer.row];
+      if (!currentLane) return;
+
+      const pLeft = crossyPlayer.x + 8;
+      const pRight = crossyPlayer.x + CROSSY_TILE - 8;
+
+      if (currentLane.type === "road") {
+        for (const car of currentLane.cars) {
+          if (pRight > car.x + 3 && pLeft < car.x + car.w - 3) {
+            endCrossyGame("Siber araca çarptın!");
+            return;
+          }
+        }
+      } else if (currentLane.type === "water") {
+        let onLog = false;
+        for (const log of currentLane.logs) {
+          if (pRight > log.x + 4 && pLeft < log.x + log.w - 4) {
+            onLog = true;
+            crossyPlayer.x += currentLane.speed;
+            break;
+          }
+        }
+        if (!onLog || crossyPlayer.x < -12 || crossyPlayer.x > W - CROSSY_TILE + 12) {
+          endCrossyGame("Siber nehre düştün!");
+          return;
+        }
+      }
+    }
+
+    function drawCrossyScene() {
+      const W = crossyCanvas.width;
+      const H = crossyCanvas.height;
+      cCtx.clearRect(0, 0, W, H);
+
+      const minVisibleRow = Math.floor(crossyCameraRow) - 1;
+      const maxVisibleRow = minVisibleRow + 14;
+
+      for (let r = minVisibleRow; r <= maxVisibleRow; r++) {
+        const lane = crossyLanes[r] || { type: "grass", obstacles: [] };
+        const screenY = H - (r - crossyCameraRow + 1) * CROSSY_TILE;
+
+        if (lane.type === "grass") {
+          cCtx.fillStyle = r % 2 === 0 ? "#244724" : "#2d572d";
+          cCtx.fillRect(0, screenY, W, CROSSY_TILE + 1);
+          // Engeller (Y2K Kaktüs / Kristal Kaya)
+          lane.obstacles.forEach(col => {
+            const ox = col * CROSSY_TILE + 5;
+            const oy = screenY + 5;
+            const ow = CROSSY_TILE - 10;
+            cCtx.fillStyle = "#102610";
+            cCtx.fillRect(ox + 2, oy + 4, ow, ow);
+            cCtx.fillStyle = "#aaff00";
+            cCtx.strokeStyle = "#000";
+            cCtx.lineWidth = 2;
+            cCtx.beginPath();
+            cCtx.roundRect(ox, oy, ow, ow, 6);
+            cCtx.fill();
+            cCtx.stroke();
+          });
+        } else if (lane.type === "road") {
+          cCtx.fillStyle = "#1b1d29";
+          cCtx.fillRect(0, screenY, W, CROSSY_TILE + 1);
+          // Yol şerit çizgisi
+          cCtx.strokeStyle = "rgba(255,255,255,0.28)";
+          cCtx.setLineDash([12, 12]);
+          cCtx.beginPath();
+          cCtx.moveTo(0, screenY + CROSSY_TILE);
+          cCtx.lineTo(W, screenY + CROSSY_TILE);
+          cCtx.stroke();
+          cCtx.setLineDash([]);
+
+          lane.cars.forEach(car => {
+            cCtx.fillStyle = car.color;
+            cCtx.strokeStyle = "#000";
+            cCtx.lineWidth = 2;
+            cCtx.beginPath();
+            cCtx.roundRect(car.x, screenY + 6, car.w, CROSSY_TILE - 12, 6);
+            cCtx.fill();
+            cCtx.stroke();
+            // Cam detayı
+            cCtx.fillStyle = "#080b1a";
+            cCtx.fillRect(car.x + 8, screenY + 10, car.w - 16, CROSSY_TILE - 20);
+          });
+        } else if (lane.type === "water") {
+          cCtx.fillStyle = "#005580";
+          cCtx.fillRect(0, screenY, W, CROSSY_TILE + 1);
+          cCtx.fillStyle = "rgba(0, 240, 255, 0.22)";
+          cCtx.fillRect(0, screenY + 6, W, 6);
+
+          lane.logs.forEach(log => {
+            cCtx.fillStyle = "#8c4a27";
+            cCtx.strokeStyle = "#1a0d06";
+            cCtx.lineWidth = 2;
+            cCtx.beginPath();
+            cCtx.roundRect(log.x, screenY + 5, log.w, CROSSY_TILE - 10, 6);
+            cCtx.fill();
+            cCtx.stroke();
+            cCtx.fillStyle = "#b56538";
+            cCtx.fillRect(log.x + 6, screenY + 8, log.w - 12, 4);
+          });
+        }
+      }
+
+      // Oyuncu Çizimi
+      const hopOffset = crossyPlayer.hopTimer > 0 ? Math.sin((crossyPlayer.hopTimer / 8) * Math.PI) * 10 : 0;
+      const pScreenY = H - (crossyPlayer.row - crossyCameraRow + 1) * CROSSY_TILE - hopOffset;
+      const pW = CROSSY_TILE * 0.92;
+      const pH = CROSSY_TILE * 1.05;
+      const pX = crossyPlayer.x + (CROSSY_TILE - pW) / 2;
+      const pY = pScreenY - 4;
+
+      const activeSprite = crossyPlayer.hopTimer > 0 ? (customJumpImg || customIdleImg) : customIdleImg;
+      if (activeSprite) {
+        cCtx.save();
+        cCtx.translate(pX + pW / 2, pY + pH / 2);
+        if (crossyPlayer.facing < 0) cCtx.scale(-1, 1);
+        cCtx.drawImage(activeSprite, -pW / 2, -pH / 2, pW, pH);
+        cCtx.restore();
+      } else {
+        drawDefaultChibi(cCtx, pX, pY, pW, pH, crossyPlayer.hopTimer > 0, crossyPlayer.facing);
+      }
+    }
+
+    function crossyLoop() {
+      if (!crossyRunning) return;
+      updateCrossyPhysics();
+      drawCrossyScene();
+      crossyAnimId = requestAnimationFrame(crossyLoop);
+    }
+
+    document.getElementById("startCrossyBtn").addEventListener("click", () => {
+      playSfx("click");
+      if (crossyAnimId) cancelAnimationFrame(crossyAnimId);
+      initCrossyGame();
+      crossyOverlay.classList.add("hidden");
+      crossyRunning = true;
+      crossyLoop();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const crossyTabVisible = !document.getElementById("tab-crossy").classList.contains("hidden");
+      if (!crossyTabVisible || !crossyRunning) return;
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); moveCrossyPlayer(0, 1); }
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); moveCrossyPlayer(0, -1); }
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveCrossyPlayer(-1, 0); }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveCrossyPlayer(1, 0); }
+    });
+
+    document.getElementById("crossyBtnUp").addEventListener("click", () => moveCrossyPlayer(0, 1));
+    document.getElementById("crossyBtnDown").addEventListener("click", () => moveCrossyPlayer(0, -1));
+    document.getElementById("crossyBtnLeft").addEventListener("click", () => moveCrossyPlayer(-1, 0));
+    document.getElementById("crossyBtnRight").addEventListener("click", () => moveCrossyPlayer(1, 0));
+
+    // =========================================================================
     // GENEL ARAYÜZ KONTROLLERİ & BAŞLATMA
     // =========================================================================
     document.getElementById("toggleSfxBtn").addEventListener("click", (e) => {
@@ -3640,10 +4268,13 @@
     drawSpWheel();
     renderWatchedList();
     initJumperGame();
+    initCrossyGame();
     renderCharacterGallery();
     applySelectedCharacter(selectedCharacterId);
     drawJumperScene();
+    drawCrossyScene();
     renderLeaderboard();
+    renderCrossyLeaderboard();
     initStorage();
     refreshAllCells();
     startLiveClock();

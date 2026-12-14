@@ -316,10 +316,10 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 shrink-0">
-          <button id="prevTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Önceki Parça">|&lt;&lt;</button>
+          <button id="prevTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Önceki Parça">|<<</button>
           <button id="playPauseBtn" class="win-btn-primary px-3 py-1 text-xs font-bold cursor-pointer" title="Oynat / Duraklat">▶ OYNAT</button>
           <button id="stopTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Durdur">■</button>
-          <button id="nextTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Sonraki Parça">&gt;&gt;|</button>
+          <button id="nextTrackBtn" class="win-btn px-2 py-1 text-xs font-bold" title="Sonraki Parça">>>|</button>
 
           <div class="flex items-center gap-1 bg-[#d0d0d0] border border-gray-500 px-2 py-1">
             <span class="text-[10px] font-bold">VOL</span>
@@ -1034,10 +1034,6 @@
       measurementId: "G-TQE1YKKNLZ"
     };
 
-    /**
-     * YERLEŞİK MÜZİK LİSTESİ
-     * GitHub'a yüklerken müzik dosyaları index.html ile aynı klasörde olduğunda doğrudan çalar.
-     */
     const BUILT_IN_TRACKS = [
       { title: "01. Hit The Floor", src: "hit_the_floor_loop.MP3", synthPreset: "chiptune" },
       { title: "02. End Of The Road", src: "song_end_of_the_road.ogg", synthPreset: "synthwave" },
@@ -1045,9 +1041,6 @@
       { title: "04. Snow", src: "song_snow.ogg", synthPreset: "lofi" }
     ];
 
-    /**
-     * SOUTH PARK VERİ SETİ (SEZON 1 - SEZON 26 / SON SEZON HARİÇ)
-     */
     const SOUTH_PARK_SEASONS = {
       1: [
         ["Cartman Gets an Anal Probe", "Uzaylılar Cartman'a alıcı yerleştirir ve Kyle'ın kardeşi Ike'ı kaçırır."],
@@ -1484,20 +1477,6 @@
     let currentCrossyLeaderboardData = [];
     let sfxEnabled = true;
     let audioCtx = null;
-    let deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [] };
-
-    try {
-      const savedDel = localStorage.getItem("y2k_deleted_ids_v1");
-      if (savedDel) deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [], ...JSON.parse(savedDel) };
-    } catch (e) {}
-
-    function markAsDeleted(type, id) {
-      if (!id) return;
-      if (!deletedIds[type].includes(id)) {
-        deletedIds[type].push(id);
-        try { localStorage.setItem("y2k_deleted_ids_v1", JSON.stringify(deletedIds)); } catch (e) {}
-      }
-    }
 
     function ensureAudioCtx() {
       if (!audioCtx) {
@@ -1765,18 +1744,14 @@
         : BUILT_IN_TRACKS.map(t => ({ ...t }));
 
       let localTracks = [];
-      try {
-        const rawLocal = localStorage.getItem("y2k_uploaded_tracks_v1");
-        if (rawLocal) localTracks = JSON.parse(rawLocal);
-      } catch (e) {}
+      if (!isFirebaseReady) {
+        try {
+          const rawLocal = localStorage.getItem("y2k_uploaded_tracks_v1");
+          if (rawLocal) localTracks = JSON.parse(rawLocal);
+        } catch (e) {}
+      }
 
-      const mergedUploaded = [...cloudUploadedTracks];
-      localTracks.forEach(lt => {
-        if (!deletedIds.tracks.includes(lt.id) && !mergedUploaded.some(ct => ct.id === lt.id)) {
-          mergedUploaded.push(lt);
-        }
-      });
-
+      const mergedUploaded = isFirebaseReady ? [...cloudUploadedTracks] : [...localTracks];
       const prevTitle = playlist[currentTrackIdx]?.title;
       playlist = [...base, ...mergedUploaded];
       adminDraftPlaylist = [...base, ...mergedUploaded];
@@ -1803,7 +1778,6 @@
         const trackTitle = `${num}. ${cleanName}`;
         let persistentSrc = null;
 
-        // 1. Önce Firebase Storage'a yükle (Tüm ziyaretçilerde kalıcı çalışır)
         if (isFirebaseReady && storage) {
           try {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -1815,7 +1789,6 @@
           }
         }
 
-        // 2. Storage kapalıysa ve dosya <= 900 KB ise Base64 DataURL olarak Firestore'a göm
         if (!persistentSrc && file.size <= 900 * 1024) {
           try {
             persistentSrc = await fileToDataUrl(file);
@@ -1839,19 +1812,18 @@
           createdAt: Date.now()
         };
 
-        cloudUploadedTracks.push(trackObj);
-        try {
-          const existingLocal = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]");
-          existingLocal.push(trackObj);
-          localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(existingLocal));
-        } catch (err) {}
-
         if (isFirebaseReady && db) {
           try {
             await setDoc(doc(db, "tracks", trackId), trackObj);
           } catch (err) {
             console.warn("Firestore tracks yazma uyarısı:", err);
           }
+        } else {
+          try {
+            const existingLocal = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]");
+            existingLocal.push(trackObj);
+            localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(existingLocal));
+          } catch (err) {}
         }
 
         playlist.push(trackObj);
@@ -1970,34 +1942,30 @@
     }
 
     // =========================================================================
-    // VERİTABANI KATMANI (FIREBASE + LOCALSTORAGE KALICILIĞI)
+    // VERİTABANI KATMANI (TEK GERÇEK KAYNAK: FİREBASE FIRESTORE)
     // =========================================================================
-    function loadLocalBackup() {
+    function fallbackToLocalStorage() {
+      isFirebaseReady = false;
+      document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-black";
+      document.getElementById("dbStatusText").textContent = "MOD: YEREL DEPOLAMA AKTİF (F5 KALICI)";
+
       try {
         const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
-        if (savedMins) {
-          minutesData = { ...JSON.parse(savedMins), ...minutesData };
-        }
+        if (savedMins) minutesData = JSON.parse(savedMins);
         const savedSet = localStorage.getItem("y2k_1440_settings_v2");
-        if (savedSet) {
-          siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
-        }
+        if (savedSet) siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
+        const rawChars = localStorage.getItem("y2k_saved_characters_v1");
+        if (rawChars) savedCharacters = JSON.parse(rawChars);
       } catch (e) {}
 
       applySiteSettingsUI();
       rebuildMergedPlaylist();
+      renderCharacterGallery();
+      applySelectedCharacter(selectedCharacterId);
       refreshAllCells();
     }
 
-    function setLocalStatusBadge() {
-      document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-black";
-      document.getElementById("dbStatusText").textContent = "MOD: YEREL DEPOLAMA AKTİF (F5 KALICI)";
-    }
-
     function initStorage() {
-      // Önce yerel yedekteki verileri anında ekrana yükle (F5 sonrası sıfırlanmayı önler)
-      loadLocalBackup();
-
       const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
       if (hasConfig) {
         try {
@@ -2009,94 +1977,76 @@
           document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black";
           document.getElementById("dbStatusText").textContent = "MOD: CANLI BULUT VERİTABANI (HERKESLE EŞZAMANLI)";
 
-          const handleSnapshotError = (colName) => (err) => {
-            console.warn(`Firestore (${colName}) izin uyarısı:`, err.code || err.message);
-            if (colName === "minutes" && err.code === "permission-denied") {
-              isFirebaseReady = false;
-              setLocalStatusBadge();
-            }
-          };
-
           onSnapshot(collection(db, "minutes"), (snapshot) => {
             const cloudMins = {};
             snapshot.forEach((docSnap) => {
               cloudMins[docSnap.id] = docSnap.data();
             });
-            // Yerel yedek ile buluttaki verileri birleştir ki hiçbir kayıt kaybolmasın
-            minutesData = { ...minutesData, ...cloudMins };
-            persistLocalState();
+            minutesData = cloudMins;
             refreshAllCells();
-          }, handleSnapshotError("minutes"));
+          }, (err) => {
+            console.warn("Firestore minutes hatası:", err);
+            if (err.code === "permission-denied") fallbackToLocalStorage();
+          });
 
           onSnapshot(doc(db, "settings", "general"), (docSnap) => {
             if (docSnap.exists()) {
               siteSettings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
               applySiteSettingsUI();
             }
-          }, handleSnapshotError("settings"));
+          });
 
           onSnapshot(collection(db, "tracks"), (snap) => {
             const list = [];
             snap.forEach(d => {
-              if (!deletedIds.tracks.includes(d.id)) {
-                list.push({ id: d.id, ...d.data() });
-              }
+              list.push({ id: d.id, ...d.data() });
             });
             list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             cloudUploadedTracks = list;
             rebuildMergedPlaylist();
-          }, handleSnapshotError("tracks"));
+          });
 
           const qScores = query(collection(db, "jumper_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qScores, (snap) => {
             const list = [];
             snap.forEach(d => {
-              if (!deletedIds.scores.includes(d.id)) {
-                list.push({ id: d.id, ...d.data() });
-              }
+              list.push({ id: d.id, ...d.data() });
             });
             currentLeaderboardData = list;
             renderLeaderboard(list);
-          }, handleSnapshotError("jumper_scores"));
+          });
 
           const qCrossyScores = query(collection(db, "crossy_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qCrossyScores, (snap) => {
             const list = [];
             snap.forEach(d => {
-              if (!deletedIds.crossyScores.includes(d.id)) {
-                list.push({ id: d.id, ...d.data() });
-              }
+              list.push({ id: d.id, ...d.data() });
             });
             currentCrossyLeaderboardData = list;
             renderCrossyLeaderboard(list);
-          }, handleSnapshotError("crossy_scores"));
+          });
 
           onSnapshot(collection(db, "characters"), (snap) => {
             const cloudChars = [];
             snap.forEach(d => {
-              if (!deletedIds.characters.includes(d.id)) {
-                cloudChars.push({ id: d.id, ...d.data() });
-              }
+              cloudChars.push({ id: d.id, ...d.data() });
             });
-            const localOnly = savedCharacters.filter(
-              lc => !deletedIds.characters.includes(lc.id) && !cloudChars.some(cc => cc.id === lc.id)
-            );
-            const merged = [...cloudChars, ...localOnly].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            savedCharacters = merged;
-            try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (e) {}
+            cloudChars.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            savedCharacters = cloudChars;
             renderCharacterGallery();
             if (selectedCharacterId !== "default" && !savedCharacters.some(c => c.id === selectedCharacterId)) {
               applySelectedCharacter("default");
+            } else {
+              applySelectedCharacter(selectedCharacterId);
             }
-          }, handleSnapshotError("characters"));
+          });
           return;
         } catch (err) {
           console.error("Firebase hatası:", err);
         }
       }
 
-      isFirebaseReady = false;
-      setLocalStatusBadge();
+      fallbackToLocalStorage();
     }
 
     function persistLocalState() {
@@ -2111,70 +2061,49 @@
         throw new Error("ALREADY_CLAIMED");
       }
 
-      // 1. Anında yerel hafızaya ve ekrana kaydet (F5 atılsa dahi asla kaybolmaz)
-      minutesData[minuteKey] = payload;
-      persistLocalState();
-      refreshAllCells();
-
-      // 2. Bulut veritabanı aktifse eşzamanlı olarak buluta da gönder
       if (isFirebaseReady && db) {
-        try {
-          const docRef = doc(db, "minutes", minuteKey);
-          await runTransaction(db, async (transaction) => {
-            const existing = await transaction.get(docRef);
-            if (existing.exists()) {
-              throw new Error("ALREADY_CLAIMED");
-            }
-            transaction.set(docRef, payload);
-          });
-        } catch (err) {
-          if (err && err.message === "ALREADY_CLAIMED") {
-            throw err;
+        const docRef = doc(db, "minutes", minuteKey);
+        await runTransaction(db, async (transaction) => {
+          const existing = await transaction.get(docRef);
+          if (existing.exists()) {
+            throw new Error("ALREADY_CLAIMED");
           }
-          console.warn("Bulut eşitleme uyarısı (yerel kayıt korundu):", err);
-        }
+          transaction.set(docRef, payload);
+        });
+      } else {
+        minutesData[minuteKey] = payload;
+        persistLocalState();
+        refreshAllCells();
       }
     }
 
     async function updateMinuteInDB(minuteKey, updates) {
-      if (minutesData[minuteKey]) {
+      if (isFirebaseReady && db) {
+        await updateDoc(doc(db, "minutes", minuteKey), updates);
+      } else if (minutesData[minuteKey]) {
         minutesData[minuteKey] = { ...minutesData[minuteKey], ...updates };
         persistLocalState();
         refreshAllCells();
       }
-      if (isFirebaseReady && db) {
-        try {
-          await updateDoc(doc(db, "minutes", minuteKey), updates);
-        } catch (err) {
-          console.warn("Bulut güncelleme uyarısı:", err);
-        }
-      }
     }
 
     async function deleteMinuteInDB(minuteKey) {
-      delete minutesData[minuteKey];
-      persistLocalState();
-      refreshAllCells();
-
       if (isFirebaseReady && db) {
-        try {
-          await deleteDoc(doc(db, "minutes", minuteKey));
-        } catch (err) {
-          console.warn("Bulut silme uyarısı:", err);
-        }
+        await deleteDoc(doc(db, "minutes", minuteKey));
+      } else {
+        delete minutesData[minuteKey];
+        persistLocalState();
+        refreshAllCells();
       }
     }
 
     async function saveSettingsInDB(newSettings) {
       siteSettings = { ...siteSettings, ...newSettings };
       applySiteSettingsUI();
-      persistLocalState();
       if (isFirebaseReady && db) {
-        try {
-          await setDoc(doc(db, "settings", "general"), siteSettings, { merge: true });
-        } catch (err) {
-          console.warn("Ayarlar bulut yazma uyarısı:", err);
-        }
+        await setDoc(doc(db, "settings", "general"), siteSettings, { merge: true });
+      } else {
+        persistLocalState();
       }
     }
 
@@ -2189,16 +2118,7 @@
       document.getElementById("gameSubtitleDisplay").textContent = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
       document.title = siteSettings.title;
 
-      if (Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0) {
-        const wasPlaying = isPlaying;
-        const prevTitle = playlist[currentTrackIdx]?.title;
-        playlist = siteSettings.customPlaylist.map(t => ({ ...t }));
-        adminDraftPlaylist = siteSettings.customPlaylist.map(t => ({ ...t }));
-        const foundIdx = playlist.findIndex(t => t.title === prevTitle);
-        currentTrackIdx = foundIdx >= 0 ? foundIdx : 0;
-        if (!wasPlaying) updatePlayerUI();
-        if (isAdmin) renderAdminPlaylistEditor();
-      }
+      rebuildMergedPlaylist();
     }
 
     function renderAdminPlaylistEditor() {
@@ -2224,14 +2144,13 @@
           const idx = Number(btn.dataset.delTrack);
           const removed = adminDraftPlaylist.splice(idx, 1)[0];
           if (removed && removed.id) {
-            markAsDeleted("tracks", removed.id);
-            cloudUploadedTracks = cloudUploadedTracks.filter(t => t.id !== removed.id);
-            try {
-              const loc = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]").filter(t => t.id !== removed.id);
-              localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(loc));
-            } catch (e) {}
             if (isFirebaseReady && db) {
               try { await deleteDoc(doc(db, "tracks", removed.id)); } catch (e) {}
+            } else {
+              try {
+                const loc = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]").filter(t => t.id !== removed.id);
+                localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(loc));
+              } catch (e) {}
             }
           }
           renderAdminPlaylistEditor();
@@ -2362,11 +2281,11 @@
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function renderColorStatsPanel(colorCounts, filledCount) {
@@ -2390,7 +2309,7 @@
           <button type="button" data-filter-color="${hex}" class="win-btn px-2 py-1 flex items-center gap-1.5 text-[11px] ${isSelected ? 'active ring-2 ring-[#ff00aa] bg-[#ffffcc]' : ''}">
             <span class="inline-block w-3 h-3 border border-black shrink-0" style="background-color:${hex};"></span>
             <span class="font-bold">${escapeHtml(getColorLabel(hex))}</span>
-            <span class="px-1 bg-black text-[#aaff00] font-mono text-[10px]">${count} (%${pct})</span>
+            <span class="px-1.5 py-0.2 bg-[#d8d8d8] text-black border border-gray-600 font-mono font-bold text-[10px]">${count} (%${pct})</span>
           </button>
         `;
       }).join("");
@@ -2541,7 +2460,7 @@
         claimModal.classList.add("hidden");
         await showSystemDialog({
           title: "KUTU DOLU",
-          message: "Bu dakika az önce başka biri tarafından sahiplenildi!"
+          message: "Bu dakika az önce başka biri tarafından sahiplenildi veya veritabanı yazma izni bekleniyor!"
         });
       }
     });
@@ -2601,8 +2520,6 @@
     let pendingJumpDataUrl = null;
 
     try {
-      const rawChars = localStorage.getItem("y2k_saved_characters_v1");
-      if (rawChars) savedCharacters = JSON.parse(rawChars).filter(c => !deletedIds.characters.includes(c.id));
       const rawSel = localStorage.getItem("y2k_selected_char_v1");
       if (rawSel) selectedCharacterId = rawSel;
     } catch (e) {}
@@ -2728,18 +2645,15 @@
             btn.addEventListener("click", async (e) => {
               e.stopPropagation();
               const charId = btn.dataset.delChar;
-              markAsDeleted("characters", charId);
-              savedCharacters = savedCharacters.filter(c => c.id !== charId);
-              try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
-              if (selectedCharacterId === charId) {
-                applySelectedCharacter("default");
-              } else {
-                renderCharacterGallery();
-              }
-              playSfx("lock");
               if (isFirebaseReady && db) {
                 try { await deleteDoc(doc(db, "characters", charId)); } catch (err) {}
+              } else {
+                savedCharacters = savedCharacters.filter(c => c.id !== charId);
+                try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
+                if (selectedCharacterId === charId) applySelectedCharacter("default");
+                else renderCharacterGallery();
               }
+              playSfx("lock");
             });
           });
         }
@@ -2844,15 +2758,13 @@
         createdAt: Date.now()
       };
 
-      savedCharacters.push(newCharObj);
-      try {
-        localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters));
-      } catch (err) {}
-
       if (isFirebaseReady && db) {
         try {
           await setDoc(doc(db, "characters", newId), newCharObj);
         } catch (err) {}
+      } else {
+        savedCharacters.push(newCharObj);
+        try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
       }
 
       pendingIdleDataUrl = null;
@@ -2896,6 +2808,7 @@
         adminPanel.classList.remove("hidden");
         document.getElementById("adminScoreControls").classList.remove("hidden");
         document.getElementById("adminScoreColHeader").classList.remove("hidden");
+        document.getElementById("adminCrossyScoreColHeader").classList.remove("hidden");
 
         document.getElementById("editWinTitleInput").value = siteSettings.winTitle || DEFAULT_SETTINGS.winTitle;
         document.getElementById("editTitleInput").value = siteSettings.title;
@@ -2911,6 +2824,7 @@
 
         renderCharacterGallery();
         renderLeaderboard(currentLeaderboardData);
+        renderCrossyLeaderboard(currentCrossyLeaderboardData);
       } else {
         playSfx("error");
         await showSystemDialog({
@@ -2936,6 +2850,7 @@
       const newGameSubtitle = document.getElementById("editGameSubtitleInput").value.trim() || DEFAULT_SETTINGS.gameSubtitle;
       const newPass = document.getElementById("editPasswordInput").value.trim();
 
+      const baseOnlyDraft = adminDraftPlaylist.filter(t => !t.id);
       const updated = {
         winTitle: newWinTitle,
         title: newTitle,
@@ -2945,7 +2860,7 @@
         spSubtitle: newSpSubtitle,
         gameTitle: newGameTitle,
         gameSubtitle: newGameSubtitle,
-        customPlaylist: adminDraftPlaylist.length > 0 ? adminDraftPlaylist.map(t => ({ ...t })) : [...BUILT_IN_TRACKS]
+        customPlaylist: baseOnlyDraft.length > 0 ? baseOnlyDraft.map(t => ({ ...t })) : [...BUILT_IN_TRACKS]
       };
       if (newPass.length >= 4) {
         updated.adminPassword = newPass;
@@ -3071,7 +2986,6 @@
         spCtx.restore();
       });
 
-      // Merkez Göbek
       spCtx.beginPath();
       spCtx.arc(cx, cy, 28, 0, Math.PI * 2);
       spCtx.fillStyle = "#080b1a";
@@ -3195,10 +3109,11 @@
         jumpDataUrl: crossyPendingSprite,
         createdAt: Date.now()
       };
-      savedCharacters.push(newCharObj);
-      try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
       if (isFirebaseReady && db) {
         try { await setDoc(doc(db, "characters", newId), newCharObj); } catch (err) {}
+      } else {
+        savedCharacters.push(newCharObj);
+        try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
       }
       crossyPendingSprite = null;
       document.getElementById("crossyQuickCharName").value = "";
@@ -3238,7 +3153,6 @@
       return active;
     }
 
-    // Kullanıcının gönderdiği gözlüklü, bordo kareli gömlekli, benekli kravatlı chibi karakterin Canvas çizimi
     function drawDefaultChibi(ctx, x, y, w, h, isJumping, facing) {
       ctx.save();
       ctx.translate(x + w / 2, y + h / 2);
@@ -3247,7 +3161,6 @@
       const scale = w / 64;
       ctx.scale(scale, scale);
 
-      // Zıplarken yay/toz efekti ("BOING!")
       if (isJumping) {
         ctx.strokeStyle = "#1a1210";
         ctx.lineWidth = 2;
@@ -3257,7 +3170,6 @@
         ctx.bezierCurveTo(10, 46, -4, 49, 2, 52);
         ctx.stroke();
 
-        // Ter damlacıkları
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#1a1210";
         ctx.lineWidth = 1.5;
@@ -3272,7 +3184,6 @@
         ctx.stroke();
       }
 
-      // 1. Bacaklar & Pantolon (Koyu Antrasit)
       ctx.fillStyle = "#2b2b33";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
@@ -3287,7 +3198,6 @@
         ctx.fill();
         ctx.stroke();
       } else {
-        // Dururken düz bacaklar
         ctx.beginPath();
         ctx.roundRect(-12, 16, 10, 18, 3);
         ctx.fill();
@@ -3307,7 +3217,6 @@
         ctx.fill();
       }
 
-      // 2. Gövde: Bordo Kareli Gömlek
       ctx.fillStyle = "#682639";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
@@ -3316,7 +3225,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Kareli desen çizgileri
       ctx.strokeStyle = "#3c1320";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -3326,12 +3234,10 @@
       ctx.moveTo(-14, 12); ctx.lineTo(14, 12);
       ctx.stroke();
 
-      // 3. Kollar (Dururken cepte, Zıplarken havada açık)
       ctx.fillStyle = "#682639";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
       if (isJumping) {
-        // Sol kol yukarı açık
         ctx.save();
         ctx.translate(-14, 2);
         ctx.rotate(-0.75);
@@ -3339,7 +3245,6 @@
         ctx.roundRect(-16, -4, 17, 8, 4);
         ctx.fill();
         ctx.stroke();
-        // Sol el
         ctx.fillStyle = "#f2c1b0";
         ctx.beginPath();
         ctx.arc(-18, 0, 4, 0, Math.PI * 2);
@@ -3347,7 +3252,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Sağ kol yukarı açık
         ctx.save();
         ctx.translate(14, 2);
         ctx.rotate(0.75);
@@ -3355,7 +3259,6 @@
         ctx.roundRect(-1, -4, 17, 8, 4);
         ctx.fill();
         ctx.stroke();
-        // Sağ el
         ctx.fillStyle = "#f2c1b0";
         ctx.beginPath();
         ctx.arc(18, 0, 4, 0, Math.PI * 2);
@@ -3363,7 +3266,6 @@
         ctx.stroke();
         ctx.restore();
       } else {
-        // Dururken cepte kollar
         ctx.beginPath();
         ctx.roundRect(-18, 0, 6, 17, 3);
         ctx.fill();
@@ -3375,7 +3277,6 @@
         ctx.stroke();
       }
 
-      // 4. Mavi Sarı Benekli Kravat
       ctx.fillStyle = "#2d4c73";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 1.6;
@@ -3389,7 +3290,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Kravat benekleri
       ctx.fillStyle = "#e8c44d";
       ctx.beginPath();
       ctx.arc(0, 5, 1.1, 0, Math.PI * 2);
@@ -3397,7 +3297,6 @@
       ctx.arc(1.2, 13, 1.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // 5. Kafa & Yüz
       ctx.fillStyle = "#f2c1b0";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
@@ -3406,7 +3305,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Göz altları & Yorgun/Chill Gözler
       ctx.strokeStyle = "#8c5c52";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -3416,7 +3314,6 @@
       ctx.arc(8, -11, 5.5, 0.2, Math.PI - 0.2);
       ctx.stroke();
 
-      // Göz beyazı & göz bebeği
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.ellipse(-8, -13, 5, 3.8, 0, 0, Math.PI * 2);
@@ -3429,7 +3326,6 @@
       ctx.arc(8.5, -13, 2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Üst göz kapağı (Chill bakış)
       ctx.fillStyle = "#f2c1b0";
       ctx.fillRect(-14, -17.5, 12, 3.8);
       ctx.fillRect(2, -17.5, 12, 3.8);
@@ -3440,7 +3336,6 @@
       ctx.moveTo(3, -14); ctx.lineTo(13, -14);
       ctx.stroke();
 
-      // Kare İnce Çerçeveli Gözlük
       ctx.strokeStyle = "#2b2422";
       ctx.lineWidth = 1.6;
       ctx.strokeRect(-15, -18, 13, 10);
@@ -3449,7 +3344,6 @@
       ctx.moveTo(-2, -14); ctx.lineTo(2, -14);
       ctx.stroke();
 
-      // Ağız (Dururken düz çizgi, Zıplarken şaşkın "O" ağzı)
       if (isJumping) {
         ctx.fillStyle = "#7a232e";
         ctx.beginPath();
@@ -3463,7 +3357,6 @@
         ctx.stroke();
       }
 
-      // 6. Dağınık Koyu Kahverengi Saçlar
       ctx.fillStyle = "#483024";
       ctx.strokeStyle = "#141010";
       ctx.lineWidth = 2;
@@ -3483,7 +3376,6 @@
       ctx.restore();
     }
 
-    // Oyun Fiziği ve Durumu
     let gameRunning = false;
     let gameAnimId = null;
     let player = { x: 165, y: 380, w: 58, h: 68, vx: 0, vy: 0, facing: 1 };
@@ -3542,20 +3434,15 @@
             const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
             if (!targetRow) return;
 
-            if (targetRow.id) markAsDeleted("scores", targetRow.id);
-            currentLeaderboardData = currentLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
-            localLeaderboard = localLeaderboard.filter(r => r !== targetRow && r.id !== targetRow.id);
-            try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
-            renderLeaderboard(currentLeaderboardData);
-            playSfx("lock");
-
             if (isFirebaseReady && db && targetRow.id) {
-              try {
-                await deleteDoc(doc(db, "jumper_scores", targetRow.id));
-              } catch (e) {
-                console.warn("Firebase skor silme izni uyarısı:", e);
-              }
+              try { await deleteDoc(doc(db, "jumper_scores", targetRow.id)); } catch (e) {}
+            } else {
+              currentLeaderboardData = currentLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
+              localLeaderboard = localLeaderboard.filter(r => r !== targetRow && r.id !== targetRow.id);
+              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+              renderLeaderboard(currentLeaderboardData);
             }
+            playSfx("lock");
           });
         });
 
@@ -3579,22 +3466,20 @@
             }
             const parsedFloor = Math.max(1, Math.floor(parsedScore / 10));
 
-            targetRow.score = parsedScore;
-            targetRow.floor = parsedFloor;
-            try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
-            renderLeaderboard(currentLeaderboardData);
-            playSfx("lock");
-
             if (isFirebaseReady && db && targetRow.id) {
               try {
                 await updateDoc(doc(db, "jumper_scores", targetRow.id), {
                   score: parsedScore,
                   floor: parsedFloor
                 });
-              } catch (e) {
-                console.warn("Firebase skor güncelleme uyarısı:", e);
-              }
+              } catch (e) {}
+            } else {
+              targetRow.score = parsedScore;
+              targetRow.floor = parsedFloor;
+              try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify(localLeaderboard)); } catch (e) {}
+              renderLeaderboard(currentLeaderboardData);
             }
+            playSfx("lock");
           });
         });
       }
@@ -3622,22 +3507,19 @@
     document.getElementById("adminClearScoresBtn").addEventListener("click", async () => {
       if (!isAdmin) return;
       const toDelete = [...currentLeaderboardData];
-      toDelete.forEach(item => {
-        if (item.id) markAsDeleted("scores", item.id);
-      });
-      currentLeaderboardData = [];
-      localLeaderboard = [];
-      try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify([])); } catch (e) {}
-      renderLeaderboard([]);
-      playSfx("lock");
-
       if (isFirebaseReady && db) {
         for (const item of toDelete) {
           if (item.id) {
             try { await deleteDoc(doc(db, "jumper_scores", item.id)); } catch (e) {}
           }
         }
+      } else {
+        currentLeaderboardData = [];
+        localLeaderboard = [];
+        try { localStorage.setItem("y2k_jumper_scores_v1", JSON.stringify([])); } catch (e) {}
+        renderLeaderboard([]);
       }
+      playSfx("lock");
     });
 
     async function saveScoreToLeaderboard(name, floor, score) {
@@ -3673,7 +3555,6 @@
       gameScoreDisplay.textContent = "0";
       gameZoneBadge.textContent = FLOOR_ZONES[0].name;
 
-      // Başlangıç taban platformu
       platforms.push({ x: W / 2 - 48, y: H - 35, w: 96, h: 14, floorNum: 0, moving: false, dir: 1 });
 
       const gap = 58;
@@ -3706,7 +3587,6 @@
       const W = jumperCanvas.width;
       const H = jumperCanvas.height;
 
-      // Yatay kontrol
       const moveSpeed = 5.4;
       if (keysPressed.left) {
         player.vx = -moveSpeed;
@@ -3722,11 +3602,9 @@
       if (player.x + player.w < 0) player.x = W;
       if (player.x > W) player.x = -player.w;
 
-      // Yerçekimi
       player.vy += 0.36;
       player.y += player.vy;
 
-      // Hareketli platformlar
       platforms.forEach(p => {
         if (p.moving) {
           p.x += p.dir * 1.8;
@@ -3734,7 +3612,6 @@
         }
       });
 
-      // Platforma basma kontrolü (sadece düşerken)
       if (player.vy > 0) {
         const footY = player.y + player.h;
         const prevFootY = footY - player.vy;
@@ -3763,7 +3640,6 @@
         }
       }
 
-      // Kamera yukarı kaydırma
       if (player.y < H * 0.42 && player.vy < 0) {
         const diff = H * 0.42 - player.y;
         player.y = H * 0.42;
@@ -3772,7 +3648,6 @@
         });
       }
 
-      // Aşağıda kalan platformları silip yukarıya yenilerini üretme
       platforms = platforms.filter(p => p.y < H + 30);
       while (platforms.length < 12) {
         const highest = platforms.reduce((minP, p) => (p.y < minP.y ? p : minP), platforms[0]);
@@ -3789,7 +3664,6 @@
         });
       }
 
-      // Aşağı düşme (Oyun Bitti)
       if (player.y > H + 20) {
         gameRunning = false;
         playSfx("error");
@@ -3807,14 +3681,12 @@
       const H = jumperCanvas.height;
       const zone = getZoneForFloor(currentFloor);
 
-      // Arka Plan Gradyanı
       const grad = jCtx.createLinearGradient(0, 0, 0, H);
       grad.addColorStop(0, zone.bgTop);
       grad.addColorStop(1, zone.bgBottom);
       jCtx.fillStyle = grad;
       jCtx.fillRect(0, 0, W, H);
 
-      // Arka Plan Y2K Izgarası
       jCtx.strokeStyle = zone.gridColor;
       jCtx.lineWidth = 1;
       for (let gx = 0; gx < W; gx += 26) {
@@ -3830,7 +3702,6 @@
         jCtx.stroke();
       }
 
-      // Platformlar
       platforms.forEach(p => {
         jCtx.fillStyle = zone.platFill;
         jCtx.strokeStyle = "#111111";
@@ -3840,7 +3711,6 @@
         jCtx.fill();
         jCtx.stroke();
 
-        // Üst parlama şeridi
         jCtx.fillStyle = zone.platTop;
         jCtx.fillRect(p.x + 4, p.y + 2, p.w - 8, 3);
 
@@ -3852,7 +3722,6 @@
         }
       });
 
-      // Karakter Çizimi (Zıplarken vs Dururken/Düşerken)
       const isJumpingPose = player.vy < -1.5;
       const activeSprite = isJumpingPose ? (customJumpImg || customIdleImg) : customIdleImg;
 
@@ -3883,7 +3752,6 @@
       gameLoop();
     });
 
-    // Klavye Kontrolleri
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keysPressed.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysPressed.right = true;
@@ -3893,7 +3761,6 @@
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysPressed.right = false;
     });
 
-    // Dokunmatik & Mobil Buton Kontrolleri
     const touchLeftBtn = document.getElementById("touchLeftBtn");
     const touchRightBtn = document.getElementById("touchRightBtn");
 
@@ -3906,7 +3773,6 @@
       touchRightBtn.addEventListener(evt, () => { keysPressed.right = false; });
     });
 
-    // Canvas Üzerinde Sürükleyerek Oynama
     jumperCanvas.addEventListener("touchmove", (e) => {
       if (!gameRunning) return;
       const rect = jumperCanvas.getBoundingClientRect();
@@ -3918,7 +3784,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // SEKME 4: CROSSY Y2K (CROSSY ROAD TARZI KARŞIDAN KARŞIYA OYUNU)
+    // SEKME 4: CROSSY Y2K (CROSSY ROAD TARZI KARŞIDAN KARŞIYA OYUNU - %25 YAVAŞ)
     // =========================================================================
     const crossyCanvas = document.getElementById("crossyCanvas");
     const cCtx = crossyCanvas.getContext("2d");
@@ -3930,7 +3796,7 @@
     const crossyBestDisplay = document.getElementById("crossyBestDisplay");
 
     const CROSSY_COLS = 9;
-    const CROSSY_TILE = 390 / CROSSY_COLS; // ~43.33px
+    const CROSSY_TILE = 390 / CROSSY_COLS;
     let crossyRunning = false;
     let crossyAnimId = null;
     let crossyLanes = {};
@@ -3984,15 +3850,15 @@
             const targetKey = btn.dataset.delCscore;
             const targetRow = sorted.find((r, i) => String(r.id || i) === targetKey);
             if (!targetRow) return;
-            if (targetRow.id) markAsDeleted("crossyScores", targetRow.id);
-            currentCrossyLeaderboardData = currentCrossyLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
-            crossyLocalScores = crossyLocalScores.filter(r => r !== targetRow && r.id !== targetRow.id);
-            try { localStorage.setItem("y2k_crossy_scores_v1", JSON.stringify(crossyLocalScores)); } catch (e) {}
-            renderCrossyLeaderboard(currentCrossyLeaderboardData);
-            playSfx("lock");
             if (isFirebaseReady && db && targetRow.id) {
               try { await deleteDoc(doc(db, "crossy_scores", targetRow.id)); } catch (e) {}
+            } else {
+              currentCrossyLeaderboardData = currentCrossyLeaderboardData.filter(r => r !== targetRow && r.id !== targetRow.id);
+              crossyLocalScores = crossyLocalScores.filter(r => r !== targetRow && r.id !== targetRow.id);
+              try { localStorage.setItem("y2k_crossy_scores_v1", JSON.stringify(crossyLocalScores)); } catch (e) {}
+              renderCrossyLeaderboard(currentCrossyLeaderboardData);
             }
+            playSfx("lock");
           });
         });
       }
@@ -4023,16 +3889,14 @@
       const roll = Math.random();
 
       if (roll < 0.25) {
-        // Çimen şerit (Ağaç/kaya engelleri)
         const obs = [];
         for (let c = 0; c < CROSSY_COLS; c++) {
           if (Math.random() < 0.22 && c !== 4) obs.push(c);
         }
         return { type: "grass", obstacles: obs };
       } else if (roll < 0.72) {
-        // Otoban şeridi (Y2K Neon Arabalar / Kamyonlar)
         const dir = Math.random() < 0.5 ? 1 : -1;
-        const speed = (1.4 + Math.random() * 1.9 + difficulty * 1.6) * dir;
+        const speed = (1.4 + Math.random() * 1.9 + difficulty * 1.6) * 0.75 * dir;
         const carColors = ["#ff00aa", "#00f0ff", "#ffe600", "#ff3b30", "#aaff00"];
         const color = carColors[Math.floor(Math.random() * carColors.length)];
         const carW = Math.random() < 0.3 ? CROSSY_TILE * 1.8 : CROSSY_TILE * 1.25;
@@ -4044,9 +3908,8 @@
         }
         return { type: "road", speed, cars };
       } else {
-        // Siber Nehir şeridi (Yüzen Kütükler)
         const dir = Math.random() < 0.5 ? 1 : -1;
-        const speed = (1.1 + Math.random() * 1.4 + difficulty * 1.1) * dir;
+        const speed = (1.1 + Math.random() * 1.4 + difficulty * 1.1) * 0.75 * dir;
         const logW = CROSSY_TILE * (2.1 + Math.random() * 0.8);
         const logs = [
           { x: 10, w: logW },
@@ -4105,7 +3968,6 @@
         crossyScoreDisplay.textContent = crossyMaxRow;
       }
 
-      // İlerideki şeritleri üret
       for (let r = crossyPlayer.row + 1; r <= crossyPlayer.row + 18; r++) {
         if (!crossyLanes[r]) crossyLanes[r] = generateCrossyLane(r);
       }
@@ -4125,16 +3987,15 @@
     function updateCrossyPhysics() {
       const W = crossyCanvas.width;
 
-      // Kamera otomatik yukarı kayar (ve oyuncu ileri gittikçe hızlanır)
-      const camSpeed = 0.014 + Math.min(0.025, crossyMaxRow * 0.00035);
+      // Kamera otomatik yukarı kayar (%25 yavaşlatılmış hız)
+      const camSpeed = (0.014 + Math.min(0.025, crossyMaxRow * 0.00035)) * 0.75;
       crossyCameraRow += camSpeed;
       if (crossyPlayer.row - 3.2 > crossyCameraRow) {
-        crossyCameraRow += (crossyPlayer.row - 3.2 - crossyCameraRow) * 0.12;
+        crossyCameraRow += (crossyPlayer.row - 3.2 - crossyCameraRow) * 0.09;
       }
 
       if (crossyPlayer.hopTimer > 0) crossyPlayer.hopTimer--;
 
-      // Şerit hareketleri
       Object.values(crossyLanes).forEach(lane => {
         if (lane.type === "road") {
           lane.cars.forEach(car => {
@@ -4151,7 +4012,6 @@
         }
       });
 
-      // Ekranın altında kalma kontrolü
       if (crossyPlayer.row < crossyCameraRow - 0.4) {
         endCrossyGame("Ekranın gerisinde kaldın!");
         return;
@@ -4201,7 +4061,6 @@
         if (lane.type === "grass") {
           cCtx.fillStyle = r % 2 === 0 ? "#244724" : "#2d572d";
           cCtx.fillRect(0, screenY, W, CROSSY_TILE + 1);
-          // Engeller (Y2K Kaktüs / Kristal Kaya)
           lane.obstacles.forEach(col => {
             const ox = col * CROSSY_TILE + 5;
             const oy = screenY + 5;
@@ -4219,7 +4078,6 @@
         } else if (lane.type === "road") {
           cCtx.fillStyle = "#1b1d29";
           cCtx.fillRect(0, screenY, W, CROSSY_TILE + 1);
-          // Yol şerit çizgisi
           cCtx.strokeStyle = "rgba(255,255,255,0.28)";
           cCtx.setLineDash([12, 12]);
           cCtx.beginPath();
@@ -4236,7 +4094,6 @@
             cCtx.roundRect(car.x, screenY + 6, car.w, CROSSY_TILE - 12, 6);
             cCtx.fill();
             cCtx.stroke();
-            // Cam detayı
             cCtx.fillStyle = "#080b1a";
             cCtx.fillRect(car.x + 8, screenY + 10, car.w - 16, CROSSY_TILE - 20);
           });
@@ -4260,7 +4117,6 @@
         }
       }
 
-      // Oyuncu Çizimi
       const hopOffset = crossyPlayer.hopTimer > 0 ? Math.sin((crossyPlayer.hopTimer / 8) * Math.PI) * 10 : 0;
       const pScreenY = H - (crossyPlayer.row - crossyCameraRow + 1) * CROSSY_TILE - hopOffset;
       const pW = CROSSY_TILE * 0.92;
@@ -4336,7 +4192,6 @@
       setInterval(update, 1000);
     }
 
-    // Başlangıç Kurulumu
     build1440Grid();
     buildColorSwatches();
     populateSouthParkDropdown();

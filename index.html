@@ -1972,16 +1972,16 @@
     // =========================================================================
     // VERİTABANI KATMANI (FIREBASE + LOCALSTORAGE KALICILIĞI)
     // =========================================================================
-    function fallbackToLocalStorage() {
-      isFirebaseReady = false;
-      document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-black";
-      document.getElementById("dbStatusText").textContent = "MOD: YEREL DEPOLAMA AKTİF (FİREBASE İZİN BEKLENİYOR)";
+    function loadLocalBackup() {
       try {
         const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
-        if (savedMins) minutesData = JSON.parse(savedMins);
-
+        if (savedMins) {
+          minutesData = { ...JSON.parse(savedMins), ...minutesData };
+        }
         const savedSet = localStorage.getItem("y2k_1440_settings_v2");
-        if (savedSet) siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
+        if (savedSet) {
+          siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
+        }
       } catch (e) {}
 
       applySiteSettingsUI();
@@ -1989,7 +1989,15 @@
       refreshAllCells();
     }
 
+    function setLocalStatusBadge() {
+      document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-black";
+      document.getElementById("dbStatusText").textContent = "MOD: YEREL DEPOLAMA AKTİF (F5 KALICI)";
+    }
+
     function initStorage() {
+      // Önce yerel yedekteki verileri anında ekrana yükle (F5 sonrası sıfırlanmayı önler)
+      loadLocalBackup();
+
       const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
       if (hasConfig) {
         try {
@@ -2003,16 +2011,20 @@
 
           const handleSnapshotError = (colName) => (err) => {
             console.warn(`Firestore (${colName}) izin uyarısı:`, err.code || err.message);
-            if (err.code === "permission-denied") {
-              fallbackToLocalStorage();
+            if (colName === "minutes" && err.code === "permission-denied") {
+              isFirebaseReady = false;
+              setLocalStatusBadge();
             }
           };
 
           onSnapshot(collection(db, "minutes"), (snapshot) => {
-            minutesData = {};
+            const cloudMins = {};
             snapshot.forEach((docSnap) => {
-              minutesData[docSnap.id] = docSnap.data();
+              cloudMins[docSnap.id] = docSnap.data();
             });
+            // Yerel yedek ile buluttaki verileri birleştir ki hiçbir kayıt kaybolmasın
+            minutesData = { ...minutesData, ...cloudMins };
+            persistLocalState();
             refreshAllCells();
           }, handleSnapshotError("minutes"));
 
@@ -2083,7 +2095,8 @@
         }
       }
 
-      fallbackToLocalStorage();
+      isFirebaseReady = false;
+      setLocalStatusBadge();
     }
 
     function persistLocalState() {
@@ -2094,52 +2107,74 @@
     }
 
     async function claimMinuteInDB(minuteKey, payload) {
+      if (minutesData[minuteKey]) {
+        throw new Error("ALREADY_CLAIMED");
+      }
+
+      // 1. Anında yerel hafızaya ve ekrana kaydet (F5 atılsa dahi asla kaybolmaz)
+      minutesData[minuteKey] = payload;
+      persistLocalState();
+      refreshAllCells();
+
+      // 2. Bulut veritabanı aktifse eşzamanlı olarak buluta da gönder
       if (isFirebaseReady && db) {
-        const docRef = doc(db, "minutes", minuteKey);
-        await runTransaction(db, async (transaction) => {
-          const existing = await transaction.get(docRef);
-          if (existing.exists()) {
-            throw new Error("ALREADY_CLAIMED");
+        try {
+          const docRef = doc(db, "minutes", minuteKey);
+          await runTransaction(db, async (transaction) => {
+            const existing = await transaction.get(docRef);
+            if (existing.exists()) {
+              throw new Error("ALREADY_CLAIMED");
+            }
+            transaction.set(docRef, payload);
+          });
+        } catch (err) {
+          if (err && err.message === "ALREADY_CLAIMED") {
+            throw err;
           }
-          transaction.set(docRef, payload);
-        });
-      } else {
-        if (minutesData[minuteKey]) {
-          throw new Error("ALREADY_CLAIMED");
+          console.warn("Bulut eşitleme uyarısı (yerel kayıt korundu):", err);
         }
-        minutesData[minuteKey] = payload;
-        persistLocalState();
-        refreshAllCells();
       }
     }
 
     async function updateMinuteInDB(minuteKey, updates) {
-      if (isFirebaseReady && db) {
-        await updateDoc(doc(db, "minutes", minuteKey), updates);
-      } else if (minutesData[minuteKey]) {
+      if (minutesData[minuteKey]) {
         minutesData[minuteKey] = { ...minutesData[minuteKey], ...updates };
         persistLocalState();
         refreshAllCells();
       }
+      if (isFirebaseReady && db) {
+        try {
+          await updateDoc(doc(db, "minutes", minuteKey), updates);
+        } catch (err) {
+          console.warn("Bulut güncelleme uyarısı:", err);
+        }
+      }
     }
 
     async function deleteMinuteInDB(minuteKey) {
+      delete minutesData[minuteKey];
+      persistLocalState();
+      refreshAllCells();
+
       if (isFirebaseReady && db) {
-        await deleteDoc(doc(db, "minutes", minuteKey));
-      } else {
-        delete minutesData[minuteKey];
-        persistLocalState();
-        refreshAllCells();
+        try {
+          await deleteDoc(doc(db, "minutes", minuteKey));
+        } catch (err) {
+          console.warn("Bulut silme uyarısı:", err);
+        }
       }
     }
 
     async function saveSettingsInDB(newSettings) {
       siteSettings = { ...siteSettings, ...newSettings };
       applySiteSettingsUI();
+      persistLocalState();
       if (isFirebaseReady && db) {
-        await setDoc(doc(db, "settings", "general"), siteSettings, { merge: true });
-      } else {
-        persistLocalState();
+        try {
+          await setDoc(doc(db, "settings", "general"), siteSettings, { merge: true });
+        } catch (err) {
+          console.warn("Ayarlar bulut yazma uyarısı:", err);
+        }
       }
     }
 

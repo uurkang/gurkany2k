@@ -199,26 +199,54 @@
       transition: height 0.12s ease;
     }
 
+    /* ---- Ana menü: Win98 sekme şeridi ---- */
+    .nav-strip {
+      display: flex; align-items: flex-end; gap: 3px;
+      overflow-x: auto; scrollbar-width: none;
+      padding: 6px 6px 0; background: #9e9e9e;
+      border-bottom: 2px solid #ffffff;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
     .y2k-tab {
-      background: #b0b0b0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      color: #222;
-      cursor: pointer;
-      transition: all 0.08s;
+      position: relative; top: 2px;
+      flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 6px 12px 7px; white-space: nowrap;
+      background: #b4b4b4; color: #333;
+      border: 2px solid; border-color: #ffffff #404040 transparent #ffffff; border-bottom: none;
+      border-radius: 7px 7px 0 0;
+      font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px;
+      cursor: pointer; transition: background 0.08s;
+    }
+    .y2k-tab:hover { background: #d0d0d0; color: #000080; }
+    .y2k-tab .tab-ico {
+      width: 22px; height: 22px; flex: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; line-height: 1;
+      background: #000080; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35);
+    }
+    .y2k-tab .tab-new {
+      font-family: 'Press Start 2P', monospace; font-size: 7px; padding: 2px 3px;
+      background: #ff00aa; color: #fff; border: 1px solid #000; animation: blinkNew 1s steps(2) infinite;
+    }
+    @keyframes blinkNew { 50% { opacity: 0.35; } }
+    .y2k-tab.active-tab {
+      top: 0; z-index: 2; padding-top: 9px; padding-bottom: 9px;
+      background: #c0c0c0; color: #000080;
+      box-shadow: inset 0 3px 0 #ff00aa;
+    }
+    .y2k-tab.active-tab .tab-ico { background: linear-gradient(135deg, #ff00aa, #00f0ff); }
+    @media (max-width: 640px) {
+      .y2k-tab { flex: 0 0 auto; padding: 6px 10px 7px; font-size: 11px; }
+      .y2k-tab.active-tab { padding-top: 8px; padding-bottom: 8px; }
     }
 
-    .y2k-tab.active-tab {
-      background: linear-gradient(90deg, #000080, #1084d0);
-      color: #ffffff;
-      border-top: 2px solid #00f0ff;
-      border-left: 2px solid #00f0ff;
-      border-right: 2px solid #000;
-      border-bottom: 2px solid #000;
-      text-shadow: 1px 1px 0 #000;
+    /* ---- Avatar düzenleyici sekmeleri ---- */
+    .av-tab {
+      padding: 4px 10px; font-size: 11px; font-weight: 700; background: #b4b4b4;
+      border: 2px solid; border-color: #fff #404040 transparent #fff; border-bottom: none; border-radius: 5px 5px 0 0;
+      position: relative; top: 2px;
     }
+    .av-tab-active { background: #efefef; top: 0; color: #000080; box-shadow: inset 0 2px 0 #ff00aa; }
 
     ::-webkit-scrollbar { width: 14px; height: 14px; }
     ::-webkit-scrollbar-track { background: #dfdfdf; border-left: 1px solid #808080; }
@@ -339,23 +367,13 @@
     </div>
 
     <!-- Y2K ANA NAVİGASYON SEKMELERİ -->
-    <nav class="px-2 pt-2">
-      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 bg-[#9e9e9e] p-1.5 border-2 border-gray-600">
-        <button data-tab="capsule" class="y2k-tab active-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
-          <span>[01]</span> <span>1440 DAKİKA KAPSÜLÜ</span>
-        </button>
-        <button data-tab="southpark" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
-          <span>[02]</span> <span>SOUTH PARK ÇARKI</span>
-        </button>
-        <button data-tab="jumper" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
-          <span>[03]</span> <span>BOING! ZIPLAMA OYUNU</span>
-        </button>
-        <button data-tab="players" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
-          <span>[04]</span> <span>OYUNCULAR & ROZETLER</span>
-        </button>
-        <button data-tab="updates" class="y2k-tab py-2 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
-          <span>[05]</span> <span>GÜNCELLEMELER</span>
-        </button>
+    <nav class="px-2 pt-2 sticky top-0 z-30">
+      <div class="nav-strip border-2 border-gray-600 border-b-0">
+        <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
+        <button data-tab="southpark" class="y2k-tab" title="South Park Rastgele Bölüm Çarkı"><span class="tab-ico">📺</span><span>SP Çarkı</span></button>
+        <button data-tab="jumper" class="y2k-tab" title="BOING! Zıplama Oyunu"><span class="tab-ico">🦘</span><span>BOING!</span></button>
+        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
+        <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
       </div>
     </nav>
 
@@ -684,48 +702,66 @@
         </div>
 
         <div class="lg:col-span-6 space-y-4">
+          <!-- KARAKTER SEÇİMİ -->
           <div class="win-window p-3">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
-              <span>KARAKTER GALERİSİ & YÜKLEME</span>
-              <span class="text-[#aaff00]">BOING!</span>
+              <span>KARAKTERİN</span>
+              <span class="text-[#aaff00]">SEÇ & YÜKLE</span>
             </div>
-            <div class="space-y-2 text-xs bg-[#d8d8d8] p-2.5 border border-gray-500">
-              <input id="customCharNameInput" type="text" maxlength="22" placeholder="Karakter Adı (Örn: Gözlüklü Chibi)" class="w-full win-inset px-2 py-1 text-xs focus:outline-none" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold mb-0.5">Dururken PNG:</label>
-                  <input id="idleSpriteUpload" type="file" accept="image/*" class="text-[11px] w-full" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold mb-0.5">Zıplarken PNG:</label>
-                  <input id="jumpSpriteUpload" type="file" accept="image/*" class="text-[11px] w-full" />
-                </div>
+            <div class="flex gap-3 items-stretch">
+              <div class="win-inset-dark w-[104px] shrink-0 flex flex-col items-center justify-center p-2" style="background: radial-gradient(circle at 50% 35%, #2a3b8f, #060913);">
+                <canvas id="charPreviewCanvas" width="84" height="98" class="block"></canvas>
+                <div id="charPreviewName" class="font-pixel text-[8px] text-[#aaff00] text-center mt-1.5 w-full truncate">CHIBI</div>
               </div>
-              <div id="spriteUploadHint" class="text-[10px] text-gray-700 italic">Yüklenen karakterler siteye kalıcı olarak kaydedilir.</div>
-              <button id="saveCustomCharBtn" type="button" class="win-btn-primary w-full py-1 text-xs font-bold cursor-pointer">
-                + KARAKTERİ KALICI GALERİYE KAYDET
-              </button>
+              <div class="flex-1 min-w-0 flex flex-col">
+                <div class="text-[11px] font-bold mb-1 text-[#000080]">Oynamak istediğin karakteri seç:</div>
+                <div id="characterGalleryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[150px] overflow-y-auto p-1 win-inset bg-[#efefef] flex-1 content-start"></div>
+              </div>
             </div>
-            <div class="mt-2">
-              <div class="text-[11px] font-bold mb-1 text-[#000080]">KAYITLI KARAKTERLER:</div>
-              <div id="characterGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[175px] overflow-y-auto p-1 win-inset bg-[#efefef]"></div>
-            </div>
+
+            <details id="charUploadDetails" class="mt-2 border-2 border-dashed border-gray-500 bg-[#e4e4e4]">
+              <summary class="cursor-pointer select-none px-2 py-1.5 font-bold text-xs flex items-center gap-2">
+                <span class="inline-flex w-5 h-5 items-center justify-center bg-[#aaff00] border border-black text-black">+</span>
+                Kendi karakterini yükle
+              </summary>
+              <div class="p-2 pt-1 space-y-2 text-xs">
+                <input id="customCharNameInput" type="text" maxlength="22" placeholder="Karakter adı (Örn: Gözlüklü Chibi)" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <label for="idleSpriteUpload" class="sprite-drop cursor-pointer win-inset bg-white h-[92px] flex flex-col items-center justify-center gap-1 text-center hover:bg-[#ffffcc]">
+                    <img id="idleSpritePreview" alt="" class="hidden max-h-[56px] object-contain" />
+                    <span id="idleSpriteEmpty" class="text-2xl leading-none">🧍</span>
+                    <span class="font-bold text-[10px]">DURUŞ</span>
+                    <span class="text-[9px] text-gray-600">PNG seç (zorunlu)</span>
+                  </label>
+                  <input id="idleSpriteUpload" type="file" accept="image/*" class="hidden" />
+                  <label for="jumpSpriteUpload" class="sprite-drop cursor-pointer win-inset bg-white h-[92px] flex flex-col items-center justify-center gap-1 text-center hover:bg-[#ffffcc]">
+                    <img id="jumpSpritePreview" alt="" class="hidden max-h-[56px] object-contain" />
+                    <span id="jumpSpriteEmpty" class="text-2xl leading-none">🤸</span>
+                    <span class="font-bold text-[10px]">ZIPLAMA</span>
+                    <span class="text-[9px] text-gray-600">PNG seç (isteğe bağlı)</span>
+                  </label>
+                  <input id="jumpSpriteUpload" type="file" accept="image/*" class="hidden" />
+                </div>
+                <div id="spriteUploadHint" class="text-[10px] text-gray-700 italic">İpucu: Şeffaf arka planlı, kare PNG en iyi sonucu verir. Yüklenen karakterler herkesin galerisine eklenir.</div>
+                <button id="saveCustomCharBtn" type="button" class="win-btn-primary w-full py-1.5 text-xs font-bold cursor-pointer">
+                  ★ KARAKTERİ GALERİYE KAYDET
+                </button>
+              </div>
+            </details>
           </div>
 
+          <!-- OYUN REHBERİ -->
           <div class="win-window p-3">
-            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2">NASIL OYNANIR?</div>
-            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-              <div class="win-inset p-1.5 bg-white"><span class="font-bold text-[#5a8a00]">🦘 YAYLI AYAKKABI</span><br>12 sn daha yükseğe zıpla</div>
-              <div class="win-inset p-1.5 bg-white"><span class="font-bold text-[#ff9500]">🚀 JETPACK</span><br>3 sn uç, düşmanları devir</div>
-              <div class="win-inset p-1.5 bg-white"><span class="font-bold text-[#0090a0]">🛡 KALKAN</span><br>Bir darbeyi emer</div>
-              <div class="win-inset p-1.5 bg-white"><span class="font-bold text-[#ff00aa]">🧲 MIKNATIS</span><br>12 sn altınları çeker</div>
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
+              <span>OYUN REHBERİ</span>
+              <span class="text-[#aaff00]">BOING_HELP.TXT</span>
             </div>
-            <div class="text-[11px] mt-2 space-y-0.5">
-              <div>▸ Düşmanların <strong>tepesine</strong> zıplarsan ezersin (+25). Yandan değersen yanarsın.</div>
-              <div>▸ Dikenli <strong>kirpi</strong>, şişmiş <strong>balon balığı</strong>, çakan <strong>bulut</strong> ve <strong>meteor</strong> ezilmez!</div>
-              <div>▸ Çatlak platformlar kırılır, kesikli olanlar bir kez basınca kaybolur, kırmızı yaylar fırlatır.</div>
-              <div>▸ Puan = kat × 10 + altın × 5 + ezme × 25. Skorun tabloya girmesi için giriş yap.</div>
+            <div class="flex gap-1 border-b-2 border-gray-500" id="guideTabs">
+              <button type="button" data-guide="kontrol" class="av-tab av-tab-active">🎮 Kontroller</button>
+              <button type="button" data-guide="guc" class="av-tab">⚡ Güçlendirmeler</button>
+              <button type="button" data-guide="dunya" class="av-tab">🌍 Dünyalar</button>
             </div>
+            <div id="gameGuideBody" class="win-inset bg-[#efefef] p-2.5 text-[11px] min-h-[170px]"></div>
           </div>
 
           <div class="win-window p-3">
@@ -836,7 +872,7 @@
         <div id="profileViewPane" class="p-4 space-y-3 text-xs">
           <div class="flex gap-3 items-start">
             <div class="win-inset-dark p-1 shrink-0" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">
-              <canvas id="profileAvatarCanvas" width="88" height="136" class="block" style="image-rendering: pixelated;"></canvas>
+              <canvas id="profileAvatarCanvas" width="96" height="162" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center gap-2">
@@ -868,7 +904,7 @@
         <div id="profileEditPane" class="hidden p-4 space-y-3 text-xs">
           <div class="flex gap-3 items-start">
             <div class="win-inset-dark p-1 shrink-0" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">
-              <canvas id="avatarEditorCanvas" width="132" height="204" class="block" style="image-rendering: pixelated;"></canvas>
+              <canvas id="avatarEditorCanvas" width="128" height="216" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
             <div class="flex-1 min-w-0 space-y-2">
               <div>
@@ -1047,7 +1083,11 @@
 
       <div class="p-4 space-y-3 text-xs">
         <div class="flex items-center gap-3 p-2.5 bg-white border border-gray-500">
-          <div id="viewColorBox" class="w-12 h-12 border-2 border-black shrink-0 shadow-md"></div>
+          <div id="viewColorBox" class="relative w-[76px] h-[120px] border-2 border-black shrink-0 shadow-md flex items-end justify-center overflow-hidden">
+            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(0,0,0,0.35));"></div>
+            <canvas id="viewAvatarCanvas" width="64" height="108" class="relative block" style="image-rendering:pixelated"></canvas>
+            <span id="viewAvatarUnknown" class="hidden absolute inset-0 flex items-center justify-center font-pixel text-xl text-white drop-shadow-[2px_2px_0_#000]">?</span>
+          </div>
           <div>
             <div class="text-[11px] text-gray-600 font-bold">SAHİPLENEN KİŞİ:</div>
             <button type="button" id="viewAuthor" class="font-bold text-sm text-[#000080] underline decoration-dotted hover:text-[#ff00aa] text-left" title="Profili aç">Anonim</button>
@@ -3039,6 +3079,12 @@
         renderViewReactions(key);
         const authorBtn = document.getElementById("viewAuthor");
         const ownerUid = ownerOfEntry(entry);
+        const avCv = document.getElementById("viewAvatarCanvas");
+        const avCtx = avCv.getContext("2d");
+        avCtx.clearRect(0, 0, avCv.width, avCv.height);
+        const knownOwner = !!(ownerUid && usersById[ownerUid]);
+        if (knownOwner) drawAvatar(avCtx, avatarOf(ownerUid), 0, 0, 2, false);
+        document.getElementById("viewAvatarUnknown").classList.toggle("hidden", knownOwner);
         authorBtn.onclick = ownerUid && usersById[ownerUid] ? () => { playSfx("click"); openProfileModal(ownerUid); } : null;
         authorBtn.classList.toggle("underline", !!(ownerUid && usersById[ownerUid]));
         viewModal.classList.remove("hidden");
@@ -3219,6 +3265,7 @@
         loadedCount++;
         if (loadedCount >= totalToLoad) {
           drawJumperScene();
+          renderCharPreview();
           }
       };
 
@@ -3258,7 +3305,7 @@
         const myUid = currentUser && usersById[currentUser.uid] ? currentUser.uid : null;
         const avatarCard = myUid ? `
           <div data-select-char="avatar" class="cursor-pointer border-2 p-1.5 text-center transition-colors ${selectedCharacterId === 'avatar' ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white hover:border-[#000080]'}">
-            <div class="w-10 h-10 mx-auto bg-[#1d2b6b] border border-black flex items-center justify-center overflow-hidden">${avatarCanvasHtml(myUid, 1)}</div>
+            <img src="${avatarHeadUrl(myUid)}" alt="Avatarım" class="w-10 h-10 mx-auto object-contain border border-black bg-[#1d2b6b]" style="image-rendering:pixelated" />
             <div class="font-bold text-[10px] truncate mt-1">Avatarım</div>
           </div>` : "";
 
@@ -3277,6 +3324,7 @@
 
         grid.innerHTML = defaultCard + avatarCard + customCards;
         paintAvatarCanvases(grid);
+        setTimeout(renderCharPreview, 0);
 
         grid.querySelectorAll("[data-select-char]").forEach(el => {
           el.addEventListener("click", () => {
@@ -3337,16 +3385,19 @@
         const minuteKey = item.minute || "00:00";
         const author = item.author || "Anonim";
         const dateText = item.createdAtText || "Kayıtlı";
+        const ownerUid = ownerOfEntry(item);
+        const headHtml = ownerUid && usersById[ownerUid]
+          ? `<img src="${avatarHeadUrl(ownerUid)}" alt="" class="w-9 h-8 shrink-0 border border-gray-600 object-contain" style="image-rendering:pixelated; background:${hex};" />`
+          : `<span class="w-9 h-8 shrink-0 border border-gray-600 flex items-center justify-center font-pixel text-[10px] text-white" style="background:${hex};">?</span>`;
 
         return `
           <div data-jump-minute="${escapeHtml(minuteKey)}" class="cursor-pointer bg-[#0e1326] hover:bg-[#172040] border border-gray-700 hover:border-[#00f0ff] p-2.5 transition-colors">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-1.5 mb-1.5">
               <div class="flex items-center gap-2">
-                <span class="inline-block w-3.5 h-3.5 border border-white shrink-0" style="background-color: ${hex};"></span>
+                ${headHtml}
                 <span class="px-1.5 py-0.5 bg-black text-[#aaff00] font-pixel text-[9px] border border-gray-600">${escapeHtml(minuteKey)}</span>
-                <span class="text-[11px] font-bold text-[#00f0ff]">${escapeHtml(colorName)}</span>
-                <span class="text-[11px] text-gray-400">•</span>
                 <span class="text-xs font-bold text-white">${escapeHtml(author)}</span>
+                ${ownerUid && usersById[ownerUid] && usersById[ownerUid].motto ? `<span class="text-[10px] italic text-gray-400 truncate hidden sm:inline">“${escapeHtml(usersById[ownerUid].motto)}”</span>` : (colorName !== author ? `<span class="text-[11px] text-[#00f0ff]">${escapeHtml(colorName)}</span>` : "")}
               </div>
               <div class="text-[10px] font-mono text-gray-400">${escapeHtml(dateText)}</div>
             </div>
@@ -3374,7 +3425,8 @@
       const file = e.target.files?.[0];
       if (!file) return;
       pendingIdleDataUrl = await compressSpriteFile(file);
-      document.getElementById("spriteUploadHint").textContent = `Dururken görseli hazır: ${file.name}`;
+      showSpritePreview("idle", pendingIdleDataUrl);
+      document.getElementById("spriteUploadHint").textContent = `Duruş görseli hazır: ${file.name}`;
       playSfx("click");
     });
 
@@ -3382,7 +3434,8 @@
       const file = e.target.files?.[0];
       if (!file) return;
       pendingJumpDataUrl = await compressSpriteFile(file);
-      document.getElementById("spriteUploadHint").textContent = `Zıplarken görseli hazır: ${file.name}`;
+      showSpritePreview("jump", pendingJumpDataUrl);
+      document.getElementById("spriteUploadHint").textContent = `Zıplama görseli hazır: ${file.name}`;
       playSfx("click");
     });
 
@@ -3424,10 +3477,125 @@
       document.getElementById("idleSpriteUpload").value = "";
       document.getElementById("jumpSpriteUpload").value = "";
       document.getElementById("spriteUploadHint").textContent = "Karakter kalıcı olarak galeriye eklendi!";
+      showSpritePreview("idle", null);
+      showSpritePreview("jump", null);
+      document.getElementById("charUploadDetails").open = false;
 
       playSfx("lock");
       applySelectedCharacter(newId);
     });
+
+    function showSpritePreview(kind, dataUrl) {
+      const img = document.getElementById(`${kind}SpritePreview`);
+      const empty = document.getElementById(`${kind}SpriteEmpty`);
+      if (dataUrl) { img.src = dataUrl; img.classList.remove("hidden"); empty.classList.add("hidden"); }
+      else { img.removeAttribute("src"); img.classList.add("hidden"); empty.classList.remove("hidden"); }
+    }
+
+    // Seçili karakterin büyük önizlemesi
+    function renderCharPreview() {
+      const cv = document.getElementById("charPreviewCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const nameEl = document.getElementById("charPreviewName");
+      const fit = (img, smooth) => {
+        const s = Math.min((cv.width - 6) / img.width, (cv.height - 6) / img.height);
+        const w = img.width * s, h = img.height * s;
+        ctx.imageSmoothingEnabled = smooth;
+        ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      };
+      if (selectedCharacterId === "avatar" && currentUser && usersById[currentUser.uid]) {
+        nameEl.textContent = "AVATARIM";
+        const img = avatarImage(avatarOf(currentUser.uid));
+        if (img.complete && img.width) fit(img, false); else img.onload = () => fit(img, false);
+      } else if (selectedCharacterId !== "default" && customIdleImg) {
+        nameEl.textContent = (savedCharacters.find(c => c.id === selectedCharacterId)?.name || "KARAKTER").toUpperCase();
+        if (customIdleImg.complete && customIdleImg.width) fit(customIdleImg, true); else customIdleImg.addEventListener("load", renderCharPreview, { once: true });
+      } else {
+        nameEl.textContent = "VARSAYILAN CHIBI";
+        drawDefaultChibi(ctx, 12, 14, 60, 70, false, 1);
+      }
+    }
+
+    // ---------- Oyun rehberi ----------
+    let gameGuideTab = "kontrol";
+    function renderGameGuide() {
+      const body = document.getElementById("gameGuideBody");
+      if (!body) return;
+      document.querySelectorAll("#guideTabs [data-guide]").forEach(b => b.classList.toggle("av-tab-active", b.dataset.guide === gameGuideTab));
+      const key = (t) => `<kbd class="inline-flex min-w-[26px] h-[24px] px-1 items-center justify-center bg-[#dfdfdf] border-2 border-t-white border-l-white border-r-[#404040] border-b-[#404040] font-bold text-[11px]">${t}</kbd>`;
+      const plat = (style, label) => `<div class="flex items-center gap-1.5"><span class="inline-block w-10 h-3 border border-black" style="${style}"></span><span>${label}</span></div>`;
+      if (gameGuideTab === "kontrol") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white border border-gray-400 p-2 space-y-1.5">
+              <div class="font-bold text-[#000080]">Hareket</div>
+              <div class="flex items-center gap-1.5">${key("←")}${key("→")}<span class="text-gray-600">veya</span>${key("A")}${key("D")}</div>
+              <div class="text-gray-700">Telefonda alttaki SOL / SAĞ tuşları ya da ekranı parmağınla sürükle.</div>
+            </div>
+            <div class="bg-white border border-gray-400 p-2 space-y-1">
+              <div class="font-bold text-[#000080]">Puan</div>
+              <div>🏢 Her kat <strong>+10</strong></div>
+              <div>🪙 Her altın <strong>+5</strong></div>
+              <div>💥 Düşman ezme <strong>+25</strong></div>
+            </div>
+            <div class="bg-white border border-gray-400 p-2 space-y-1 sm:col-span-2">
+              <div class="font-bold text-[#000080]">Platformlar</div>
+              <div class="grid grid-cols-2 gap-1">
+                ${plat("background:#6e5240", "Normal")}
+                ${plat("background:#6b6b7a;box-shadow:inset 0 2px 0 #00f0ff", "Hareketli")}
+                ${plat("background:repeating-linear-gradient(60deg,#8a6a4a 0 6px,#3a2a1a 6px 7px)", "Çatlak: basınca kırılır")}
+                ${plat("background:rgba(255,255,255,.5);outline:1px dashed #ff00aa", "Kesikli: bir kez basılır")}
+                ${plat("background:#6e5240;box-shadow:inset 0 3px 0 #ff3b30", "Kırmızı yay: fırlatır")}
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 bg-[#ffffcc] border border-gray-500 p-1.5">⚠ Düşmanın <strong>tepesine</strong> zıplarsan ezersin, <strong>yandan</strong> değersen yanarsın. Skorun tabloya girmesi için giriş yapmalısın.</div>`;
+      } else if (gameGuideTab === "guc") {
+        const items = [
+          ["yay", "Yaylı Ayakkabı", "12 saniye boyunca çok daha yükseğe zıplarsın."],
+          ["jetpack", "Jetpack", "3 saniye yukarı uçarsın, çarptığın düşmanlar düşer."],
+          ["kalkan", "Kalkan", "Bir darbeyi emer, sonra kısa süre yanıp sönersin."],
+          ["miknatis", "Mıknatıs", "12 saniye boyunca yakındaki altınlar sana gelir."]
+        ];
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map(([k, n, d]) => `
+          <div class="bg-white border border-gray-400 p-2 flex gap-2 items-center">
+            <canvas data-power-icon="${k}" width="40" height="40" class="shrink-0 border-2" style="border-color:${POWERUPS[k].color};background:#0b1030"></canvas>
+            <div><div class="font-bold" style="color:${shade(POWERUPS[k].color, -60)}">${n}</div><div class="text-gray-700">${d}</div></div>
+          </div>`).join("")}</div>`;
+        body.querySelectorAll("canvas[data-power-icon]").forEach(cv => {
+          const c = cv.getContext("2d"); c.save(); c.scale(1.8, 1.8); drawPowerIcon(c, cv.dataset.powerIcon, 11, 11); c.restore();
+        });
+      } else {
+        const enemyInfo = {
+          yarasa: ["🦇 Yarasa", true], orumcek: ["🕷 Örümcek", true], kirpi: ["🦔 Kirpi", false],
+          denizanasi: ["🪼 Denizanası", true], balon: ["🐡 Balon Balığı", "şişince ezilmez"], yengec: ["🦀 Yengeç", true],
+          ari: ["🐝 Arı", true], kus: ["🐦 Kuş", true], bulut: ["⛈ Şimşek Bulutu", "çakarken ezilmez"],
+          ufo: ["🛸 UFO", true], meteor: ["☄ Meteor", false], uzayli: ["👽 Uzaylı", true]
+        };
+        body.innerHTML = `<div class="space-y-1.5">${BIOMES.map((b, i) => {
+          const next = BIOMES[i + 1];
+          return `
+            <div class="flex items-stretch gap-2 bg-white border border-gray-400">
+              <div class="w-14 shrink-0 border-r border-gray-400" style="background:linear-gradient(180deg, ${b.top}, ${b.bottom})"></div>
+              <div class="py-1 pr-1 flex-1 min-w-0">
+                <div class="font-bold text-[#000080]">${b.name} <span class="font-normal text-gray-600">· Kat ${b.from}${next ? `–${next.from - 1}` : "+"}</span></div>
+                <div class="flex flex-wrap gap-1 mt-0.5">${b.enemies.map(e => {
+                  const [label, ok] = enemyInfo[e];
+                  const safe = ok === true;
+                  return `<span class="px-1 border text-[10px] ${safe ? "bg-[#eaffd0] border-[#5a8a00]" : "bg-[#ffe0e0] border-[#c81e1e]"}" title="${safe ? "Tepesine zıplayıp ezebilirsin" : "Dikkat!"}">${label}${safe ? "" : ` ⚠ ${ok === false ? "ezilmez" : ok}`}</span>`;
+                }).join("")}</div>
+              </div>
+            </div>`;
+        }).join("")}</div>`;
+      }
+    }
+    document.querySelectorAll("#guideTabs [data-guide]").forEach(btn => btn.addEventListener("click", () => {
+      playSfx("tick");
+      gameGuideTab = btn.dataset.guide;
+      renderGameGuide();
+    }));
 
     // =========================================================================
     // YÖNETİCİ (ADMIN EDIT) MODU (ŞİFRE HİÇBİR YERDE GÖSTERİLMEZ)
@@ -5010,23 +5178,35 @@
       }
     }
 
-    // ---------- PİKSEL AVATAR (Habbo tarzı) ----------
-    const AV_SKIN = ["#fde0cc", "#f2c1b0", "#e0a47e", "#c68642", "#8d5524", "#5c3317"];
-    const AV_HAIR_COLORS = ["#1a1210", "#483024", "#a0522d", "#e6c35c", "#f4f4f4", "#ff00aa", "#00f0ff", "#aaff00", "#ff3b30", "#af52de"];
-    const AV_CLOTH_COLORS = ["#00f0ff", "#ff00aa", "#aaff00", "#ffe600", "#ff3b30", "#ff9500", "#af52de", "#007aff", "#34c759", "#000080", "#ffffff", "#2b2b33", "#682639", "#a2845e"];
+    // ---------- PİKSEL AVATAR v2 (Habbo tarzı, 32x54 piksel) ----------
+    const AV_W = 32, AV_H = 54; // üstte şapka/topuz için 4 satır pay var
+    const AV_SKIN = ["#ffe5d2", "#f9d0b9", "#f2c1b0", "#e0a47e", "#c68642", "#a8693b", "#8d5524", "#5c3317"];
+    const AV_HAIR_COLORS = ["#141010", "#3b2a20", "#6b4423", "#a0522d", "#c9a86a", "#e6c35c", "#f4f4f4", "#9e9e9e", "#ff6fae", "#ff00aa", "#00f0ff", "#7b5cff", "#aaff00", "#ff3b30"];
+    const AV_EYE_COLORS = ["#4a2e1d", "#141010", "#2a7fff", "#2fa84f", "#a8773a", "#8a4fff"];
+    const AV_CLOTH_COLORS = ["#00f0ff", "#ff00aa", "#aaff00", "#ffe600", "#ff3b30", "#ff9500", "#af52de", "#007aff", "#34c759", "#000080", "#ffffff", "#2b2b33", "#682639", "#a2845e", "#ffb6d9", "#c9b6ff", "#b6f0d9", "#3b5ba5"];
 
+    const AVATAR_GROUPS = [["yuz", "Yüz"], ["sac", "Saç"], ["kiyafet", "Kıyafet"], ["aksesuar", "Aksesuar"]];
     const AVATAR_PARTS = [
-      { key: "skin", label: "Ten", type: "color", colors: AV_SKIN },
-      { key: "hair", label: "Saç", type: "style", options: [["kel", "Kel"], ["kisa", "Kısa"], ["diken", "Diken"], ["uzun", "Uzun"], ["afro", "Afro"], ["mohikan", "Mohikan"], ["kakul", "Kakül"], ["topuz", "Topuz"], ["bere", "Şapka"]] },
-      { key: "hairColor", label: "Saç Rengi", type: "color", colors: AV_HAIR_COLORS },
-      { key: "eyes", label: "Gözler", type: "style", options: [["normal", "Normal"], ["mutlu", "Mutlu"], ["uykulu", "Uykulu"], ["saskin", "Şaşkın"], ["gozluk", "Gözlük"], ["gunes", "Güneş Gözlüğü"]] },
-      { key: "mouth", label: "Ağız", type: "style", options: [["gulumseme", "Gülümseme"], ["duz", "Düz"], ["acik", "Açık"], ["dil", "Dil"], ["biyik", "Bıyık"]] },
-      { key: "top", label: "Üst", type: "style", options: [["tisort", "Tişört"], ["cizgili", "Çizgili"], ["kapusonlu", "Kapüşonlu"], ["takim", "Takım"], ["ceket", "Ceket"], ["atlet", "Atlet"]] },
-      { key: "topColor", label: "Üst Rengi", type: "color", colors: AV_CLOTH_COLORS },
-      { key: "bottom", label: "Alt", type: "style", options: [["pantolon", "Pantolon"], ["sort", "Şort"], ["etek", "Etek"]] },
-      { key: "bottomColor", label: "Alt Rengi", type: "color", colors: AV_CLOTH_COLORS },
-      { key: "shoes", label: "Ayakkabı", type: "color", colors: AV_CLOTH_COLORS },
-      { key: "acc", label: "Aksesuar", type: "style", options: [["yok", "Yok"], ["kulaklik", "Kulaklık"], ["tac", "Taç"], ["kagit", "Tuvalet Kağıdı"], ["atki", "Atkı"], ["kupe", "Küpe"], ["kedi", "Kedi Kulağı"]] }
+      { key: "skin", group: "yuz", label: "Ten", type: "color", colors: AV_SKIN },
+      { key: "eyes", group: "yuz", label: "Gözler", type: "style", options: [["normal", "Normal"], ["iri", "İri"], ["mutlu", "Mutlu"], ["uykulu", "Uykulu"], ["saskin", "Şaşkın"], ["kirp", "Göz Kırpma"]] },
+      { key: "eyeColor", group: "yuz", label: "Göz Rengi", type: "color", colors: AV_EYE_COLORS },
+      { key: "lashes", group: "yuz", label: "Kirpik", type: "style", options: [["yok", "Yok"], ["var", "Var"]] },
+      { key: "brows", group: "yuz", label: "Kaşlar", type: "style", options: [["normal", "Normal"], ["kalin", "Kalın"], ["ince", "İnce"], ["catik", "Çatık"]] },
+      { key: "mouth", group: "yuz", label: "Ağız", type: "style", options: [["gulumseme", "Gülümseme"], ["sirit", "Sırıtma"], ["duz", "Düz"], ["acik", "Açık"], ["dil", "Dil"], ["somurtkan", "Somurtkan"]] },
+      { key: "makeup", group: "yuz", label: "Makyaj", type: "style", options: [["yok", "Yok"], ["allik", "Allık"], ["ruj", "Ruj"], ["ikisi", "Allık + Ruj"], ["cil", "Çil"]] },
+      { key: "facial", group: "yuz", label: "Sakal / Bıyık", type: "style", options: [["yok", "Yok"], ["biyik", "Bıyık"], ["keci", "Keçi Sakal"], ["sakal", "Sakal"]] },
+      { key: "hair", group: "sac", label: "Saç Modeli", type: "style", options: [["kel", "Kel"], ["kazinmis", "Kazınmış"], ["kisa", "Kısa"], ["yanayatik", "Yana Yatık"], ["ortadan", "Ortadan Ayrık"], ["diken", "Diken"], ["wolfcut", "Wolf Cut"], ["mullet", "Mullet"], ["kakul", "Küt Kaküllü"], ["uzun", "Uzun Düz"], ["dalgali", "Uzun Dalgalı"], ["atkuyrugu", "At Kuyruğu"], ["ikiorgu", "İki Örgü"], ["topuz", "Topuz"], ["cifttopuz", "Çift Topuz"], ["afro", "Afro"], ["mohikan", "Mohikan"]] },
+      { key: "hairColor", group: "sac", label: "Saç Rengi", type: "color", colors: AV_HAIR_COLORS },
+      { key: "head", group: "sac", label: "Başlık", type: "style", options: [["yok", "Yok"], ["sapka", "Şapka"], ["bere", "Bere"], ["bandana", "Bandana"], ["toka", "Toka"], ["cicek", "Çiçek"], ["tac", "Taç"], ["kedi", "Kedi Kulağı"], ["tavsan", "Tavşan Kulağı"]] },
+      { key: "headColor", group: "sac", label: "Başlık Rengi", type: "color", colors: AV_CLOTH_COLORS },
+      { key: "top", group: "kiyafet", label: "Üst", type: "style", options: [["tisort", "Tişört"], ["cizgili", "Çizgili"], ["kapusonlu", "Kapüşonlu"], ["kazak", "Kazak"], ["takim", "Takım"], ["ceket", "Ceket"], ["atlet", "Atlet"], ["crop", "Crop Top"], ["bluz", "Fırfırlı Bluz"], ["elbise", "Elbise"], ["askili", "Askılı Elbise"]] },
+      { key: "topColor", group: "kiyafet", label: "Üst Rengi", type: "color", colors: AV_CLOTH_COLORS },
+      { key: "bottom", group: "kiyafet", label: "Alt", type: "style", options: [["pantolon", "Pantolon"], ["kot", "Kot"], ["esofman", "Eşofman"], ["tayt", "Tayt"], ["sort", "Şort"], ["etek", "Mini Etek"], ["pileli", "Pileli Etek"], ["uzunetek", "Uzun Etek"]] },
+      { key: "bottomColor", group: "kiyafet", label: "Alt Rengi", type: "color", colors: AV_CLOTH_COLORS },
+      { key: "shoeStyle", group: "kiyafet", label: "Ayakkabı", type: "style", options: [["spor", "Spor"], ["bot", "Bot"], ["topuklu", "Topuklu"], ["sandalet", "Sandalet"]] },
+      { key: "shoes", group: "kiyafet", label: "Ayakkabı Rengi", type: "color", colors: AV_CLOTH_COLORS },
+      { key: "glasses", group: "aksesuar", label: "Gözlük", type: "style", options: [["yok", "Yok"], ["gozluk", "Gözlük"], ["yuvarlak", "Yuvarlak"], ["gunes", "Güneş Gözlüğü"], ["kalp", "Kalp Gözlük"]] },
+      { key: "acc", group: "aksesuar", label: "Aksesuar", type: "style", options: [["yok", "Yok"], ["kulaklik", "Kulaklık"], ["kupe", "Küpe"], ["kolye", "Kolye"], ["atki", "Atkı"], ["canta", "Çanta"], ["kagit", "Tuvalet Kağıdı"]] }
     ];
 
     function hashStr(str) {
@@ -5038,16 +5218,26 @@
     // Avatarı olmayanlar için isme göre sabit bir varsayılan avatar
     function randomAvatar(seed) {
       let s = seed === undefined ? Math.floor(Math.random() * 1e9) : hashStr(String(seed));
-      const pick = (arr) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return arr[s % arr.length]; };
+      const pick = (arr) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return arr[(s >>> 8) % arr.length]; };
       const av = {};
       AVATAR_PARTS.forEach(p => { av[p.key] = p.type === "color" ? pick(p.colors) : pick(p.options)[0]; });
-      if (seed !== undefined) av.acc = "yok";
+      if (seed !== undefined) { av.head = "yok"; av.acc = "yok"; av.glasses = "yok"; av.makeup = "yok"; av.facial = "yok"; }
       return av;
+    }
+
+    // Eski (v1) avatar kayıtlarını yeni seçeneklere çevir
+    function normalizeAvatar(av) {
+      const a = { ...av };
+      if (a.hair === "bere") { a.hair = "kisa"; a.head = a.head || "sapka"; a.headColor = a.headColor || a.hairColor; }
+      if (a.eyes === "gozluk" || a.eyes === "gunes") { a.glasses = a.eyes; a.eyes = "normal"; }
+      if (a.mouth === "biyik") { a.facial = "biyik"; a.mouth = "gulumseme"; }
+      if (a.acc === "tac" || a.acc === "kedi") { a.head = a.acc; a.acc = "yok"; }
+      return a;
     }
 
     function avatarOf(uid) {
       const u = usersById[uid];
-      return { ...randomAvatar(u?.name || uid), ...(u?.avatar || {}) };
+      return normalizeAvatar({ ...randomAvatar(u?.name || uid), ...(u?.avatar || {}) });
     }
 
     function shade(hex, amt) {
@@ -5058,95 +5248,248 @@
       return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
     }
 
-    // 22x34 piksellik ızgara (1 piksel dış çizgi payıyla)
-    function buildAvatarPixels(av) {
-      const W = 22, H = 34;
-      const buf = Array.from({ length: H }, () => Array(W).fill(null));
-      const r = (x, y, w, h, c) => {
-        for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
-          const X = xx + 1, Y = yy + 1;
-          if (X >= 0 && X < W && Y >= 0 && Y < H) buf[Y][X] = c;
-        }
-      };
-      const skin = av.skin, skinD = shade(av.skin, -28);
-      const hc = av.hairColor, tc = av.topColor, tcD = shade(av.topColor, -40), bc = av.bottomColor, bcD = shade(av.bottomColor, -35);
+    const avatarPixelCache = new Map();
+
+    function buildAvatarPixels(avIn) {
+      const av = normalizeAvatar(avIn);
+      const cacheKey = JSON.stringify(av);
+      if (avatarPixelCache.has(cacheKey)) return avatarPixelCache.get(cacheKey);
+
+      const buf = Array.from({ length: AV_H }, () => Array(AV_W).fill(null));
+      const set = (x, y, c) => { const X = x + 1, Y = y + 4; if (X >= 0 && X < AV_W && Y >= 0 && Y < AV_H) buf[Y][X] = c; };
+      const r = (x, y, w, h, c) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) set(xx, yy, c); };
+      const span = (y, x1, x2, c) => { for (let x = x1; x <= x2; x++) set(x, y, c); };
+      
       const K = "#141010";
+      const skin = av.skin, skinD = shade(skin, -30), skinL = shade(skin, 18);
+      const hc = av.hairColor, hcD = shade(hc, -40), hcL = shade(hc, 35);
+      const tc = av.topColor, tcD = shade(tc, -45), tcL = shade(tc, 35);
+      const bc = av.bottomColor, bcD = shade(bc, -40), bcL = shade(bc, 30);
+      const sc = av.shoes, scD = shade(sc, -50);
+      const hd = av.headColor || tc, hdD = shade(hd, -45);
+      const isDress = av.top === "elbise" || av.top === "askili";
 
-      // Bacaklar & alt
-      if (av.bottom === "pantolon") {
-        r(5, 22, 10, 3, bc); r(5, 25, 4, 4, bc); r(11, 25, 4, 4, bc); r(9, 22, 2, 1, bcD);
-      } else if (av.bottom === "sort") {
-        r(5, 22, 10, 3, bc); r(9, 23, 2, 2, bcD); r(6, 25, 3, 4, skin); r(11, 25, 3, 4, skin);
-      } else {
-        r(5, 22, 10, 3, bc); r(4, 25, 12, 2, bc); r(4, 26, 12, 1, bcD); r(6, 27, 3, 2, skin); r(11, 27, 3, 2, skin);
+      // ---- 1) Arka saç katmanları ----
+      const backHair = () => {
+        if (av.hair === "uzun") { r(6, 8, 18, 24, hc); r(6, 31, 18, 1, hcD); }
+        if (av.hair === "dalgali") {
+          for (let y = 8; y < 34; y++) { const w = Math.round(Math.sin(y / 2.2) * 1.2); span(y, 5 + w, 24 + w, hc); }
+          for (let y = 12; y < 32; y += 4) { set(7 + (y % 8 ? 1 : 0), y, hcL); set(22, y + 2, hcL); }
+        }
+        if (av.hair === "wolfcut") { for (let y = 16; y < 25; y++) { const j = y % 2; span(y, 7 + j, 22 - j, hc); } set(9, 25, hc); set(13, 25, hc); set(17, 25, hc); set(20, 25, hc); }
+        if (av.hair === "mullet") { r(8, 16, 14, 10, hc); [9, 12, 15, 18, 20].forEach(x => set(x, 26, hc)); }
+        if (av.hair === "afro") { for (let y = 0; y < 18; y++) { const half = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 8) / 10) ** 2)) * 12); span(y, 15 - half, 14 + half, hc); } }
+        if (av.hair === "atkuyrugu") { for (let y = 6; y < 26; y++) { const x = 23 + Math.round(Math.sin(y / 5) * 1.5); r(x, y, 3, 1, hc); } r(22, 6, 3, 2, hd); }
+      };
+      backHair();
+
+      // ---- 2) Bacaklar (ten) ----
+      r(8, 38, 6, 8, skin); r(16, 38, 6, 8, skin);
+      r(12, 38, 1, 8, skinD); r(20, 38, 1, 8, skinD);
+
+      // ---- 3) Alt giyim ----
+      if (!isDress) {
+        if (["pantolon", "kot", "esofman", "tayt"].includes(av.bottom)) {
+          r(7, 34, 16, 4, bc); r(8, 38, 6, 8, bc); r(16, 38, 6, 8, bc);
+          r(13, 36, 1, 10, bcD); r(16, 36, 1, 10, bcD); // iç gölge
+          if (av.bottom === "pantolon") { span(34, 7, 22, bcD); set(14, 35, bcD); set(15, 35, bcD); }
+          if (av.bottom === "kot") { span(34, 7, 22, "#4a3a20"); set(15, 34, "#ffcc00"); r(9, 38, 1, 7, bcL); r(20, 38, 1, 7, bcL); span(45, 8, 13, bcL); span(45, 16, 21, bcL); set(10, 35, bcL); set(19, 35, bcL); }
+          if (av.bottom === "esofman") { r(8, 34, 1, 12, "#ffffff"); r(21, 34, 1, 12, "#ffffff"); span(44, 9, 13, bcD); span(44, 16, 20, bcD); span(45, 9, 13, bcD); span(45, 16, 20, bcD); }
+          if (av.bottom === "tayt") { r(8, 38, 1, 8, bcL); r(16, 38, 1, 8, bcL); }
+        } else if (av.bottom === "sort") {
+          r(7, 34, 16, 5, bc); r(8, 39, 6, 2, bc); r(16, 39, 6, 2, bc); span(40, 8, 13, bcD); span(40, 16, 21, bcD); span(34, 7, 22, bcD);
+        } else if (av.bottom === "etek" || av.bottom === "pileli") {
+          span(34, 7, 22, bcD); span(35, 7, 22, bc); span(36, 6, 23, bc); span(37, 6, 23, bc); span(38, 5, 24, bc); span(39, 5, 24, bc); span(40, 5, 24, bcD);
+          if (av.bottom === "pileli") for (let x = 7; x <= 22; x += 3) r(x, 36, 1, 4, bcD);
+          else { set(9, 37, bcL); set(18, 38, bcL); }
+        } else if (av.bottom === "uzunetek") {
+          for (let y = 34; y <= 45; y++) { const g = Math.floor((y - 34) / 3); span(y, 7 - g, 22 + g, y === 45 ? bcD : bc); }
+          for (let y = 37; y < 45; y += 2) { set(11, y, bcD); set(18, y + 1, bcD); }
+          span(34, 7, 22, bcD);
+        }
       }
-      // Ayakkabılar
-      r(5, 29, 4, 2, av.shoes); r(11, 29, 4, 2, av.shoes); r(5, 30, 4, 1, shade(av.shoes, -45)); r(11, 30, 4, 1, shade(av.shoes, -45));
 
-      // Gövde & kollar
-      const fullSleeves = ["kapusonlu", "takim", "ceket"].includes(av.top);
-      if (av.top === "atlet") {
-        r(5, 15, 10, 7, tc); r(2, 15, 2, 7, skin); r(16, 15, 2, 7, skin); r(4, 15, 1, 3, skin); r(15, 15, 1, 3, skin);
+      // ---- 4) Ayakkabılar ----
+      if (av.shoeStyle === "bot") {
+        r(8, 41, 6, 6, sc); r(16, 41, 6, 6, sc); r(7, 46, 7, 2, sc); r(16, 46, 7, 2, sc);
+        span(48, 7, 13, scD); span(48, 16, 22, scD); span(41, 8, 13, scD); span(41, 16, 21, scD);
+      } else if (av.shoeStyle === "topuklu") {
+        r(9, 46, 5, 2, sc); r(16, 46, 5, 2, sc); set(9, 48, scD); set(20, 48, scD); set(12, 46, shade(sc, 50)); set(19, 46, shade(sc, 50));
+      } else if (av.shoeStyle === "sandalet") {
+        r(8, 46, 6, 2, skin); r(16, 46, 6, 2, skin); span(46, 8, 13, sc); span(46, 16, 21, sc); span(48, 7, 13, scD); span(48, 16, 22, scD);
       } else {
-        r(4, 15, 12, 7, tc);
-        r(2, 15, 2, 7, fullSleeves ? tc : skin); r(16, 15, 2, 7, fullSleeves ? tc : skin);
-        if (!fullSleeves) { r(2, 15, 2, 3, tc); r(16, 15, 2, 3, tc); }
-        if (av.top === "cizgili") { r(4, 17, 12, 1, tcD); r(4, 19, 12, 1, tcD); r(4, 21, 12, 1, tcD); r(2, 17, 2, 1, tcD); r(16, 17, 2, 1, tcD); }
-        if (av.top === "kapusonlu") { r(6, 14, 8, 1, tcD); r(8, 16, 1, 2, "#ffffff"); r(11, 16, 1, 2, "#ffffff"); r(7, 19, 6, 2, tcD); }
-        if (av.top === "takim") { r(9, 15, 2, 7, "#ffffff"); r(9, 16, 2, 4, "#ff3b30"); r(8, 15, 1, 3, tcD); r(11, 15, 1, 3, tcD); }
-        if (av.top === "ceket") { r(8, 15, 4, 7, "#ffffff"); r(7, 15, 1, 7, tcD); r(12, 15, 1, 7, tcD); }
+        r(7, 46, 7, 2, sc); r(16, 46, 7, 2, sc); span(48, 7, 13, "#ffffff"); span(48, 16, 22, "#ffffff");
+        set(10, 46, "#ffffff"); set(19, 46, "#ffffff"); set(7, 47, scD); set(22, 47, scD);
       }
-      r(2, 22, 2, 1, skin); r(16, 22, 2, 1, skin); // eller
-      r(4, 21, 12, 1, shade(av.top === "atlet" ? tc : tc, -25)); // kemer gölgesi
 
-      // Boyun, kafa, kulaklar
-      r(8, 14, 4, 1, skinD);
-      r(5, 4, 10, 10, skin); r(4, 8, 1, 2, skin); r(15, 8, 1, 2, skin);
-      r(5, 13, 10, 1, skinD);
-      r(6, 11, 1, 1, shade(skin, -12)); r(13, 11, 1, 1, shade(skin, -12));
+      // ---- 5) Üst giyim, kollar, eller ----
+      const fullSleeve = ["kapusonlu", "kazak", "takim", "ceket", "bluz"].includes(av.top);
+      const noSleeve = ["atlet", "askili"].includes(av.top);
+      // kollar
+      r(3, 23, 3, 11, skin); r(24, 23, 3, 11, skin); r(5, 23, 1, 11, skinD); r(24, 23, 1, 11, skinD);
+      if (fullSleeve) { r(3, 23, 3, 11, tc); r(24, 23, 3, 11, tc); r(5, 23, 1, 11, tcD); r(24, 23, 1, 11, tcD); }
+      else if (!noSleeve) { r(3, 23, 3, 4, tc); r(24, 23, 3, 4, tc); span(26, 3, 5, tcD); span(26, 24, 26, tcD); }
+      r(3, 34, 3, 2, skin); r(24, 34, 3, 2, skin); // eller
 
-      // Gözler
-      if (av.eyes === "mutlu") { r(6, 9, 1, 1, K); r(7, 8, 1, 1, K); r(8, 9, 1, 1, K); r(11, 9, 1, 1, K); r(12, 8, 1, 1, K); r(13, 9, 1, 1, K); }
-      else if (av.eyes === "uykulu") { r(6, 9, 3, 1, K); r(11, 9, 3, 1, K); }
-      else if (av.eyes === "saskin") { r(6, 7, 3, 3, "#ffffff"); r(11, 7, 3, 3, "#ffffff"); r(7, 8, 1, 1, K); r(12, 8, 1, 1, K); }
-      else if (av.eyes === "gozluk") { r(5, 7, 5, 4, K); r(10, 8, 1, 1, K); r(11, 7, 5, 4, K); r(6, 8, 3, 2, "#9fdcff"); r(12, 8, 3, 2, "#9fdcff"); r(7, 8, 1, 2, K); r(13, 8, 1, 2, K); }
-      else if (av.eyes === "gunes") { r(5, 8, 10, 2, K); r(6, 8, 1, 1, "#00f0ff"); r(11, 8, 1, 1, "#ff00aa"); }
-      else { r(7, 8, 1, 2, K); r(12, 8, 1, 2, K); }
+      // gövde
+      if (av.top === "atlet" || av.top === "askili") {
+        r(6, 22, 18, 12, skin); r(8, 25, 14, 9, tc); r(9, 22, 2, 3, tc); r(19, 22, 2, 3, tc); span(25, 8, 21, tcL);
+      } else if (av.top === "crop") {
+        span(22, 8, 21, tc); r(6, 23, 18, 6, tc); r(6, 29, 18, 5, skin); set(15, 31, skinD); span(28, 6, 23, tcD); r(13, 22, 4, 1, skin);
+      } else {
+        span(22, 8, 21, tc); r(6, 23, 18, 11, tc);
+        r(6, 23, 1, 11, tcD); r(23, 23, 1, 11, tcD);
+        r(13, 22, 4, 1, skin); set(14, 23, skin); set(15, 23, skin); // yaka
+      }
+      if (av.top === "cizgili") for (let y = 24; y < 34; y += 2) { span(y, 6, 23, tcD); span(y, 3, 5, y < 27 ? tcD : skin); span(y, 24, 26, y < 27 ? tcD : skin); }
+      if (av.top === "kapusonlu") { r(9, 20, 12, 2, tcD); set(13, 24, "#ffffff"); set(13, 25, "#ffffff"); set(13, 26, "#ffffff"); set(16, 24, "#ffffff"); set(16, 25, "#ffffff"); set(16, 26, "#ffffff"); r(10, 29, 10, 3, tcD); span(33, 6, 23, tcD); span(33, 3, 5, tcD); span(33, 24, 26, tcD); }
+      if (av.top === "kazak") { span(22, 11, 18, tcD); span(23, 12, 17, tcD); span(32, 6, 23, tcD); span(33, 6, 23, tcD); for (let y = 25; y < 31; y += 3) for (let x = 8; x < 22; x += 4) set(x + (y % 2), y, tcL); span(33, 3, 5, tcD); span(33, 24, 26, tcD); }
+      if (av.top === "takim") { for (let y = 22; y < 34; y++) { const w = Math.max(0, 3 - Math.floor((y - 22) / 3)); span(y, 14 - w, 15 + w, "#ffffff"); } r(14, 23, 2, 7, "#d6244d"); set(14, 30, "#a8183a"); set(15, 30, "#a8183a"); set(12, 23, tcD); set(17, 23, tcD); set(11, 24, tcD); set(18, 24, tcD); set(10, 28, "#ffcc00"); set(10, 31, "#ffcc00"); }
+      if (av.top === "ceket") { r(11, 22, 8, 12, "#ffffff"); r(10, 22, 1, 12, tcD); r(19, 22, 1, 12, tcD); set(13, 22, skin); set(14, 22, skin); set(15, 22, skin); set(16, 22, skin); r(7, 30, 2, 1, tcD); r(21, 30, 2, 1, tcD); }
+      if (av.top === "bluz") { r(2, 23, 5, 3, tc); r(23, 23, 5, 3, tc); span(22, 11, 18, "#ffffff"); span(23, 10, 19, "#ffffff"); set(11, 24, "#ffffff"); set(18, 24, "#ffffff"); [26, 29, 32].forEach(y => set(15, y, "#ffffff")); span(33, 2, 6, tcD); span(33, 23, 27, tcD); }
+      if (av.top === "elbise" || av.top === "askili") {
+        span(29, 7, 22, tcD); // bel
+        for (let y = 30; y <= 42; y++) { const g = Math.floor((y - 30) / 2); span(y, 7 - g, 22 + g, y === 42 ? tcD : tc); }
+        for (let y = 32; y < 42; y += 3) { set(10, y, tcL); set(19, y + 1, tcL); }
+        if (av.top === "elbise") { set(15, 25, tcL); set(14, 25, tcL); }
+      }
 
-      // Ağız
-      const mouthDark = "#5a1a22";
-      if (av.mouth === "gulumseme") { r(8, 11, 1, 1, mouthDark); r(9, 12, 2, 1, mouthDark); r(11, 11, 1, 1, mouthDark); }
-      else if (av.mouth === "acik") { r(9, 11, 2, 2, mouthDark); }
-      else if (av.mouth === "dil") { r(9, 11, 2, 1, mouthDark); r(10, 12, 1, 1, "#ff6f91"); }
-      else if (av.mouth === "biyik") { r(8, 10, 4, 1, hc); r(7, 11, 1, 1, hc); r(12, 11, 1, 1, hc); r(9, 12, 2, 1, mouthDark); }
-      else { r(9, 11, 2, 1, mouthDark); }
+      // ---- 6) Gövde aksesuarları ----
+      if (av.acc === "atki") { span(21, 8, 21, "#ff3b30"); span(22, 8, 21, "#ff3b30"); r(18, 23, 3, 6, "#ff3b30"); span(26, 18, 20, "#ffe600"); span(29, 18, 20, "#c81e1e"); }
+      if (av.acc === "kolye") { set(12, 23, "#ffcc00"); set(13, 24, "#ffcc00"); set(14, 25, "#ffcc00"); set(15, 25, "#ffcc00"); set(16, 24, "#ffcc00"); set(17, 23, "#ffcc00"); set(14, 26, "#ff00aa"); set(15, 26, "#ff00aa"); }
+      if (av.acc === "canta") { for (let i = 0; i < 12; i++) set(8 + i, 22 + i, "#6b3a1e"); r(20, 33, 6, 5, "#a2845e"); span(33, 20, 25, "#6b3a1e"); set(22, 35, "#ffcc00"); }
 
-      // Saç
-      const hcD = shade(hc, -35);
-      if (av.hair === "kisa") { r(5, 3, 10, 3, hc); r(5, 6, 1, 2, hc); r(14, 6, 1, 2, hc); r(6, 5, 3, 1, hcD); }
-      else if (av.hair === "diken") { r(5, 3, 10, 3, hc); r(5, 6, 1, 2, hc); r(14, 6, 1, 2, hc); [5, 8, 11].forEach(x => { r(x, 2, 3, 1, hc); r(x + 1, 1, 1, 1, hc); }); r(14, 2, 1, 1, hc); }
-      else if (av.hair === "uzun") { r(5, 3, 10, 3, hc); r(4, 4, 2, 13, hc); r(14, 4, 2, 13, hc); r(6, 5, 4, 1, hcD); }
-      else if (av.hair === "afro") { r(3, 0, 14, 6, hc); r(2, 2, 16, 5, hc); r(3, 7, 2, 4, hc); r(15, 7, 2, 4, hc); r(5, 1, 2, 1, hcD); r(11, 2, 3, 1, hcD); }
-      else if (av.hair === "mohikan") { r(9, 0, 2, 5, hc); r(8, 2, 4, 3, hc); }
-      else if (av.hair === "kakul") { r(4, 3, 12, 4, hc); r(4, 7, 2, 6, hc); r(14, 7, 2, 6, hc); r(7, 6, 6, 1, hcD); }
-      else if (av.hair === "topuz") { r(5, 3, 10, 3, hc); r(5, 6, 1, 2, hc); r(14, 6, 1, 2, hc); r(8, 0, 4, 3, hc); r(9, 1, 2, 1, hcD); }
-      else if (av.hair === "bere") { r(5, 1, 10, 4, hc); r(4, 5, 14, 1, hcD); r(9, 2, 2, 1, "#ffffff"); }
+      // ---- 7) Boyun & kafa ----
+      r(12, 20, 6, 2, skin); span(20, 12, 17, skinD);
+      span(3, 11, 18, skin); span(4, 9, 20, skin); span(5, 8, 21, skin);
+      for (let y = 6; y <= 16; y++) span(y, 7, 22, skin);
+      span(17, 8, 21, skin); span(18, 9, 20, skin); span(19, 11, 18, skin);
+      span(18, 10, 19, skin); span(19, 11, 18, skinD);
+      r(6, 11, 1, 3, skin); r(23, 11, 1, 3, skin); set(6, 12, skinD); set(23, 12, skinD);
+      set(8, 8, skinL); set(9, 7, skinL); // alın parlaklığı
 
-      // Aksesuar
-      if (av.acc === "kulaklik") { r(5, 1, 10, 1, "#2b2b33"); r(4, 2, 1, 5, "#2b2b33"); r(15, 2, 1, 5, "#2b2b33"); r(3, 7, 2, 4, "#ff00aa"); r(15, 7, 2, 4, "#ff00aa"); }
-      else if (av.acc === "tac") { r(6, 1, 8, 2, "#ffcc00"); r(6, 0, 1, 1, "#ffcc00"); r(9, 0, 2, 1, "#ffcc00"); r(13, 0, 1, 1, "#ffcc00"); r(9, 1, 2, 1, "#ff3b30"); }
-      else if (av.acc === "kagit") { r(17, 19, 3, 4, "#ffffff"); r(18, 20, 1, 1, "#c0c0c0"); r(18, 23, 1, 3, "#ffffff"); }
-      else if (av.acc === "atki") { r(5, 14, 10, 1, "#ff3b30"); r(11, 15, 2, 4, "#ff3b30"); r(11, 17, 2, 1, "#ffe600"); }
-      else if (av.acc === "kupe") { r(4, 10, 1, 1, "#ffcc00"); r(15, 10, 1, 1, "#ffcc00"); }
-      else if (av.acc === "kedi") { r(5, 1, 2, 3, hc); r(13, 1, 2, 3, hc); r(6, 2, 1, 1, "#ff99dd"); r(13, 2, 1, 1, "#ff99dd"); }
+      // ---- 8) Yüz ----
+      const browC = shade(hc, -20);
+      if (av.brows === "kalin") { span(9, 9, 12, browC); span(10, 9, 12, browC); span(9, 17, 20, browC); span(10, 17, 20, browC); }
+      else if (av.brows === "ince") { span(10, 10, 12, browC); span(10, 17, 19, browC); }
+      else if (av.brows === "catik") { set(9, 9, browC); set(10, 9, browC); set(11, 10, browC); set(12, 10, browC); set(17, 10, browC); set(18, 10, browC); set(19, 9, browC); set(20, 9, browC); }
+      else { span(9, 10, 12, browC); span(9, 17, 19, browC); set(9, 10, browC); set(20, 10, browC); }
 
-      // Dış çizgi (Habbo hissi)
+      const ec = av.eyeColor || "#4a2e1d", pupil = "#141010", W = "#ffffff";
+      const eyeNormal = (x, mirror) => {
+        // x: gözün sol kenarı (3 piksel genişlik)
+        span(11, x, x + 2, K);
+        const wx = mirror ? x + 2 : x, ix = mirror ? x : x + 1, ix2 = mirror ? x + 1 : x + 2;
+        set(wx, 12, W); set(ix, 12, ec); set(ix2, 12, ec);
+        set(wx, 13, W); set(ix, 13, mirror ? ec : pupil); set(ix2, 13, mirror ? pupil : ec);
+        set(mirror ? x : x + 2, 12, W);
+      };
+      const eyeBig = (x, mirror) => {
+        span(10, x, x + 2, K); set(mirror ? x + 3 : x - 1, 10, K);
+        r(x, 11, 3, 3, ec); set(x + 1, 12, pupil); set(x + 1, 13, pupil); set(mirror ? x : x + 2, 11, W); set(mirror ? x + 2 : x, 13, shade(ec, 40));
+      };
+      const eyeHappy = (x) => { set(x, 13, K); set(x + 1, 12, K); set(x + 2, 13, K); };
+      if (av.eyes === "iri") { eyeBig(10, false); eyeBig(17, true); }
+      else if (av.eyes === "mutlu") { eyeHappy(10); eyeHappy(17); }
+      else if (av.eyes === "uykulu") { span(12, 10, 12, K); set(11, 13, ec); set(12, 13, ec); span(12, 17, 19, K); set(17, 13, ec); set(18, 13, ec); }
+      else if (av.eyes === "saskin") { r(10, 11, 3, 3, W); set(11, 12, pupil); r(17, 11, 3, 3, W); set(18, 12, pupil); }
+      else if (av.eyes === "kirp") { eyeNormal(10, false); eyeHappy(17); }
+      else { eyeNormal(10, false); eyeNormal(17, true); }
+      if (av.lashes === "var" && av.eyes !== "mutlu") { set(9, 11, K); set(9, 10, K); set(20, 11, K); set(20, 10, K); if (av.eyes !== "kirp") {} }
+
+      set(15, 15, skinD); set(14, 16, skinD); // burun
+      if (av.makeup === "allik" || av.makeup === "ikisi") { set(9, 15, "#ff8fab"); set(10, 15, "#ff8fab"); set(19, 15, "#ff8fab"); set(20, 15, "#ff8fab"); }
+      if (av.makeup === "cil") { set(10, 14, shade(skin, -55)); set(12, 15, shade(skin, -55)); set(9, 15, shade(skin, -55)); set(17, 15, shade(skin, -55)); set(19, 14, shade(skin, -55)); set(20, 15, shade(skin, -55)); }
+
+      const lip = (av.makeup === "ruj" || av.makeup === "ikisi") ? "#d6244d" : "#5a1a22";
+      if (av.mouth === "sirit") { span(17, 12, 17, lip); r(13, 17, 4, 1, W); set(12, 16, lip); set(17, 16, lip); span(18, 13, 16, lip); }
+      else if (av.mouth === "duz") { span(17, 13, 16, lip); }
+      else if (av.mouth === "acik") { span(17, 13, 16, lip); r(13, 18, 4, 1, "#3a0d14"); set(14, 18, "#ff6f91"); set(15, 18, "#ff6f91"); }
+      else if (av.mouth === "dil") { span(17, 13, 16, lip); set(15, 18, "#ff6f91"); set(16, 18, "#ff6f91"); }
+      else if (av.mouth === "somurtkan") { span(17, 13, 16, lip); set(12, 18, lip); set(17, 18, lip); }
+      else { span(17, 13, 16, lip); set(12, 16, lip); set(17, 16, lip); if (lip !== "#5a1a22") span(18, 13, 16, shade(lip, -30)); }
+
+      if (av.facial === "biyik") { span(16, 12, 17, hc); set(11, 17, hc); set(18, 17, hc); }
+      else if (av.facial === "keci") { r(13, 18, 4, 2, hc); set(14, 20, hc); set(15, 20, hc); }
+      else if (av.facial === "sakal") {
+        for (let y = 13; y <= 18; y++) { set(7, y, hc); set(22, y, hc); }
+        for (let y = 16; y <= 19; y++) span(y, 8 + Math.max(0, y - 17), 21 - Math.max(0, y - 17), hc);
+        span(16, 12, 17, hc); span(20, 11, 18, hcD);
+        // ağız açıklığı
+        if (av.mouth === "sirit") { span(17, 12, 17, lip); r(13, 17, 4, 1, W); } else span(17, 13, 16, lip);
+      }
+
+      // ---- 9) Ön saç ----
+      const cap = () => { span(1, 11, 18, hc); span(2, 9, 20, hc); span(3, 8, 21, hc); span(4, 7, 22, hc); span(5, 7, 22, hc); span(6, 7, 22, hc); set(10, 2, hcL); set(11, 2, hcL); set(9, 3, hcL); };
+      const sides = (toY) => { for (let y = 7; y <= toY; y++) { set(7, y, hc); set(22, y, hc); } };
+      switch (av.hair) {
+        case "kazinmis":
+          for (let y = 2; y <= 6; y++) for (let x = 7; x <= 22; x++) { const inHead = (y >= 4) || (y === 3 && x >= 8 && x <= 21) || (y === 2 && x >= 9 && x <= 20); if (inHead && (x + y) % 2 === 0) set(x, y, hc); }
+          break;
+        case "kisa": cap(); sides(9); span(7, 8, 12, hc); set(8, 8, hc); set(21, 7, hc); break;
+        case "yanayatik": cap(); sides(10); span(7, 8, 18, hc); span(8, 8, 14, hc); span(9, 8, 10, hc); set(17, 2, hcD); set(17, 3, hcD); set(17, 4, hcD); set(12, 7, hcL); set(13, 7, hcL); break;
+        case "ortadan": cap(); sides(12); span(7, 8, 13, hc); span(8, 8, 11, hc); span(9, 8, 9, hc); span(7, 16, 21, hc); span(8, 18, 21, hc); span(9, 20, 21, hc); set(14, 3, hcD); set(15, 3, hcD); set(14, 4, hcD); set(15, 4, hcD); set(14, 5, skin); set(15, 5, skin); break;
+        case "diken": cap(); sides(9); [8, 11, 14, 17, 20].forEach(x => { set(x, 0, hc); set(x + 1, 0, hc); set(x, -1, hc); }); span(7, 8, 21, hc); for (let x = 8; x <= 21; x += 2) set(x, 8, hc); break;
+        case "wolfcut":
+          cap(); span(0, 10, 19, hc); set(9, 0, hc); set(20, 0, hc);
+          for (let y = 7; y <= 17; y++) { set(6, y, hc); set(7, y, hc); set(22, y, hc); set(23, y, hc); if (y % 3 === 0) { set(5, y, hc); set(24, y, hc); } }
+          span(7, 8, 21, hc); for (let x = 8; x <= 21; x++) if (x % 3 !== 0) set(x, 8, hc); for (let x = 9; x <= 20; x += 4) set(x, 9, hc);
+          set(11, 3, hcL); set(16, 2, hcL); set(19, 4, hcL); set(6, 12, hcL); set(23, 14, hcL);
+          break;
+        case "mullet": cap(); sides(16); span(7, 8, 21, hc); for (let x = 8; x <= 21; x += 3) set(x, 8, hc); break;
+        case "kakul":
+          cap(); for (let y = 7; y <= 18; y++) { set(6, y, hc); set(7, y, hc); set(8, y, hc); set(21, y, hc); set(22, y, hc); set(23, y, hc); }
+          span(7, 8, 21, hc); span(8, 8, 21, hc); span(18, 5, 9, hc); span(18, 20, 24, hc); span(8, 9, 20, hcD); set(12, 7, hcL); set(17, 7, hcL);
+          break;
+        case "uzun": case "dalgali":
+          cap(); for (let y = 7; y <= 22; y++) { set(6, y, hc); set(7, y, hc); set(22, y, hc); set(23, y, hc); }
+          span(7, 8, 12, hc); span(7, 17, 21, hc); span(8, 8, 10, hc); span(8, 19, 21, hc); set(13, 3, hcD); set(13, 4, hcD);
+          break;
+        case "atkuyrugu": cap(); sides(10); span(7, 8, 10, hc); span(7, 19, 21, hc); set(12, 3, hcL); set(17, 3, hcL); break;
+        case "ikiorgu":
+          cap(); sides(11); span(7, 8, 13, hc); span(7, 16, 21, hc); set(14, 2, hcD); set(14, 3, hcD); set(15, 2, hcD); set(15, 3, hcD);
+          for (let y = 12; y <= 30; y++) { const c = y % 2 ? hc : hcD; r(4, y, 3, 1, c); r(23, y, 3, 1, c); }
+          r(4, 24, 3, 1, hd); r(23, 24, 3, 1, hd); r(4, 31, 3, 2, hc); r(23, 31, 3, 2, hc);
+          break;
+        case "topuz": cap(); sides(9); span(7, 8, 11, hc); r(12, -2, 6, 3, hc); span(-3, 13, 16, hc); set(14, -2, hcL); span(1, 12, 17, hcD); break;
+        case "cifttopuz": cap(); sides(10); span(7, 8, 12, hc); span(7, 17, 21, hc); r(6, -2, 5, 4, hc); r(19, -2, 5, 4, hc); set(7, -1, hcL); set(20, -1, hcL); break;
+        case "afro": span(7, 8, 21, hc); for (let x = 8; x <= 21; x += 2) set(x, 8, hc); for (let y = 2; y < 16; y += 3) { set(5 + (y % 2), y, hcL); set(23, y + 1, hcL); } break;
+        case "mohikan": r(13, -2, 4, 8, hc); r(14, -3, 2, 1, hc); set(14, -1, hcL); break;
+      }
+
+      // ---- 10) Gözlük ----
+      const frame = (x, round) => { for (let xx = x; xx <= x + 4; xx++) { if (!(round && (xx === x || xx === x + 4))) { set(xx, 11, K); set(xx, 14, K); } } for (let yy = 11; yy <= 14; yy++) { if (!(round && (yy === 11 || yy === 14))) { set(x, yy, K); set(x + 4, yy, K); } } };
+      if (av.glasses === "gozluk") { frame(9, false); frame(16, false); set(14, 12, K); set(15, 12, K); }
+      else if (av.glasses === "yuvarlak") { frame(9, true); frame(16, true); set(14, 12, K); set(15, 12, K); }
+      else if (av.glasses === "gunes") { r(9, 11, 5, 3, K); r(16, 11, 5, 3, K); span(11, 7, 22, K); set(10, 12, "#00f0ff"); set(17, 12, "#ff00aa"); }
+      else if (av.glasses === "kalp") {
+        const heart = (x) => { set(x, 11, "#ff3b30"); set(x + 1, 11, "#ff3b30"); set(x + 3, 11, "#ff3b30"); set(x + 4, 11, "#ff3b30"); r(x, 12, 5, 1, "#ff3b30"); r(x + 1, 13, 3, 1, "#ff3b30"); set(x + 2, 14, "#ff3b30"); set(x + 1, 12, "#ff9aa2"); };
+        heart(9); heart(16); set(14, 12, K); set(15, 12, K);
+      }
+
+      // ---- 11) Başlık ----
+      if (av.head === "sapka") { span(0, 11, 18, hd); span(1, 9, 20, hd); r(7, 2, 16, 4, hd); span(5, 7, 27, hdD); span(6, 7, 27, hdD); set(14, 1, "#ffffff"); set(15, 1, "#ffffff"); }
+      else if (av.head === "bere") { span(-1, 14, 15, "#ffffff"); span(0, 11, 18, hd); span(1, 9, 20, hd); r(7, 2, 16, 5, hd); r(6, 6, 18, 2, shade(hd, 35)); for (let x = 7; x <= 22; x += 2) set(x, 7, hdD); }
+      else if (av.head === "bandana") { span(4, 7, 22, hd); span(5, 6, 23, hd); for (let x = 8; x <= 22; x += 3) set(x, 4, "#ffffff"); r(24, 5, 2, 2, hd); set(25, 7, hd); set(26, 8, hd); }
+      else if (av.head === "toka") { r(18, 5, 4, 1, hd); set(18, 4, hdD); set(21, 4, hdD); }
+      else if (av.head === "cicek") { set(19, 3, hd); set(21, 3, hd); set(20, 2, hd); set(20, 4, hd); set(20, 3, "#ffe600"); set(18, 5, "#34c759"); }
+      else if (av.head === "tac") { r(9, 0, 12, 3, "#ffcc00"); [9, 12, 15, 17, 20].forEach(x => set(x, -1, "#ffcc00")); set(14, -2, "#ffcc00"); set(15, -2, "#ffcc00"); set(12, 1, "#ff3b30"); set(15, 1, "#00f0ff"); set(18, 1, "#34c759"); span(2, 9, 20, "#e0a800"); }
+      else if (av.head === "kedi") { r(7, -1, 4, 4, hd); r(19, -1, 4, 4, hd); set(7, -2, hd); set(22, -2, hd); set(8, 0, "#ff99dd"); set(9, 1, "#ff99dd"); set(21, 0, "#ff99dd"); set(20, 1, "#ff99dd"); }
+      else if (av.head === "tavsan") { r(9, -3, 3, 6, "#ffffff"); r(18, -3, 3, 6, "#ffffff"); set(10, -2, "#ff99dd"); set(10, -1, "#ff99dd"); set(19, -2, "#ff99dd"); set(19, -1, "#ff99dd"); }
+
+      // ---- 12) Diğer aksesuarlar ----
+      if (av.acc === "kulaklik") { span(0, 10, 19, "#2b2b33"); set(8, 1, "#2b2b33"); set(21, 1, "#2b2b33"); r(7, 2, 1, 7, "#2b2b33"); r(22, 2, 1, 7, "#2b2b33"); r(4, 9, 3, 6, "#ff00aa"); r(23, 9, 3, 6, "#ff00aa"); set(5, 10, "#ff99dd"); set(24, 10, "#ff99dd"); }
+      if (av.acc === "kupe") { set(6, 14, "#ffcc00"); set(6, 15, "#ffcc00"); set(23, 14, "#ffcc00"); set(23, 15, "#ffcc00"); }
+      if (av.acc === "kagit") { r(26, 30, 4, 5, "#ffffff"); r(27, 31, 2, 2, "#c0c0c0"); set(28, 32, "#888888"); r(27, 35, 2, 4, "#ffffff"); set(26, 34, "#e0e0e0"); }
+
+      // ---- 13) Dış çizgi ----
       const out = buf.map(row => row.slice());
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      for (let y = 0; y < AV_H; y++) for (let x = 0; x < AV_W; x++) {
         if (buf[y][x]) continue;
-        const n = (buf[y - 1]?.[x]) || (buf[y + 1]?.[x]) || buf[y][x - 1] || buf[y][x + 1];
-        if (n) out[y][x] = K;
+        if ((buf[y - 1]?.[x]) || (buf[y + 1]?.[x]) || buf[y][x - 1] || buf[y][x + 1]) out[y][x] = K;
       }
+      avatarPixelCache.set(cacheKey, out);
+      if (avatarPixelCache.size > 300) avatarPixelCache.delete(avatarPixelCache.keys().next().value);
       return out;
     }
 
@@ -5154,7 +5497,7 @@
       const pixels = buildAvatarPixels(av);
       if (withShadow) {
         ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.fillRect(ox + 4 * px, oy + 32 * px, 14 * px, 2 * px);
+        ctx.fillRect(ox + 6 * px, oy + 51 * px, 20 * px, 2 * px);
       }
       for (let y = 0; y < pixels.length; y++) for (let x = 0; x < pixels[y].length; x++) {
         const c = pixels[y][x];
@@ -5164,20 +5507,44 @@
       }
     }
 
+    // Sadece kafa kısmı (akış ve galeride kullanılır)
+    const HEAD_CROP = { x: 1, y: 0, w: 30, h: 26 };
+    function drawAvatarHead(ctx, av, ox, oy, px) {
+      const pixels = buildAvatarPixels(av);
+      for (let y = 0; y < HEAD_CROP.h; y++) for (let x = 0; x < HEAD_CROP.w; x++) {
+        const c = pixels[y + HEAD_CROP.y]?.[x + HEAD_CROP.x];
+        if (!c) continue;
+        ctx.fillStyle = c;
+        ctx.fillRect(ox + x * px, oy + y * px, px, px);
+      }
+    }
+    const headUrlCache = new Map();
+    function avatarHeadUrl(uid) {
+      const av = avatarOf(uid);
+      const key = uid + "|" + JSON.stringify(av);
+      if (headUrlCache.has(key)) return headUrlCache.get(key);
+      const cv = document.createElement("canvas");
+      cv.width = HEAD_CROP.w * 2; cv.height = HEAD_CROP.h * 2;
+      drawAvatarHead(cv.getContext("2d"), av, 0, 0, 2);
+      const url = cv.toDataURL("image/png");
+      headUrlCache.set(key, url);
+      return url;
+    }
+
     function avatarCanvasHtml(uid, px = 2) {
-      return `<canvas data-avatar-uid="${escapeHtml(uid)}" width="${22 * px}" height="${34 * px}" style="image-rendering:pixelated" class="block"></canvas>`;
+      return `<canvas data-avatar-uid="${escapeHtml(uid)}" width="${AV_W * px}" height="${AV_H * px}" style="image-rendering:pixelated" class="block"></canvas>`;
     }
     function paintAvatarCanvases(root) {
       root.querySelectorAll("canvas[data-avatar-uid]").forEach(cv => {
         const ctx = cv.getContext("2d");
         ctx.clearRect(0, 0, cv.width, cv.height);
-        drawAvatar(ctx, avatarOf(cv.dataset.avatarUid), 0, 0, cv.width / 22, false);
+        drawAvatar(ctx, avatarOf(cv.dataset.avatarUid), 0, 0, cv.width / AV_W, false);
       });
     }
 
     function avatarImage(av) {
       const cv = document.createElement("canvas");
-      cv.width = 66; cv.height = 102;
+      cv.width = AV_W * 3; cv.height = AV_H * 3;
       drawAvatar(cv.getContext("2d"), av, 0, 0, 3, false);
       const img = new Image();
       img.src = cv.toDataURL("image/png");
@@ -5407,6 +5774,7 @@
     const profileModal = document.getElementById("profileModal");
     let profileViewingUid = null;
     let avatarDraft = null;
+    let avatarEditorGroup = "yuz";
 
     function openProfileModal(uid) {
       if (!usersById[uid]) return;
@@ -5433,7 +5801,7 @@
       const cv = document.getElementById("profileAvatarCanvas");
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-      drawAvatar(ctx, avatarOf(uid), 0, 0, 4);
+      drawAvatar(ctx, avatarOf(uid), 0, 0, 3);
 
       const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
       const received = mine.reduce((sum, e) => sum + Object.keys(e.reactions || {}).length, 0);
@@ -5474,18 +5842,32 @@
       const cv = document.getElementById("avatarEditorCanvas");
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-      drawAvatar(ctx, avatarDraft, 0, 0, 6);
+      drawAvatar(ctx, avatarDraft, 0, 0, 4);
 
       const wrap = document.getElementById("avatarOptions");
-      wrap.innerHTML = AVATAR_PARTS.map(p => `
-        <div>
-          <div class="font-bold text-[11px] mb-1">${p.label}:</div>
-          <div class="flex flex-wrap gap-1">
-            ${p.type === "color"
-              ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" class="w-6 h-6 border border-black" style="background:${c};${avatarDraft[p.key] === c ? "outline:2px solid #ff00aa;outline-offset:1px" : ""}"></button>`).join("")
-              : p.options.map(([v, label]) => `<button type="button" data-av-key="${p.key}" data-av-val="${v}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold ${avatarDraft[p.key] === v ? "bg-[#ffffcc] ring-2 ring-[#ff00aa]" : ""}">${label}</button>`).join("")}
-          </div>
-        </div>`).join("");
+      const isDress = avatarDraft.top === "elbise" || avatarDraft.top === "askili";
+      const parts = AVATAR_PARTS.filter(p => p.group === avatarEditorGroup && !(isDress && (p.key === "bottom" || p.key === "bottomColor")));
+      wrap.innerHTML = `
+        <div class="flex gap-1 border-b-2 border-gray-500">
+          ${AVATAR_GROUPS.map(([g, label]) => `<button type="button" data-av-group="${g}" class="av-tab ${g === avatarEditorGroup ? "av-tab-active" : ""}">${label}</button>`).join("")}
+        </div>
+        <div class="win-inset bg-[#efefef] p-2 space-y-2 max-h-[300px] overflow-y-auto">
+          ${parts.map(p => `
+            <div>
+              <div class="font-bold text-[11px] mb-1">${p.label}:</div>
+              <div class="flex flex-wrap gap-1">
+                ${p.type === "color"
+                  ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" title="${c}" class="w-6 h-6 border border-black" style="background:${c};${avatarDraft[p.key] === c ? "outline:2px solid #ff00aa;outline-offset:1px" : ""}"></button>`).join("")
+                  : p.options.map(([v, label]) => `<button type="button" data-av-key="${p.key}" data-av-val="${v}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold ${avatarDraft[p.key] === v ? "bg-[#ffffcc] ring-2 ring-[#ff00aa]" : ""}">${label}</button>`).join("")}
+              </div>
+            </div>`).join("")}
+          ${isDress && avatarEditorGroup === "kiyafet" ? `<div class="text-[10px] text-gray-600 italic">Elbise seçiliyken alt giyim gizlenir.</div>` : ""}
+        </div>`;
+      wrap.querySelectorAll("[data-av-group]").forEach(btn => btn.addEventListener("click", () => {
+        playSfx("tick");
+        avatarEditorGroup = btn.dataset.avGroup;
+        renderAvatarEditor();
+      }));
       wrap.querySelectorAll("[data-av-key]").forEach(btn => btn.addEventListener("click", () => {
         playSfx("tick");
         avatarDraft[btn.dataset.avKey] = btn.dataset.avVal;
@@ -5551,6 +5933,18 @@
     // ---------- GÜNCELLEME PANOSU ----------
     const BUILT_IN_UPDATES = [
       {
+        id: "v2_2", title: "v2.2 // Detaylı avatarlar ve yeni menü", date: "17.12.2026",
+        body: [
+          "Avatarlar artık iki kat daha detaylı (32x54 piksel).",
+          "Yeni saçlar: Wolf Cut, Mullet, Ortadan Ayrık, Yana Yatık, Uzun Dalgalı, At Kuyruğu, İki Örgü, Çift Topuz, Kazınmış ve dahası.",
+          "Yeni kıyafetler: Elbise, Askılı Elbise, Crop Top, Fırfırlı Bluz, Kazak, Mini/Pileli/Uzun Etek, Tayt, Kot, Eşofman.",
+          "Yüz ayarları: göz rengi, kirpik, kaş, makyaj, çil, bıyık ve sakal. Ayrıca gözlükler, başlıklar ve yeni aksesuarlar.",
+          "Avatar düzenleyici Yüz / Saç / Kıyafet / Aksesuar sekmelerine ayrıldı.",
+          "Bir kutuya tıklayınca sahibinin avatarı görünüyor, not akışında da herkesin kafası var.",
+          "Menü yenilendi; BOING! karakter ve rehber paneli baştan tasarlandı."
+        ]
+      },
+      {
         id: "v2_1", title: "v2.1 // Profiller, rozetler ve BOING 2.0", date: "17.12.2026",
         body: [
           "Profiller geldi: Habbo tarzı piksel avatarını oluştur, 30 karakterlik mottonu yaz.",
@@ -5580,7 +5974,18 @@
     ];
     let cloudUpdates = [];
 
+    function latestUpdateId() { return cloudUpdates[0]?.id || BUILT_IN_UPDATES[0].id; }
+    function markUpdatesSeen() {
+      try { localStorage.setItem("y2k_seen_update", latestUpdateId()); } catch (e) {}
+      document.getElementById("updatesNewBadge")?.classList.add("hidden");
+    }
+
     function renderUpdatesBoard() {
+      let seen = null;
+      try { seen = localStorage.getItem("y2k_seen_update"); } catch (e) {}
+      const onUpdatesTab = !document.getElementById("tab-updates").classList.contains("hidden");
+      if (onUpdatesTab) markUpdatesSeen();
+      else document.getElementById("updatesNewBadge")?.classList.toggle("hidden", seen === latestUpdateId());
       const list = document.getElementById("updatesList");
       if (!list) return;
       const all = [
@@ -5696,6 +6101,7 @@
     drawJumperScene();
     renderLeaderboard();
     renderUpdatesBoard();
+    renderGameGuide();
     initStorage();
     refreshAllCells();
     startLiveClock();

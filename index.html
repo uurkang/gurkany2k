@@ -263,6 +263,10 @@
         <button id="toggleCrtBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="CRT Ekran Çizgilerini Aç/Kapat">
           CRT: AÇIK
         </button>
+        <button id="accountBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold bg-[#aaff00] text-black flex items-center gap-1.5" title="Hesap">
+          <span id="accountBtnChip" class="hidden inline-block w-3 h-3 border border-black"></span>
+          <span id="accountBtnText">[GİRİŞ / KAYIT]</span>
+        </button>
         <button id="adminToggleBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold bg-[#ff00aa] text-white">
           [EDIT / YÖNETİCİ]
         </button>
@@ -879,6 +883,15 @@
           <strong>DİKKAT:</strong> Bu dakikayı kaydettiğinde seçtiğin renk ve not kalıcı olarak kilitlenir. Başkası veya sen daha sonra değiştiremezsin!
         </div>
 
+        <div class="flex items-center gap-3 p-2.5 bg-white border border-gray-500">
+          <div id="claimAccountChip" class="w-10 h-10 border-2 border-black shrink-0"></div>
+          <div>
+            <div class="text-[11px] text-gray-600 font-bold">BU DAKİKA ŞUNUN ADINA KİLİTLENECEK:</div>
+            <div id="claimAccountName" class="font-bold text-sm text-[#000080]">-</div>
+          </div>
+        </div>
+
+        <div id="claimLegacyFields" class="hidden">
         <div>
           <label class="block font-bold mb-1.5">1. Y2K Rengini Seç:</label>
           <div id="swatchContainer" class="grid grid-cols-8 gap-1.5 mb-2"></div>
@@ -892,6 +905,7 @@
         <div>
           <label for="authorInput" class="block font-bold mb-1">2. Takma Adın / İmzan (İsteğe Bağlı):</label>
           <input id="authorInput" type="text" maxlength="24" placeholder="Örn: CyberKid99 (Boş bırakılırsa: Anonim)" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+        </div>
         </div>
 
         <div>
@@ -909,6 +923,81 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: HESAP (GİRİŞ / KAYIT / PROFİL)                     -->
+  <!-- ========================================================= -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="win-window w-full max-w-md max-h-[92vh] overflow-y-auto">
+      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
+        <span id="accountModalTitle" class="font-pixel text-[10px]">HESAP.EXE</span>
+        <button id="closeAccountModal" type="button" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <div id="accountNotice" class="hidden bg-[#ffffcc] border border-gray-600 p-2 text-[11px] text-black"></div>
+
+        <!-- Sekmeler (giriş yapılmamışken) -->
+        <div id="accountTabs" class="flex gap-1.5">
+          <button type="button" data-acc-tab="login" class="win-btn flex-1 px-2 py-1 font-bold">GİRİŞ YAP</button>
+          <button type="button" data-acc-tab="register" class="win-btn flex-1 px-2 py-1 font-bold">KAYIT OL</button>
+        </div>
+
+        <!-- GİRİŞ -->
+        <form id="loginForm" class="space-y-2.5">
+          <div>
+            <label class="block font-bold mb-1">İsim:</label>
+            <input id="loginName" type="text" maxlength="20" autocomplete="username" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Şifre:</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">GİRİŞ</button>
+          </div>
+        </form>
+
+        <!-- KAYIT + PROFİL DÜZENLEME (aynı alanlar) -->
+        <form id="profileForm" class="hidden space-y-2.5">
+          <div>
+            <label class="block font-bold mb-1">İsim <span class="font-normal text-gray-600">(2–20 karakter, benzersiz)</span>:</label>
+            <input id="profileName" type="text" maxlength="20" autocomplete="username" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1.5">Rengin <span class="font-normal text-gray-600">(çizili olanlar alınmış)</span>:</label>
+            <div id="profileSwatches" class="grid grid-cols-8 gap-1.5 mb-2"></div>
+            <div id="legacyColorsWrap" class="hidden mb-2">
+              <div class="text-[11px] text-gray-700 mb-1">Panoda kullanılmış ama henüz kimsenin olmayan renkler. Eski rengin buysa seç, eski kutuların sana geçsin:</div>
+              <div id="legacyColors" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="profileColor" class="text-[11px] font-bold">Özel Renk:</label>
+              <input id="profileColor" type="color" value="#00f0ff" class="w-10 h-7 cursor-pointer border border-black bg-white p-0.5" />
+              <span id="profileColorHex" class="font-mono font-bold px-2 py-0.5 bg-white border border-gray-500">#00F0FF</span>
+            </div>
+            <div id="profileColorWarn" class="hidden mt-1 text-[11px] font-bold text-red-700"></div>
+          </div>
+
+          <div id="currentPasswordWrap" class="hidden">
+            <label class="block font-bold mb-1">Mevcut Şifre <span class="font-normal text-gray-600">(sadece şifre değiştirirken)</span>:</label>
+            <input id="profileCurrentPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label id="profilePasswordLabel" class="block font-bold mb-1">Şifre <span class="font-normal text-gray-600">(en az 6 karakter)</span>:</label>
+            <input id="profilePassword" type="password" autocomplete="new-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="logoutBtn" class="hidden win-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white">ÇIKIŞ YAP</button>
+            <span></span>
+            <button type="submit" id="profileSubmitBtn" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">KAYIT OL</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1015,8 +1104,20 @@
       addDoc,
       query,
       orderBy,
-      limit
+      limit,
+      getDoc,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updatePassword,
+      reauthenticateWithCredential,
+      EmailAuthProvider
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getStorage,
       ref as storageRef,
@@ -1452,8 +1553,20 @@
 
     function getColorLabel(hex) {
       const norm = (hex || "#00f0ff").toLowerCase();
+      // Renk bir hesaba aitse, renk adı yerine kişinin adını göster
+      const ownerUid = colorOwners[norm];
+      if (ownerUid && usersById[ownerUid]) return usersById[ownerUid].name;
       return COLOR_NAMES_TR[norm] || norm.toUpperCase();
     }
+
+    // Hesap sistemi durumu
+    let auth = null;
+    let currentUser = null;      // Firebase Auth kullanıcısı
+    let currentProfile = null;   // users/{uid} belgesi
+    let colorOwners = {};        // "#hex" -> uid
+    let usersById = {};          // uid -> { name, color, ... }
+    let unsubProfile = null;
+    let cloudMinuteKeys = new Set(); // Bulutta gerçekten var olan dakikalar
 
     const DEFAULT_SETTINGS = {
       winTitle: "TIME_CAPSULE_1440.EXE",
@@ -2005,6 +2118,7 @@
           db = getFirestore(app);
           storage = getStorage(app);
           isFirebaseReady = true;
+          initAccounts(app);
 
           document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black";
           document.getElementById("dbStatusText").textContent = "MOD: CANLI BULUT VERİTABANI (HERKESLE EŞZAMANLI)";
@@ -2022,6 +2136,7 @@
             snapshot.forEach((docSnap) => {
               cloudMins[docSnap.id] = docSnap.data();
             });
+            cloudMinuteKeys = new Set(Object.keys(cloudMins));
             // Yerel yedek ile buluttaki verileri birleştir ki hiçbir kayıt kaybolmasın
             minutesData = { ...minutesData, ...cloudMins };
             persistLocalState();
@@ -2440,6 +2555,381 @@
       hoverTooltip.classList.add("hidden");
     }
 
+    // =========================================================================
+    // HESAP SİSTEMİ (İSİM + RENK + ŞİFRE, HER İSİM VE RENK BENZERSİZ)
+    // Firestore: users/{uid}, usernames/{isimAnahtarı}, colors/{hexSiz#}
+    // =========================================================================
+    const MIN_COLOR_DISTANCE = 48; // Bundan yakın renkler "çok benzer" sayılır
+
+    function normalizeName(name) {
+      return (name || "").trim().replace(/\s+/g, " ");
+    }
+    function nameKey(name) {
+      return normalizeName(name).toLocaleLowerCase("tr");
+    }
+    function colorKey(hex) {
+      return (hex || "").toLowerCase().replace("#", "");
+    }
+    function validateName(name) {
+      const n = normalizeName(name);
+      if (n.length < 2 || n.length > 20) return "İsim 2–20 karakter olmalı.";
+      if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) return "İsimde sadece harf, rakam, boşluk, _ . - kullanılabilir.";
+      if (n === "." || n === "..") return "Geçersiz isim.";
+      return null;
+    }
+    function hexToRgb(hex) {
+      const h = colorKey(hex);
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function colorDistance(a, b) {
+      const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b);
+      return Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
+    }
+    // Rengin başka bir hesapla çakışıp çakışmadığını kontrol eder
+    function colorConflict(hex, myUid) {
+      const norm = hex.toLowerCase();
+      for (const [otherHex, uid] of Object.entries(colorOwners)) {
+        if (uid === myUid) continue;
+        if (otherHex === norm) return { type: "taken", owner: usersById[uid]?.name || "biri" };
+        if (colorDistance(otherHex, norm) < MIN_COLOR_DISTANCE) return { type: "similar", owner: usersById[uid]?.name || "biri" };
+      }
+      return null;
+    }
+    function authErrorText(err) {
+      const code = err?.code || err?.message || "";
+      if (code.includes("wrong-password") || code.includes("invalid-credential")) return "Şifre yanlış.";
+      if (code.includes("weak-password")) return "Şifre en az 6 karakter olmalı.";
+      if (code.includes("too-many-requests")) return "Çok fazla deneme yapıldı, biraz bekle.";
+      if (code.includes("operation-not-allowed") || code.includes("configuration-not-found")) return "Firebase'de E-posta/Şifre girişi henüz açılmamış.";
+      if (code.includes("permission-denied")) return "Veritabanı kuralları bu işleme izin vermedi.";
+      if (code.includes("network")) return "Bağlantı hatası, tekrar dene.";
+      if (code === "NAME_TAKEN") return "Bu isim alınmış.";
+      if (code === "COLOR_TAKEN") return "Bu renk alınmış.";
+      return "Bir hata oluştu: " + code;
+    }
+
+    function initAccounts(app) {
+      auth = getAuth(app);
+
+      onSnapshot(collection(db, "colors"), (snap) => {
+        const map = {};
+        snap.forEach(d => { map["#" + d.id] = d.data().uid; });
+        colorOwners = map;
+        refreshAllCells();
+        if (!accountModal.classList.contains("hidden")) renderProfileSwatches();
+      }, (err) => console.warn("colors izin uyarısı:", err.code));
+
+      onSnapshot(collection(db, "users"), (snap) => {
+        const map = {};
+        snap.forEach(d => { map[d.id] = d.data(); });
+        usersById = map;
+        refreshAllCells();
+      }, (err) => console.warn("users izin uyarısı:", err.code));
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+        if (!user) {
+          currentProfile = null;
+          updateAccountButton();
+          return;
+        }
+        unsubProfile = onSnapshot(doc(db, "users", user.uid), (snap) => {
+          currentProfile = snap.exists() ? snap.data() : null;
+          updateAccountButton();
+        });
+      });
+    }
+
+    function updateAccountButton() {
+      const chip = document.getElementById("accountBtnChip");
+      const text = document.getElementById("accountBtnText");
+      if (currentProfile) {
+        chip.style.backgroundColor = currentProfile.color;
+        chip.classList.remove("hidden");
+        text.textContent = currentProfile.name.toUpperCase();
+      } else {
+        chip.classList.add("hidden");
+        text.textContent = "[GİRİŞ / KAYIT]";
+      }
+    }
+
+    // ---------- Hesap penceresi ----------
+    const accountModal = document.getElementById("accountModal");
+    const loginForm = document.getElementById("loginForm");
+    const profileForm = document.getElementById("profileForm");
+    let accountMode = "login"; // "login" | "register" | "edit"
+    let profileSelectedColor = "#00f0ff";
+
+    function setAccountNotice(msg, isError = false) {
+      const box = document.getElementById("accountNotice");
+      if (!msg) { box.classList.add("hidden"); return; }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      box.style.backgroundColor = isError ? "#ffd6d6" : "#ffffcc";
+    }
+
+    function openAccountModal(mode, notice) {
+      if (!isFirebaseReady || !auth) {
+        showSystemDialog({ title: "BAĞLANTI YOK", message: "Hesap sistemi için bulut veritabanı bağlantısı gerekli." });
+        return;
+      }
+      if (currentProfile && mode !== "edit") mode = "edit";
+      accountMode = mode;
+      setAccountNotice(notice || "");
+      const isEdit = mode === "edit";
+
+      document.getElementById("accountModalTitle").textContent =
+        isEdit ? "PROFİLİM.EXE" : mode === "register" ? "KAYIT_OL.EXE" : "GİRİŞ.EXE";
+      document.getElementById("accountTabs").classList.toggle("hidden", isEdit);
+      document.querySelectorAll("[data-acc-tab]").forEach(b => {
+        b.classList.toggle("active", b.dataset.accTab === mode);
+        b.style.backgroundColor = b.dataset.accTab === mode ? "#ffffcc" : "";
+      });
+      loginForm.classList.toggle("hidden", mode !== "login");
+      profileForm.classList.toggle("hidden", mode === "login");
+      document.getElementById("currentPasswordWrap").classList.toggle("hidden", !isEdit);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isEdit);
+      document.getElementById("profileSubmitBtn").textContent = isEdit ? "KAYDET" : "KAYIT OL";
+      document.getElementById("profilePasswordLabel").innerHTML = isEdit
+        ? 'Yeni Şifre <span class="font-normal text-gray-600">(değiştirmeyeceksen boş bırak)</span>:'
+        : 'Şifre <span class="font-normal text-gray-600">(en az 6 karakter)</span>:';
+
+      document.getElementById("profilePassword").value = "";
+      document.getElementById("profileCurrentPassword").value = "";
+      if (isEdit) {
+        document.getElementById("profileName").value = currentProfile.name;
+        setProfileColor(currentProfile.color);
+      } else if (mode === "register") {
+        document.getElementById("profileName").value = "";
+        // İlk boşta olan hazır rengi öner
+        const free = Y2K_SWATCHES.find(h => !colorConflict(h, null)) || "#00f0ff";
+        setProfileColor(free);
+      }
+      renderProfileSwatches();
+      accountModal.classList.remove("hidden");
+    }
+
+    function setProfileColor(hex) {
+      profileSelectedColor = hex.toLowerCase();
+      document.getElementById("profileColor").value = profileSelectedColor;
+      document.getElementById("profileColorHex").textContent = profileSelectedColor.toUpperCase();
+      const conflict = colorConflict(profileSelectedColor, currentUser?.uid || null);
+      const warn = document.getElementById("profileColorWarn");
+      if (conflict) {
+        warn.textContent = conflict.type === "taken"
+          ? `Bu renk ${conflict.owner} adlı kişinin.`
+          : `Bu renk ${conflict.owner} adlı kişinin rengine çok benziyor, biraz daha farklı seç.`;
+        warn.classList.remove("hidden");
+      } else {
+        warn.classList.add("hidden");
+      }
+      document.querySelectorAll("#profileSwatches button, #legacyColors button").forEach(b => {
+        b.style.outline = b.dataset.color === profileSelectedColor ? "2px solid #000" : "none";
+      });
+    }
+
+    function renderProfileSwatches() {
+      const myUid = currentUser?.uid || null;
+      const wrap = document.getElementById("profileSwatches");
+      wrap.innerHTML = Y2K_SWATCHES.map(hex => {
+        const c = colorConflict(hex, myUid);
+        const taken = c && c.type === "taken";
+        return `<button type="button" data-color="${hex.toLowerCase()}" ${taken ? "disabled" : ""}
+          title="${taken ? escapeHtml("Alınmış: " + c.owner) : hex.toUpperCase()}"
+          class="w-full h-6 border border-black ${taken ? "cursor-not-allowed opacity-40" : "cursor-pointer"}"
+          style="background-color:${hex};${taken ? "background-image:linear-gradient(45deg,transparent 45%,#000 45%,#000 55%,transparent 55%);" : ""}"></button>`;
+      }).join("");
+
+      // Panoda kullanılmış ama sahipsiz renkler (eski kayıtlar)
+      const legacy = [...new Set(Object.values(minutesData).map(e => (e.color || "").toLowerCase()).filter(Boolean))]
+        .filter(h => !colorOwners[h]);
+      const legacyWrap = document.getElementById("legacyColorsWrap");
+      legacyWrap.classList.toggle("hidden", legacy.length === 0 || accountMode === "login");
+      document.getElementById("legacyColors").innerHTML = legacy.map(hex => {
+        const count = Object.values(minutesData).filter(e => (e.color || "").toLowerCase() === hex).length;
+        return `<button type="button" data-color="${hex}" class="win-btn px-1.5 py-0.5 flex items-center gap-1 text-[10px]">
+          <span class="inline-block w-3 h-3 border border-black" style="background-color:${hex};"></span>${count} kutu</button>`;
+      }).join("");
+
+      document.querySelectorAll("#profileSwatches button:not([disabled]), #legacyColors button").forEach(btn => {
+        btn.addEventListener("click", () => { playSfx("click"); setProfileColor(btn.dataset.color); });
+      });
+      setProfileColor(profileSelectedColor);
+    }
+
+    // Belirli bir renge/kullanıcıya ait eski kutuları toplu güncelle
+    async function updateMinutesWhere(matchFn, updates) {
+      const keys = Object.keys(minutesData).filter(k => cloudMinuteKeys.has(k) && matchFn(minutesData[k]));
+      for (let i = 0; i < keys.length; i += 400) {
+        const batch = writeBatch(db);
+        keys.slice(i, i + 400).forEach(k => {
+          batch.update(doc(db, "minutes", k), updates);
+          minutesData[k] = { ...minutesData[k], ...updates };
+        });
+        await batch.commit();
+      }
+      persistLocalState();
+      refreshAllCells();
+      return keys.length;
+    }
+
+    async function registerAccount(name, color, password) {
+      const nKey = nameKey(name);
+      const cKey = colorKey(color);
+      if ((await getDoc(doc(db, "usernames", nKey))).exists()) throw new Error("NAME_TAKEN");
+      if ((await getDoc(doc(db, "colors", cKey))).exists()) throw new Error("COLOR_TAKEN");
+
+      // Giriş için gizli, sabit bir e-posta üretilir; kullanıcı sadece ismini ve şifresini bilir
+      const loginEmail = `u${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}@users.gurkany2k.app`;
+      const cred = await createUserWithEmailAndPassword(auth, loginEmail, password);
+      const uid = cred.user.uid;
+      try {
+        await runTransaction(db, async (tx) => {
+          const nRef = doc(db, "usernames", nKey);
+          const cRef = doc(db, "colors", cKey);
+          if ((await tx.get(nRef)).exists()) throw new Error("NAME_TAKEN");
+          if ((await tx.get(cRef)).exists()) throw new Error("COLOR_TAKEN");
+          tx.set(nRef, { uid, email: loginEmail });
+          tx.set(cRef, { uid });
+          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, color: color.toLowerCase(), email: loginEmail, createdAt: Date.now() });
+        });
+      } catch (err) {
+        try { await cred.user.delete(); } catch (e) {}
+        throw err;
+      }
+      // Bu renkle daha önce doldurulmuş sahipsiz kutular yeni hesaba geçer
+      await updateMinutesWhere(
+        e => (e.color || "").toLowerCase() === color.toLowerCase() && !e.ownerUid,
+        { ownerUid: uid, author: normalizeName(name) }
+      );
+    }
+
+    async function loginAccount(name, password) {
+      const snap = await getDoc(doc(db, "usernames", nameKey(name)));
+      if (!snap.exists()) throw new Error("Bu isimde bir hesap yok.");
+      await signInWithEmailAndPassword(auth, snap.data().email, password);
+    }
+
+    async function saveProfileEdits(name, color, currentPw, newPw) {
+      const uid = currentUser.uid;
+      const oldName = currentProfile.name, oldColor = currentProfile.color;
+      const nameChanged = normalizeName(name) !== oldName;
+      const colorChanged = color.toLowerCase() !== oldColor.toLowerCase();
+      const messages = [];
+
+      if (newPw) {
+        if (!currentPw) throw new Error("Şifreni değiştirmek için mevcut şifreni de yaz.");
+        await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentProfile.email, currentPw));
+        await updatePassword(currentUser, newPw);
+        messages.push("Şifre güncellendi.");
+      }
+
+      if (nameChanged || colorChanged) {
+        await runTransaction(db, async (tx) => {
+          const updates = {};
+          if (nameChanged && nameKey(name) !== currentProfile.nameKey) {
+            const newRef = doc(db, "usernames", nameKey(name));
+            if ((await tx.get(newRef)).exists()) throw new Error("NAME_TAKEN");
+            tx.delete(doc(db, "usernames", currentProfile.nameKey));
+            tx.set(newRef, { uid, email: currentProfile.email });
+          }
+          if (nameChanged) { updates.name = normalizeName(name); updates.nameKey = nameKey(name); }
+          if (colorChanged) {
+            const newRef = doc(db, "colors", colorKey(color));
+            if ((await tx.get(newRef)).exists()) throw new Error("COLOR_TAKEN");
+            tx.delete(doc(db, "colors", colorKey(oldColor)));
+            tx.set(newRef, { uid });
+            updates.color = color.toLowerCase();
+          }
+          tx.update(doc(db, "users", uid), updates);
+        });
+
+        // Eski kutuları yeni isim/renge taşı
+        const minuteUpdates = {};
+        if (nameChanged) minuteUpdates.author = normalizeName(name);
+        if (colorChanged) minuteUpdates.color = color.toLowerCase();
+        const n = await updateMinutesWhere(
+          e => e.ownerUid === uid || (!e.ownerUid && (e.color || "").toLowerCase() === oldColor.toLowerCase()),
+          { ...minuteUpdates, ownerUid: uid }
+        );
+        messages.push(`Profil güncellendi${n ? `, ${n} kutun da yenilendi` : ""}.`);
+      }
+      return messages.join(" ") || "Değişiklik yok.";
+    }
+
+    // ---------- Olay bağlantıları ----------
+    document.getElementById("accountBtn").addEventListener("click", () => {
+      playSfx("click");
+      openAccountModal(currentProfile ? "edit" : "login");
+    });
+    document.getElementById("closeAccountModal").addEventListener("click", () => accountModal.classList.add("hidden"));
+    document.querySelectorAll("[data-acc-tab]").forEach(btn => {
+      btn.addEventListener("click", () => { playSfx("click"); openAccountModal(btn.dataset.accTab); });
+    });
+    document.getElementById("profileColor").addEventListener("input", (e) => setProfileColor(e.target.value));
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("loginName").value;
+      const pw = document.getElementById("loginPassword").value;
+      if (!name || !pw) return setAccountNotice("İsim ve şifre gir.", true);
+      try {
+        setAccountNotice("Giriş yapılıyor...");
+        await loginAccount(name, pw);
+        playSfx("lock");
+        document.getElementById("loginPassword").value = "";
+        accountModal.classList.add("hidden");
+      } catch (err) {
+        playSfx("error");
+        setAccountNotice(err.code ? authErrorText(err) : (err.message.length < 60 ? err.message : authErrorText(err)), true);
+      }
+    });
+
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("profileName").value;
+      const pw = document.getElementById("profilePassword").value;
+      const currentPw = document.getElementById("profileCurrentPassword").value;
+      const nameErr = validateName(name);
+      if (nameErr) return setAccountNotice(nameErr, true);
+      const conflict = colorConflict(profileSelectedColor, currentUser?.uid || null);
+      if (conflict) return setAccountNotice(conflict.type === "taken" ? "Bu renk alınmış, başka bir renk seç." : "Bu renk başka birininkine çok benziyor.", true);
+      if (accountMode === "register" && pw.length < 6) return setAccountNotice("Şifre en az 6 karakter olmalı.", true);
+      if (accountMode === "edit" && pw && pw.length < 6) return setAccountNotice("Yeni şifre en az 6 karakter olmalı.", true);
+
+      const submitBtn = document.getElementById("profileSubmitBtn");
+      submitBtn.disabled = true;
+      try {
+        if (accountMode === "register") {
+          setAccountNotice("Hesap oluşturuluyor...");
+          await registerAccount(name, profileSelectedColor, pw);
+          playSfx("lock");
+          accountModal.classList.add("hidden");
+          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Artık boyadığın her dakika senin renginle kilitlenecek!` });
+        } else {
+          setAccountNotice("Kaydediliyor...");
+          const msg = await saveProfileEdits(name, profileSelectedColor, currentPw, pw);
+          playSfx("lock");
+          setAccountNotice(msg);
+          document.getElementById("profilePassword").value = "";
+          document.getElementById("profileCurrentPassword").value = "";
+        }
+      } catch (err) {
+        playSfx("error");
+        const plain = err.message && !err.code && !["NAME_TAKEN", "COLOR_TAKEN"].includes(err.message);
+        setAccountNotice(plain ? err.message : authErrorText(err), true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      playSfx("click");
+      await signOut(auth);
+      accountModal.classList.add("hidden");
+    });
+
     const claimModal = document.getElementById("claimModal");
     const viewModal = document.getElementById("viewModal");
 
@@ -2476,6 +2966,12 @@
       playSfx("click");
       const entry = minutesData[key];
       if (!entry) {
+        if (!currentUser || !currentProfile) {
+          openAccountModal("login", "Bir dakikayı sahiplenmek için önce giriş yap ya da kayıt ol. Her renk bir kişiye ait!");
+          return;
+        }
+        document.getElementById("claimAccountChip").style.backgroundColor = currentProfile.color;
+        document.getElementById("claimAccountName").textContent = currentProfile.name;
         activeMinuteKey = key;
         document.getElementById("claimModalTime").textContent = key;
         document.getElementById("noteInput").value = "";
@@ -2521,15 +3017,22 @@
       if (!activeMinuteKey) return;
       const note = document.getElementById("noteInput").value.trim();
       if (!note) return;
-      const author = document.getElementById("authorInput").value.trim() || "Anonim";
+      if (!currentUser || !currentProfile) {
+        claimModal.classList.add("hidden");
+        openAccountModal("login", "Oturumun kapanmış görünüyor, tekrar giriş yap.");
+        return;
+      }
+      const author = currentProfile.name;
+      const claimColor = currentProfile.color;
       const now = new Date();
       const createdAtText = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
       try {
         await claimMinuteInDB(activeMinuteKey, {
           minute: activeMinuteKey,
-          color: selectedColor,
+          color: claimColor,
           author,
+          ownerUid: currentUser.uid,
           note,
           createdAt: Date.now(),
           createdAtText

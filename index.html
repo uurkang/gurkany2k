@@ -240,6 +240,29 @@
       .y2k-tab.active-tab { padding-top: 8px; padding-bottom: 8px; }
     }
 
+    /* ---- Unvan etiketleri ---- */
+    .title-chip {
+      display: inline-flex; align-items: center; padding: 2px 4px; line-height: 1;
+      font-family: 'Press Start 2P', monospace; border: 1px solid #000; white-space: nowrap;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.6); text-shadow: none;
+    }
+    .title-mitik { background-size: 200% 100% !important; animation: titleShine 2.5s linear infinite; text-shadow: 1px 1px 0 #000; }
+    @keyframes titleShine { to { background-position: 200% 0; } }
+    .title-pick { padding: 2px; border: 2px solid transparent; display: inline-flex; align-items: center; gap: 2px; }
+    .title-pick-on { border-color: #ff00aa; background: #ffffcc; }
+
+    /* ---- Kazanım bildirimleri ---- */
+    #achievementToasts { position: fixed; right: 12px; bottom: 12px; z-index: 80; display: flex; flex-direction: column; gap: 8px; width: min(320px, calc(100vw - 24px)); }
+    .achv-toast { animation: toastIn 0.35s cubic-bezier(.2,1.4,.4,1); }
+    .achv-out { animation: toastOut 0.3s forwards; }
+    @keyframes toastIn { from { transform: translateX(120%); } to { transform: none; } }
+    @keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
+
+    /* ---- Yönetici metin düzenleme modu ---- */
+    body.txt-edit-mode [data-txt], body.txt-edit-mode [data-ph] { outline: 2px dashed #ff00aa !important; outline-offset: 1px; cursor: text !important; }
+    body.txt-edit-mode [data-txt]:hover, body.txt-edit-mode [data-ph]:hover { background-color: rgba(255,255,0,0.35) !important; }
+    #txtEditBar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 90; }
+
     /* ---- Avatar düzenleyici sekmeleri ---- */
     .av-tab {
       padding: 4px 10px; font-size: 11px; font-weight: 700; background: #b4b4b4;
@@ -482,6 +505,21 @@
               <input id="adminNewTrackTitle" type="text" placeholder="Şarkı Adı (Örn: 05. Retro Wave)" class="col-span-5 win-inset px-2 py-1 text-xs focus:outline-none" />
               <input id="adminNewTrackSrc" type="text" placeholder="Dosya Adı / URL (Örn: retro.mp3)" class="col-span-5 win-inset px-2 py-1 text-xs focus:outline-none" />
               <button type="button" id="adminAddTrackBtn" class="col-span-2 win-btn px-2 py-1 text-xs font-bold bg-[#00f0ff]">+ EKLE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SİTEDEKİ TÜM YAZILAR -->
+        <div class="mt-3 border-t-2 border-gray-500 pt-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-[#000080]">Sitedeki Tüm Yazılar</div>
+              <div class="text-[11px] text-gray-700">Düzenleme modunu aç, sonra sitede değiştirmek istediğin herhangi bir yazıya, butona ya da kutunun içindeki ipucu yazısına tıkla. Pencereleri açıp içlerindeki yazıları da değiştirebilirsin.</div>
+              <div id="txtOverrideCount" class="text-[11px] font-bold text-[#ff00aa] mt-0.5">0 yazı değiştirildi</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="txtEditStartBtn" class="win-btn-primary px-3 py-1.5 text-xs cursor-pointer">✎ YAZI DÜZENLEME MODU</button>
+              <button type="button" id="txtResetBtn" class="win-btn px-3 py-1.5 text-xs font-bold">Hepsini Orijinale Döndür</button>
             </div>
           </div>
         </div>
@@ -878,7 +916,7 @@
               <div class="flex items-center gap-2">
                 <span id="profileColorChip" class="inline-block w-4 h-4 border-2 border-black shrink-0"></span>
                 <span id="profileNameDisplay" class="font-pixel text-xs text-[#000080] truncate">-</span>
-                <span id="profileAdminTag" class="hidden px-1 py-0.5 bg-[#aaff00] border border-black font-pixel text-[8px]">ADMIN</span>
+                <span id="profileTags" class="flex flex-wrap gap-1"></span>
               </div>
               <div id="profileMottoDisplay" class="bg-[#ffffcc] border border-gray-600 px-2 py-1 italic text-[11px] min-h-[24px]"></div>
               <div id="profileStats" class="grid grid-cols-3 gap-1.5"></div>
@@ -890,11 +928,14 @@
             </div>
           </div>
 
+          <div id="profileTitlePicker" class="hidden"></div>
+
           <div>
             <div class="flex items-center justify-between border-b-2 border-gray-500 pb-1 mb-2">
               <span class="font-pixel text-[10px] text-[#000080]">ROZETLER</span>
               <span id="profileBadgeCount" class="font-bold text-[11px]"></span>
             </div>
+            <div id="profileBadgeProgress" class="mb-2"></div>
             <div id="profileBadges" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
             <div id="profileBadgeDetail" class="hidden mt-2 win-inset p-2 bg-white"></div>
           </div>
@@ -1091,6 +1132,7 @@
           <div>
             <div class="text-[11px] text-gray-600 font-bold">SAHİPLENEN KİŞİ:</div>
             <button type="button" id="viewAuthor" class="font-bold text-sm text-[#000080] underline decoration-dotted hover:text-[#ff00aa] text-left" title="Profili aç">Anonim</button>
+            <div id="viewAuthorTags" class="flex flex-wrap gap-1 mt-0.5"></div>
             <div class="text-[10px] font-mono text-gray-600 mt-0.5">
               Renk Kodu: <span id="viewHex" class="font-bold">#00F0FF</span>
             </div>
@@ -1174,6 +1216,13 @@
     </div>
   </div>
 
+  <div id="achievementToasts"></div>
+  <div id="txtEditBar" class="hidden win-window px-2 py-1.5 flex items-center gap-2 text-xs border-2 border-[#ff00aa]">
+    <span class="px-1.5 py-0.5 bg-[#ff00aa] text-white font-pixel text-[9px]">METİN DÜZENLEME</span>
+    <span class="font-bold">Değiştirmek istediğin yazıya tıkla</span>
+    <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1191,7 +1240,8 @@
       limit,
       getDoc,
       writeBatch,
-      deleteField
+      deleteField,
+      increment
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth,
@@ -2388,7 +2438,132 @@
         if (!wasPlaying) updatePlayerUI();
         if (isAdmin) renderAdminPlaylistEditor();
       }
+      applyTextOverrides();
     }
+
+    // =========================================================================
+    // YÖNETİCİ: TIKLA-DÜZENLE METİN SİSTEMİ
+    // Statik her yazı, orijinal metninin özetiyle (hash) anahtarlanır;
+    // değişiklikler settings/general içindeki texts & placeholders alanlarında tutulur.
+    // =========================================================================
+    const SETTINGS_TEXT_IDS = {
+      windowHeaderTitle: "winTitle", siteTitleDisplay: "title", siteSubtitleDisplay: "subtitle", marqueeDisplay: "marquee",
+      spTitleDisplay: "spTitle", spSubtitleDisplay: "spSubtitle", gameTitleDisplay: "gameTitle", gameSubtitleDisplay: "gameSubtitle"
+    };
+    const TXT_DYNAMIC_ROOTS = ["#gridContainer", "#minuteHeaderRow", "#chronologicalNotesList", "#colorStatsContainer", "#playersGrid",
+      "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileStats",
+      "#profileTitlePicker", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
+      "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
+      "#profileSwatches", "#legacyColors", "#promptModal", "#visualizerBox", "#hoverTooltip"].join(",");
+    const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
+    let textsTagged = false;
+
+    function tagEditableTexts() {
+      if (textsTagged) return;
+      textsTagged = true;
+      document.body.querySelectorAll("*").forEach(el => {
+        if (el.closest(TXT_DYNAMIC_ROOTS) || el.closest("svg")) return;
+        const tag = el.tagName;
+        if ((tag === "INPUT" || tag === "TEXTAREA") && el.placeholder) {
+          el.dataset.ph = "p_" + hashStr(el.placeholder.trim()).toString(36);
+          el.dataset.origPh = el.placeholder;
+          return;
+        }
+        if (["SCRIPT", "STYLE", "CANVAS", "SELECT", "OPTION", "INPUT", "TEXTAREA", "IMG", "AUDIO"].includes(tag)) return;
+        if (el.id && SETTINGS_TEXT_IDS[el.id]) { el.dataset.txt = "s:" + SETTINGS_TEXT_IDS[el.id]; return; }
+        if (el.id) return; // id'li öğeler genelde kod tarafından doldurulur
+        if (el.parentElement && el.parentElement.closest("[data-txt]")) return;
+        if ([...el.children].some(c => !TXT_INLINE.has(c.tagName))) return;
+        const text = el.textContent.trim();
+        if (!text || !/[\p{L}\p{N}]/u.test(text)) return;
+        el.dataset.txt = "t_" + hashStr(text).toString(36);
+        el.dataset.origHtml = el.innerHTML;
+      });
+    }
+
+    function applyTextOverrides() {
+      tagEditableTexts();
+      const texts = siteSettings.texts || {}, phs = siteSettings.placeholders || {};
+      document.querySelectorAll("[data-txt^='t_']").forEach(el => {
+        const v = texts[el.dataset.txt];
+        if (v !== undefined) { el.textContent = v; el.dataset.edited = "1"; }
+        else if (el.dataset.edited) { el.innerHTML = el.dataset.origHtml; delete el.dataset.edited; }
+      });
+      document.querySelectorAll("[data-ph]").forEach(el => {
+        const v = phs[el.dataset.ph];
+        el.placeholder = v !== undefined ? v : el.dataset.origPh;
+      });
+      const countEl = document.getElementById("txtOverrideCount");
+      if (countEl) countEl.textContent = `${Object.keys(texts).length + Object.keys(phs).length} yazı değiştirildi`;
+    }
+
+    function setTextEditMode(on) {
+      document.body.classList.toggle("txt-edit-mode", !!on);
+      document.getElementById("txtEditBar").classList.toggle("hidden", !on);
+    }
+
+    document.addEventListener("click", async (e) => {
+      if (!document.body.classList.contains("txt-edit-mode")) return;
+      if (e.target.closest("#txtEditBar") || e.target.closest("#promptModal")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isAdmin) { setTextEditMode(false); return; }
+      const el = e.target.closest("[data-txt],[data-ph]");
+      if (!el) return;
+      const isPh = !!el.dataset.ph && !el.dataset.txt;
+      const current = isPh ? el.placeholder : el.textContent.trim();
+      const pending = showSystemDialog({
+        title: isPh ? "İPUCU YAZISINI DÜZENLE" : "YAZIYI DÜZENLE",
+        message: "Yeni metni yaz. Tamamen silip onaylarsan orijinal haline döner.",
+        isPrompt: true,
+        placeholder: current
+      });
+      promptInput.type = "text";
+      promptInput.value = current;
+      const val = await pending;
+      promptInput.type = "password";
+      if (val === null) return;
+      const next = val.trim();
+      try {
+        if (isPh) {
+          const key = el.dataset.ph;
+          siteSettings.placeholders = { ...(siteSettings.placeholders || {}) };
+          if (next) siteSettings.placeholders[key] = next; else delete siteSettings.placeholders[key];
+          applyTextOverrides();
+          await updateDoc(doc(db, "settings", "general"), { [`placeholders.${key}`]: next ? next : deleteField() });
+        } else if (el.dataset.txt.startsWith("s:")) {
+          const skey = el.dataset.txt.slice(2);
+          await saveSettingsInDB({ [skey]: next || DEFAULT_SETTINGS[skey] });
+        } else {
+          const key = el.dataset.txt;
+          siteSettings.texts = { ...(siteSettings.texts || {}) };
+          if (next) siteSettings.texts[key] = next; else delete siteSettings.texts[key];
+          applyTextOverrides();
+          await updateDoc(doc(db, "settings", "general"), { [`texts.${key}`]: next ? next : deleteField() });
+        }
+        playSfx("lock");
+      } catch (err) {
+        playSfx("error");
+        showSystemDialog({ title: "KAYDEDİLEMEDİ", message: authErrorText(err) });
+      }
+    }, true);
+
+    document.getElementById("txtEditStartBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
+      playSfx("click");
+      document.getElementById("adminPanel").classList.add("hidden");
+      setTextEditMode(true);
+    });
+    document.getElementById("txtEditCloseBtn").addEventListener("click", () => { playSfx("click"); setTextEditMode(false); });
+    document.getElementById("txtResetBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const ok = await showSystemDialog({ title: "YAZILARI SIFIRLA", message: "Değiştirdiğin tüm yazılar orijinal haline dönecek. Onaylamak için EVET yaz.", isPrompt: true, placeholder: "EVET" });
+      if (!ok || ok.trim().toLocaleUpperCase("tr") !== "EVET") return;
+      siteSettings.texts = {}; siteSettings.placeholders = {};
+      applyTextOverrides();
+      try { await updateDoc(doc(db, "settings", "general"), { texts: deleteField(), placeholders: deleteField() }); playSfx("lock"); }
+      catch (err) { playSfx("error"); }
+    });
 
     function renderAdminPlaylistEditor() {
       const box = document.getElementById("adminPlaylistContainer");
@@ -3085,6 +3260,7 @@
         const knownOwner = !!(ownerUid && usersById[ownerUid]);
         if (knownOwner) drawAvatar(avCtx, avatarOf(ownerUid), 0, 0, 2, false);
         document.getElementById("viewAvatarUnknown").classList.toggle("hidden", knownOwner);
+        document.getElementById("viewAuthorTags").innerHTML = knownOwner ? userTagsHtml(ownerUid, true) : "";
         authorBtn.onclick = ownerUid && usersById[ownerUid] ? () => { playSfx("click"); openProfileModal(ownerUid); } : null;
         authorBtn.classList.toggle("underline", !!(ownerUid && usersById[ownerUid]));
         viewModal.classList.remove("hidden");
@@ -3397,6 +3573,7 @@
                 ${headHtml}
                 <span class="px-1.5 py-0.5 bg-black text-[#aaff00] font-pixel text-[9px] border border-gray-600">${escapeHtml(minuteKey)}</span>
                 <span class="text-xs font-bold text-white">${escapeHtml(author)}</span>
+                ${ownerUid && usersById[ownerUid] ? userTagsHtml(ownerUid, true) : ""}
                 ${ownerUid && usersById[ownerUid] && usersById[ownerUid].motto ? `<span class="text-[10px] italic text-gray-400 truncate hidden sm:inline">“${escapeHtml(usersById[ownerUid].motto)}”</span>` : (colorName !== author ? `<span class="text-[11px] text-[#00f0ff]">${escapeHtml(colorName)}</span>` : "")}
               </div>
               <div class="text-[10px] font-mono text-gray-400">${escapeHtml(dateText)}</div>
@@ -3614,7 +3791,7 @@
       document.getElementById("adminScoreControls").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminScoreColHeader").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminUpdateForm").classList.toggle("hidden", !isAdmin);
-      if (!isAdmin) adminPanel.classList.add("hidden");
+      if (!isAdmin) { adminPanel.classList.add("hidden"); setTextEditMode(false); }
       renderCharacterGallery();
       renderLeaderboard(currentLeaderboardData);
       renderUpdatesBoard();
@@ -4317,9 +4494,10 @@
           uid: currentUser.uid, name: currentProfile.name, floor, score,
           coins: coinsCollected, stomps: stompCount, createdAt: Date.now()
         });
-        if (score > (currentProfile.boingBest || 0)) {
-          await updateDoc(doc(db, "users", currentUser.uid), { boingBest: score });
-        }
+        const profUpdates = { boingStomps: increment(stompCount) };
+        if (score > (currentProfile.boingBest || 0)) profUpdates.boingBest = score;
+        if (floor > (currentProfile.boingBestFloor || 0)) profUpdates.boingBestFloor = floor;
+        await updateDoc(doc(db, "users", currentUser.uid), profUpdates);
         return true;
       } catch (e) {
         console.warn("Skor kaydedilemedi:", e);
@@ -5049,11 +5227,24 @@
       });
     }
 
-    function gameLoop() {
+    // Sabit zaman adımı: ekran yenileme hızından (60/120/144 Hz) bağımsız,
+    // saniyede 45 fizik adımı (eski 60'a göre %25 daha yavaş)
+    const PHYSICS_STEP = 1000 / 45;
+    let lastFrameTime = 0, physicsAcc = 0;
+    function gameLoop(ts) {
       if (!gameRunning) return;
-      updateJumperPhysics();
+      if (!lastFrameTime) lastFrameTime = ts || performance.now();
+      const now = ts || performance.now();
+      physicsAcc += Math.min(250, now - lastFrameTime);
+      lastFrameTime = now;
+      let steps = 0;
+      while (physicsAcc >= PHYSICS_STEP && steps < 6 && gameRunning) {
+        updateJumperPhysics();
+        physicsAcc -= PHYSICS_STEP;
+        steps++;
+      }
       drawJumperScene();
-      gameAnimId = requestAnimationFrame(gameLoop);
+      if (gameRunning) gameAnimId = requestAnimationFrame(gameLoop);
     }
 
     document.getElementById("startGameBtn").addEventListener("click", () => {
@@ -5062,7 +5253,8 @@
       initJumperGame();
       gameOverlay.classList.add("hidden");
       gameRunning = true;
-      gameLoop();
+      lastFrameTime = 0; physicsAcc = 0;
+      gameAnimId = requestAnimationFrame(gameLoop);
     });
 
     // Klavye Kontrolleri
@@ -5609,11 +5801,34 @@
       dunya: ["....KKKK....", "..KKBBBBKK..", ".KBGGBBBBBK.", ".KBGGGBBGBK.", "KBBGGGBBGGBK", "KBBBGBBBGGBK", "KBBBBBBGGGBK", "KBBBBBBBGBBK", ".KBBGGBBBBK.", ".KBBBGGBBBK.", "..KKBBBBKK..", "....KKKK...."],
       yildiz: [".....KK.....", ".....KAK....", "....KAAK....", "KKKKKAAAKKKK", "KAAAAAWAAAAK", ".KAAAAWAAAK.", "..KAAAAAAK..", "..KAAKKAAK..", ".KAAK..KAAK.", ".KAK....KAK.", ".KK......KK.", "............"],
       kalp: ["............", "..KKK..KKK..", ".KPPPKKPPPK.", "KPWWPPPPPPPK", "KPWPPPPPPPPK", "KPPPPPPPPPPK", ".KPPPPPPPPK.", "..KPPPPPPK..", "...KPPPPK...", "....KPPK....", ".....KK.....", "............"],
-      ates: [".....K......", "....KRK.....", "....KRRK.K..", "...KRRRKKRK.", "..KRRORRRRK.", "..KROORRORK.", ".KRROOOROOK.", ".KROOYOOOOK.", ".KROYYYOOOK.", ".KROYYYYORK.", "..KRROOORK..", "...KKKKKK..."]
+      ates: [".....K......", "....KRK.....", "....KRRK.K..", "...KRRRKKRK.", "..KRRORRRRK.", "..KROORRORK.", ".KRROOOROOK.", ".KROOYOOOOK.", ".KROYYYOOOK.", ".KROYYYYORK.", "..KRROOORK..", "...KKKKKK..."],
+      ay2: ["....KKK..A..", "..KKYYK.AAA.", ".KYYK....A..", ".KYK........", "KYYK....A...", "KYYK...AAA..", "KYYK....A...", "KYYYK.......", ".KYYYKKKK.A.", ".KYYYYYYK...", "..KKYYYYKK..", "....KKKK...."],
+      safak: ["............", "............", ".A...A...A..", "..A..A..A...", "....KKKK....", "...KYYYYK...", "..KYYYYYYK..", ".KYYYYYYYYK.", "KKKKKKKKKKKK", ".BBBBBBBBBB.", "..BBBBBBBB..", "............"],
+      sultan: ["............", ".K.K.K...KK.", ".K.K.K..KSSK", ".KKKKK.KSSSK", "..KSK.KSSSK.", "..KSK.KSSK..", "..KSK.KSK...", "..KSK.KSK...", "..KSK.KSK...", "..KSK.KSK...", "..KKK.KKK...", "............"],
+      gunbatimi: ["MMMMMMMMMMMM", "MMMMMMMMMMMM", "PPPPKKKKPPPP", "PPPKOOOOKPPP", "OOKOOOOOOKOO", "OKOOOOOOOOKO", "KKKKKKKKKKKK", "BBBBBBBBBBBB", ".BBBUUBBBBB.", "..BBBBUUBB..", "............", "............"],
+      hedef: ["....KKKK....", "..KKRRRRKK..", ".KRRWWWWRRK.", ".KRWWRRWWRK.", "KRWWRRRRWWRK", "KRWRRKKRRWRK", "KRWRRKKRRWRK", "KRWWRRRRWWRK", ".KRWWRRWWRK.", ".KRRWWWWRRK.", "..KKRRRRKK..", "....KKKK...."],
+      kurt: [".K........K.", ".KK......KK.", ".KSK....KSK.", ".KSSKKKKSSK.", "KSSSSSSSSSSK", "KSYKSSSSKYSK", "KSSSSSSSSSSK", ".KSSSKKSSSK.", "..KSSKKSSK..", "...KSWWSK...", "....KKKK....", "............"],
+      kalabalik: ["............", "..KK....KK..", ".KEEK..KEEK.", ".KEEK..KEEK.", "..KK.KK.KK..", ".KCCKEEKPPK.", "KCCCKEEKPPPK", "KCCKLLLLKPPK", "KCCKLLLLKPPK", "...KLLLLK...", "...KKKKKK...", "............"],
+      ayakkabi: ["............", "............", ".....KKKK...", "....KCCCK...", "....KCWCKK..", "...KCCCCCCK.", "..KCCCWCWCK.", ".KCCCCCCCCK.", "KCCCCCCCCCCK", "KWWWWWWWWWWK", "KKKKKKKKKKKK", "............"],
+      takvim: [".K..K..K..K.", "KKKKKKKKKKKK", "KRRRRRRRRRRK", "KKKKKKKKKKKK", "KWWKWWKWWKWK", "KWWKWWKWWKWK", "KKKKKKKKKKKK", "KWWKWWKPPKPK", "KWWKWWKPPKPK", "KKKKKKKKKKKK", "............", "............"],
+      sohbet: ["KKKKKKK.....", "KWWWWWK.....", "KWKWKWK.....", "KWWWWWK.....", "KKKWKKKKKKK.", "..KK.KCCCCCK", ".....KCKCKCK", ".....KCCCCCK", ".....KKKKCKK", "........KK..", "............", "............"],
+      mektup: ["............", "KKKKKKKKKKKK", "KWKWWWWWWKWK", "KWWKWWWWKWWK", "KWWWKWWKWWWK", "KWWWWKKWWWWK", "KWWWWPPWWWWK", "KWWWPPPPWWWK", "KWWWWPPWWWWK", "KKKKKKKKKKKK", "............", "............"],
+      palet: ["....KKKKK...", "..KKWWWWWKK.", ".KWWRWWBWWWK", "KWWWWWWWWYWK", "KWGWWKKWWWWK", "KWWWWKKWWPWK", ".KWWWWWWWWWK", "..KKWWWWWWK.", "....KKWWWK..", "......KKK...", "............", "............"],
+      tv: ["...K....K...", "....K..K....", ".....KK.....", "KKKKKKKKKKKK", "KDDDDDDDDDSK", "KDCCCCCCDDSK", "KDCCCCCCDKSK", "KDCCCCCCDDSK", "KDDDDDDDDKSK", "KKKKKKKKKKKK", ".KK......KK.", "............"],
+      misir: ["..W.WW.WW...", ".WWWYWWYWW..", "WWYWWWWWWYW.", ".WWWWYWWWW..", "KKKKKKKKKKK.", "KRWRWRWRWRK.", "KRWRWRWRWRK.", ".KWRWRWRWK..", ".KWRWRWRWK..", ".KRWRWRWRK..", "..KKKKKKK...", "............"],
+      balik: ["............", "............", "....KKKK..K.", "..KKCCCCKKK.", ".KCCWKCCCKCK", "KCCCCCCCCCCK", ".KCCCCCCCKCK", "..KKCCCCKKK.", "....KKKK..K.", "............", ".U.....U....", "....U......."],
+      agac: ["....KKKK....", "..KKGGGGKK..", ".KGGGLGGGGK.", "KGGLGGGGLGGK", "KGGGGGGGGGGK", ".KGGGLGGGGK.", "..KKGGGGKK..", "....KTTK....", "....KTTK....", "....KTTK....", "..KKKKKKKK..", "............"],
+      bulut: ["............", "....KKKK....", "...KWWWWK...", ".KKWWWWWWKK.", "KWWWWWWWWWWK", "KWWWWWWWWWUK", "KWWWWWWWWUUK", ".KKKKKKKKKK.", "............", "..U...U...U.", ".U...U...U..", "............"],
+      roket: [".....KK.....", "....KWWK....", "...KWWWWK...", "...KWCCWK...", "...KWCCWK...", "...KWWWWK...", "..KKWWWWKK..", ".KRKWWWWKRK.", ".KRKKKKKKRK.", "....KOOK....", "....KYYK....", ".....KK....."],
+      gezegen: ["..........W.", "....KKKK....", "..KKMMMMKK..", ".KMMMPMMMMK.", "KYYYYYYYYYYK", ".KMMMMMMMMK.", ".KMMMMPMMMK.", "..KKMMMMKK..", "....KKKK....", ".W..........", ".........W..", "............"],
+      bot: ["............", "...KKKKK....", "...KTTTK....", "...KTTTK....", "...KTTTK....", "...KTTTKKKK.", "..KTTTTTTTTK", "..KTTTTTTTTK", "..KKKKKKKKKK", "............", ".Y.Y....Y.Y.", "............"],
+      sandik: ["............", "..KKKKKKKK..", ".KTTTTTTTTK.", "KTTTTTTTTTTK", "KKKKKAAKKKKK", "KTTTKAAKTTTK", "KTTTTKKTTTTK", "KTTTTTTTTTTK", "KTTTTTTTTTTK", "KKKKKKKKKKKK", "............", "............"],
+      kupa: ["............", ".KKKKKKKKKK.", "KAKAAAAAAKAK", "KAKAAAAAAKAK", ".KKAAAAAAKK.", "...KAAAAK...", "....KAAK....", ".....KK.....", "....KAAK....", "...KKKKKK...", "..KAAAAAAK..", "..KKKKKKKK.."]
     };
 
-    // Kullanıcının kutularından rozet bağlamı üretir
+    // Kullanıcının kutularından ve profilinden rozet bağlamı üretir
     function badgeContext(uid) {
+      const u = usersById[uid] || {};
       const mine = [];
       const has = new Set();
       for (const [k, e] of Object.entries(minutesData)) {
@@ -5623,8 +5838,10 @@
           has.add(k);
         }
       }
-      const at = (h, m) => (h >= 0 && h < 24 && m >= 0 && m < 60) ? has.has(minuteKeyOf(h, m)) : false;
-      const ownerAt = (h, m) => (h >= 0 && h < 24 && m >= 0 && m < 60) ? ownerOfEntry(minutesData[minuteKeyOf(h, m)]) : null;
+      const inRange = (h, m) => h >= 0 && h < 24 && m >= 0 && m < 60;
+      const at = (h, m) => inRange(h, m) ? has.has(minuteKeyOf(h, m)) : false;
+      const ownerAt = (h, m) => inRange(h, m) ? ownerOfEntry(minutesData[minuteKeyOf(h, m)]) : null;
+      const filledAt = (h, m) => inRange(h, m) && !!minutesData[minuteKeyOf(h, m)];
       const run = (dh, dm) => {
         let best = 0;
         mine.forEach(({ h, m }) => {
@@ -5638,51 +5855,229 @@
       let given = 0;
       Object.values(minutesData).forEach(e => { if (e.reactions && e.reactions[uid]) given++; });
       const days = {};
-      mine.forEach(({ e }) => { if (e.createdAt) { const d = new Date(e.createdAt).toDateString(); days[d] = (days[d] || 0) + 1; } });
+      let weekend = false;
+      mine.forEach(({ e }) => {
+        if (!e.createdAt) return;
+        const d = new Date(e.createdAt);
+        days[d.toDateString()] = (days[d.toDateString()] || 0) + 1;
+        if (d.getDay() === 0 || d.getDay() === 6) weekend = true;
+      });
+      const count = (fn) => mine.filter(fn).length;
+      // BOING: profilde saklanan en iyi kat + tablodaki kayıtlar
+      const lbFloor = Math.max(0, ...currentLeaderboardData.filter(r => r.uid === uid).map(r => r.floor || 0));
       return {
-        uid, mine, at, ownerAt,
+        uid, u, mine, at, ownerAt,
         count: mine.length,
         hRun: run(0, 1), vRun: run(1, 0), dRun: Math.max(run(1, 1), run(1, -1)),
         hours: new Set(mine.map(x => x.h)).size,
         given,
+        received: mine.reduce((s, { e }) => s + Object.keys(e.reactions || {}).length, 0),
         maxReactions: Math.max(0, ...mine.map(({ e }) => Object.keys(e.reactions || {}).length)),
-        maxSameDay: Math.max(0, ...Object.values(days))
+        maxSameDay: Math.max(0, ...Object.values(days)),
+        dayCount: Object.keys(days).length,
+        weekend,
+        night: count(x => x.h <= 4), morning: count(x => x.h >= 5 && x.h <= 7),
+        noon: count(x => x.h === 12 || x.h === 13), evening: count(x => x.h === 18 || x.h === 19),
+        onTheHour: count(x => x.m === 0),
+        lonely: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].every(([dh, dm]) => !filledAt(h + dh, m + dm))),
+        crowded: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dh, dm]) => filledAt(h + dh, m + dm))),
+        boingFloor: Math.max(u.boingBestFloor || 0, lbFloor),
+        boingStomps: u.boingStomps || 0,
+        sp: Array.isArray(u.spWatched) ? u.spWatched.length : 0,
+        styled: !!(u.avatar && u.motto),
+        badgeCount: 0
       };
     }
 
+    // goal: hedef sayı, prog: mevcut değer (evet/hayır rozetlerinde 0 ya da 1)
+    const B = (id, name, rarity, icon, desc, goal, prog, meta = false) => ({ id, name, rarity, icon, desc, goal, prog, meta });
+    const yesNo = (fn) => (c) => (fn(c) ? 1 : 0);
     const BADGES = [
-      { id: "ilk_damla", name: "İlk Damla", rarity: "yaygin", icon: "damla", desc: "İlk kutunu doldur.", test: c => c.count >= 1 },
-      { id: "mudavim", name: "Müdavim", rarity: "yaygin", icon: "rulo", desc: "10 kutu doldur.", test: c => c.count >= 10 },
-      { id: "taht", name: "Taht Sahibi", rarity: "nadir", icon: "taht", desc: "40 kutu doldur.", test: c => c.count >= 40 },
-      { id: "imparator", name: "Porselen İmparator", rarity: "efsanevi", icon: "tac", desc: "100 kutu doldur.", test: c => c.count >= 100 },
-      { id: "tren", name: "Sifon Treni", rarity: "nadir", icon: "tren", desc: "Aynı saatte yan yana 3 kutu doldur.", test: c => c.hRun >= 3 },
-      { id: "kombo", name: "Beşli Kombo", rarity: "epik", icon: "kombo", desc: "Aynı saatte yan yana 5 kutu doldur.", test: c => c.hRun >= 5 },
-      { id: "asansor", name: "Asansör", rarity: "nadir", icon: "asansor", desc: "Alt alta 3 kutu doldur (aynı dakika, art arda saatler).", test: c => c.vRun >= 3 },
-      { id: "gokdelen", name: "Gökdelen", rarity: "efsanevi", icon: "gokdelen", desc: "Alt alta 5 kutu doldur.", test: c => c.vRun >= 5 },
-      { id: "capraz", name: "Çapraz Ateş", rarity: "epik", icon: "capraz", desc: "Çapraz bir çizgide 3 kutu doldur.", test: c => c.dRun >= 3 },
-      { id: "kare", name: "Kare As", rarity: "epik", icon: "kare", desc: "2x2 kare oluşturan 4 kutu doldur.", test: c => c.mine.some(({ h, m }) => c.at(h, m + 1) && c.at(h + 1, m) && c.at(h + 1, m + 1)) },
-      { id: "baykus", name: "Gece Kuşu", rarity: "yaygin", icon: "baykus", desc: "00:00 ile 04:59 arasında bir kutu doldur.", test: c => c.mine.some(x => x.h <= 4) },
-      { id: "horoz", name: "Horoz Ötüşü", rarity: "yaygin", icon: "gunes", desc: "05:00 ile 07:59 arasında bir kutu doldur.", test: c => c.mine.some(x => x.h >= 5 && x.h <= 7) },
-      { id: "ogle", name: "Öğle Molası", rarity: "yaygin", icon: "kahve", desc: "12:00 ile 13:59 arasında bir kutu doldur.", test: c => c.mine.some(x => x.h === 12 || x.h === 13) },
-      { id: "saatbasi", name: "Saat Başı", rarity: "nadir", icon: "saat", desc: "Tam saat başında (XX:00) bir kutu doldur.", test: c => c.mine.some(x => x.m === 0) },
-      { id: "ayna", name: "Ayna Saat", rarity: "epik", icon: "ayna", desc: "Saat ve dakikası aynı olan bir kutu doldur (11:11, 22:22...).", test: c => c.mine.some(x => x.h === x.m && x.h !== 0) },
-      { id: "palindrom", name: "Palindrom", rarity: "nadir", icon: "ok", desc: "Tersten de aynı okunan bir saat doldur (12:21, 05:50...).", test: c => c.mine.some(x => { const s = x.k.replace(":", ""); return s === s.split("").reverse().join(""); }) },
-      { id: "geceyarisi", name: "Gece Yarısı", rarity: "mitik", icon: "ay", desc: "Tam 00:00 kutusunu kap.", test: c => c.at(0, 0) },
-      { id: "sondakika", name: "Son Dakika", rarity: "mitik", icon: "kumsaati", desc: "Günün son kutusu 23:59'u kap.", test: c => c.at(23, 59) },
-      { id: "komsu", name: "İyi Komşu", rarity: "yaygin", icon: "ev", desc: "Başka birinin kutusunun hemen yanına ya da altına/üstüne kutu doldur.", test: c => c.mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dh, dm]) => { const o = c.ownerAt(h + dh, m + dm); return o && o !== c.uid; })) },
-      { id: "sandvic", name: "Sandviç", rarity: "nadir", icon: "burger", desc: "Aynı kişinin iki kutusunun tam ortasına sıkış.", test: c => c.mine.some(({ h, m }) => { const a = c.ownerAt(h, m - 1), b = c.ownerAt(h, m + 1); return a && a === b && a !== c.uid; }) },
-      { id: "roman", name: "Roman Yazarı", rarity: "nadir", icon: "kitap", desc: "500 karakterden uzun bir not bırak.", test: c => c.mine.some(({ e }) => (e.note || "").length >= 500) },
-      { id: "ozlu", name: "Özlü Söz", rarity: "yaygin", icon: "balon", desc: "5 karakter veya daha kısa bir not bırak.", test: c => c.mine.some(({ e }) => (e.note || "").trim().length > 0 && (e.note || "").trim().length <= 5) },
-      { id: "yarimtur", name: "Yarım Tur", rarity: "epik", icon: "pusula", desc: "12 farklı saatte kutu doldur.", test: c => c.hours >= 12 },
-      { id: "tamtur", name: "Tam Tur", rarity: "efsanevi", icon: "dunya", desc: "Günün 24 saatinin hepsinde en az bir kutun olsun.", test: c => c.hours >= 24 },
-      { id: "yildiz", name: "Yıldız", rarity: "epik", icon: "yildiz", desc: "Kutularından biri 5 veya daha fazla tepki alsın.", test: c => c.maxReactions >= 5 },
-      { id: "elestirmen", name: "Eleştirmen", rarity: "nadir", icon: "kalp", desc: "20 farklı kutuya tepki bırak.", test: c => c.given >= 20 },
-      { id: "hattrick", name: "Hat-trick", rarity: "nadir", icon: "ates", desc: "Aynı gün içinde 3 kutu doldur.", test: c => c.maxSameDay >= 3 }
+      // Kutu sayısı
+      B("ilk_damla", "İlk Damla", "yaygin", "damla", "İlk kutunu doldur.", 1, c => c.count),
+      B("mudavim", "Müdavim", "yaygin", "rulo", "10 kutu doldur.", 10, c => c.count),
+      B("taht", "Taht Sahibi", "nadir", "taht", "40 kutu doldur.", 40, c => c.count),
+      B("imparator", "Porselen İmparator", "efsanevi", "tac", "100 kutu doldur.", 100, c => c.count),
+      // Dizilimler
+      B("tren", "Sifon Treni", "nadir", "tren", "Aynı saatte yan yana 3 kutu doldur.", 3, c => c.hRun),
+      B("kombo", "Beşli Kombo", "epik", "kombo", "Aynı saatte yan yana 5 kutu doldur.", 5, c => c.hRun),
+      B("asansor", "Asansör", "nadir", "asansor", "Alt alta 3 kutu doldur (aynı dakika, art arda saatler).", 3, c => c.vRun),
+      B("gokdelen", "Gökdelen", "efsanevi", "gokdelen", "Alt alta 5 kutu doldur.", 5, c => c.vRun),
+      B("capraz", "Çapraz Ateş", "epik", "capraz", "Çapraz bir çizgide 3 kutu doldur.", 3, c => c.dRun),
+      B("kare", "Kare As", "epik", "kare", "2x2 kare oluşturan 4 kutu doldur.", 1, yesNo(c => c.mine.some(({ h, m }) => c.at(h, m + 1) && c.at(h + 1, m) && c.at(h + 1, m + 1)))),
+      // Saatler
+      B("baykus", "Gece Kuşu", "yaygin", "baykus", "00:00 ile 04:59 arasında bir kutu doldur.", 1, c => c.night),
+      B("baykus2", "Baykuş Lordu", "epik", "ay2", "00:00 ile 04:59 arasında 20 kutu doldur.", 20, c => c.night),
+      B("horoz", "Horoz Ötüşü", "yaygin", "gunes", "05:00 ile 07:59 arasında bir kutu doldur.", 1, c => c.morning),
+      B("horoz2", "Şafak Bekçisi", "epik", "safak", "05:00 ile 07:59 arasında 20 kutu doldur.", 20, c => c.morning),
+      B("ogle", "Öğle Molası", "yaygin", "kahve", "12:00 ile 13:59 arasında bir kutu doldur.", 1, c => c.noon),
+      B("ogle2", "Öğle Sultanı", "epik", "sultan", "12:00 ile 13:59 arasında 20 kutu doldur.", 20, c => c.noon),
+      B("gunbatimi", "Gün Batımı", "yaygin", "gunbatimi", "18:00 ile 19:59 arasında bir kutu doldur.", 1, c => c.evening),
+      B("saatbasi", "Saat Başı", "nadir", "saat", "Tam saat başında (XX:00) bir kutu doldur.", 1, c => c.onTheHour),
+      B("avci", "Dakika Avcısı", "epik", "hedef", "5 farklı saat başı (XX:00) kutusu doldur.", 5, c => c.onTheHour),
+      B("ayna", "Ayna Saat", "epik", "ayna", "Saat ve dakikası aynı olan bir kutu doldur (11:11, 22:22...).", 1, yesNo(c => c.mine.some(x => x.h === x.m && x.h !== 0))),
+      B("palindrom", "Palindrom", "nadir", "ok", "Tersten de aynı okunan bir saat doldur (12:21, 05:50...).", 1, yesNo(c => c.mine.some(x => { const s = x.k.replace(":", ""); return s === s.split("").reverse().join(""); }))),
+      B("geceyarisi", "Gece Yarısı", "mitik", "ay", "Tam 00:00 kutusunu kap.", 1, yesNo(c => c.at(0, 0))),
+      B("sondakika", "Son Dakika", "mitik", "kumsaati", "Günün son kutusu 23:59'u kap.", 1, yesNo(c => c.at(23, 59))),
+      B("yarimtur", "Yarım Tur", "epik", "pusula", "12 farklı saatte kutu doldur.", 12, c => c.hours),
+      B("tamtur", "Tam Tur", "efsanevi", "dunya", "Günün 24 saatinin hepsinde en az bir kutun olsun.", 24, c => c.hours),
+      // Komşuluk
+      B("komsu", "İyi Komşu", "yaygin", "ev", "Başka birinin kutusunun hemen yanına ya da altına/üstüne kutu doldur.", 1, yesNo(c => c.mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dh, dm]) => { const o = c.ownerAt(h + dh, m + dm); return o && o !== c.uid; })))),
+      B("sandvic", "Sandviç", "nadir", "burger", "Aynı kişinin iki kutusunun tam ortasına sıkış.", 1, yesNo(c => c.mine.some(({ h, m }) => { const a = c.ownerAt(h, m - 1), b = c.ownerAt(h, m + 1); return a && a === b && a !== c.uid; }))),
+      B("yalniz", "Yalnız Kurt", "nadir", "kurt", "Etrafındaki 8 kutunun hepsi boş olan bir kutu doldur.", 1, yesNo(c => c.lonely)),
+      B("kalabalik", "Kalabalık", "epik", "kalabalik", "Sağı, solu, üstü ve altı dolu bir kutun olsun.", 1, yesNo(c => c.crowded)),
+      // Notlar ve zaman
+      B("roman", "Roman Yazarı", "nadir", "kitap", "500 karakterden uzun bir not bırak.", 1, yesNo(c => c.mine.some(({ e }) => (e.note || "").length >= 500))),
+      B("ozlu", "Özlü Söz", "yaygin", "balon", "5 karakter veya daha kısa bir not bırak.", 1, yesNo(c => c.mine.some(({ e }) => { const n = (e.note || "").trim().length; return n > 0 && n <= 5; }))),
+      B("hattrick", "Hat-trick", "nadir", "ates", "Aynı gün içinde 3 kutu doldur.", 3, c => c.maxSameDay),
+      B("maraton", "Maratoncu", "nadir", "ayakkabi", "7 farklı günde kutu doldur.", 7, c => c.dayCount),
+      B("haftasonu", "Hafta Sonu Savaşçısı", "yaygin", "takvim", "Cumartesi ya da pazar günü bir kutu doldur.", 1, yesNo(c => c.weekend)),
+      // Tepkiler
+      B("yildiz", "Yıldız", "epik", "yildiz", "Kutularından biri 5 veya daha fazla tepki alsın.", 5, c => c.maxReactions),
+      B("sohbet", "Sohbet Kralı", "epik", "sohbet", "Kutuların toplam 25 tepki alsın.", 25, c => c.received),
+      B("elestirmen", "Eleştirmen", "nadir", "kalp", "20 farklı kutuya tepki bırak.", 20, c => c.given),
+      B("elci", "Gönül Elçisi", "efsanevi", "mektup", "50 farklı kutuya tepki bırak.", 50, c => c.given),
+      // Profil ve South Park
+      B("stilist", "Stilist", "yaygin", "palet", "Avatarını oluştur ve bir motto yaz.", 1, yesNo(c => c.styled)),
+      B("dizikurdu", "Dizi Kurdu", "nadir", "tv", "South Park çarkında 25 bölümü izlendi olarak işaretle.", 25, c => c.sp),
+      B("misir", "Patlamış Mısır", "efsanevi", "misir", "South Park çarkında 100 bölümü izlendi olarak işaretle.", 100, c => c.sp),
+      // BOING!
+      B("dalgic", "Dalgıç", "nadir", "balik", "BOING!'de 50. kata (Okyanus Dibi) ulaş.", 50, c => c.boingFloor),
+      B("gunisigi", "Gün Işığı", "epik", "agac", "BOING!'de 100. kata (Yeryüzü) ulaş.", 100, c => c.boingFloor),
+      B("bulutgezgini", "Bulut Gezgini", "epik", "bulut", "BOING!'de 150. kata (Gökyüzü) ulaş.", 150, c => c.boingFloor),
+      B("astronot", "Astronot", "efsanevi", "roket", "BOING!'de 200. kata (Uzay) ulaş.", 200, c => c.boingFloor),
+      B("galaksi", "Galaksi Fatihi", "mitik", "gezegen", "BOING!'de 300. kata ulaş.", 300, c => c.boingFloor),
+      B("ezici", "Düşman Avcısı", "epik", "bot", "BOING!'de toplam 100 düşman ez.", 100, c => c.boingStomps),
+      // Koleksiyon
+      B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "20 rozet topla.", 20, c => c.badgeCount, true),
+      B("efsane", "Efsane", "mitik", "kupa", "35 rozet topla.", 35, c => c.badgeCount, true)
     ];
 
-    function badgesOf(uid) {
+    // Tüm rozetlerin durumu: kazanılanlar + ilerleme yüzdeleri
+    function badgeStatus(uid) {
       const ctx = badgeContext(uid);
-      return new Set(BADGES.filter(b => { try { return b.test(ctx); } catch (e) { return false; } }).map(b => b.id));
+      const earned = new Set();
+      const progress = {};
+      const evalBadge = (b) => {
+        let cur = 0;
+        try { cur = Number(b.prog(ctx)) || 0; } catch (e) { cur = 0; }
+        const pct = Math.max(0, Math.min(100, Math.floor((cur / b.goal) * 100)));
+        progress[b.id] = { cur: Math.min(cur, b.goal), goal: b.goal, pct };
+        if (cur >= b.goal) earned.add(b.id);
+      };
+      BADGES.filter(b => !b.meta).forEach(evalBadge);
+      ctx.badgeCount = earned.size;
+      BADGES.filter(b => b.meta).forEach(evalBadge);
+      return { earned, progress, pct: Math.floor((earned.size / BADGES.length) * 100) };
+    }
+
+    function badgesOf(uid) {
+      return badgeStatus(uid).earned;
+    }
+
+    // ---------- UNVANLAR ----------
+    const TITLES = [
+      { id: "caylak", name: "Çaylak", badge: "ilk_damla" },
+      { id: "modaikonu", name: "Moda İkonu", badge: "stilist" },
+      { id: "muhtar", name: "Mahallenin Muhtarı", badge: "komsu" },
+      { id: "hafsonu", name: "Hafta Sonu Canavarı", badge: "haftasonu" },
+      { id: "dizikurdu", name: "Dizi Kurdu", badge: "dizikurdu" },
+      { id: "filozof", name: "Tuvalet Filozofu", badge: "roman" },
+      { id: "dalgic", name: "Derin Dalgıç", badge: "dalgic" },
+      { id: "yalnizkurt", name: "Yalnız Kurt", badge: "yalniz" },
+      { id: "gecebekcisi", name: "Gece Bekçisi", badge: "baykus2" },
+      { id: "safak", name: "Şafak Savaşçısı", badge: "horoz2" },
+      { id: "sultan", name: "Öğle Sultanı", badge: "ogle2" },
+      { id: "mimar", name: "Mimar", badge: "kare" },
+      { id: "sosyal", name: "Sosyal Kelebek", badge: "sohbet" },
+      { id: "canavaravcisi", name: "Canavar Avcısı", badge: "ezici" },
+      { id: "imparator", name: "Porselen İmparator", badge: "imparator" },
+      { id: "astronot", name: "Astronot", badge: "astronot" },
+      { id: "gonul", name: "Gönül Elçisi", badge: "elci" },
+      { id: "koleksiyoncu", name: "Koleksiyoncu", badge: "koleksiyoncu" },
+      { id: "geceyarisi", name: "Gece Yarısı Efsanesi", badge: "geceyarisi" },
+      { id: "sondakika", name: "Son Dakika Kahramanı", badge: "sondakika" },
+      { id: "galaksi", name: "Galaksi Fatihi", badge: "galaksi" },
+      { id: "efsane", name: "Yaşayan Efsane", badge: "efsane" }
+    ].map(t => ({ ...t, rarity: (BADGES.find(b => b.id === t.badge) || {}).rarity || "yaygin" }));
+
+    function titleChipHtml(title, small = false) {
+      if (!title) return "";
+      const r = RARITIES[title.rarity];
+      const bg = title.rarity === "mitik" ? "linear-gradient(90deg,#ff00aa,#00f0ff,#aaff00)" : r.color;
+      const fg = title.rarity === "yaygin" ? "#141010" : "#ffffff";
+      return `<span class="title-chip ${title.rarity === "mitik" ? "title-mitik" : ""} ${small ? "text-[7px]" : "text-[8px]"}" style="background:${bg};color:${fg}">${escapeHtml(title.name.toLocaleUpperCase("tr"))}</span>`;
+    }
+
+    // Kullanıcının seçtiği unvan (hâlâ hak ediyorsa)
+    function userTitle(uid, earnedSet) {
+      const u = usersById[uid];
+      if (!u || !u.title) return null;
+      const t = TITLES.find(x => x.id === u.title);
+      if (!t) return null;
+      const earned = earnedSet || badgesOf(uid);
+      return earned.has(t.badge) ? t : null;
+    }
+    function userTagsHtml(uid, small = false) {
+      let html = "";
+      if (uid === ADMIN_UID) html += `<span class="title-chip ${small ? "text-[7px]" : "text-[8px]"}" style="background:#aaff00;color:#141010">ADMIN</span>`;
+      const t = userTitle(uid);
+      if (t) html += titleChipHtml(t, small);
+      return html;
+    }
+
+    // ---------- Kazanım bildirimleri ----------
+    const toastQueue = [];
+    let toastShowing = false;
+    function queueAchievementToast(item) { toastQueue.push(item); if (!toastShowing) showNextToast(); }
+    function showNextToast() {
+      const item = toastQueue.shift();
+      const host = document.getElementById("achievementToasts");
+      if (!item || !host) { toastShowing = false; return; }
+      toastShowing = true;
+      const r = RARITIES[item.rarity];
+      const el = document.createElement("div");
+      el.className = "achv-toast win-window";
+      el.innerHTML = `
+        <div class="win-titlebar px-2 py-1 font-pixel text-[9px] flex items-center justify-between">
+          <span>${item.kind === "title" ? "🏷 YENİ UNVAN AÇILDI!" : "★ ROZET KAZANDIN!"}</span>
+          <button type="button" class="win-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center">×</button>
+        </div>
+        <div class="p-2.5 flex items-center gap-2.5 bg-[#d8d8d8]">
+          <div class="shrink-0">${item.icon}</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-[#000080] truncate">${escapeHtml(item.name)}</div>
+            <div class="mt-0.5">${rarityChip(item.rarity)}</div>
+            <div class="text-[10px] text-gray-700 mt-1 leading-snug">${escapeHtml(item.desc || "")}</div>
+          </div>
+        </div>`;
+      el.style.boxShadow = `0 0 18px ${r.glow}, 4px 4px 0 rgba(0,0,0,0.5)`;
+      host.appendChild(el);
+      playSfx("win");
+      const close = () => { el.classList.add("achv-out"); setTimeout(() => { el.remove(); showNextToast(); }, 300); };
+      el.querySelector("button").addEventListener("click", close);
+      setTimeout(close, 5200);
+    }
+
+    function checkNewAchievements() {
+      if (!currentUser || !usersById[currentUser.uid] || cloudMinuteKeys.size === 0) return;
+      const uid = currentUser.uid;
+      const earned = badgesOf(uid);
+      const key = `y2k_badges_${uid}`;
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify([...earned])); } catch (e) {}
+      if (!Array.isArray(stored)) return; // ilk ziyaret: mevcut rozetler bildirimsiz kaydedilir
+      const old = new Set(stored);
+      [...earned].filter(id => !old.has(id)).forEach(id => {
+        const b = BADGES.find(x => x.id === id);
+        if (!b) return;
+        queueAchievementToast({ kind: "badge", name: b.name, rarity: b.rarity, desc: b.desc, icon: badgeSvg(b, 48, false) });
+        TITLES.filter(t => t.badge === id).forEach(t => queueAchievementToast({
+          kind: "title", name: t.name, rarity: t.rarity, desc: "Profilinden unvan olarak seçebilirsin.",
+          icon: `<div class="w-12 h-12 flex items-center justify-center bg-[#0b1030] border-2 border-black text-2xl">🏷</div>`
+        }));
+      });
     }
 
     function badgeSvg(badge, size = 44, locked = false) {
@@ -5720,19 +6115,24 @@
       return Object.keys(usersById).sort((a, b) => (usersById[a].createdAt || 0) - (usersById[b].createdAt || 0));
     }
 
+    function progressBar(pct, color) {
+      return `<div class="h-[6px] w-full bg-[#9e9e9e] border border-gray-600 overflow-hidden"><div class="h-full" style="width:${pct}%;background:${color}"></div></div>`;
+    }
+
     function renderPlayersTab() {
       const grid = document.getElementById("playersGrid");
       if (!grid) return;
       const ids = allUserIds();
       document.getElementById("playersCountBadge").textContent = `${ids.length} OYUNCU`;
-      const badgeMap = {};
-      ids.forEach(uid => { badgeMap[uid] = badgesOf(uid); });
+      const statusMap = {};
+      ids.forEach(uid => { statusMap[uid] = badgeStatus(uid); });
 
       if (ids.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-gray-600 italic text-[11px] p-2">Henüz kayıtlı oyuncu yok.</div>`;
       } else {
         grid.innerHTML = ids.map(uid => {
           const u = usersById[uid];
+          const st = statusMap[uid];
           const count = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid).length;
           return `
             <button type="button" data-open-profile="${escapeHtml(uid)}" class="win-btn p-2 flex flex-col items-center gap-1 text-center hover:bg-[#ffffcc]">
@@ -5741,8 +6141,10 @@
                 <span class="inline-block w-3 h-3 border border-black shrink-0" style="background:${u.color}"></span>
                 <span class="font-bold text-[11px] truncate">${escapeHtml(u.name)}</span>
               </div>
+              <div class="flex flex-wrap justify-center gap-1 min-h-[14px]">${userTagsHtml(uid, true)}</div>
               <div class="text-[10px] italic text-gray-700 truncate max-w-full min-h-[14px]">${escapeHtml(u.motto || "")}</div>
-              <div class="text-[10px] font-mono"><span class="text-[#ff00aa] font-bold">${count}</span> kutu · <span class="text-[#000080] font-bold">${badgeMap[uid].size}</span> rozet</div>
+              <div class="text-[10px] font-mono"><span class="text-[#ff00aa] font-bold">${count}</span> kutu · <span class="text-[#000080] font-bold">${st.earned.size}</span> rozet</div>
+              <div class="w-full">${progressBar(st.pct, "linear-gradient(90deg,#00f0ff,#ff00aa)")}</div>
             </button>`;
         }).join("");
         paintAvatarCanvases(grid);
@@ -5752,18 +6154,20 @@
       // Rozet kataloğu
       document.getElementById("rarityLegend").innerHTML = RARITY_ORDER.map(rarityChip).join("");
       const sorted = [...BADGES].sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
-      const myBadges = currentUser ? badgeMap[currentUser.uid] || badgesOf(currentUser.uid) : null;
-      document.getElementById("badgeCatalogCount").textContent = myBadges ? `SENDE: ${myBadges.size}/${BADGES.length}` : `${BADGES.length} ROZET`;
+      const myStatus = currentUser ? (statusMap[currentUser.uid] || badgeStatus(currentUser.uid)) : null;
+      document.getElementById("badgeCatalogCount").textContent = myStatus ? `SENDE: ${myStatus.earned.size}/${BADGES.length} (%${myStatus.pct})` : `${BADGES.length} ROZET`;
       document.getElementById("badgeCatalog").innerHTML = sorted.map(b => {
-        const owners = ids.filter(uid => badgeMap[uid].has(b.id));
+        const owners = ids.filter(uid => statusMap[uid].earned.has(b.id));
         const pct = ids.length ? Math.round((owners.length / ids.length) * 100) : 0;
-        const mineHas = myBadges ? myBadges.has(b.id) : true;
+        const mineHas = myStatus ? myStatus.earned.has(b.id) : true;
+        const pr = myStatus ? myStatus.progress[b.id] : null;
         return `
           <div class="flex items-center gap-2 p-1.5 border ${mineHas ? "bg-white border-gray-500" : "bg-[#e4e4e4] border-gray-400"}">
             <div class="shrink-0">${badgeSvg(b, 40, !mineHas)}</div>
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[11px]">${escapeHtml(b.name)}</span>${rarityChip(b.rarity)}</div>
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[11px]">${escapeHtml(b.name)}</span>${rarityChip(b.rarity)}${mineHas && myStatus ? `<span class="text-[10px] font-bold text-emerald-700">✓</span>` : ""}</div>
               <div class="text-[10px] text-gray-700">${escapeHtml(b.desc)}</div>
+              ${pr && !mineHas ? `<div class="flex items-center gap-1.5 my-0.5"><div class="flex-1">${progressBar(pr.pct, RARITIES[b.rarity].color)}</div><span class="text-[10px] font-mono font-bold">${b.goal > 1 ? `${pr.cur}/${b.goal} · ` : ""}%${pr.pct}</span></div>` : ""}
               <div class="text-[10px] text-gray-600 truncate">%${pct} oyuncuda${owners.length ? ": " + owners.map(uid => escapeHtml(usersById[uid].name)).join(", ") : ""}</div>
             </div>
           </div>`;
@@ -5790,10 +6194,12 @@
       const u = usersById[uid];
       if (!u) return;
       const isMe = currentUser && currentUser.uid === uid;
+      const status = badgeStatus(uid);
+      const earned = status.earned;
       document.getElementById("profileModalTitle").textContent = `PROFİL // ${u.name.toUpperCase()}`;
       document.getElementById("profileNameDisplay").textContent = u.name;
       document.getElementById("profileColorChip").style.backgroundColor = u.color;
-      document.getElementById("profileAdminTag").classList.toggle("hidden", uid !== ADMIN_UID);
+      document.getElementById("profileTags").innerHTML = userTagsHtml(uid);
       const motto = document.getElementById("profileMottoDisplay");
       motto.textContent = u.motto ? `“${u.motto}”` : (isMe ? "Henüz motton yok. Avatar & Motto'dan ekle!" : "Motto yok.");
       document.getElementById("profileOwnActions").classList.toggle("hidden", !isMe);
@@ -5805,7 +6211,6 @@
 
       const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
       const received = mine.reduce((sum, e) => sum + Object.keys(e.reactions || {}).length, 0);
-      const earned = badgesOf(uid);
       const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString("tr-TR") : "-";
       const stat = (label, val, color) => `<div class="win-window p-1 text-center"><div class="text-[9px] font-bold text-gray-700">${label}</div><div class="font-vt text-xl leading-none" style="color:${color}">${val}</div></div>`;
       document.getElementById("profileStats").innerHTML =
@@ -5816,23 +6221,70 @@
         stat("SP İZLENEN", Array.isArray(u.spWatched) ? u.spWatched.length : 0, "#34c759") +
         stat("ÜYE", joined, "#141010");
 
-      document.getElementById("profileBadgeCount").textContent = `${earned.size} / ${BADGES.length}`;
+      document.getElementById("profileBadgeCount").textContent = `${earned.size} / ${BADGES.length} · %${status.pct}`;
+      document.getElementById("profileBadgeProgress").innerHTML = progressBar(status.pct, "linear-gradient(90deg,#00f0ff,#ff00aa,#aaff00)");
+
+      // Unvan seçici (sadece kendi profilinde)
+      const titleBox = document.getElementById("profileTitlePicker");
+      titleBox.classList.toggle("hidden", !isMe);
+      if (isMe) {
+        const current = u.title || "";
+        const unlocked = TITLES.filter(t => earned.has(t.badge)).length;
+        const wasOpen = titleBox.querySelector("details")?.open;
+        const curTitle = userTitle(uid, earned);
+        titleBox.innerHTML = `
+          <details ${wasOpen ? "open" : ""} class="win-inset bg-[#efefef]">
+          <summary class="cursor-pointer select-none px-2 py-1.5 flex items-center justify-between gap-2">
+            <span class="font-pixel text-[10px] text-[#000080]">🏷 UNVANIM: ${curTitle ? titleChipHtml(curTitle) : `<span class="text-[11px] font-bold text-gray-600 font-mono">Yok</span>`}</span>
+            <span class="font-bold text-[11px] whitespace-nowrap">${unlocked} / ${TITLES.length} açık ▾</span>
+          </summary>
+          <div class="flex flex-wrap gap-1.5 p-2 pt-0">
+            <button type="button" data-title="" class="title-pick ${!current ? "title-pick-on" : ""}"><span class="title-chip text-[8px]" style="background:#dfdfdf;color:#555">UNVAN YOK</span></button>
+            ${TITLES.map(t => {
+              const ok = earned.has(t.badge);
+              const b = BADGES.find(x => x.id === t.badge);
+              return `<button type="button" ${ok ? `data-title="${t.id}"` : "disabled"} class="title-pick ${current === t.id ? "title-pick-on" : ""} ${ok ? "" : "opacity-40 cursor-not-allowed"}" title="${ok ? "Seçmek için tıkla" : "Kilitli: " + escapeHtml(b ? b.name + " rozetini kazan" : "")}">${ok ? "" : "🔒"}${titleChipHtml(t)}</button>`;
+            }).join("")}
+          </div>
+          <div class="px-2 pb-1.5 text-[10px] text-gray-600">Unvanlar rozet kazandıkça açılır. Kilitli olanın üzerine gelince hangi rozet gerektiği yazar.</div>
+          </details>`;
+        titleBox.querySelectorAll("[data-title]").forEach(btn => btn.addEventListener("click", async () => {
+          playSfx("click");
+          const id = btn.dataset.title;
+          try {
+            await updateDoc(doc(db, "users", uid), { title: id });
+            usersById[uid] = { ...usersById[uid], title: id };
+            playSfx("lock");
+            renderProfileView();
+            renderChronologicalNotes();
+          } catch (err) { playSfx("error"); }
+        }));
+      }
+
       const sorted = [...BADGES].sort((a, b) => {
         const ea = earned.has(a.id) ? 0 : 1, eb = earned.has(b.id) ? 0 : 1;
-        return ea - eb || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity);
+        return ea - eb || (ea ? status.progress[b.id].pct - status.progress[a.id].pct : 0) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity);
       });
       const grid = document.getElementById("profileBadges");
-      grid.innerHTML = sorted.map(b => `
-        <button type="button" data-badge="${b.id}" class="flex flex-col items-center gap-0.5 p-1 hover:bg-[#ffffcc] ${earned.has(b.id) ? "" : "opacity-60"}" title="${escapeHtml(b.name)}">
-          ${badgeSvg(b, 44, !earned.has(b.id))}
-          <span class="text-[9px] font-bold leading-tight text-center ${earned.has(b.id) ? "" : "text-gray-500"}">${escapeHtml(b.name)}</span>
-        </button>`).join("");
+      grid.innerHTML = sorted.map(b => {
+        const has = earned.has(b.id), pr = status.progress[b.id];
+        return `
+        <button type="button" data-badge="${b.id}" class="flex flex-col items-center gap-0.5 p-1 hover:bg-[#ffffcc] ${has ? "" : "opacity-70"}" title="${escapeHtml(b.name)}">
+          ${badgeSvg(b, 44, !has)}
+          <span class="text-[9px] font-bold leading-tight text-center ${has ? "" : "text-gray-500"}">${escapeHtml(b.name)}</span>
+          ${has ? "" : `<div class="w-full">${progressBar(pr.pct, RARITIES[b.rarity].color)}</div><span class="text-[8px] font-mono text-gray-600">%${pr.pct}</span>`}
+        </button>`;
+      }).join("");
       const detail = document.getElementById("profileBadgeDetail");
       detail.classList.add("hidden");
       grid.querySelectorAll("[data-badge]").forEach(btn => btn.addEventListener("click", () => {
         const b = BADGES.find(x => x.id === btn.dataset.badge);
+        const has = earned.has(b.id), pr = status.progress[b.id];
+        const unlocksTitle = TITLES.find(t => t.badge === b.id);
         playSfx("tick");
-        detail.innerHTML = `<div class="flex items-center gap-2">${badgeSvg(b, 48, !earned.has(b.id))}<div><div class="flex items-center gap-1.5"><span class="font-bold">${escapeHtml(b.name)}</span>${rarityChip(b.rarity)}</div><div class="text-[11px] text-gray-700">${escapeHtml(b.desc)}</div><div class="text-[10px] font-bold mt-0.5 ${earned.has(b.id) ? "text-emerald-700" : "text-gray-500"}">${earned.has(b.id) ? "✓ KAZANILDI" : "🔒 HENÜZ KAZANILMADI"}</div></div></div>`;
+        detail.innerHTML = `<div class="flex items-center gap-2">${badgeSvg(b, 48, !has)}<div class="flex-1 min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${escapeHtml(b.name)}</span>${rarityChip(b.rarity)}</div><div class="text-[11px] text-gray-700">${escapeHtml(b.desc)}</div>
+          ${has ? `<div class="text-[10px] font-bold mt-0.5 text-emerald-700">✓ KAZANILDI</div>` : `<div class="flex items-center gap-1.5 mt-1"><div class="flex-1">${progressBar(pr.pct, RARITIES[b.rarity].color)}</div><span class="text-[10px] font-mono font-bold">${b.goal > 1 ? `${pr.cur}/${b.goal} · ` : ""}%${pr.pct}</span></div>`}
+          ${unlocksTitle ? `<div class="text-[10px] mt-1">Açtığı unvan: ${titleChipHtml(unlocksTitle)}</div>` : ""}</div></div>`;
         detail.classList.remove("hidden");
       }));
     }
@@ -5845,13 +6297,18 @@
       drawAvatar(ctx, avatarDraft, 0, 0, 4);
 
       const wrap = document.getElementById("avatarOptions");
+      // Yeniden çizimde kaydırma konumu korunur (seçim yapınca yukarı atmasın)
+      const prevInner = wrap.querySelector(".av-scroll");
+      const keepInner = prevInner && prevInner.dataset.group === avatarEditorGroup ? prevInner.scrollTop : 0;
+      const modalBox = profileModal.firstElementChild;
+      const keepModal = modalBox ? modalBox.scrollTop : 0;
       const isDress = avatarDraft.top === "elbise" || avatarDraft.top === "askili";
       const parts = AVATAR_PARTS.filter(p => p.group === avatarEditorGroup && !(isDress && (p.key === "bottom" || p.key === "bottomColor")));
       wrap.innerHTML = `
         <div class="flex gap-1 border-b-2 border-gray-500">
           ${AVATAR_GROUPS.map(([g, label]) => `<button type="button" data-av-group="${g}" class="av-tab ${g === avatarEditorGroup ? "av-tab-active" : ""}">${label}</button>`).join("")}
         </div>
-        <div class="win-inset bg-[#efefef] p-2 space-y-2 max-h-[300px] overflow-y-auto">
+        <div class="av-scroll win-inset bg-[#efefef] p-2 space-y-2 max-h-[300px] overflow-y-auto" data-group="${avatarEditorGroup}">
           ${parts.map(p => `
             <div>
               <div class="font-bold text-[11px] mb-1">${p.label}:</div>
@@ -5863,6 +6320,8 @@
             </div>`).join("")}
           ${isDress && avatarEditorGroup === "kiyafet" ? `<div class="text-[10px] text-gray-600 italic">Elbise seçiliyken alt giyim gizlenir.</div>` : ""}
         </div>`;
+      wrap.querySelector(".av-scroll").scrollTop = keepInner;
+      if (modalBox) modalBox.scrollTop = keepModal;
       wrap.querySelectorAll("[data-av-group]").forEach(btn => btn.addEventListener("click", () => {
         playSfx("tick");
         avatarEditorGroup = btn.dataset.avGroup;
@@ -5932,6 +6391,18 @@
 
     // ---------- GÜNCELLEME PANOSU ----------
     const BUILT_IN_UPDATES = [
+      {
+        id: "v2_3", title: "v2.3 // Unvanlar, 49 rozet ve bildirimler", date: "17.12.2026",
+        body: [
+          "Unvan sistemi geldi! Rozet kazandıkça unvanlar açılıyor. Profilinden birini seç, adının yanında görünsün. Renkler nadirliğe göre değişiyor.",
+          "Rozet sayısı 27'den 49'a çıktı. Yeni olanlar: Baykuş Lordu, Şafak Bekçisi, Öğle Sultanı, Yalnız Kurt, Kalabalık, Sohbet Kralı, Dizi Kurdu, Koleksiyoncu, Efsane ve dahası.",
+          "BOING! rozetleri: 50, 100, 150, 200 ve 300. katlar için rozet var. Toplam 100 düşman ezene de bir rozet var.",
+          "Rozet kazandığın anda ekranın köşesinde bildirim çıkıyor.",
+          "Her rozette ilerleme yüzdesi görünüyor (örneğin 12/20 · %60).",
+          "BOING! %25 yavaşladı. Artık yüksek yenileme hızlı ekranlarda da aynı hızda çalışıyor.",
+          "Avatar düzenlerken seçim yapınca liste artık yukarı atmıyor."
+        ]
+      },
       {
         id: "v2_2", title: "v2.2 // Detaylı avatarlar ve yeni menü", date: "17.12.2026",
         body: [
@@ -6051,7 +6522,8 @@
         if (!document.getElementById("tab-players").classList.contains("hidden")) renderPlayersTab();
         if (!profileModal.classList.contains("hidden") && !document.getElementById("profileViewPane").classList.contains("hidden")) renderProfileView();
         if (viewingMinuteKey && !viewModal.classList.contains("hidden")) renderViewReactions(viewingMinuteKey);
-      }, 150);
+        checkNewAchievements();
+      }, 400);
     }
 
     function onProfileChanged() {
@@ -6090,6 +6562,7 @@
     }
 
     // Başlangıç Kurulumu
+    tagEditableTexts();
     build1440Grid();
     buildColorSwatches();
     populateSouthParkDropdown();

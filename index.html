@@ -8051,8 +8051,7 @@
         const freeItems = TREASURE_ITEMS.filter(id => !owned.has(id));
         const r = Math.random();
         if (r < 0.3 && freeItems.length) treasure = { item: freeItems[Math.floor(Math.random() * freeItems.length)] };
-        else if (r < 0.55) treasure = { rulo: 400 };
-        else treasure = { rulo: 150 + Math.floor(Math.random() * 11) * 10 };
+        else treasure = { rulo: 40 + Math.floor(Math.random() * 7) * 10 }; // 40–100 rulo
         F.result.treasure = treasure.item ? `${SHOP_BY_ID[treasure.item].name}!` : `+${treasure.rulo} rulo`;
       }
       try {

@@ -2327,6 +2327,7 @@
             minutesData = { ...minutesData, ...cloudMins };
             persistLocalState();
             refreshAllCells();
+            tryRuloBackpay();
           }, handleSnapshotError("minutes"));
 
           onSnapshot(doc(db, "settings", "general"), (docSnap) => {
@@ -2918,6 +2919,7 @@
         snap.forEach(d => { map["#" + d.id] = d.data().uid; });
         colorOwners = map;
         refreshAllCells();
+        tryRuloBackpay();
         if (!accountModal.classList.contains("hidden")) renderProfileSwatches();
       }, (err) => console.warn("colors izin uyarısı:", err.code));
 
@@ -7097,8 +7099,32 @@
     document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());
     setInterval(() => { if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop(); }, 60000);
 
+    // Eski kutular için tek seferlik rulo ödemesi
+    let backpayRunning = false;
+    async function tryRuloBackpay() {
+      if (backpayRunning || !currentUser || !currentProfile || currentProfile.ruloBackpaid || !isFirebaseReady || !db) return;
+      if (!cloudMinuteKeys || cloudMinuteKeys.size === 0 || Object.keys(colorOwners || {}).length === 0) return;
+      const uid = currentUser.uid;
+      const count = [...cloudMinuteKeys].filter(k => ownerOfEntry(minutesData[k]) === uid).length;
+      backpayRunning = true;
+      try {
+        let paid = 0;
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", uid);
+          const snap = await tx.get(ref);
+          const data = snap.data() || {};
+          if (data.ruloBackpaid) return;
+          paid = count * BOX_RULO;
+          tx.update(ref, { rulo: Math.floor(data.rulo || 0) + paid, ruloBackpaid: true });
+        });
+        if (paid > 0) showRuloToast(`Eski ${count} kutun için +${paid} 🧻 rulo!`);
+      } catch (e) { console.warn("Rulo ödemesi yapılamadı:", e); }
+      finally { backpayRunning = false; }
+    }
+
     function onProfileChanged() {
       syncWatchedFromProfile();
+      tryRuloBackpay();
       updateRuloDisplays();
       if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop();
       updateGameOverlayIdentity();

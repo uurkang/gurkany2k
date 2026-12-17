@@ -281,6 +281,17 @@
       border-bottom: 2px solid #404040;
     }
 
+    /* Mağaza */
+    .shop-card { position: relative; background: #fff; border: 2px solid #808080; padding: 14px 4px 6px; text-align: center; cursor: pointer; min-width: 0; }
+    .shop-card:hover { border-color: #000080; background: #f2f6ff; }
+    .shop-selected { outline: 3px solid #00f0ff; outline-offset: -1px; }
+    .shop-tag { position: absolute; top: 2px; left: 2px; right: 2px; font-size: 9px; font-weight: 700; color: #fff; padding: 0 3px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shop-limited-3 { border: 3px dashed #ff9500; background: linear-gradient(180deg, #fff6e6, #fff); }
+    .shop-limited-7 { border: 3px solid #af52de; background: linear-gradient(180deg, #f6eaff, #fff); box-shadow: 0 0 10px rgba(175,82,222,.55); animation: limGlow 1.6s ease-in-out infinite alternate; }
+    @keyframes limGlow { from { box-shadow: 0 0 4px rgba(175,82,222,.35); } to { box-shadow: 0 0 14px rgba(175,82,222,.85); } }
+    .shop-discount { border-color: #d6244d; background: repeating-linear-gradient(135deg, #fff 0 8px, #fff0f3 8px 16px); }
+    .shop-rare { border: 3px solid #ffcc00; background: linear-gradient(180deg, #fff8d6, #fff); }
+    #shopCats button.active-shop-cat { background: #000080; color: #fff; }
     /* Mobil: uzun pencereler kaydırılabilir olsun */
     #profileModal, #claimModal, #accountModal, #viewModal, #promptModal {
       overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -322,6 +333,7 @@
         <button id="toggleCrtBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="CRT Ekran Çizgilerini Aç/Kapat">
           CRT: AÇIK
         </button>
+        <button id="ruloChip" class="hidden win-btn px-2 py-0.5 text-[11px] font-bold bg-white text-black" title="Rulo bakiyen — mağazaya git">🧻 <span id="ruloChipVal">0</span></button>
         <button id="accountBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold bg-[#aaff00] text-black flex items-center gap-1.5" title="Hesap">
           <span id="accountBtnChip" class="hidden inline-block w-3 h-3 border border-black"></span>
           <span id="accountBtnText">[GİRİŞ / KAYIT]</span>
@@ -403,6 +415,7 @@
         <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
         <button data-tab="southpark" class="y2k-tab" title="South Park Rastgele Bölüm Çarkı"><span class="tab-ico">📺</span><span>SP Çarkı</span></button>
         <button data-tab="jumper" class="y2k-tab" title="BOING! Zıplama Oyunu"><span class="tab-ico">🦘</span><span>BOING!</span></button>
+        <button data-tab="shop" class="y2k-tab" title="Rulo Mağazası"><span class="tab-ico">🧻</span><span>Mağaza</span></button>
         <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
       </div>
@@ -851,6 +864,35 @@
     <!-- ========================================================= -->
     <!-- SEKME 4: OYUNCULAR & ROZETLER                             -->
     <!-- ========================================================= -->
+    <section id="tab-shop" class="tab-section hidden p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">RULO_MARKET.EXE</div>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">MAĞAZA</h2>
+          <p class="text-xs text-gray-300 mt-1">Oyunlarda rulo topla, avatarına kıyafet ve aksesuar al. Almadan önce üstünde dene.</p>
+        </div>
+        <div class="px-3 py-1.5 bg-white text-black border-2 border-black font-bold text-sm">🧻 <span id="shopBalance">—</span> rulo</div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 win-window p-3 lg:sticky lg:top-14">
+          <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>DENEME KABİNİ</span><button id="shopResetTry" type="button" class="win-btn px-1.5 text-[10px] text-black">SIFIRLA</button></div>
+          <div class="flex gap-3 items-start">
+            <div class="bg-[#c9e8ff] border-2 border-black p-2 shrink-0"><canvas id="shopPreviewCanvas" width="128" height="216" style="image-rendering:pixelated" class="block w-[96px] sm:w-[128px] h-auto"></canvas></div>
+            <div class="min-w-0 flex-1 space-y-2">
+              <div id="shopTryLabel" class="text-[10px] text-gray-700"></div>
+              <div id="shopDetail" class="text-xs"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-8 win-window p-3">
+          <div id="shopCats" class="flex flex-wrap gap-1 mb-3">
+            <button type="button" data-cat="all" class="win-btn px-2 py-1 text-[11px] font-bold">Hepsi</button><button type="button" data-cat="limited" class="win-btn px-2 py-1 text-[11px] font-bold">⏳ Sınırlı</button><button type="button" data-cat="head" class="win-btn px-2 py-1 text-[11px] font-bold">Başlık</button><button type="button" data-cat="body" class="win-btn px-2 py-1 text-[11px] font-bold">Kıyafet</button><button type="button" data-cat="feet" class="win-btn px-2 py-1 text-[11px] font-bold">Ayakkabı</button><button type="button" data-cat="acc" class="win-btn px-2 py-1 text-[11px] font-bold">Aksesuar</button>
+          </div>
+          <div id="shopGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-players" class="tab-section hidden p-3 sm:p-4">
       <div class="win-inset-dark p-4 text-white mb-4">
         <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">
@@ -2162,6 +2204,7 @@
         if (target === "southpark") drawSpWheel();
         if (target === "jumper") drawJumperScene();
         if (target === "players") renderPlayersTab();
+        if (target === "shop") renderShop();
         if (target === "updates") renderUpdatesBoard();
       });
     });
@@ -4503,6 +4546,7 @@
           coins: coinsCollected, stomps: stompCount, createdAt: Date.now()
         });
         const profUpdates = { boingStomps: increment(stompCount) };
+        if (coinsCollected > 0) profUpdates.rulo = increment(coinsCollected);
         if (score > (currentProfile.boingBest || 0)) profUpdates.boingBest = score;
         if (floor > (currentProfile.boingBestFloor || 0)) profUpdates.boingBestFloor = floor;
         await updateDoc(doc(db, "users", currentUser.uid), profUpdates);
@@ -4654,8 +4698,8 @@
       const saved = await saveScoreToLeaderboard(currentFloor, maxScore);
       gameOverlayTitle.textContent = "OYUN BİTTİ!";
       const who = currentProfile ? currentProfile.name : (playerNameInput.value.trim() || "Misafir");
-      gameOverlayMsg.innerHTML = `${escapeHtml(reason)}<br><strong>${escapeHtml(who)}</strong>: ${currentFloor}. kat · ${coinsCollected} altın · ${stompCount} ezme<br><span class="font-pixel text-[11px] text-[#ff00aa]">${maxScore} PUAN</span><br>
-        <span class="text-[10px] ${saved ? "text-emerald-700" : "text-gray-600"}">${saved ? "Skor tabloya kaydedildi ✓" : (currentProfile ? "Skor kaydedilemedi." : "Skorunun tabloya girmesi için giriş yap.")}</span>`;
+      gameOverlayMsg.innerHTML = `${escapeHtml(reason)}<br><strong>${escapeHtml(who)}</strong>: ${currentFloor}. kat · 🧻 ${coinsCollected} rulo · ${stompCount} ezme<br><span class="font-pixel text-[11px] text-[#ff00aa]">${maxScore} PUAN</span><br>
+        <span class="text-[10px] ${saved ? "text-emerald-700" : "text-gray-600"}">${saved ? `Skor kaydedildi ✓ · +${coinsCollected} 🧻 rulo kazandın` : (currentProfile ? "Skor kaydedilemedi." : "Skorunun tabloya girmesi için giriş yap.")}</span>`;
       document.getElementById("startGameBtn").textContent = "↻ TEKRAR OYNA";
       updateGameOverlayIdentity();
       gameOverlay.classList.remove("hidden");
@@ -5382,6 +5426,305 @@
       }
     }
 
+    // =========================================================================
+    // RULO EKONOMİSİ & MAĞAZA
+    // =========================================================================
+    // Slotlar: her slotta aynı anda tek eşya giyilir
+    const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun" };
+    const SHOP_CATS = [["all", "Hepsi"], ["limited", "⏳ Sınırlı"], ["head", "Başlık"], ["body", "Kıyafet"], ["feet", "Ayakkabı"], ["acc", "Aksesuar"]];
+    const W_ = "#ffffff", K_ = "#141010";
+
+    // d(p): p = { set, r, span, skin, hc, ec }
+    const SHOP_ITEMS = [
+      // ---------- NORMAL KIYAFETLER ----------
+      { id: "bornoz", name: "Havlu Bornoz", slot: "body", price: 250, d: ({ r, span, set, skin }) => {
+        const c = "#f4f4f4", cd = "#d4d4d4";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(33, 3, 5, cd); span(33, 24, 26, cd);
+        span(22, 8, 21, c); r(6, 23, 18, 11, c); r(7, 34, 16, 6, c); span(39, 7, 22, cd);
+        for (let i = 0; i < 6; i++) { set(12 + Math.floor(i / 2), 22 + i, cd); set(17 - Math.floor(i / 2), 22 + i, cd); }
+        r(13, 22, 4, 1, skin); set(14, 23, skin); set(15, 23, skin);
+        span(30, 6, 23, "#7fc8ff"); set(19, 31, "#7fc8ff"); set(19, 32, "#7fc8ff"); set(20, 33, "#7fc8ff");
+      } },
+      { id: "pijama", name: "Çizgili Pijama", slot: "body", price: 200, d: ({ r, span, set, skin }) => {
+        const c = "#7aa7ff", s = "#ffffff";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(22, 8, 21, c); r(6, 23, 18, 11, c);
+        r(7, 34, 16, 4, c); r(8, 38, 6, 8, c); r(16, 38, 6, 8, c);
+        for (let x = 7; x <= 22; x += 3) for (let y = 22; y <= 45; y++) if (y < 34 || (x >= 8 && x <= 13) || (x >= 16 && x <= 21)) set(x, y, s);
+        set(4, 25, s); set(4, 29, s); set(25, 25, s); set(25, 29, s);
+        r(13, 22, 4, 1, skin); [25, 28, 31].forEach(y => set(15, y, "#ff3b30"));
+      } },
+      { id: "yagmurluk", name: "Sarı Yağmurluk", slot: "body", price: 300, d: ({ r, span, set }) => {
+        const c = "#ffd60a", cd = "#d9a400";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(22, 7, 22, c); r(6, 23, 18, 11, c); r(6, 34, 18, 6, c);
+        span(39, 6, 23, cd); r(15, 22, 1, 18, cd); r(6, 23, 1, 17, cd); r(23, 23, 1, 17, cd);
+        [25, 29, 33, 37].forEach(y => { set(14, y, K_); set(17, y, K_); });
+        r(8, 31, 3, 1, cd); r(19, 31, 3, 1, cd);
+      } },
+      { id: "derict", name: "Deri Ceket", slot: "body", price: 350, d: ({ r, span, set }) => {
+        const c = "#1e1e24", cl = "#3b3b46";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(22, 8, 21, c); r(6, 23, 18, 11, c);
+        r(11, 22, 8, 12, W_); r(14, 22, 2, 1, "#f0c8a8");
+        r(10, 22, 1, 12, cl); r(19, 22, 1, 12, cl); r(9, 22, 1, 3, cl); r(20, 22, 1, 3, cl);
+        set(10, 28, "#c0c7cf"); set(10, 30, "#c0c7cf"); set(8, 26, "#c0c7cf"); set(21, 26, "#c0c7cf");
+        span(33, 3, 5, cl); span(33, 24, 26, cl); span(33, 6, 23, cl);
+      } },
+      { id: "hawaii", name: "Hawaii Gömleği", slot: "body", price: 250, d: ({ r, span, set, skin }) => {
+        const c = "#ff6f3c";
+        r(3, 23, 3, 5, c); r(24, 23, 3, 5, c); span(22, 8, 21, c); r(6, 23, 18, 11, c);
+        r(13, 22, 4, 2, skin); set(14, 24, skin); set(15, 24, skin);
+        [[8, 25], [19, 24], [11, 29], [20, 30], [7, 32], [16, 27], [4, 25], [25, 26], [13, 32]].forEach(([x, y]) => { set(x, y, "#ffe600"); set(x + 1, y, W_); set(x, y + 1, "#34c759"); });
+        r(15, 24, 1, 10, "#d94f1f");
+      } },
+      { id: "asciOnluk", name: "Aşçı Önlüğü", slot: "body", price: 200, d: ({ r, span, set }) => {
+        const c = "#fafafa", cd = "#d8d8d8";
+        r(10, 22, 1, 3, c); r(19, 22, 1, 3, c); r(9, 25, 12, 16, c); span(40, 9, 20, cd);
+        r(9, 25, 1, 16, cd); r(20, 25, 1, 16, cd); span(30, 6, 23, cd);
+        r(12, 33, 6, 3, cd); span(33, 12, 17, "#ff3b30");
+      } },
+      { id: "sarik", name: "Havlu Sarık", slot: "head", price: 200, d: ({ span, set }) => {
+        const c = "#7fd3ff", cl = "#c4ecff", cd = "#4fa8d9";
+        for (let y = -3; y <= 6; y++) { const w = y < 0 ? 4 + (y + 3) * 2 : 8; span(y, 15 - w, 14 + w, c); }
+        for (let y = -2; y <= 6; y += 2) span(y, 8, 21, cl);
+        for (let y = -1; y <= 5; y++) set(10 + y, y, cd);
+        span(6, 7, 22, cd); set(15, -4, c); set(16, -4, c);
+      } },
+      { id: "bone", name: "Bone", slot: "head", price: 200, d: ({ r, span, set }) => {
+        const c = "#2b2b33", cd = "#141418";
+        span(0, 11, 18, c); span(1, 9, 20, c); r(7, 2, 16, 4, c); span(6, 2, 22, cd); span(5, 3, 7, cd);
+        set(14, 3, W_); set(15, 3, W_); set(14, 4, W_); set(15, 4, W_); set(15, -1, c);
+      } },
+      { id: "kovboy", name: "Kovboy Şapkası", slot: "head", price: 300, d: ({ r, span, set }) => {
+        const c = "#8b5a2b", cd = "#5e3a18";
+        r(10, -2, 10, 5, c); span(-3, 11, 13, c); span(-3, 16, 18, c); set(15, -2, cd);
+        span(2, 10, 19, "#2b1a0c"); span(3, 3, 26, c); span(4, 4, 25, cd); set(2, 2, c); set(27, 2, c);
+        set(12, 2, "#ffcc00");
+      } },
+      { id: "silindir", name: "Silindir Şapka", slot: "head", price: 350, d: ({ r, span }) => {
+        const c = "#16161c";
+        r(10, -4, 10, 7, c); span(-4, 10, 19, "#2b2b36"); span(1, 10, 19, "#c81e1e"); span(2, 10, 19, "#c81e1e");
+        span(3, 6, 23, c); span(4, 7, 22, "#2b2b36");
+      } },
+      { id: "asciSapka", name: "Aşçı Şapkası", slot: "head", price: 250, d: ({ r, span }) => {
+        const c = "#ffffff", cd = "#dcdcdc";
+        r(8, -4, 14, 6, c); span(-5, 9, 13, c); span(-5, 16, 20, c); span(-6, 10, 12, c); span(-6, 17, 19, c);
+        span(-1, 11, 12, cd); span(-2, 17, 18, cd); r(9, 2, 12, 4, cd); span(2, 9, 20, c);
+      } },
+      { id: "terlik", name: "Tüylü Terlik", slot: "feet", price: 200, d: ({ r, set }) => {
+        const c = "#ff9ecf", cl = "#ffd1e8";
+        r(6, 45, 8, 4, c); r(16, 45, 8, 4, c); [7, 9, 11, 17, 19, 21].forEach(x => set(x, 45, cl));
+        set(13, 47, cl); set(23, 47, cl);
+      } },
+      { id: "cizme", name: "Lastik Çizme", slot: "feet", price: 250, d: ({ r, span }) => {
+        const c = "#34c759", cd = "#1e8a3a";
+        r(8, 40, 6, 7, c); r(16, 40, 6, 7, c); r(7, 46, 7, 3, c); r(16, 46, 7, 3, c);
+        span(40, 8, 13, cd); span(40, 16, 21, cd); span(48, 7, 13, cd); span(48, 16, 22, cd);
+      } },
+      // ---------- TUVALET TEMALI (İNDİRİMLİ) ----------
+      { id: "ruloPelerin", name: "Rulo Pelerin", slot: "body", price: 200, discount: 50, d: ({ r, span, set }) => {
+        const c = "#fbfbf6", cd = "#d6d6cc";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(22, 7, 22, c); r(5, 23, 20, 12, c);
+        for (let y = 25; y <= 34; y += 3) for (let x = 5; x <= 24; x += 2) set(x, y, cd);
+        r(21, 35, 3, 6, c); set(22, 37, cd); set(22, 40, cd); set(21, 41, c);
+      } },
+      { id: "ruloSapka", name: "Rulo Şapka", slot: "head", price: 200, discount: 50, d: ({ r, span, set }) => {
+        const c = "#fbfbf6", cd = "#d6d6cc";
+        r(9, -4, 12, 8, c); span(-5, 10, 19, c); span(-4, 13, 16, "#a2845e"); span(-5, 13, 16, "#7a5c3a");
+        for (let x = 9; x <= 20; x += 2) { set(x, -1, cd); set(x, 2, cd); }
+        r(20, 3, 3, 5, c); set(21, 5, cd); set(22, 8, c);
+      } },
+      // ---------- GÖNDERMELİ KIYAFETLER ----------
+      { id: "tesisatciSapka", name: "Tesisatçı Şapkası", slot: "head", price: 300, ref: true, d: ({ r, span }) => {
+        const c = "#e52521", cd = "#b31715";
+        span(0, 10, 19, c); r(8, 1, 14, 5, c); span(6, 6, 24, cd); span(5, 4, 8, cd);
+        r(13, 1, 4, 3, W_); span(0, 14, 15, W_);
+      } },
+      { id: "tesisatciTulum", name: "Tesisatçı Tulumu", slot: "body", price: 350, ref: true, d: ({ r, span, set }) => {
+        const shirt = "#e52521", b = "#2a4bd7", bd = "#1b329e";
+        r(3, 23, 3, 6, shirt); r(24, 23, 3, 6, shirt); span(22, 8, 21, shirt); r(6, 23, 18, 11, shirt);
+        r(9, 22, 2, 6, b); r(19, 22, 2, 6, b); r(8, 27, 14, 7, b); r(7, 34, 16, 4, b); r(8, 38, 6, 8, b); r(16, 38, 6, 8, b);
+        r(13, 36, 1, 10, bd); r(16, 36, 1, 10, bd); set(9, 27, "#ffcc00"); set(20, 27, "#ffcc00"); r(12, 29, 6, 3, bd);
+      } },
+      { id: "kahramanSapka", name: "Kayıp Kahraman Şapkası", slot: "head", price: 300, ref: true, d: ({ span, set }) => {
+        const c = "#3fae49", cd = "#2a7d33";
+        for (let y = -3; y <= 6; y++) { const w = Math.max(1, Math.round((y + 4) * 0.9)); span(y, 15 - w, 14 + w, c); }
+        span(6, 7, 22, cd); for (let i = 0; i < 7; i++) { set(23 + Math.floor(i / 2), 3 + i, c); set(24 + Math.floor(i / 2), 4 + i, cd); }
+      } },
+      { id: "kahramanTunik", name: "Kahraman Tuniği", slot: "body", price: 350, ref: true, d: ({ r, span, set }) => {
+        const c = "#3fae49", cd = "#2a7d33", br = "#6b3a1e";
+        r(3, 23, 3, 11, "#e9e1c9"); r(24, 23, 3, 11, "#e9e1c9"); r(3, 23, 3, 4, c); r(24, 23, 3, 4, c);
+        span(22, 8, 21, c); r(6, 23, 18, 11, c); for (let y = 34; y <= 39; y++) span(y, 6 - Math.floor((y - 34) / 2), 23 + Math.floor((y - 34) / 2), c);
+        span(39, 4, 25, cd); span(31, 6, 23, br); r(14, 31, 2, 1, "#ffcc00"); r(13, 22, 4, 1, cd);
+        for (let i = 0; i < 9; i++) set(8 + i, 22 + i, br);
+      } },
+      { id: "soganKask", name: "Soğan Şövalye Kaskı", slot: "head", price: 400, ref: true, d: ({ span, set }) => {
+        const c = "#9aa0a6", cl = "#c8ced4", cd = "#6b7178";
+        for (let y = -3; y <= 19; y++) { const t = (y + 3) / 22; const w = Math.round(Math.sin(Math.min(1, t * 1.15) * Math.PI) * 10) + 1; span(y, 15 - w, 14 + w, c); }
+        set(14, -4, c); set(15, -4, c); set(15, -5, c);
+        span(12, 8, 21, K_); span(13, 9, 20, K_); for (let y = 2; y <= 17; y += 3) set(9, y, cl);
+        for (let y = 14; y <= 18; y++) set(15, y, cd); set(14, 18, cd); set(16, 18, cd);
+      } },
+      { id: "kareKafa", name: "Kare Kafa Maskesi", slot: "head", price: 350, ref: true, d: ({ r, span, set, skin, hc, ec }) => {
+        r(6, 1, 18, 19, skin); r(6, 1, 18, 4, hc); r(6, 5, 2, 2, hc); r(22, 5, 2, 2, hc);
+        r(9, 10, 4, 2, W_); r(17, 10, 4, 2, W_); r(11, 10, 2, 2, ec); r(17, 10, 2, 2, ec);
+        r(13, 13, 4, 2, shade(skin, -40)); r(11, 16, 8, 2, "#5a1a22"); r(6, 19, 18, 1, shade(skin, -30));
+      } },
+      { id: "uzayKask", name: "Uzay Vizörü", slot: "head", price: 400, ref: true, d: ({ r, span, set }) => {
+        const c = "#eaeaea", cd = "#b8b8b8";
+        for (let y = -1; y <= 19; y++) { const w = y < 2 ? 6 + (y + 1) * 1 : y > 16 ? 10 - (y - 16) : 10; span(y, 15 - w, 14 + w, c); }
+        r(8, 6, 14, 8, "#7fd0ff"); span(6, 9, 20, "#7fd0ff"); span(13, 9, 20, "#4a9ccf"); r(10, 7, 3, 2, W_); set(13, 7, W_);
+        span(19, 6, 23, cd); set(23, 2, cd); set(23, 3, cd);
+      } },
+      { id: "ninjaBant", name: "Ninja Alın Bandı", slot: "head", price: 300, ref: true, d: ({ r, span, set }) => {
+        const c = "#1f3a93";
+        span(5, 7, 22, c); span(6, 7, 22, c); span(7, 7, 22, c);
+        r(10, 5, 10, 3, "#c0c7cf"); span(5, 10, 19, "#e4e8ec"); r(13, 6, 4, 1, "#6b7178");
+        for (let i = 0; i < 5; i++) { set(23 + i, 6 + Math.floor(i / 2), c); set(23 + i, 8 + i, c); }
+      } },
+      { id: "hasirSapka", name: "Hasır Şapka", slot: "head", price: 300, ref: true, d: ({ r, span, set }) => {
+        const c = "#e8c35a", cd = "#c49a2c";
+        r(9, -2, 12, 4, c); span(-3, 10, 19, c); span(2, 9, 20, "#d62828"); span(3, 3, 26, c); span(4, 4, 25, cd);
+        set(11, -1, cd); set(17, 0, cd);
+      } },
+      { id: "hayaletTulum", name: "Hayalet Avcısı Tulumu", slot: "body", price: 350, ref: true, d: ({ r, span, set }) => {
+        const c = "#c9b98a", cd = "#a08f60";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); span(22, 8, 21, c); r(6, 23, 18, 11, c);
+        r(7, 34, 16, 4, c); r(8, 38, 6, 8, c); r(16, 38, 6, 8, c); r(13, 36, 1, 10, cd); r(16, 36, 1, 10, cd);
+        span(33, 6, 23, "#3b3b3b"); r(8, 25, 4, 2, W_); set(9, 25, "#c81e1e"); r(13, 22, 4, 2, cd); r(19, 26, 2, 3, cd);
+      } },
+      { id: "hizAyakkabi", name: "Kırmızı Hız Ayakkabısı", slot: "feet", price: 300, ref: true, d: ({ r, span, set }) => {
+        const c = "#e52521";
+        r(6, 45, 8, 4, c); r(16, 45, 8, 4, c); span(46, 7, 13, W_); span(46, 17, 23, W_);
+        set(10, 46, "#ffcc00"); set(20, 46, "#ffcc00"); span(48, 6, 13, "#b31715"); span(48, 16, 23, "#b31715");
+      } },
+      { id: "buyucuSapka", name: "Gezgin Büyücü Şapkası", slot: "head", price: 300, ref: true, d: ({ span, set }) => {
+        const c = "#5b6b8c", cd = "#3d4a66";
+        for (let y = -4; y <= 4; y++) { const w = Math.max(0, y + 4); span(y, 14 - Math.floor(w / 2) + (y < 0 ? 2 : 0), 15 + Math.ceil(w / 2) + (y < 0 ? 2 : 0), c); }
+        span(5, 3, 26, c); span(6, 4, 25, cd); set(13, 1, "#ffe600"); set(12, 2, "#ffe600"); set(14, 2, "#ffe600"); set(13, 3, "#ffe600");
+      } },
+      { id: "dedektif", name: "Dedektif Şapkası", slot: "head", price: 250, ref: true, d: ({ r, span, set }) => {
+        const c = "#8a6a45", cd = "#5e4529";
+        span(0, 10, 19, c); r(8, 1, 14, 5, c); span(6, 5, 24, cd);
+        for (let y = 1; y <= 5; y += 2) for (let x = 8; x <= 21; x += 2) set(x, y, cd);
+        r(6, 6, 2, 4, c); r(22, 6, 2, 4, c); set(15, -1, cd);
+      } },
+      { id: "zirh", name: "Kırmızı-Altın Zırh", slot: "body", price: 400, ref: true, d: ({ r, span, set }) => {
+        const c = "#b3121b", g = "#f2c14e";
+        r(3, 23, 3, 11, c); r(24, 23, 3, 11, c); r(3, 29, 3, 2, g); r(24, 29, 3, 2, g);
+        span(22, 8, 21, c); r(6, 23, 18, 11, c); r(9, 27, 12, 6, g); span(33, 6, 23, g);
+        r(13, 24, 4, 3, "#9ff3ff"); r(14, 25, 2, 1, W_); set(6, 23, g); set(23, 23, g);
+      } },
+      { id: "gecePelerin", name: "Gece Pelerini", slot: "body", price: 400, ref: true, d: ({ r, span, set }) => {
+        const c = "#14141e", cl = "#2c2c40";
+        r(1, 22, 3, 18, c); r(26, 22, 3, 18, c); span(22, 3, 26, c); span(21, 5, 24, c);
+        r(6, 18, 3, 4, c); r(21, 18, 3, 4, c); r(13, 22, 4, 2, "#ffcc00");
+        span(39, 1, 3, cl); span(39, 26, 28, cl); set(1, 40, c); set(28, 40, c);
+      } },
+      // ---------- EN NADİR ----------
+      { id: "altinKlozet", name: "Altın Klozet Tahtası", slot: "head", price: 3000, rare: true, d: ({ span, set }) => {
+        const g = "#ffcc00", gd = "#d49b00", gl = "#fff2a8";
+        for (let y = -4; y <= 2; y++) { const w = 6 + Math.round(Math.sin(((y + 4) / 6) * Math.PI) * 2); span(y, 15 - w, 14 + w, g); }
+        span(-2, 11, 18, "#000080"); span(-1, 10, 19, "#000080"); span(0, 11, 18, "#000080");
+        span(2, 9, 20, gd); set(10, -4, gl); set(11, -4, gl); set(8, -2, gl); set(21, 0, gl);
+        for (let y = -8; y <= -5; y++) span(y, 10, 19, y === -8 ? gd : g); set(12, -7, gl);
+      } },
+      // ---------- AKSESUARLAR ----------
+      { id: "kilic", name: "Kılıç", slot: "hand", price: 150, acc: true, d: ({ r, span, set }) => {
+        r(27, 16, 2, 16, "#d9e1ea"); set(27, 15, "#d9e1ea"); r(28, 17, 1, 14, "#a8b3bf"); span(32, 25, 30, "#ffcc00"); r(27, 33, 2, 3, "#6b3a1e");
+      } },
+      { id: "telefon", name: "Telefon", slot: "hand", price: 100, acc: true, d: ({ r }) => { r(27, 29, 3, 6, "#2b2b33"); r(28, 30, 1, 4, "#00f0ff"); } },
+      { id: "gazete", name: "Gazete", slot: "hand", price: 100, acc: true, d: ({ r, span }) => {
+        r(26, 27, 5, 8, "#efefe6"); [28, 30, 32].forEach(y => span(y, 27, 29, "#9e9e9e")); span(27, 26, 30, "#2b2b33");
+      } },
+      { id: "kahve", name: "Kahve", slot: "hand", price: 100, acc: true, d: ({ r, set }) => {
+        r(27, 30, 3, 5, W_); r(27, 32, 3, 1, "#8b5a2b"); r(27, 29, 3, 1, "#2b2b33"); set(28, 27, "#c8c8c8"); set(29, 26, "#c8c8c8");
+      } },
+      { id: "pompa", name: "Pompa", slot: "hand", price: 150, acc: true, d: ({ r, span }) => {
+        r(28, 22, 1, 13, "#a0632b"); r(26, 35, 5, 2, "#d62828"); span(37, 25, 31, "#a8181e");
+      } },
+      { id: "mikrofon", name: "Mikrofon", slot: "hand", price: 120, acc: true, d: ({ r }) => { r(27, 28, 3, 3, "#9aa0a6"); r(28, 31, 1, 5, K_); } },
+      { id: "halkaKupe", name: "Halka Küpe", slot: "ear", price: 100, acc: true, d: ({ set }) => {
+        [[6, 14], [5, 15], [5, 16], [6, 17], [7, 16], [23, 14], [24, 15], [24, 16], [23, 17], [22, 16]].forEach(([x, y]) => set(x, y, "#ffcc00"));
+      } },
+      { id: "elmasKupe", name: "Elmas Küpe", slot: "ear", price: 150, acc: true, d: ({ set }) => {
+        set(6, 14, "#9ff3ff"); set(6, 15, "#00c8ff"); set(23, 14, "#9ff3ff"); set(23, 15, "#00c8ff");
+      } },
+      { id: "yildizKupe", name: "Yıldız Küpe", slot: "ear", price: 120, acc: true, d: ({ set }) => {
+        [[6, 15], [5, 15], [7, 15], [6, 14], [6, 16], [23, 15], [22, 15], [24, 15], [23, 14], [23, 16]].forEach(([x, y]) => set(x, y, "#ffe600"));
+      } },
+      { id: "zincir", name: "Altın Zincir", slot: "neck", price: 150, acc: true, d: ({ set }) => {
+        for (let i = 0; i < 5; i++) { set(10 + i, 22 + i, "#ffcc00"); set(19 - i, 22 + i, "#ffcc00"); } set(14, 27, "#ffcc00"); set(15, 27, "#ffcc00"); set(14, 28, "#d49b00"); set(15, 28, "#d49b00");
+      } },
+      { id: "papyon", name: "Papyon", slot: "neck", price: 100, acc: true, d: ({ r, set }) => {
+        r(11, 22, 3, 3, "#d62828"); r(16, 22, 3, 3, "#d62828"); r(14, 23, 2, 1, "#8a1010");
+      } },
+      // ---------- SINIRLI SÜRELİ (3 günlük havuz — daha ucuz) ----------
+      { id: "neonGozluk", name: "Neon Gözlük", slot: "face", price: 600, limited: 3, d: ({ r, span, set }) => {
+        r(8, 11, 6, 3, "#ff00aa"); r(16, 11, 6, 3, "#00f0ff"); span(11, 6, 23, K_); r(14, 11, 2, 1, K_); set(9, 12, W_); set(17, 12, W_);
+      } },
+      { id: "partiSapka", name: "Parti Şapkası", slot: "head", price: 600, limited: 3, d: ({ span, set }) => {
+        for (let y = -6; y <= 3; y++) { const w = Math.floor((y + 6) / 2); span(y, 15 - w - 1, 14 + w + 1, (y % 3 === 0) ? "#ffe600" : "#ff00aa"); }
+        set(14, -7, "#00f0ff"); set(15, -7, "#00f0ff"); set(14, -8, "#00f0ff");
+      } },
+      { id: "altinPompa", name: "Altın Pompa", slot: "hand", price: 800, limited: 3, d: ({ r, span, set }) => {
+        r(28, 21, 1, 14, "#ffcc00"); r(26, 35, 5, 2, "#ffcc00"); span(37, 25, 31, "#d49b00"); set(28, 23, "#fff2a8"); set(27, 35, "#fff2a8");
+      } },
+      { id: "karAtki", name: "Kar Atkısı", slot: "neck", price: 700, limited: 3, d: ({ r, span, set }) => {
+        span(21, 8, 21, "#2a7fff"); span(22, 8, 21, "#2a7fff"); r(18, 23, 3, 8, "#2a7fff");
+        [9, 12, 15, 18, 21].forEach(x => set(x, 21, W_)); set(19, 25, W_); set(19, 28, W_); span(31, 18, 20, W_);
+      } },
+      // ---------- SINIRLI SÜRELİ (7 günlük havuz — daha pahalı) ----------
+      { id: "kralPelerin", name: "Kral Pelerini", slot: "body", price: 1500, limited: 7, d: ({ r, span, set }) => {
+        const c = "#b3121b", f = "#ffffff";
+        r(1, 22, 4, 20, c); r(25, 22, 4, 20, c); span(21, 4, 25, f); span(22, 2, 27, f); span(23, 2, 27, f);
+        [[3, 22], [8, 22], [13, 22], [18, 22], [23, 22]].forEach(([x, y]) => set(x, y, K_));
+        span(41, 1, 4, "#ffcc00"); span(41, 25, 28, "#ffcc00"); r(14, 24, 2, 2, "#ffcc00");
+      } },
+      { id: "samurayKask", name: "Samuray Kaskı", slot: "head", price: 1300, limited: 7, d: ({ r, span, set }) => {
+        const c = "#2b2b36", red = "#c81e1e", g = "#ffcc00";
+        span(0, 10, 19, c); r(8, 1, 14, 6, c); span(6, 5, 24, red); span(7, 4, 7, red); span(7, 22, 25, red);
+        for (let i = 0; i < 5; i++) { set(11 - i, -1 - i, g); set(18 + i, -1 - i, g); } r(14, -1, 2, 2, g); set(14, 2, red); set(15, 2, red);
+      } },
+      { id: "kristalKilic", name: "Kristal Kılıç", slot: "hand", price: 1200, limited: 7, d: ({ r, span, set }) => {
+        r(27, 14, 2, 18, "#9ff3ff"); set(27, 13, "#d8fbff"); r(28, 15, 1, 16, "#4fd6ff"); span(32, 25, 30, "#af52de"); r(27, 33, 2, 3, "#5a2a82"); set(27, 18, W_); set(27, 22, W_);
+      } },
+      { id: "elmasZincir", name: "Elmas Zincir", slot: "neck", price: 1200, limited: 7, d: ({ set, r }) => {
+        for (let i = 0; i < 5; i++) { set(10 + i, 22 + i, "#e4e8ec"); set(19 - i, 22 + i, "#e4e8ec"); }
+        r(13, 27, 4, 3, "#9ff3ff"); set(14, 27, W_); set(14, 30, "#00c8ff"); set(15, 30, "#00c8ff");
+      } }
+    ];
+    const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map(i => [i.id, i]));
+    const SLOT_ORDER = ["feet", "body", "neck", "ear", "face", "head", "hand"];
+    const itemPrice = (it) => it.discount ? Math.round(it.price * (100 - it.discount) / 100) : it.price;
+
+    // Sınırlı eşyalar: havuzdan dönüşümlü 2'şer tane
+    const LIMITED_EPOCH = Date.UTC(2026, 11, 16, 21, 0, 0); // 17 Aralık 2026 00:00 (İstanbul)
+    function currentLimited(now = Date.now()) {
+      const out = [];
+      [3, 7].forEach(days => {
+        const pool = SHOP_ITEMS.filter(i => i.limited === days);
+        const period = days * 864e5;
+        const idx = Math.floor((now - LIMITED_EPOCH) / period);
+        const endsAt = LIMITED_EPOCH + (idx + 1) * period;
+        const a = pool[((idx * 2) % pool.length + pool.length) % pool.length];
+        const b = pool[((idx * 2 + 1) % pool.length + pool.length) % pool.length];
+        [a, b].forEach(it => out.push({ item: it, endsAt }));
+      });
+      return out;
+    }
+    function timeLeftText(ms) {
+      const h = Math.max(0, Math.floor(ms / 36e5));
+      if (h >= 24) return `${Math.floor(h / 24)}g ${h % 24}s`;
+      return `${h}s ${Math.max(0, Math.floor((ms % 36e5) / 6e4))}dk`;
+    }
+
+    function drawShopLayer(av, helpers) {
+      const eq = av.shop || {};
+      SLOT_ORDER.forEach(slot => {
+        const it = SHOP_BY_ID[eq[slot]];
+        if (it && it.slot === slot) { try { it.d(helpers); } catch (e) {} }
+      });
+    }
+
     // ---------- PİKSEL AVATAR v2 (Habbo tarzı, 32x54 piksel) ----------
     const AV_W = 32, AV_H = 54; // üstte şapka/topuz için 4 satır pay var
     const AV_SKIN = ["#ffe5d2", "#f9d0b9", "#f2c1b0", "#e0a47e", "#c68642", "#a8693b", "#8d5524", "#5c3317"];
@@ -5441,7 +5784,7 @@
 
     function avatarOf(uid) {
       const u = usersById[uid];
-      return normalizeAvatar({ ...randomAvatar(u?.name || uid), ...(u?.avatar || {}) });
+      return normalizeAvatar({ ...randomAvatar(u?.name || uid), ...(u?.avatar || {}), shop: { ...(u?.equipped || {}) } });
     }
 
     function shade(hex, amt) {
@@ -5685,6 +6028,9 @@
       if (av.acc === "kulaklik") { span(0, 10, 19, "#2b2b33"); set(8, 1, "#2b2b33"); set(21, 1, "#2b2b33"); r(7, 2, 1, 7, "#2b2b33"); r(22, 2, 1, 7, "#2b2b33"); r(4, 9, 3, 6, "#ff00aa"); r(23, 9, 3, 6, "#ff00aa"); set(5, 10, "#ff99dd"); set(24, 10, "#ff99dd"); }
       if (av.acc === "kupe") { set(6, 14, "#ffcc00"); set(6, 15, "#ffcc00"); set(23, 14, "#ffcc00"); set(23, 15, "#ffcc00"); }
       if (av.acc === "kagit") { r(26, 30, 4, 5, "#ffffff"); r(27, 31, 2, 2, "#c0c0c0"); set(28, 32, "#888888"); r(27, 35, 2, 4, "#ffffff"); set(26, 34, "#e0e0e0"); }
+
+      // ---- 12.5) Mağaza eşyaları ----
+      drawShopLayer(av, { set, r, span, skin, hc, ec: av.eyeColor || "#4a2e1d" });
 
       // ---- 13) Dış çizgi ----
       const out = buf.map(row => row.slice());
@@ -6374,7 +6720,8 @@
       if (!currentUser) return;
       const motto = document.getElementById("mottoInput").value.trim().slice(0, 30);
       try {
-        await updateDoc(doc(db, "users", currentUser.uid), { avatar: avatarDraft, motto });
+        const { shop: _omitShop, ...avatarToSave } = avatarDraft || {};
+        await updateDoc(doc(db, "users", currentUser.uid), { avatar: avatarToSave, motto });
         usersById[currentUser.uid] = { ...usersById[currentUser.uid], avatar: { ...avatarDraft }, motto };
         playSfx("lock");
         document.getElementById("profileEditPane").classList.add("hidden");
@@ -6538,8 +6885,182 @@
       }, 400);
     }
 
+
+    // ---------- MAĞAZA ARAYÜZÜ ----------
+    let shopCat = "all";
+    let shopTry = {};          // denenen eşyalar (slot -> id)
+    let shopSelected = null;   // seçili eşya id
+    let shopBusy = false;
+
+    function myRulo() { return Math.max(0, Math.floor(currentProfile?.rulo || 0)); }
+    function myOwned() { return new Set(currentProfile?.owned || []); }
+    function myEquipped() { return { ...(currentProfile?.equipped || {}) }; }
+
+    function updateRuloDisplays() {
+      const chip = document.getElementById("ruloChip");
+      if (chip) { chip.classList.toggle("hidden", !currentProfile); document.getElementById("ruloChipVal").textContent = myRulo().toLocaleString("tr-TR"); }
+      const sb = document.getElementById("shopBalance");
+      if (sb) sb.textContent = currentProfile ? myRulo().toLocaleString("tr-TR") : "—";
+    }
+
+    function shopItemsForCat() {
+      const lim = currentLimited();
+      const limIds = new Set(lim.map(l => l.item.id));
+      const owned = myOwned();
+      let list = SHOP_ITEMS.filter(i => !i.limited || limIds.has(i.id) || owned.has(i.id));
+      if (shopCat === "limited") list = list.filter(i => i.limited);
+      else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face"].includes(i.slot));
+      else if (shopCat !== "all") list = list.filter(i => i.slot === shopCat && !i.acc);
+      const rank = (i) => i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : 3;
+      return list.sort((a, b) => rank(a) - rank(b) || itemPrice(a) - itemPrice(b));
+    }
+
+    function itemThumb(it) {
+      const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
+      const av = { ...base, shop: { [it.slot]: it.id } };
+      const cv = document.createElement("canvas");
+      const px = 2;
+      const crop = it.slot === "feet" ? { y: 34, h: 20 } : (it.slot === "head" || it.slot === "face" || it.slot === "ear") ? { y: 0, h: 26 } : { y: 12, h: 34 };
+      cv.width = AV_W * px; cv.height = crop.h * px;
+      const ctx = cv.getContext("2d");
+      const pixels = buildAvatarPixels(av);
+      for (let y = 0; y < crop.h; y++) for (let x = 0; x < AV_W; x++) {
+        const c = pixels[y + crop.y]?.[x]; if (!c) continue;
+        ctx.fillStyle = c; ctx.fillRect(x * px, y * px, px, px);
+      }
+      return cv.toDataURL("image/png");
+    }
+
+    function renderShopPreview() {
+      const cv = document.getElementById("shopPreviewCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
+      const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
+      Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
+      drawAvatar(ctx, av, 0, 0, cv.width / AV_W, true);
+      const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
+      document.getElementById("shopTryLabel").textContent = tried.length ? "Deniyorsun: " + tried.join(", ") : "Bir eşyaya tıkla, üstünde dene.";
+    }
+
+    function renderShopDetail() {
+      const box = document.getElementById("shopDetail");
+      const it = SHOP_BY_ID[shopSelected];
+      if (!it) { box.innerHTML = `<div class="text-[11px] text-gray-600">Eşya seç.</div>`; return; }
+      const owned = myOwned().has(it.id);
+      const eq = myEquipped()[it.slot] === it.id;
+      const price = itemPrice(it);
+      const can = currentProfile && myRulo() >= price;
+      const lim = currentLimited().find(l => l.item.id === it.id);
+      let btn;
+      if (!currentProfile) btn = `<button data-shop-act="login" class="win-btn-primary w-full px-3 py-2 text-xs font-bold">SATIN ALMAK İÇİN GİRİŞ YAP</button>`;
+      else if (owned) btn = `<button data-shop-act="equip" class="win-btn-primary w-full px-3 py-2 text-xs font-bold">${eq ? "ÇIKAR" : "GİY"}</button>`;
+      else btn = `<button data-shop-act="buy" class="${can ? "win-btn-primary" : "win-btn opacity-60"} w-full px-3 py-2 text-xs font-bold" ${can ? "" : "disabled"}>${can ? `SATIN AL · 🧻 ${price}` : `YETERSİZ RULO (${price - myRulo()} eksik)`}</button>`;
+      box.innerHTML = `
+        <div class="font-bold text-sm">${escapeHtml(it.name)}</div>
+        <div class="text-[10px] text-gray-600 mb-1.5">${SHOP_SLOTS[it.slot]}${it.ref ? " · 🎮 Gönderme" : ""}${it.rare ? " · 👑 En nadir" : ""}${lim ? ` · ⏳ ${timeLeftText(lim.endsAt - Date.now())} kaldı` : ""}</div>
+        <div class="mb-2 text-xs">${it.discount ? `<span class="line-through text-gray-500">🧻 ${it.price}</span> <strong class="text-[#d6244d]">🧻 ${price}</strong> <span class="px-1 bg-[#d6244d] text-white text-[10px] font-bold">%${it.discount} İNDİRİM</span>` : `<strong>🧻 ${price}</strong>`}${owned ? ` <span class="px-1 bg-emerald-600 text-white text-[10px] font-bold">SENDE VAR</span>` : ""}</div>
+        ${btn}`;
+    }
+
+    function renderShop() {
+      const grid = document.getElementById("shopGrid");
+      if (!grid) return;
+      updateRuloDisplays();
+      document.querySelectorAll("#shopCats [data-cat]").forEach(b => b.classList.toggle("active-shop-cat", b.dataset.cat === shopCat));
+      const owned = myOwned(), eq = myEquipped();
+      const lim = currentLimited();
+      grid.innerHTML = shopItemsForCat().map(it => {
+        const l = lim.find(x => x.item.id === it.id);
+        const price = itemPrice(it);
+        const cls = ["shop-card"];
+        if (it.limited) cls.push(it.limited === 7 ? "shop-limited-7" : "shop-limited-3");
+        if (it.discount) cls.push("shop-discount");
+        if (it.rare) cls.push("shop-rare");
+        if (shopSelected === it.id) cls.push("shop-selected");
+        const tag = it.limited ? `<span class="shop-tag ${it.limited === 7 ? "bg-[#af52de]" : "bg-[#ff9500]"}">⏳ ${l ? timeLeftText(l.endsAt - Date.now()) : "SÜRESİ DOLDU"}</span>`
+          : it.discount ? `<span class="shop-tag bg-[#d6244d]">%${it.discount} İNDİRİM</span>`
+          : it.rare ? `<span class="shop-tag bg-[#ffcc00] text-black">👑 EN NADİR</span>`
+          : it.ref ? `<span class="shop-tag bg-[#000080]">🎮</span>` : "";
+        return `<button type="button" data-shop-item="${it.id}" class="${cls.join(" ")}">
+          ${tag}
+          <img src="${itemThumb(it)}" alt="" class="mx-auto h-[52px] object-contain" style="image-rendering:pixelated" />
+          <div class="text-[10px] font-bold leading-tight mt-1 truncate">${escapeHtml(it.name)}</div>
+          <div class="text-[10px] mt-0.5">${owned.has(it.id) ? (eq[it.slot] === it.id ? `<span class="text-emerald-700 font-bold">✓ GİYİLİ</span>` : `<span class="text-emerald-700 font-bold">SENDE</span>`) : it.discount ? `<span class="line-through text-gray-500">${it.price}</span> <strong class="text-[#d6244d]">🧻 ${price}</strong>` : `<strong>🧻 ${price}</strong>`}</div>
+        </button>`;
+      }).join("") || `<div class="col-span-full text-xs text-gray-600 p-3">Bu bölümde şimdilik bir şey yok.</div>`;
+      renderShopPreview();
+      renderShopDetail();
+    }
+
+    async function buyShopItem(it) {
+      if (shopBusy || !currentUser || !db) return;
+      shopBusy = true;
+      const price = itemPrice(it);
+      try {
+        if (it.limited && !currentLimited().some(l => l.item.id === it.id)) throw new Error("expired");
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", currentUser.uid);
+          const snap = await tx.get(ref);
+          const data = snap.data() || {};
+          const owned = data.owned || [];
+          if (owned.includes(it.id)) return;
+          const bal = Math.floor(data.rulo || 0);
+          if (bal < price) throw new Error("poor");
+          tx.update(ref, { rulo: bal - price, owned: [...owned, it.id], equipped: { ...(data.equipped || {}), [it.slot]: it.id } });
+        });
+        playSfx("win");
+        delete shopTry[it.slot];
+        showSystemDialog({ title: "SATIN ALINDI!", message: `${it.name} artık senin. Üstüne giydirildi.` });
+      } catch (e) {
+        playSfx("error");
+        const msg = e.message === "poor" ? "Yeterli rulon yok. BOING! oynayıp rulo topla." : e.message === "expired" ? "Bu eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
+        showSystemDialog({ title: "OLMADI", message: msg });
+      } finally { shopBusy = false; }
+    }
+
+    async function toggleEquip(it) {
+      if (shopBusy || !currentUser || !db) return;
+      shopBusy = true;
+      const eq = myEquipped();
+      if (eq[it.slot] === it.id) delete eq[it.slot]; else eq[it.slot] = it.id;
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), { equipped: eq });
+        if (usersById[currentUser.uid]) usersById[currentUser.uid] = { ...usersById[currentUser.uid], equipped: eq };
+        delete shopTry[it.slot];
+        playSfx("click");
+      } catch (e) { playSfx("error"); }
+      finally { shopBusy = false; renderShop(); }
+    }
+
+    document.getElementById("shopCats").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cat]"); if (!b) return;
+      playSfx("click"); shopCat = b.dataset.cat; renderShop();
+    });
+    document.getElementById("shopGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-shop-item]"); if (!b) return;
+      const it = SHOP_BY_ID[b.dataset.shopItem]; if (!it) return;
+      playSfx("click");
+      shopSelected = it.id;
+      shopTry[it.slot] = shopTry[it.slot] === it.id && myEquipped()[it.slot] !== it.id ? null : it.id;
+      renderShop();
+    });
+    document.getElementById("shopDetail").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-shop-act]"); if (!b) return;
+      const it = SHOP_BY_ID[shopSelected]; if (!it) return;
+      if (b.dataset.shopAct === "buy") buyShopItem(it);
+      else if (b.dataset.shopAct === "equip") toggleEquip(it);
+      else if (b.dataset.shopAct === "login") document.getElementById("accountBtn").click();
+    });
+    document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; renderShop(); });
+    document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());
+    setInterval(() => { if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop(); }, 60000);
+
     function onProfileChanged() {
       syncWatchedFromProfile();
+      updateRuloDisplays();
+      if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop();
       updateGameOverlayIdentity();
       renderLeaderboard();
       renderCharacterGallery();

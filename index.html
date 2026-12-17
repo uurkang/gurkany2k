@@ -7963,8 +7963,16 @@
     function splash(x, y, n = 14, c = "#ffffff") { for (let i = 0; i < n; i++) F.particles.push({ x, y, vx: (Math.random() - 0.5) * 2.4, vy: -Math.random() * 2.6 - 0.6, life: 30 + Math.random() * 20, c, s: Math.random() < 0.3 ? 2 : 1 }); F.ripples.push({ x, y, r: 2, a: 0.9 }); }
     function confetti() { const cs = ["#ff00aa", "#00f0ff", "#aaff00", "#ffe600", "#ff9500"]; for (let i = 0; i < 60; i++) F.particles.push({ x: FW / 2, y: 60, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4 - 1, life: 60 + Math.random() * 40, c: cs[i % cs.length], g: 0.08, s: 2 }); }
 
+    // Sabit 60 adım/sn: yüksek yenileme hızlı ekranlarda (120/144 Hz) oyun hızlanmasın
+    let fishLast = 0, fishAcc = 0;
+    function fishLoop(now) {
+      requestAnimationFrame(fishLoop);
+      if (document.getElementById("tab-fishing").classList.contains("hidden")) { fishLast = now; return; }
+      fishAcc += Math.min(100, now - (fishLast || now)); fishLast = now;
+      let n = 0;
+      while (fishAcc >= 1000 / 60 && n < 4) { fishStep(); fishAcc -= 1000 / 60; n++; }
+    }
     function fishStep() {
-      if (document.getElementById("tab-fishing").classList.contains("hidden")) { requestAnimationFrame(fishStep); return; }
       F.t++;
       if (F.state === "charge") {
         F.power += 0.022 * F.powerDir; if (F.power >= 1) { F.power = 1; F.powerDir = -1; } if (F.power <= 0) { F.power = 0; F.powerDir = 1; }
@@ -8009,7 +8017,6 @@
         else if (F.progress <= 0) endFight(false, `${F.fish.name} oltadan kurtuldu!`);
       }
       drawFishScene();
-      requestAnimationFrame(fishStep);
     }
 
     function startCharge() {
@@ -8125,7 +8132,7 @@
     let fishLoopStarted = false;
     function openFishing() {
       renderFishPanel();
-      if (!fishLoopStarted) { fishLoopStarted = true; requestAnimationFrame(fishStep); }
+      if (!fishLoopStarted) { fishLoopStarted = true; requestAnimationFrame(fishLoop); }
     }
 
     // Eski kutular için tek seferlik rulo ödemesi

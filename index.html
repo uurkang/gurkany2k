@@ -2357,6 +2357,7 @@
             persistLocalState();
             refreshAllCells();
             tryRuloBackpay();
+            setTimeout(backfillActivityFeed, 1500);
           }, handleSnapshotError("minutes"));
 
           onSnapshot(doc(db, "settings", "general"), (docSnap) => {
@@ -7564,6 +7565,38 @@
       }
     });
 
+
+    // Yönetici bir kez çalıştırır: rozet sistemi geldiğinden beri kazanılan rozetleri,
+    // kutuların tarih sırasına göre yeniden oynatıp akışa kronolojik olarak ekler.
+    let feedBackfillRunning = false;
+    async function backfillActivityFeed() {
+      if (feedBackfillRunning || !isAdmin || !currentProfile || currentProfile.feedBackfilled || !isFirebaseReady || !db) return;
+      if (!cloudMinuteKeys.size || !Object.keys(usersById).length || !Object.keys(colorOwners || {}).length) return;
+      feedBackfillRunning = true;
+      const saved = minutesData;
+      const first = {};
+      try {
+        const all = Object.entries(saved).filter(([k]) => cloudMinuteKeys.has(k));
+        const times = [...new Set(all.map(([, e]) => e.createdAt || 0))].filter(t => t > 0).sort((a, b) => a - b);
+        const uids = Object.keys(usersById);
+        minutesData = Object.fromEntries(all.filter(([, e]) => !(e.createdAt > 0)));
+        const base = {}; uids.forEach(u => { base[u] = badgesOf(u); });
+        for (const t of times) {
+          minutesData = Object.fromEntries(all.filter(([, e]) => !(e.createdAt > 0) || e.createdAt <= t));
+          for (const u of uids) badgesOf(u).forEach(b => { if (base[u].has(b)) return; (first[u] = first[u] || {}); if (!(b in first[u])) first[u][b] = t; });
+        }
+      } finally { minutesData = saved; }
+      const jobs = [];
+      Object.entries(first).forEach(([u, map]) => Object.entries(map).forEach(([bid, t]) => {
+        const b = BADGES.find(x => x.id === bid); const usr = usersById[u]; if (!b || !usr) return;
+        jobs.push(setDoc(doc(db, "activity", `${u}_b_${bid}`), { uid: u, name: usr.name, color: usr.color || "#00f0ff", type: "badge", text: `"${b.name}" rozetini kazandı (${RARITIES[b.rarity]?.label || ""})`, createdAt: t }).catch(() => {}));
+      }));
+      await Promise.all(jobs);
+      try { await updateDoc(doc(db, "users", currentUser.uid), { feedBackfilled: true }); } catch (e) {}
+      console.log("Akışa eklenen geçmiş rozet:", jobs.length);
+      feedBackfillRunning = false;
+    }
+
     // Eski kutular için tek seferlik rulo ödemesi
     let backpayRunning = false;
     async function tryRuloBackpay() {
@@ -7590,6 +7623,7 @@
     function onProfileChanged() {
       syncWatchedFromProfile();
       tryRuloBackpay();
+      setTimeout(backfillActivityFeed, 1500);
       updateRuloDisplays();
       if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop();
       updateGameOverlayIdentity();

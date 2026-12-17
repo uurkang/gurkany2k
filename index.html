@@ -5876,6 +5876,9 @@
 
     function buildAvatarPixels(avIn) {
       const av = normalizeAvatar(avIn);
+      // Mağazadan giyilen eşya, aynı bölgedeki eski parçanın yerini alır
+      if (av.shop?.head) av.head = "yok";
+      if (av.shop?.face) av.glasses = "yok";
       const cacheKey = JSON.stringify(av);
       if (avatarPixelCache.has(cacheKey)) return avatarPixelCache.get(cacheKey);
 

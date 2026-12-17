@@ -8150,7 +8150,7 @@
           const upd = { fishBag: bag, fishDex: dex, fishCaught: (data.fishCaught || 0) + 1 };
           if (treasure) upd.treasureFound = (data.treasureFound || 0) + 1;
           if (treasure?.rulo) upd.rulo = Math.floor(data.rulo || 0) + treasure.rulo;
-          if (treasure?.item) { upd.owned = [...new Set([...(data.owned || []), treasure.item])]; upd.equipped = { ...(data.equipped || {}), [SHOP_BY_ID[treasure.item].slot]: treasure.item }; }
+          if (treasure?.item) upd.owned = [...new Set([...(data.owned || []), treasure.item])];
           tx.update(ref, upd);
         });
         if (fish.r === "epik" || fish.r === "efsanevi") postActivity("fish", `${FISH_RARITY[fish.r].label.toLocaleLowerCase("tr")} bir balık tuttu: ${fish.name}! 🎣`);

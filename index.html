@@ -8271,8 +8271,27 @@
       finally { backpayRunning = false; }
     }
 
+    // Tek seferlik düzeltme: balık fiyatları düşmeden önce satılan balıkların fazla kazancı (nemo: 754 → 443, fark 311)
+    const RULO_ADJUSTMENTS = { "z5p4XArilgMO0yXGtpkuO0ILxQX2": { key: "adjFish1", amount: -311 } };
+    let ruloAdjRunning = false;
+    async function applyRuloAdjustment() {
+      const adj = currentUser && RULO_ADJUSTMENTS[currentUser.uid];
+      if (!adj || ruloAdjRunning || !currentProfile || currentProfile[adj.key] || !isFirebaseReady || !db) return;
+      ruloAdjRunning = true;
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", currentUser.uid);
+          const data = (await tx.get(ref)).data() || {};
+          if (data[adj.key]) return;
+          tx.update(ref, { rulo: Math.max(0, Math.floor(data.rulo || 0) + adj.amount), [adj.key]: true });
+        });
+      } catch (e) { console.warn("Rulo düzeltmesi yapılamadı:", e); }
+      ruloAdjRunning = false;
+    }
+
     function onProfileChanged() {
       syncWatchedFromProfile();
+      applyRuloAdjustment();
       tryRuloBackpay();
       setTimeout(backfillActivityFeed, 1500);
       updateRuloDisplays();

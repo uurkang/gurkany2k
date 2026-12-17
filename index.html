@@ -898,6 +898,10 @@
             <button type="button" id="fishSellBtn" class="win-btn w-full px-3 py-2 text-xs font-bold">SAT</button>
           </div>
           <div class="win-window p-3">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2">🏆 BALIKÇILAR</div>
+            <div id="fishBoard" class="space-y-1"></div>
+          </div>
+          <div class="win-window p-3">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex justify-between"><span>📖 BALIK REHBERİ</span><span id="fishDexCount"></span></div>
             <div id="fishDex" class="grid grid-cols-5 gap-1 max-h-[340px] overflow-y-auto pr-1"></div>
           </div>
@@ -3007,6 +3011,7 @@
         snap.forEach(d => { map[d.id] = d.data(); });
         usersById = map;
         refreshAllCells();
+        if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
       }, (err) => console.warn("users izin uyarısı:", err.code));
 
       onAuthStateChanged(auth, (user) => {
@@ -5762,7 +5767,7 @@
         span(4, 7, 22, "#ffcc00"); r(14, 1, 2, 2, "#ffffff"); set(13, 3, "#ffffff"); set(16, 3, "#ffffff");
       } },
       // ---------- EN NADİR ----------
-      { id: "altinKlozet", name: "Altın Klozet Tahtası", slot: "head", price: 3000, rare: true, d: ({ span, set }) => {
+      { id: "altinKlozet", name: "Altın Klozet Tahtası", slot: "head", price: 5000, rare: true, d: ({ span, set }) => {
         const g = "#ffcc00", gd = "#d49b00", gl = "#fff2a8";
         for (let y = -4; y <= 2; y++) { const w = 6 + Math.round(Math.sin(((y + 4) / 6) * Math.PI) * 2); span(y, 15 - w, 14 + w, g); }
         span(-2, 11, 18, "#000080"); span(-1, 10, 19, "#000080"); span(0, 11, 18, "#000080");
@@ -5770,33 +5775,33 @@
         for (let y = -8; y <= -5; y++) span(y, 10, 19, y === -8 ? gd : g); set(12, -7, gl);
       } },
       // ---------- AKSESUARLAR ----------
-      { id: "kilic", name: "Kılıç", slot: "hand", price: 150, acc: true, d: ({ r, span, set }) => {
+      { id: "kilic", name: "Kılıç", slot: "hand", price: 250, acc: true, d: ({ r, span, set }) => {
         r(27, 16, 2, 16, "#d9e1ea"); set(27, 15, "#d9e1ea"); r(28, 17, 1, 14, "#a8b3bf"); span(32, 25, 30, "#ffcc00"); r(27, 33, 2, 3, "#6b3a1e");
       } },
-      { id: "telefon", name: "Telefon", slot: "hand", price: 100, acc: true, d: ({ r }) => { r(27, 29, 3, 6, "#2b2b33"); r(28, 30, 1, 4, "#00f0ff"); } },
-      { id: "gazete", name: "Gazete", slot: "hand", price: 100, acc: true, d: ({ r, span }) => {
+      { id: "telefon", name: "Telefon", slot: "hand", price: 150, acc: true, d: ({ r }) => { r(27, 29, 3, 6, "#2b2b33"); r(28, 30, 1, 4, "#00f0ff"); } },
+      { id: "gazete", name: "Gazete", slot: "hand", price: 150, acc: true, d: ({ r, span }) => {
         r(26, 27, 5, 8, "#efefe6"); [28, 30, 32].forEach(y => span(y, 27, 29, "#9e9e9e")); span(27, 26, 30, "#2b2b33");
       } },
-      { id: "kahve", name: "Kahve", slot: "hand", price: 100, acc: true, d: ({ r, set }) => {
+      { id: "kahve", name: "Kahve", slot: "hand", price: 150, acc: true, d: ({ r, set }) => {
         r(27, 30, 3, 5, W_); r(27, 32, 3, 1, "#8b5a2b"); r(27, 29, 3, 1, "#2b2b33"); set(28, 27, "#c8c8c8"); set(29, 26, "#c8c8c8");
       } },
-      { id: "pompa", name: "Pompa", slot: "hand", price: 150, acc: true, d: ({ r, span }) => {
+      { id: "pompa", name: "Pompa", slot: "hand", price: 250, acc: true, d: ({ r, span }) => {
         r(28, 22, 1, 13, "#a0632b"); r(26, 35, 5, 2, "#d62828"); span(37, 25, 31, "#a8181e");
       } },
-      { id: "mikrofon", name: "Mikrofon", slot: "hand", price: 120, acc: true, d: ({ r }) => { r(27, 28, 3, 3, "#9aa0a6"); r(28, 31, 1, 5, K_); } },
-      { id: "halkaKupe", name: "Halka Küpe", slot: "ear", price: 100, acc: true, d: ({ set }) => {
+      { id: "mikrofon", name: "Mikrofon", slot: "hand", price: 180, acc: true, d: ({ r }) => { r(27, 28, 3, 3, "#9aa0a6"); r(28, 31, 1, 5, K_); } },
+      { id: "halkaKupe", name: "Halka Küpe", slot: "ear", price: 150, acc: true, d: ({ set }) => {
         [[6, 14], [5, 15], [5, 16], [6, 17], [7, 16], [23, 14], [24, 15], [24, 16], [23, 17], [22, 16]].forEach(([x, y]) => set(x, y, "#ffcc00"));
       } },
-      { id: "elmasKupe", name: "Elmas Küpe", slot: "ear", price: 150, acc: true, d: ({ set }) => {
+      { id: "elmasKupe", name: "Elmas Küpe", slot: "ear", price: 250, acc: true, d: ({ set }) => {
         set(6, 14, "#9ff3ff"); set(6, 15, "#00c8ff"); set(23, 14, "#9ff3ff"); set(23, 15, "#00c8ff");
       } },
-      { id: "yildizKupe", name: "Yıldız Küpe", slot: "ear", price: 120, acc: true, d: ({ set }) => {
+      { id: "yildizKupe", name: "Yıldız Küpe", slot: "ear", price: 180, acc: true, d: ({ set }) => {
         [[6, 15], [5, 15], [7, 15], [6, 14], [6, 16], [23, 15], [22, 15], [24, 15], [23, 14], [23, 16]].forEach(([x, y]) => set(x, y, "#ffe600"));
       } },
-      { id: "zincir", name: "Altın Zincir", slot: "neck", price: 150, acc: true, d: ({ set }) => {
+      { id: "zincir", name: "Altın Zincir", slot: "neck", price: 250, acc: true, d: ({ set }) => {
         for (let i = 0; i < 5; i++) { set(10 + i, 22 + i, "#ffcc00"); set(19 - i, 22 + i, "#ffcc00"); } set(14, 27, "#ffcc00"); set(15, 27, "#ffcc00"); set(14, 28, "#d49b00"); set(15, 28, "#d49b00");
       } },
-      { id: "papyon", name: "Papyon", slot: "neck", price: 100, acc: true, d: ({ r, set }) => {
+      { id: "papyon", name: "Papyon", slot: "neck", price: 150, acc: true, d: ({ r, set }) => {
         r(11, 22, 3, 3, "#d62828"); r(16, 22, 3, 3, "#d62828"); r(14, 23, 2, 1, "#8a1010");
       } },
       // ---------- SINIRLI SÜRELİ (3 günlük havuz — daha ucuz) ----------
@@ -8148,6 +8153,7 @@
           const bag = { ...(data.fishBag || {}) }; bag[fish.id] = (bag[fish.id] || 0) + 1;
           const dex = { ...(data.fishDex || {}) }; dex[fish.id] = (dex[fish.id] || 0) + 1;
           const upd = { fishBag: bag, fishDex: dex, fishCaught: (data.fishCaught || 0) + 1 };
+          if (!FISH_BY_ID[data.fishBest] || fish.v > FISH_BY_ID[data.fishBest].v) upd.fishBest = fish.id;
           if (treasure) upd.treasureFound = (data.treasureFound || 0) + 1;
           if (treasure?.rulo) upd.rulo = Math.floor(data.rulo || 0) + treasure.rulo;
           if (treasure?.item) upd.owned = [...new Set([...(data.owned || []), treasure.item])];
@@ -8195,10 +8201,30 @@
       sell.className = (total ? "win-btn-primary" : "win-btn opacity-60") + " w-full px-3 py-2 text-xs font-bold";
       const found = FISHES.filter(f => dex[f.id]).length;
       document.getElementById("fishDexCount").textContent = `${found}/${FISHES.length}`;
+      renderFishBoard();
       document.getElementById("fishDex").innerHTML = FISHES.map(f => dex[f.id]
         ? `<div class="bg-white border-2 p-1 text-center" style="border-color:${FISH_RARITY[f.r].color}" title="${escapeHtml(f.name)} · ${dex[f.id]} kez tutuldu"><img src="${fishUrl(f.id, 2)}" class="mx-auto h-6" style="image-rendering:pixelated"/><div class="text-[8px] font-bold truncate">${escapeHtml(f.name)}</div></div>`
         : `<div class="bg-[#cfcfcf] border-2 border-gray-400 p-1 text-center"><div class="h-6 flex items-center justify-center font-pixel text-gray-500">?</div><div class="text-[8px] font-bold" style="color:${FISH_RARITY[f.r].color}">${FISH_RARITY[f.r].label}</div></div>`).join("");
     }
+    function renderFishBoard() {
+      const box = document.getElementById("fishBoard"); if (!box) return;
+      const rows = Object.entries(usersById).map(([uid, u]) => ({ uid, u, caught: u.fishCaught || 0,
+        species: Object.entries(u.fishDex || {}).filter(([id, n]) => n > 0 && FISH_BY_ID[id]).length,
+        legend: Object.entries(u.fishDex || {}).filter(([id]) => FISH_BY_ID[id]?.r === "efsanevi").reduce((a, [, n]) => a + n, 0),
+        best: FISH_BY_ID[u.fishBest] || Object.keys(u.fishDex || {}).map(id => FISH_BY_ID[id]).filter(Boolean).sort((a, b) => b.v - a.v)[0] }))
+        .filter(r => r.caught > 0)
+        .sort((a, b) => b.caught - a.caught || b.species - a.species);
+      const medal = ["🥇", "🥈", "🥉"];
+      box.innerHTML = rows.length ? `<div class="grid grid-cols-[22px_1fr_38px_38px_44px] gap-1 text-[9px] font-bold text-gray-600 px-1"><span></span><span>OYUNCU</span><span class="text-center">AV</span><span class="text-center">TÜR</span><span class="text-center">EN İYİ</span></div>` + rows.map((r, i) => `
+        <div class="grid grid-cols-[22px_1fr_38px_38px_44px] gap-1 items-center bg-white border ${currentUser?.uid === r.uid ? "border-[#ff00aa]" : "border-gray-400"} px-1 py-1 text-[11px]">
+          <span class="text-center font-bold">${medal[i] || i + 1}</span>
+          <span class="truncate font-bold" style="color:${escapeHtml(r.u.color || "#000080")}">${escapeHtml(r.u.name || "?")}${r.legend ? ` <span title="Efsanevi av">⭐${r.legend > 1 ? r.legend : ""}</span>` : ""}</span>
+          <span class="text-center font-bold">${r.caught}</span>
+          <span class="text-center">${r.species}/${FISHES.length}</span>
+          <span class="flex justify-center" title="${r.best ? escapeHtml(r.best.name) : ""}">${r.best ? `<img src="${fishUrl(r.best.id, 1)}" class="h-4" style="image-rendering:pixelated"/>` : "-"}</span>
+        </div>`).join("") : `<div class="text-[10px] text-gray-600">Henüz kimse balık tutmadı. İlk sen ol!</div>`;
+    }
+
     document.getElementById("fishSellBtn").addEventListener("click", async () => {
       if (!currentUser || !db || F.busy) return;
       F.busy = true;

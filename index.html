@@ -5914,8 +5914,9 @@
       }
 
       // ---- 6) Gövde aksesuarları ----
-      if (av.acc === "atki") { span(21, 8, 21, "#ff3b30"); span(22, 8, 21, "#ff3b30"); r(18, 23, 3, 6, "#ff3b30"); span(26, 18, 20, "#ffe600"); span(29, 18, 20, "#c81e1e"); }
-      if (av.acc === "kolye") { set(12, 23, "#ffcc00"); set(13, 24, "#ffcc00"); set(14, 25, "#ffcc00"); set(15, 25, "#ffcc00"); set(16, 24, "#ffcc00"); set(17, 23, "#ffcc00"); set(14, 26, "#ff00aa"); set(15, 26, "#ff00aa"); }
+      const shopEq = av.shop || {};
+      if (av.acc === "atki" && !shopEq.neck) { span(21, 8, 21, "#ff3b30"); span(22, 8, 21, "#ff3b30"); r(18, 23, 3, 6, "#ff3b30"); span(26, 18, 20, "#ffe600"); span(29, 18, 20, "#c81e1e"); }
+      if (av.acc === "kolye" && !shopEq.neck) { set(12, 23, "#ffcc00"); set(13, 24, "#ffcc00"); set(14, 25, "#ffcc00"); set(15, 25, "#ffcc00"); set(16, 24, "#ffcc00"); set(17, 23, "#ffcc00"); set(14, 26, "#ff00aa"); set(15, 26, "#ff00aa"); }
       if (av.acc === "canta") { for (let i = 0; i < 12; i++) set(8 + i, 22 + i, "#6b3a1e"); r(20, 33, 6, 5, "#a2845e"); span(33, 20, 25, "#6b3a1e"); set(22, 35, "#ffcc00"); }
 
       // ---- 7) Boyun & kafa ----
@@ -6038,8 +6039,8 @@
 
       // ---- 12) Diğer aksesuarlar ----
       if (av.acc === "kulaklik") { span(0, 10, 19, "#2b2b33"); set(8, 1, "#2b2b33"); set(21, 1, "#2b2b33"); r(7, 2, 1, 7, "#2b2b33"); r(22, 2, 1, 7, "#2b2b33"); r(4, 9, 3, 6, "#ff00aa"); r(23, 9, 3, 6, "#ff00aa"); set(5, 10, "#ff99dd"); set(24, 10, "#ff99dd"); }
-      if (av.acc === "kupe") { set(6, 14, "#ffcc00"); set(6, 15, "#ffcc00"); set(23, 14, "#ffcc00"); set(23, 15, "#ffcc00"); }
-      if (av.acc === "kagit") { r(26, 30, 4, 5, "#ffffff"); r(27, 31, 2, 2, "#c0c0c0"); set(28, 32, "#888888"); r(27, 35, 2, 4, "#ffffff"); set(26, 34, "#e0e0e0"); }
+      if (av.acc === "kupe" && !shopEq.ear) { set(6, 14, "#ffcc00"); set(6, 15, "#ffcc00"); set(23, 14, "#ffcc00"); set(23, 15, "#ffcc00"); }
+      if (av.acc === "kagit" && !shopEq.hand) { r(26, 30, 4, 5, "#ffffff"); r(27, 31, 2, 2, "#c0c0c0"); set(28, 32, "#888888"); r(27, 35, 2, 4, "#ffffff"); set(26, 34, "#e0e0e0"); }
 
       // ---- 12.5) Mağaza eşyaları ----
       drawShopLayer(av, { set, r, span, skin, hc, ec: av.eyeColor || "#4a2e1d" });
@@ -6927,7 +6928,34 @@
       return list.sort((a, b) => rank(a) - rank(b) || itemPrice(a) - itemPrice(b));
     }
 
+    // Aksesuarları tek başına çiz (karakter olmadan), sınırlarına göre kırp
+    function itemOnlyThumb(it) {
+      const buf = Array.from({ length: AV_H + 8 }, () => Array(AV_W).fill(null));
+      const set = (x, y, c) => { const X = x + 1, Y = y + 12; if (X >= 0 && X < AV_W && Y >= 0 && Y < buf.length) buf[Y][X] = c; };
+      const r = (x, y, w, h, c) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) set(xx, yy, c); };
+      const span = (y, x1, x2, c) => { for (let x = x1; x <= x2; x++) set(x, y, c); };
+      try { it.d({ set, r, span, skin: "#e0a47e", hc: "#3b2a20", ec: "#4a2e1d" }); } catch (e) {}
+      const out = buf.map(row => row.slice());
+      for (let y = 0; y < buf.length; y++) for (let x = 0; x < AV_W; x++)
+        if (!buf[y][x] && (buf[y - 1]?.[x] || buf[y + 1]?.[x] || buf[y][x - 1] || buf[y][x + 1])) out[y][x] = "#141010";
+      let x0 = AV_W, y0 = buf.length, x1 = -1, y1 = -1;
+      out.forEach((row, y) => row.forEach((c, x) => { if (c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
+      if (x1 < 0) return "";
+      // küpe gibi simetrik küçük eşyalarda sadece bir tarafı göster
+      if (it.slot === "ear") { x1 = Math.min(x1, 12); }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1;
+      const px = Math.max(2, Math.min(6, Math.floor(52 / Math.max(w, h))));
+      const cv = document.createElement("canvas");
+      cv.width = 64; cv.height = 52;
+      const ctx = cv.getContext("2d");
+      const ox = Math.floor((64 - w * px) / 2), oy = Math.floor((52 - h * px) / 2);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = out[y][x]; if (!c) continue; ctx.fillStyle = c; ctx.fillRect(ox + (x - x0) * px, oy + (y - y0) * px, px, px); }
+      return cv.toDataURL("image/png");
+    }
+    const isAccessory = (it) => it.acc || ["hand", "ear", "neck", "face"].includes(it.slot);
+
     function itemThumb(it) {
+      if (isAccessory(it)) return itemOnlyThumb(it);
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { [it.slot]: it.id } };
       const cv = document.createElement("canvas");

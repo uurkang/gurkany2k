@@ -7988,15 +7988,15 @@
       } else if (F.state === "fight") {
         const R = FISH_RARITY[F.fish.r], b = BAR, zh = R.zone;
         // oyuncu alanı (basılıyken yukarı)
-        F.zoneV += F.hold ? -0.34 : 0.3; F.zoneV = Math.max(-4.2, Math.min(4.2, F.zoneV)); F.zoneY += F.zoneV;
+        F.zoneV += F.hold ? -0.22 : 0.19; F.zoneV = Math.max(-2.8, Math.min(2.8, F.zoneV)); F.zoneY += F.zoneV;
         if (F.zoneY < b.y) { F.zoneY = b.y; F.zoneV = 0; }
         if (F.zoneY > b.y + b.h - zh) { F.zoneY = b.y + b.h - zh; F.zoneV *= -0.35; }
         // balık hareketi
         const d = R.diff;
-        if (Math.random() < 0.012 + d * 0.035) F.fishTarget = b.y + 6 + Math.random() * (b.h - 12);
-        if (F.fish.r === "efsanevi" && Math.random() < 0.01) F.fishTarget = Math.random() < 0.5 ? b.y + 6 : b.y + b.h - 8; // ani dalış
-        F.fishV += (F.fishTarget - F.fishY) * (0.004 + d * 0.012); F.fishV *= 0.86 - d * 0.04;
-        F.fishY += F.fishV + (Math.random() - 0.5) * d * 1.6;
+        if (Math.random() < 0.008 + d * 0.022) F.fishTarget = b.y + 6 + Math.random() * (b.h - 12);
+        if (F.fish.r === "efsanevi" && Math.random() < 0.006) F.fishTarget = Math.random() < 0.5 ? b.y + 6 : b.y + b.h - 8; // ani dalış
+        F.fishV += (F.fishTarget - F.fishY) * (0.0025 + d * 0.0075); F.fishV *= 0.87 - d * 0.04;
+        F.fishY += F.fishV + (Math.random() - 0.5) * d * 1.0;
         F.fishY = Math.max(b.y + 4, Math.min(b.y + b.h - 4, F.fishY));
         // örtüşme
         F.overlap = F.fishY >= F.zoneY && F.fishY <= F.zoneY + zh;

@@ -280,6 +280,14 @@
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
     }
+
+    /* Mobil: uzun pencereler kaydırılabilir olsun */
+    #profileModal, #claimModal, #accountModal, #viewModal, #promptModal {
+      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      align-items: flex-start;
+    }
+    #profileModal > .win-window, #claimModal > .win-window, #accountModal > .win-window,
+    #viewModal > .win-window, #promptModal > .win-window { margin: auto; }
   </style>
 </head>
 <body class="p-2 sm:p-4 md:p-6">
@@ -4509,6 +4517,7 @@
     function platformGap(floor) { return Math.min(80, 56 + floor * 0.11); }
     function platformWidth(floor) { return Math.max(56, 82 - floor * 0.1); }
 
+    let lastPlatType = "normal";
     function makePlatform(y, floorNum) {
       const W = jumperCanvas.width;
       const w = platformWidth(floorNum);
@@ -4521,7 +4530,10 @@
         if (r < pMove) type = "moving";
         else if (r < pMove + pFragile) type = "fragile";
         else if (r < pMove + pFragile + pVanish) type = "vanish";
+        // Üst üste kırık/kaybolan platform olmasın: ulaşılabilir sağlam platform garanti
+        if ((type === "fragile" || type === "vanish") && (lastPlatType === "fragile" || lastPlatType === "vanish")) type = "normal";
       }
+      lastPlatType = type;
       const p = {
         x: Math.random() * (W - w), y, w, h: 14, floorNum, type,
         dir: Math.random() < 0.5 ? 1 : -1, speed: 1.1 + Math.min(2.2, floorNum / 120),

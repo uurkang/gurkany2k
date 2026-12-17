@@ -877,7 +877,7 @@
         <div class="lg:col-span-4 win-window p-3 lg:sticky lg:top-14">
           <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>DENEME KABİNİ</span><button id="shopResetTry" type="button" class="win-btn px-1.5 text-[10px] text-black">SIFIRLA</button></div>
           <div class="flex gap-3 items-start">
-            <div class="bg-[#c9e8ff] border-2 border-black p-2 shrink-0"><canvas id="shopPreviewCanvas" width="128" height="216" style="image-rendering:pixelated" class="block w-[96px] sm:w-[128px] h-auto"></canvas></div>
+            <div class="bg-[#c9e8ff] border-2 border-black p-2 shrink-0"><canvas id="shopPreviewCanvas" width="184" height="216" style="image-rendering:pixelated" class="block w-[124px] sm:w-[164px] h-auto"></canvas></div>
             <div class="min-w-0 flex-1 space-y-2">
               <div id="shopTryLabel" class="text-[10px] text-gray-700"></div>
               <div id="shopDetail" class="text-xs"></div>
@@ -890,7 +890,7 @@
         </div>
         <div class="lg:col-span-8 win-window p-3">
           <div id="shopCats" class="flex flex-wrap gap-1 mb-3">
-            <button type="button" data-cat="all" class="win-btn px-2 py-1 text-[11px] font-bold">Hepsi</button><button type="button" data-cat="limited" class="win-btn px-2 py-1 text-[11px] font-bold">⏳ Sınırlı</button><button type="button" data-cat="head" class="win-btn px-2 py-1 text-[11px] font-bold">Başlık</button><button type="button" data-cat="body" class="win-btn px-2 py-1 text-[11px] font-bold">Kıyafet</button><button type="button" data-cat="feet" class="win-btn px-2 py-1 text-[11px] font-bold">Ayakkabı</button><button type="button" data-cat="acc" class="win-btn px-2 py-1 text-[11px] font-bold">Aksesuar</button>
+            <button type="button" data-cat="all" class="win-btn px-2 py-1 text-[11px] font-bold">Hepsi</button><button type="button" data-cat="limited" class="win-btn px-2 py-1 text-[11px] font-bold">⏳ Sınırlı</button><button type="button" data-cat="head" class="win-btn px-2 py-1 text-[11px] font-bold">Başlık</button><button type="button" data-cat="body" class="win-btn px-2 py-1 text-[11px] font-bold">Kıyafet</button><button type="button" data-cat="feet" class="win-btn px-2 py-1 text-[11px] font-bold">Ayakkabı</button><button type="button" data-cat="acc" class="win-btn px-2 py-1 text-[11px] font-bold">Aksesuar</button><button type="button" data-cat="pets" class="win-btn px-2 py-1 text-[11px] font-bold">🥚 Petler</button>
           </div>
           <div id="shopGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2"></div>
         </div>
@@ -964,7 +964,7 @@
         <div id="profileViewPane" class="p-4 space-y-3 text-xs">
           <div class="flex gap-3 items-start">
             <div class="win-inset-dark p-1 shrink-0" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">
-              <canvas id="profileAvatarCanvas" width="96" height="162" class="block" style="image-rendering: pixelated;"></canvas>
+              <canvas id="profileAvatarCanvas" width="138" height="162" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center gap-2">
@@ -6613,6 +6613,8 @@
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
       drawAvatar(ctx, avatarOf(uid), 0, 0, 3);
+      const petId = activePetOf(uid);
+      if (petId) drawPet(ctx, petId, 96, 162 - 14 * 3, 3);
 
       const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
       const received = mine.reduce((sum, e) => sum + Object.keys(e.reactions || {}).length, 0);
@@ -7013,7 +7015,9 @@
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
       Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
-      drawAvatar(ctx, av, 0, 0, cv.width / AV_W, true);
+      drawAvatar(ctx, av, 0, 0, 4, true);
+      const pet = currentUser ? activePetOf(currentUser.uid) : null;
+      if (pet) drawPet(ctx, pet, 128, 216 - 14 * 4, 4);
       const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
       document.getElementById("shopTryLabel").textContent = tried.length ? "Deniyorsun: " + tried.join(", ") : "Bir eşyaya tıkla, üstünde dene.";
     }
@@ -7098,6 +7102,7 @@
       document.querySelectorAll("#shopCats [data-cat]").forEach(b => b.classList.toggle("active-shop-cat", b.dataset.cat === shopCat));
       const owned = myOwned(), eq = myEquipped();
       const lim = currentLimited();
+      if (shopCat === "pets") { grid.innerHTML = renderPetsPanel(); renderShopPreview(); renderShopDetail(); renderShopCart(); return; }
       grid.innerHTML = shopItemsForCat().map(it => {
         const l = lim.find(x => x.item.id === it.id);
         const price = itemPrice(it);
@@ -7167,6 +7172,9 @@
       playSfx("click"); shopCat = b.dataset.cat; renderShop();
     });
     document.getElementById("shopGrid").addEventListener("click", (e) => {
+      const eb = e.target.closest("[data-egg-buy]"); if (eb) { buyEgg(eb.dataset.eggBuy); return; }
+      const eh = e.target.closest("[data-egg-hatch]"); if (eh) { hatchEgg(eh.dataset.eggHatch); return; }
+      const pp = e.target.closest("[data-pet-pick]"); if (pp) { pickPet(pp.dataset.petPick); return; }
       const b = e.target.closest("[data-shop-item]"); if (!b) return;
       const it = SHOP_BY_ID[b.dataset.shopItem]; if (!it) return;
       playSfx("click");
@@ -7192,6 +7200,207 @@
     document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; renderShop(); });
     document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());
     setInterval(() => { if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop(); }, 60000);
+
+
+    // =========================================================================
+    // PET SİSTEMİ: yumurta al → kuluçkada bekle → çatlat
+    // =========================================================================
+    const PET_RARITY = {
+      yaygin: { label: "YAYGIN", color: "#9e9e9e" },
+      nadir: { label: "NADİR", color: "#007aff" },
+      epik: { label: "EPİK", color: "#af52de" },
+      efsanevi: { label: "EFSANEVİ", color: "#ff9500" },
+      mitik: { label: "MİTİK", color: "#ff00aa" }
+    };
+    const EGGS = [
+      { id: "basit", name: "Basit Yumurta", price: 300, hours: 12, shell: "#f3ead7", spot: "#c9b48a", odds: { yaygin: 75, nadir: 22, epik: 3, efsanevi: 0, mitik: 0 } },
+      { id: "parlak", name: "Parlak Yumurta", price: 800, hours: 24, shell: "#bfe8ff", spot: "#7a7cff", odds: { yaygin: 45, nadir: 37, epik: 14, efsanevi: 3, mitik: 1 } },
+      { id: "altin", name: "Altın Yumurta", price: 2000, hours: 48, shell: "#ffd84a", spot: "#ff9500", odds: { yaygin: 10, nadir: 38, epik: 35, efsanevi: 15, mitik: 2 } }
+    ];
+    const EGG_BY_ID = Object.fromEntries(EGGS.map(e => [e.id, e]));
+    const MAX_EGGS = 3;
+
+    const DUCK = ["............", "....YYYY....", "...YYYYYY...", "...YYKYYYOO.", "...YYYYYYOO.", "....YYYY....", ".YYYYYYYYY..", "YYYYYYYYYYY.", "YYYyyyYYYYY.", "YYYYYYYYYYY.", ".YYYYYYYYY..", "..yyyyyyy..."];
+    const PETS = [
+      { id: "kedi", name: "Turuncu Kedi", rarity: "yaygin", pal: { O: "#ff9f43", o: "#c96a12", W: "#ffffff", K: "#141010", P: "#ff8fab" },
+        g: [".o........o.", ".oo......oo.", ".oOo....oOo.", ".oOOOOOOOOo.", ".OOOOOOOOOO.", ".OKOOOOOOKO.", ".OOOOPPOOOO.", ".OWWOOOOWWO.", "..OOOOOOOO..", "..OOOOOOOO.o", "..OO.OO.OOoo", "..oo.oo.oo.."] },
+      { id: "kopek", name: "Kahve Köpek", rarity: "yaygin", pal: { B: "#b07a4a", b: "#6b4423", K: "#141010", P: "#ff6f91" },
+        g: ["............", ".bb......bb.", "bbBBBBBBBBbb", "bbBBBBBBBBbb", "bbBKBBBBKBbb", ".bBBBBBBBBb.", "..BBBKKBBB..", "..BBBBPBBB..", "...BBBBBB...", "..BBBBBBBB.b", "..BB.BB.BBbb", "..bb.bb.bb.."] },
+      { id: "kurbaga", name: "Kurbağa", rarity: "yaygin", pal: { G: "#4cc35a", g: "#2a7d33", W: "#ffffff", K: "#141010", R: "#c81e1e", L: "#c8f08f" },
+        g: ["............", "..WW....WW..", ".WKWW..WWKW.", ".GWWGGGGWWG.", "GGGGGGGGGGGG", "GGGGGGGGGGGG", "GgRRRRRRRRgG", ".GGGGGGGGGG.", ".GGGLLLLGGG.", "GGG.LLLL.GGG", "gg........gg", "............"] },
+      { id: "salyangoz", name: "Salyangoz", rarity: "yaygin", pal: { S: "#b5732e", s: "#6b3a1e", Y: "#f2d7a0", y: "#c9a86a", K: "#141010" },
+        g: ["............", ".K.K........", ".Y.Y........", ".YYY..SSSS..", ".YYY.SSssSS.", ".YYYSSsSSsS.", ".YYYSSsssSS.", ".YYYYSSSSSS.", "YYYYYYYYYYYY", "yyyyyyyyyyyy", "............", "............"] },
+      { id: "hamster", name: "Hamster", rarity: "yaygin", pal: { T: "#e0a66b", W: "#fff4e0", K: "#141010", P: "#ff8fab" },
+        g: ["............", "..TT....TT..", ".TPTTTTTTPT.", ".TTTTTTTTTT.", "TTKTTTTTTKTT", "TTTTTPPTTTTT", "TWWTTTTTTWWT", "TWWWWWWWWWWT", "TWWWWWWWWWWT", ".TWWWWWWWWT.", "..TTTTTTTT..", "..PP....PP.."] },
+      { id: "ordek", name: "Lastik Ördek", rarity: "nadir", pal: { Y: "#ffe600", y: "#d9b800", O: "#ff9500", K: "#141010" }, g: DUCK },
+      { id: "penguen", name: "Penguen", rarity: "nadir", pal: { K: "#1e1e28", W: "#ffffff", O: "#ff9500" },
+        g: ["....KKKK....", "...KKKKKK...", "..KKWWWWKK..", "..KWKWWKWK..", "..KWWOOWWK..", ".KKWWWWWWKK.", "KKKWWWWWWKKK", "K.KWWWWWWK.K", "..KWWWWWWK..", "..KKWWWWKK..", "...KKKKKK...", "..OOO..OOO.."] },
+      { id: "tavsan", name: "Tavşan", rarity: "nadir", pal: { W: "#ffffff", P: "#ffb6d9", K: "#141010" },
+        g: ["..WW....WW..", "..WP....PW..", "..WP....PW..", "..WW....WW..", ".WWWWWWWWWW.", ".WWKWWWWKWW.", ".WWWWPPWWWW.", "..WWWWWWWW..", ".WWWWWWWWWW.", ".WWWWWWWWWW.", ".WWWWWWWWWW.", "..PP....PP.."] },
+      { id: "ahtapot", name: "Ahtapot", rarity: "epik", pal: { V: "#af52de", v: "#6e2a94", W: "#ffffff", K: "#141010" },
+        g: ["...VVVVVV...", "..VVVVVVVV..", ".VVVVVVVVVV.", ".VVWKVVWKVV.", ".VVWWVVWWVV.", ".VVVVVVVVVV.", ".VVVVvvVVVV.", ".VVVVVVVVVV.", "V.V.V..V.V.V", "V.V.V..V.V.V", ".V.V.VV.V.V.", "............"] },
+      { id: "hayalet", name: "Hayalet", rarity: "epik", pal: { W: "#f4f4ff", K: "#141010", B: "#ff9aa2" },
+        g: ["...WWWWWW...", "..WWWWWWWW..", ".WWWWWWWWWW.", ".WWKKWWKKWW.", ".WWKKWWKKWW.", ".WBWWWWWWBW.", ".WWWWKKWWWW.", ".WWWWKKWWWW.", ".WWWWWWWWWW.", ".WWWWWWWWWW.", ".WW.WWW.WWW.", ".W...W...W.."] },
+      { id: "ejderha", name: "Ejderha Yavrusu", rarity: "efsanevi", pal: { R: "#e5383b", r: "#9b1b1e", Y: "#ffd166", K: "#141010", O: "#ff9500" },
+        g: ["..r......r..", "..rR....Rr..", "..RRRRRRRR..", ".RRKRRRRKRR.", ".RRRRRRRRRR.", "OORRRrrRRROO", "OOORYYYYRROO", ".OORYYYYRRO.", "...RYYYYRR..", "...RRRRRRRrr", "...RR..RR..r", "...rr..rr..."] },
+      { id: "altinOrdek", name: "Altın Ördek", rarity: "efsanevi", pal: { Y: "#ffcc00", y: "#d49b00", O: "#fff2a8", K: "#141010" }, g: DUCK },
+      { id: "kozmikKedi", name: "Kozmik Kedi", rarity: "mitik", pal: { O: "#3a1d8a", o: "#1a0b4a", W: "#ffffff", K: "#00f0ff", P: "#ff00aa", S: "#fff2a8", M: "#ff6ad5" },
+        g: [".o........o.", ".oo......oo.", ".oMo....oMo.", ".oOOOSOOOOo.", ".OOOOOOOSOO.", ".OKOOOOOOKO.", ".OOOOPPOOOO.", ".OSOOOOOOMO.", "..OOMOOSOO..", "..OOOOOOOO.M", "..OO.OO.OOMS", "..oo.oo.oo.."] }
+    ];
+    const PET_BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
+
+    function petPixels(pet) {
+      const H = pet.g.length + 2, W = pet.g[0].length + 2;
+      const buf = Array.from({ length: H }, () => Array(W).fill(null));
+      pet.g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") buf[y + 1][x + 1] = pet.pal[ch] || "#ff00ff"; }));
+      const out = buf.map(r => r.slice());
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+        if (!buf[y][x] && (buf[y - 1]?.[x] || buf[y + 1]?.[x] || buf[y][x - 1] || buf[y][x + 1])) out[y][x] = "#141010";
+      return out;
+    }
+    function drawPet(ctx, petId, ox, oy, px) {
+      const pet = PET_BY_ID[petId]; if (!pet) return;
+      petPixels(pet).forEach((row, y) => row.forEach((c, x) => { if (c) { ctx.fillStyle = c; ctx.fillRect(ox + x * px, oy + y * px, px, px); } }));
+      if (pet.rarity === "mitik") { ctx.fillStyle = "#00f0ff"; ctx.fillRect(ox + 12 * px, oy, px, px); ctx.fillRect(ox + 13 * px, oy + 5 * px, px, px); ctx.fillStyle = "#ff00aa"; ctx.fillRect(ox, oy + 2 * px, px, px); }
+      if (pet.rarity === "efsanevi") { ctx.fillStyle = "#fff2a8"; ctx.fillRect(ox + 12 * px, oy, px, px); ctx.fillRect(ox, oy + 3 * px, px, px); }
+    }
+    function petUrl(petId, px = 4) {
+      const cv = document.createElement("canvas"); cv.width = 14 * px; cv.height = 14 * px;
+      drawPet(cv.getContext("2d"), petId, 0, 0, px); return cv.toDataURL("image/png");
+    }
+    function eggUrl(eggId, px = 4, crack = 0) {
+      const e = EGG_BY_ID[eggId];
+      const g = ["....XX....", "...XXXX...", "..XXXXXX..", "..XXsXXX..", ".XXXXXXsX.", ".XsXXXXXX.", ".XXXXsXXX.", ".XXXXXXXX.", "..XXXXXX..", "...XXXX..."];
+      const pal = { X: e.shell, s: e.spot };
+      const cv = document.createElement("canvas"); cv.width = 12 * px; cv.height = 12 * px;
+      const ctx = cv.getContext("2d");
+      const buf = Array.from({ length: 12 }, () => Array(12).fill(null));
+      g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") buf[y + 1][x + 1] = pal[ch]; }));
+      if (crack) [[4, 3], [5, 4], [4, 5], [5, 6], [6, 5], [7, 6]].forEach(([x, y]) => { if (buf[y][x]) buf[y][x] = "#141010"; });
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+        let c = buf[y][x];
+        if (!c && (buf[y - 1]?.[x] || buf[y + 1]?.[x] || buf[y][x - 1] || buf[y][x + 1])) c = "#141010";
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x * px, y * px, px, px); }
+      }
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(4 * px, 3 * px, px, px);
+      return cv.toDataURL("image/png");
+    }
+    function activePetOf(uid) { const u = usersById[uid]; return u && PET_BY_ID[u.activePet] ? u.activePet : null; }
+
+    function rollPet(egg) {
+      let r = Math.random() * 100, rarity = "yaygin";
+      for (const k of ["mitik", "efsanevi", "epik", "nadir", "yaygin"]) { if (r < egg.odds[k]) { rarity = k; break; } r -= egg.odds[k]; }
+      const pool = PETS.filter(p => p.rarity === rarity);
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    }
+
+    function renderPetsPanel() {
+      const eggs = currentProfile?.eggs || [];
+      const pets = currentProfile?.pets || {};
+      const active = currentProfile?.activePet;
+      const now = Date.now();
+      const eggCards = EGGS.map(e => {
+        const can = currentProfile && myRulo() >= e.price && eggs.length < MAX_EGGS;
+        const oddsTxt = Object.entries(e.odds).filter(([, v]) => v > 0).map(([k, v]) => `<span style="color:${PET_RARITY[k].color}">${PET_RARITY[k].label[0]}${PET_RARITY[k].label.slice(1).toLowerCase()} %${v}</span>`).join(" · ");
+        return `<div class="shop-card ${e.id === "altin" ? "shop-rare" : ""}" style="cursor:default">
+          <img src="${eggUrl(e.id)}" alt="" class="mx-auto h-[48px]" style="image-rendering:pixelated" />
+          <div class="text-[11px] font-bold mt-1">${e.name}</div>
+          <div class="text-[10px] text-gray-600">⏱ ${e.hours} saatte çıkar</div>
+          <div class="text-[9px] leading-tight mt-0.5">${oddsTxt}</div>
+          <button type="button" data-egg-buy="${e.id}" class="${can ? "win-btn-primary" : "win-btn opacity-60"} w-full mt-1.5 px-2 py-1 text-[11px] font-bold" ${can ? "" : "disabled"}>🧻 ${e.price}</button>
+        </div>`;
+      }).join("");
+      const slots = Array.from({ length: MAX_EGGS }, (_, i) => {
+        const eg = eggs[i];
+        if (!eg) return `<div class="border-2 border-dashed border-gray-500 bg-white/50 p-2 text-center text-[10px] text-gray-600 flex items-center justify-center min-h-[104px]">Boş yuva</div>`;
+        const def = EGG_BY_ID[eg.type]; const left = eg.hatchAt - now; const ready = left <= 0;
+        const pct = Math.min(100, Math.max(0, 100 - (left / (def.hours * 36e5)) * 100));
+        return `<div class="border-2 ${ready ? "border-[#34c759] bg-[#eaffea]" : "border-gray-500 bg-white"} p-2 text-center min-h-[104px]">
+          <img src="${eggUrl(eg.type, 4, ready)}" alt="" class="mx-auto h-[44px] ${ready ? "animate-bounce" : ""}" style="image-rendering:pixelated" />
+          <div class="text-[10px] font-bold">${def.name}</div>
+          ${ready ? `<button type="button" data-egg-hatch="${eg.id}" class="win-btn-primary w-full mt-1 px-2 py-1 text-[11px] font-bold">🐣 ÇATLAT</button>`
+            : `<div class="h-[6px] w-full bg-[#9e9e9e] border border-gray-600 mt-1"><div class="h-full bg-[#34c759]" style="width:${pct}%"></div></div><div class="text-[10px] mt-0.5">⏳ ${timeLeftText(left)}</div>`}
+        </div>`;
+      }).join("");
+      const ownedIds = PETS.filter(p => pets[p.id] > 0);
+      const coll = PETS.map(p => {
+        const n = pets[p.id] || 0; const rr = PET_RARITY[p.rarity];
+        if (!n) return `<div class="border-2 border-gray-400 bg-[#d8d8d8] p-1.5 text-center opacity-70"><div class="h-[44px] flex items-center justify-center font-pixel text-lg text-gray-500">?</div><div class="text-[9px] font-bold" style="color:${rr.color}">${rr.label}</div></div>`;
+        return `<button type="button" data-pet-pick="${p.id}" class="shop-card ${active === p.id ? "shop-selected" : ""}" style="border-color:${rr.color}; padding-top:6px">
+          <img src="${petUrl(p.id)}" alt="" class="mx-auto h-[44px]" style="image-rendering:pixelated" />
+          <div class="text-[10px] font-bold truncate">${escapeHtml(p.name)}${n > 1 ? ` ×${n}` : ""}</div>
+          <div class="text-[9px] font-bold" style="color:${rr.color}">${active === p.id ? "✓ YANINDA" : rr.label}</div>
+        </button>`;
+      }).join("");
+      return `
+        <div class="col-span-full space-y-3">
+          ${!currentProfile ? `<div class="text-xs p-2 bg-[#fff3cd] border border-[#d9a400]">Pet almak için giriş yap.</div>` : ""}
+          <div><div class="font-pixel text-[10px] text-[#000080] mb-1.5">🥚 YUMURTALAR</div><div class="grid grid-cols-3 gap-2">${eggCards}</div></div>
+          <div><div class="font-pixel text-[10px] text-[#000080] mb-1.5">🪺 KULUÇKA (${eggs.length}/${MAX_EGGS})</div><div class="grid grid-cols-3 gap-2">${slots}</div></div>
+          <div><div class="font-pixel text-[10px] text-[#000080] mb-1.5">🐾 KOLEKSİYON (${ownedIds.length}/${PETS.length}) <span class="font-sans text-[10px] text-gray-600 normal-case">— yanında gezdirmek istediğine tıkla</span></div><div class="grid grid-cols-4 sm:grid-cols-6 gap-2">${coll}</div></div>
+        </div>`;
+    }
+
+    async function buyEgg(eggId) {
+      const e = EGG_BY_ID[eggId];
+      if (!e || shopBusy || !currentUser || !db) return;
+      shopBusy = true;
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", currentUser.uid);
+          const data = (await tx.get(ref)).data() || {};
+          const eggs = data.eggs || [];
+          if (eggs.length >= MAX_EGGS) throw new Error("full");
+          const bal = Math.floor(data.rulo || 0);
+          if (bal < e.price) throw new Error("poor");
+          const now = Date.now();
+          tx.update(ref, { rulo: bal - e.price, eggs: [...eggs, { id: now.toString(36) + Math.random().toString(36).slice(2, 6), type: e.id, boughtAt: now, hatchAt: now + e.hours * 36e5 }] });
+        });
+        playSfx("win");
+        showSystemDialog({ title: "YUMURTA ALINDI!", message: `${e.name} kuluçkaya kondu. ${e.hours} saat sonra çatlatabilirsin.` });
+      } catch (err) {
+        playSfx("error");
+        showSystemDialog({ title: "OLMADI", message: err.message === "full" ? "Kuluçka dolu. Önce bir yumurta çatlat." : err.message === "poor" ? "Yeterli rulon yok." : "Alınamadı, tekrar dene." });
+      } finally { shopBusy = false; renderShop(); }
+    }
+
+    async function hatchEgg(eggUid) {
+      if (shopBusy || !currentUser || !db) return;
+      shopBusy = true;
+      let got = null;
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", currentUser.uid);
+          const data = (await tx.get(ref)).data() || {};
+          const eggs = data.eggs || [];
+          const eg = eggs.find(x => x.id === eggUid);
+          if (!eg) throw new Error("gone");
+          if (eg.hatchAt > Date.now()) throw new Error("early");
+          got = rollPet(EGG_BY_ID[eg.type] || EGGS[0]);
+          const pets = { ...(data.pets || {}) }; pets[got] = (pets[got] || 0) + 1;
+          const upd = { eggs: eggs.filter(x => x.id !== eggUid), pets };
+          if (!data.activePet) upd.activePet = got;
+          tx.update(ref, upd);
+        });
+        const p = PET_BY_ID[got];
+        playSfx("win");
+        showSystemDialog({ title: `🐣 ${PET_RARITY[p.rarity].label} PET!`, message: `Yumurtadan ${p.name} çıktı!` });
+      } catch (err) {
+        playSfx("error");
+        if (err.message !== "gone") showSystemDialog({ title: "OLMADI", message: err.message === "early" ? "Daha çatlamaya hazır değil." : "Çatlatılamadı, tekrar dene." });
+      } finally { shopBusy = false; renderShop(); }
+    }
+
+    async function pickPet(petId) {
+      if (shopBusy || !currentUser || !db) return;
+      const next = currentProfile?.activePet === petId ? null : petId;
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), { activePet: next });
+        if (usersById[currentUser.uid]) usersById[currentUser.uid] = { ...usersById[currentUser.uid], activePet: next };
+        playSfx("click");
+      } catch (e) { playSfx("error"); }
+      renderShop();
+    }
 
     // Eski kutular için tek seferlik rulo ödemesi
     let backpayRunning = false;

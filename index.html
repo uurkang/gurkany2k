@@ -5638,28 +5638,28 @@
         span(39, 1, 3, cl); span(39, 26, 28, cl); set(1, 40, c); set(28, 40, c);
       } },
       // ---------- YÜZÜKLER DİYARINA GÖZ KIRPANLAR ----------
-      { id: "elfPelerin", name: "Elf Pelerini", slot: "body", price: 350, ref: true, d: ({ r, span, set }) => {
+      { id: "elfPelerin", name: "Elf Pelerini", slot: "body", price: 1400, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, span, set }) => {
         const c = "#4f7a3a", cl = "#6f9a52";
         r(1, 22, 3, 19, c); r(26, 22, 3, 19, c); span(22, 3, 26, c); span(21, 5, 24, c); r(6, 19, 3, 3, c); r(21, 19, 3, 3, c);
         for (let y = 24; y < 40; y += 3) { set(2, y, cl); set(27, y + 1, cl); }
         set(14, 22, "#7fd36b"); set(15, 22, "#7fd36b"); set(14, 23, "#c0c7cf"); set(15, 21, "#c0c7cf"); set(13, 22, "#3d6b2a"); set(16, 23, "#3d6b2a");
       } },
-      { id: "hobbitYelek", name: "Hobbit Yeleği", slot: "body", price: 300, ref: true, d: ({ r, span, set, skin }) => {
+      { id: "hobbitYelek", name: "Hobbit Yeleği", slot: "body", price: 1200, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, span, set, skin }) => {
         const sh = "#f1ead8", v = "#b5832e", vd = "#8a5f1c";
         r(3, 23, 3, 11, sh); r(24, 23, 3, 11, sh); span(22, 8, 21, sh); r(6, 23, 18, 11, sh);
         r(6, 24, 7, 10, v); r(17, 24, 7, 10, v); r(6, 24, 1, 10, vd); r(23, 24, 1, 10, vd);
         [26, 29, 32].forEach(y => set(12, y, "#e0b84a")); r(13, 22, 4, 1, skin); span(33, 6, 23, vd);
       } },
-      { id: "tuyluAyak", name: "Tüylü Çıplak Ayaklar", slot: "feet", price: 200, ref: true, d: ({ r, set, skin }) => {
+      { id: "tuyluAyak", name: "Tüylü Çıplak Ayaklar", slot: "feet", price: 1000, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, set, skin }) => {
         const sd = shade(skin, -30), hair = "#6b4423";
         r(6, 45, 8, 4, skin); r(16, 45, 8, 4, skin); r(6, 48, 8, 1, sd); r(16, 48, 8, 1, sd);
         [8, 10, 12, 18, 20, 22].forEach(x => { set(x, 44, hair); set(x - 1, 45, hair); });
       } },
-      { id: "altinYuzuk", name: "Altın Yüzük", slot: "hand", price: 120, acc: true, ref: true, d: ({ set }) => {
+      { id: "altinYuzuk", name: "Altın Yüzük", slot: "hand", price: 1500, acc: true, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ set }) => {
         [[27, 31], [28, 31], [29, 31], [26, 32], [30, 32], [26, 33], [30, 33], [27, 34], [28, 34], [29, 34]].forEach(([x, y]) => set(x, y, "#ffcc00"));
         set(28, 31, "#fff2a8"); set(31, 29, "#fff2a8"); set(30, 30, "#fff2a8");
       } },
-      { id: "buyucuAsa", name: "Beyaz Büyücü Asası", slot: "hand", price: 150, acc: true, ref: true, d: ({ r, set }) => {
+      { id: "buyucuAsa", name: "Beyaz Büyücü Asası", slot: "hand", price: 1300, acc: true, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, set }) => {
         r(28, 12, 1, 27, "#f4f4f4"); r(27, 12, 1, 27, "#d4d4d4"); r(26, 9, 4, 3, "#f4f4f4"); set(27, 8, "#f4f4f4"); set(28, 8, "#f4f4f4");
         set(27, 10, "#bfefff"); set(28, 10, "#bfefff"); set(30, 8, "#ffffff");
       } },
@@ -5745,7 +5745,7 @@
     function currentLimited(now = Date.now()) {
       const out = [];
       [3, 7].forEach(days => {
-        const pool = SHOP_ITEMS.filter(i => i.limited === days);
+        const pool = SHOP_ITEMS.filter(i => i.limited === days && !i.event);
         const period = days * 864e5;
         const idx = Math.floor((now - LIMITED_EPOCH) / period);
         const endsAt = LIMITED_EPOCH + (idx + 1) * period;
@@ -5753,6 +5753,8 @@
         const b = pool[((idx * 2 + 1) % pool.length + pool.length) % pool.length];
         [a, b].forEach(it => out.push({ item: it, endsAt }));
       });
+      // Etkinlik eşyaları: sabit bitiş tarihine kadar hep satışta
+      SHOP_ITEMS.filter(i => i.event && now < i.until).forEach(it => out.push({ item: it, endsAt: it.until }));
       return out;
     }
     function timeLeftText(ms) {

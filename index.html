@@ -883,6 +883,10 @@
               <div id="shopDetail" class="text-xs"></div>
             </div>
           </div>
+          <div class="mt-3 border-t-2 border-gray-500 pt-2">
+            <div class="flex items-center justify-between mb-1.5"><span class="font-pixel text-[10px] text-[#000080]">🛒 SEPET</span><span id="shopCartCount" class="text-[10px] text-gray-600"></span></div>
+            <div id="shopCart" class="space-y-1 text-xs"></div>
+          </div>
         </div>
         <div class="lg:col-span-8 win-window p-3">
           <div id="shopCats" class="flex flex-wrap gap-1 mb-3">
@@ -7006,6 +7010,59 @@
         ${btn}`;
     }
 
+    function cartItems() {
+      const owned = myOwned();
+      return Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]).filter(it => it && !owned.has(it.id));
+    }
+    function renderShopCart() {
+      const box = document.getElementById("shopCart");
+      const items = cartItems();
+      const total = items.reduce((a, it) => a + itemPrice(it), 0);
+      document.getElementById("shopCartCount").textContent = items.length ? `${items.length} eşya` : "";
+      if (!items.length) { box.innerHTML = `<div class="text-[10px] text-gray-600">Sepetin boş. Denediğin eşyalar buraya düşer.</div>`; return; }
+      const can = currentProfile && myRulo() >= total;
+      box.innerHTML = items.map(it => `
+        <div class="flex items-center gap-2 bg-white border border-gray-500 px-1.5 py-1">
+          <img src="${itemThumb(it)}" alt="" class="w-8 h-7 object-contain shrink-0" style="image-rendering:pixelated" />
+          <span class="flex-1 min-w-0 truncate font-bold text-[11px]">${escapeHtml(it.name)}</span>
+          <span class="text-[11px] shrink-0">${it.discount ? `<span class="text-[#d6244d] font-bold">🧻 ${itemPrice(it)}</span>` : `🧻 ${itemPrice(it)}`}</span>
+          <button type="button" data-cart-remove="${it.slot}" class="win-btn w-5 h-5 text-[11px] font-bold leading-none shrink-0" title="Sepetten çıkar">×</button>
+        </div>`).join("") + `
+        <div class="flex items-center justify-between pt-1 font-bold"><span>TOPLAM</span><span>🧻 ${total}</span></div>
+        ${!currentProfile ? `<button type="button" data-cart-act="login" class="win-btn-primary w-full px-3 py-2 text-xs font-bold">SATIN ALMAK İÇİN GİRİŞ YAP</button>`
+          : `<button type="button" data-cart-act="buy" class="${can ? "win-btn-primary" : "win-btn opacity-60"} w-full px-3 py-2 text-xs font-bold" ${can ? "" : "disabled"}>${can ? `HEPSİNİ SATIN AL · 🧻 ${total}` : `YETERSİZ RULO (${total - myRulo()} eksik)`}</button>`}`;
+    }
+
+    async function buyCart() {
+      const items = cartItems();
+      if (!items.length || shopBusy || !currentUser || !db) return;
+      shopBusy = true;
+      const total = items.reduce((a, it) => a + itemPrice(it), 0);
+      try {
+        const lim = new Set(currentLimited().map(l => l.item.id));
+        if (items.some(it => it.limited && !lim.has(it.id))) throw new Error("expired");
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "users", currentUser.uid);
+          const data = (await tx.get(ref)).data() || {};
+          const owned = data.owned || [];
+          const toBuy = items.filter(it => !owned.includes(it.id));
+          const cost = toBuy.reduce((a, it) => a + itemPrice(it), 0);
+          const bal = Math.floor(data.rulo || 0);
+          if (bal < cost) throw new Error("poor");
+          const equipped = { ...(data.equipped || {}) };
+          toBuy.forEach(it => { equipped[it.slot] = it.id; });
+          tx.update(ref, { rulo: bal - cost, owned: [...owned, ...toBuy.map(it => it.id)], equipped });
+        });
+        playSfx("win");
+        items.forEach(it => { delete shopTry[it.slot]; });
+        showSystemDialog({ title: "SATIN ALINDI!", message: `${items.length} eşya senin oldu (🧻 ${total}). Hepsi üstüne giydirildi.` });
+      } catch (e) {
+        playSfx("error");
+        const msg = e.message === "poor" ? "Yeterli rulon yok. Kutu doldur ya da BOING! oyna." : e.message === "expired" ? "Sepetteki bir eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
+        showSystemDialog({ title: "OLMADI", message: msg });
+      } finally { shopBusy = false; renderShop(); }
+    }
+
     function renderShop() {
       const grid = document.getElementById("shopGrid");
       if (!grid) return;
@@ -7034,6 +7091,7 @@
       }).join("") || `<div class="col-span-full text-xs text-gray-600 p-3">Bu bölümde şimdilik bir şey yok.</div>`;
       renderShopPreview();
       renderShopDetail();
+      renderShopCart();
     }
 
     async function buyShopItem(it) {
@@ -7094,6 +7152,14 @@
       if (b.dataset.shopAct === "buy") buyShopItem(it);
       else if (b.dataset.shopAct === "equip") toggleEquip(it);
       else if (b.dataset.shopAct === "login") document.getElementById("accountBtn").click();
+    });
+    document.getElementById("shopCart").addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-cart-remove]");
+      if (rm) { playSfx("click"); delete shopTry[rm.dataset.cartRemove]; renderShop(); return; }
+      const act = e.target.closest("[data-cart-act]");
+      if (!act) return;
+      if (act.dataset.cartAct === "buy") buyCart();
+      else document.getElementById("accountBtn").click();
     });
     document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; renderShop(); });
     document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());

@@ -292,6 +292,8 @@
     .shop-discount { border-color: #d6244d; background: repeating-linear-gradient(135deg, #fff 0 8px, #fff0f3 8px 16px); }
     .shop-rare { border: 3px solid #ffcc00; background: linear-gradient(180deg, #fff8d6, #fff); }
     #shopCats button.active-shop-cat { background: #000080; color: #fff; }
+    .act-in { animation: actIn .35s ease-out; }
+    @keyframes actIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     /* Mobil: uzun pencereler kaydırılabilir olsun */
     #profileModal, #claimModal, #accountModal, #viewModal, #promptModal {
       overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -416,8 +418,15 @@
         <button data-tab="southpark" class="y2k-tab" title="South Park Rastgele Bölüm Çarkı"><span class="tab-ico">📺</span><span>SP Çarkı</span></button>
         <button data-tab="jumper" class="y2k-tab" title="BOING! Zıplama Oyunu"><span class="tab-ico">🦘</span><span>BOING!</span></button>
         <button data-tab="shop" class="y2k-tab" title="Rulo Mağazası"><span class="tab-ico">🧻</span><span>Mağaza</span></button>
+        <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
         <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
+      </div>
+      <div id="activityBar" class="relative cursor-pointer bg-[#0b1030] text-white border-2 border-t-0 border-gray-600 px-2 py-1 text-[11px] flex items-center gap-2" title="Son olayların hepsini gör">
+        <span class="font-pixel text-[9px] text-[#aaff00] shrink-0">📢 SON OLAYLAR</span>
+        <div id="activityLine" class="truncate flex-1 min-w-0"></div>
+        <span class="shrink-0 opacity-70">▾</span>
+        <div id="activityList" class="hidden absolute left-0 right-0 top-full bg-[#0b1030] border-2 border-gray-600 max-h-[50vh] overflow-y-auto z-40 shadow-lg"></div>
       </div>
     </nav>
 
@@ -895,6 +904,20 @@
           <div id="shopGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2"></div>
         </div>
       </div>
+    </section>
+
+    <section id="tab-suggest" class="tab-section hidden p-3 sm:p-4">
+      <div class="win-inset-dark p-4 text-white mb-4">
+        <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">ONERI_KUTUSU.TXT</div>
+        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">ÖNERİLER</h2>
+        <p class="text-xs text-gray-300 mt-1">Siteye ne eklensin? Fikrini yaz, başkalarınınkine oy ver. En çok beğenilen en üstte.</p>
+      </div>
+      <form id="sugForm" class="win-window p-3 mb-4 space-y-2">
+        <textarea id="sugInput" rows="2" maxlength="124" placeholder="Fikrin ne? (en fazla 124 karakter)" class="w-full win-inset p-2 text-xs sm:text-sm resize-none focus:outline-none"></textarea>
+        <div class="flex items-center justify-between"><span id="sugCounter" class="text-[11px] text-gray-600">0 / 124</span><button type="submit" class="win-btn-primary px-4 py-1.5 text-xs font-bold">GÖNDER</button></div>
+      </form>
+      <div class="flex items-center justify-between mb-2"><span class="font-pixel text-[10px] text-[#000080]">EN ÇOK BEĞENİLENLER</span><span id="sugCount" class="text-[11px] text-gray-600"></span></div>
+      <div id="sugList" class="space-y-2"></div>
     </section>
 
     <section id="tab-players" class="tab-section hidden p-3 sm:p-4">
@@ -2209,6 +2232,7 @@
         if (target === "jumper") drawJumperScene();
         if (target === "players") renderPlayersTab();
         if (target === "shop") renderShop();
+        if (target === "suggest") { startSuggestions(); renderSuggestions(); }
         if (target === "updates") renderUpdatesBoard();
       });
     });
@@ -2309,6 +2333,7 @@
           storage = getStorage(app);
           isFirebaseReady = true;
           initAccounts(app);
+          setTimeout(() => startActivityFeed(), 0);
 
           document.getElementById("dbStatusDot").className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black";
           document.getElementById("dbStatusText").textContent = "MOD: CANLI BULUT VERİTABANI (HERKESLE EŞZAMANLI)";
@@ -4557,7 +4582,7 @@
         });
         const profUpdates = { boingStomps: increment(stompCount) };
         if (coinsCollected > 0) profUpdates.rulo = increment(coinsCollected);
-        if (score > (currentProfile.boingBest || 0)) profUpdates.boingBest = score;
+        if (score > (currentProfile.boingBest || 0)) { profUpdates.boingBest = score; postActivity("record", `BOING!'de yeni rekor kırdı: ${score} puan (${floor}. kat)`); }
         if (floor > (currentProfile.boingBestFloor || 0)) profUpdates.boingBestFloor = floor;
         await updateDoc(doc(db, "users", currentUser.uid), profUpdates);
         return true;
@@ -6478,6 +6503,8 @@
         const b = BADGES.find(x => x.id === id);
         if (!b) return;
         queueAchievementToast({ kind: "badge", name: b.name, rarity: b.rarity, desc: b.desc, icon: badgeSvg(b, 48, false) });
+        postActivity("badge", `"${b.name}" rozetini kazandı (${RARITIES[b.rarity]?.label || ""})`, `${uid}_b_${id}`);
+        TITLES.filter(t => t.badge === id).forEach(t => postActivity("title", `"${t.name}" unvanını açtı`, `${uid}_t_${t.id}`));
         TITLES.filter(t => t.badge === id).forEach(t => queueAchievementToast({
           kind: "title", name: t.name, rarity: t.rarity, desc: "Profilinden unvan olarak seçebilirsin.",
           icon: `<div class="w-12 h-12 flex items-center justify-center bg-[#0b1030] border-2 border-black text-2xl">🏷</div>`
@@ -7385,6 +7412,7 @@
         const p = PET_BY_ID[got];
         playSfx("win");
         showSystemDialog({ title: `🐣 ${PET_RARITY[p.rarity].label} PET!`, message: `Yumurtadan ${p.name} çıktı!` });
+        postActivity("pet", `yumurtadan ${PET_RARITY[p.rarity].label.toLocaleLowerCase("tr")} bir pet çıkardı: ${p.name}!`);
       } catch (err) {
         playSfx("error");
         if (err.message !== "gone") showSystemDialog({ title: "OLMADI", message: err.message === "early" ? "Daha çatlamaya hazır değil." : "Çatlatılamadı, tekrar dene." });
@@ -7401,6 +7429,140 @@
       } catch (e) { playSfx("error"); }
       renderShop();
     }
+
+
+    // =========================================================================
+    // DUYURU AKIŞI (rozet, unvan, pet, rekor — alışverişler yok)
+    // =========================================================================
+    let activityItems = [];
+    let activityIdx = 0;
+    const ACT_ICON = { badge: "★", title: "🏷", pet: "🐣", record: "🏆" };
+
+    function postActivity(type, text, docId) {
+      if (!currentUser || !currentProfile || !isFirebaseReady || !db) return;
+      const data = { uid: currentUser.uid, name: currentProfile.name, color: currentProfile.color || "#00f0ff", type, text: String(text).slice(0, 200), createdAt: Date.now() };
+      const p = docId ? setDoc(doc(db, "activity", docId), data) : addDoc(collection(db, "activity"), data);
+      p.catch(() => {}); // aynı rozet ikinci kez yazılamaz (kural gereği) — sorun değil
+    }
+
+    function timeAgo(ts) {
+      const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (s < 60) return "az önce";
+      if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
+      if (s < 86400) return `${Math.floor(s / 3600)} sa önce`;
+      return `${Math.floor(s / 86400)} gün önce`;
+    }
+
+    function activityLineHtml(a) {
+      return `<span class="font-bold" style="color:${escapeHtml(a.color || "#00f0ff")}">${escapeHtml(a.name || "?")}</span> <span>${escapeHtml(a.text)}</span> <span class="opacity-60">· ${timeAgo(a.createdAt)}</span>`;
+    }
+
+    function renderActivityTicker() {
+      const line = document.getElementById("activityLine");
+      const list = document.getElementById("activityList");
+      if (!line) return;
+      if (!activityItems.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
+      const a = activityItems[activityIdx % activityItems.length];
+      line.innerHTML = `<span class="mr-1">${ACT_ICON[a.type] || "📢"}</span>${activityLineHtml(a)}`;
+      line.classList.remove("act-in"); void line.offsetWidth; line.classList.add("act-in");
+      list.innerHTML = activityItems.map(x => `<div class="px-2 py-1 border-b border-gray-700 text-[11px] leading-snug"><span class="mr-1">${ACT_ICON[x.type] || "📢"}</span>${activityLineHtml(x)}</div>`).join("");
+    }
+
+    function startActivityFeed() {
+      if (!isFirebaseReady || !db) return;
+      onSnapshot(query(collection(db, "activity"), orderBy("createdAt", "desc"), limit(15)), (snap) => {
+        const items = []; snap.forEach(d => items.push(d.data()));
+        const isNew = items[0] && activityItems[0] && items[0].createdAt !== activityItems[0].createdAt;
+        activityItems = items;
+        if (isNew) activityIdx = 0;
+        renderActivityTicker();
+      }, (err) => console.warn("activity izin uyarısı:", err.code));
+      setInterval(() => { if (activityItems.length > 1) { activityIdx = (activityIdx + 1) % activityItems.length; renderActivityTicker(); } }, 5000);
+    }
+    document.getElementById("activityBar").addEventListener("click", () => {
+      playSfx("click");
+      document.getElementById("activityList").classList.toggle("hidden");
+    });
+
+    // =========================================================================
+    // ÖNERİLER (124 karakter, herkes görür, kişi başı bir oy)
+    // =========================================================================
+    let suggestions = [];
+    let suggestionsStarted = false;
+    const SUG_MAX = 124;
+
+    function startSuggestions() {
+      if (suggestionsStarted || !isFirebaseReady || !db) return;
+      suggestionsStarted = true;
+      onSnapshot(query(collection(db, "suggestions"), orderBy("createdAt", "desc"), limit(150)), (snap) => {
+        const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+        suggestions = arr;
+        renderSuggestions();
+      }, (err) => console.warn("suggestions izin uyarısı:", err.code));
+    }
+
+    function sugScore(s) { const v = Object.values(s.votes || {}); return { up: v.filter(x => x === 1).length, down: v.filter(x => x === -1).length }; }
+
+    function renderSuggestions() {
+      const list = document.getElementById("sugList");
+      if (!list) return;
+      const me = currentUser?.uid;
+      const sorted = [...suggestions].sort((a, b) => {
+        const A = sugScore(a), B = sugScore(b);
+        return (B.up - B.down) - (A.up - A.down) || b.createdAt - a.createdAt;
+      });
+      document.getElementById("sugCount").textContent = `${suggestions.length} öneri`;
+      list.innerHTML = sorted.map((s, i) => {
+        const { up, down } = sugScore(s);
+        const mine = me ? (s.votes || {})[me] : 0;
+        const canDel = me && (me === s.uid || isAdmin);
+        return `<div class="win-window p-2.5 flex gap-2.5 items-start" ${i === 0 && up - down > 0 ? `style="outline:3px solid #ffcc00;outline-offset:-3px"` : ""}>
+          <div class="flex flex-col items-center gap-1 shrink-0">
+            <button type="button" data-sug-vote="${s.id}" data-v="1" class="win-btn w-12 py-1 text-[11px] font-bold" ${mine === 1 ? `style="background:#34c759;color:#fff"` : ""} title="Beğen">👍 ${up}</button>
+            <button type="button" data-sug-vote="${s.id}" data-v="-1" class="win-btn w-12 py-1 text-[11px] font-bold" ${mine === -1 ? `style="background:#ff3b30;color:#fff"` : ""} title="Beğenme">👎 ${down}</button>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm break-words">${escapeHtml(s.text)}</div>
+            <div class="text-[10px] text-gray-600 mt-1"><span class="font-bold" style="color:${escapeHtml(s.color || "#000080")}">${escapeHtml(s.name || "?")}</span> · ${timeAgo(s.createdAt)} · <strong>${up - down > 0 ? "+" : ""}${up - down}</strong> puan
+              ${canDel ? `<button type="button" data-sug-del="${s.id}" class="ml-1 underline text-[#d6244d]">sil</button>` : ""}</div>
+          </div>
+        </div>`;
+      }).join("") || `<div class="text-xs text-gray-600 p-3">Henüz öneri yok. İlk fikri sen yaz!</div>`;
+    }
+
+    async function voteSuggestion(id, v) {
+      if (!currentUser) { openAccountModal("login", "Oy vermek için giriş yap."); return; }
+      const s = suggestions.find(x => x.id === id); if (!s) return;
+      const cur = (s.votes || {})[currentUser.uid];
+      const votes = { ...(s.votes || {}) };
+      if (cur === v) delete votes[currentUser.uid]; else votes[currentUser.uid] = v;
+      try { await updateDoc(doc(db, "suggestions", id), { votes }); playSfx("click"); }
+      catch (e) { playSfx("error"); }
+    }
+
+    document.getElementById("sugInput").addEventListener("input", (e) => {
+      document.getElementById("sugCounter").textContent = `${e.target.value.length} / ${SUG_MAX}`;
+    });
+    document.getElementById("sugForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) { openAccountModal("login", "Öneri bırakmak için giriş yap."); return; }
+      const inp = document.getElementById("sugInput");
+      const text = inp.value.trim().slice(0, SUG_MAX);
+      if (!text) return;
+      try {
+        await addDoc(collection(db, "suggestions"), { uid: currentUser.uid, name: currentProfile.name, color: currentProfile.color || "#000080", text, votes: {}, createdAt: Date.now() });
+        inp.value = ""; document.getElementById("sugCounter").textContent = `0 / ${SUG_MAX}`;
+        playSfx("lock");
+      } catch (err) { playSfx("error"); showSystemDialog({ title: "GÖNDERİLEMEDİ", message: "Öneri kaydedilemedi, tekrar dene." }); }
+    });
+    document.getElementById("sugList").addEventListener("click", async (e) => {
+      const vb = e.target.closest("[data-sug-vote]");
+      if (vb) { voteSuggestion(vb.dataset.sugVote, Number(vb.dataset.v)); return; }
+      const db_ = e.target.closest("[data-sug-del]");
+      if (db_) {
+        try { await deleteDoc(doc(db, "suggestions", db_.dataset.sugDel)); playSfx("click"); } catch (err) { playSfx("error"); }
+      }
+    });
 
     // Eski kutular için tek seferlik rulo ödemesi
     let backpayRunning = false;

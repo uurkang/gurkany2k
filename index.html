@@ -899,7 +899,7 @@
           </div>
           <div class="win-window p-3">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex justify-between"><span>📖 BALIK REHBERİ</span><span id="fishDexCount"></span></div>
-            <div id="fishDex" class="grid grid-cols-5 gap-1"></div>
+            <div id="fishDex" class="grid grid-cols-5 gap-1 max-h-[340px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -6391,6 +6391,11 @@
         boingStomps: u.boingStomps || 0,
         sp: Array.isArray(u.spWatched) ? u.spWatched.length : 0,
         styled: !!(u.avatar && u.motto),
+        fishCaught: u.fishCaught || 0,
+        fishSpecies: Object.entries(u.fishDex || {}).filter(([id, n]) => n > 0 && typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[id]).length,
+        fishEpic: Object.entries(u.fishDex || {}).some(([id, n]) => n > 0 && typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[id]?.r === "epik") ? 1 : 0,
+        fishLegend: Object.entries(u.fishDex || {}).some(([id, n]) => n > 0 && typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[id]?.r === "efsanevi") ? 1 : 0,
+        treasures: u.treasureFound || 0,
         badgeCount: 0
       };
     }
@@ -6454,6 +6459,16 @@
       B("astronot", "Astronot", "efsanevi", "roket", "BOING!'de 200. kata (Uzay) ulaş.", 200, c => c.boingFloor),
       B("galaksi", "Galaksi Fatihi", "mitik", "gezegen", "BOING!'de 300. kata ulaş.", 300, c => c.boingFloor),
       B("ezici", "Düşman Avcısı", "epik", "bot", "BOING!'de toplam 100 düşman ez.", 100, c => c.boingStomps),
+      // Balık tutma
+      B("ilkav", "İlk Av", "yaygin", "balik", "Göl kenarında ilk balığını tut.", 1, c => c.fishCaught),
+      B("oltaustasi", "Olta Ustası", "nadir", "balik", "Toplam 50 balık tut.", 50, c => c.fishCaught),
+      B("balikcireis", "Balıkçı Reis", "epik", "bot", "Toplam 250 balık tut.", 250, c => c.fishCaught),
+      B("rehber15", "Meraklı Balıkçı", "nadir", "kitap", "Balık rehberinde 15 farklı tür bul.", 15, c => c.fishSpecies),
+      B("rehber30", "Deniz Bilgini", "epik", "pusula", "Balık rehberinde 30 farklı tür bul.", 30, c => c.fishSpecies),
+      B("rehber50", "Tam Rehber", "mitik", "dunya", "Balık rehberindeki 50 türün hepsini bul.", 50, c => c.fishSpecies),
+      B("epikav", "Büyük Av", "epik", "yildiz", "Epik bir balık tut.", 1, c => c.fishEpic),
+      B("efsaneav", "Göl Efsanesi", "efsanevi", "kupa", "Efsanevi bir balık tut.", 1, c => c.fishLegend),
+      B("hazineavcisi", "Hazine Avcısı", "nadir", "sandik", "Balık tutarken 5 hazine sandığı bul.", 5, c => c.treasures),
       // Koleksiyon
       B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "20 rozet topla.", 20, c => c.badgeCount, true),
       B("efsane", "Efsane", "mitik", "kupa", "35 rozet topla.", 35, c => c.badgeCount, true)
@@ -6504,7 +6519,10 @@
       { id: "geceyarisi", name: "Gece Yarısı Efsanesi", badge: "geceyarisi" },
       { id: "sondakika", name: "Son Dakika Kahramanı", badge: "sondakika" },
       { id: "galaksi", name: "Galaksi Fatihi", badge: "galaksi" },
-      { id: "efsane", name: "Yaşayan Efsane", badge: "efsane" }
+      { id: "efsane", name: "Yaşayan Efsane", badge: "efsane" },
+      { id: "golefsanesi", name: "Göl Efsanesi", badge: "efsaneav" },
+      { id: "reis", name: "Balıkçı Reis", badge: "balikcireis" },
+      { id: "denizbilgini", name: "Deniz Bilgini", badge: "rehber30" }
     ].map(t => ({ ...t, rarity: (BADGES.find(b => b.id === t.badge) || {}).rarity || "yaygin" }));
 
     function titleChipHtml(title, small = false) {
@@ -7705,7 +7723,41 @@
       { id: "kilic", name: "Kılıç Balığı", r: "epik", v: 120, shape: "sword", b: "#3b5ba5", l: "#dfe6ef", t: "#2a4180" },
       { id: "yilan", name: "Elektrikli Yılan Balığı", r: "epik", v: 120, shape: "eel", b: "#2b2b36", l: "#ffe600", t: "#00f0ff" },
       { id: "altinSazan", name: "Altın Sazan", r: "epik", v: 120, b: "#ffcc00", l: "#fff2a8", t: "#d49b00", s: "#ff9500" },
-      { id: "canavar", name: "Göl Canavarı", r: "efsanevi", v: 500, shape: "monster", b: "#2f8f6b", l: "#a8f0c8", t: "#1d5e45" }
+      { id: "canavar", name: "Göl Canavarı", r: "efsanevi", v: 500, shape: "monster", b: "#2f8f6b", l: "#a8f0c8", t: "#1d5e45" },
+      // --- yeni sıradanlar ---
+      { id: "teneke", name: "Paslı Teneke", r: "siradan", v: 8, shape: "can", b: "#b5612e", l: "#d9d9d9", t: "#7a3a1a", s: "#e09a5a" },
+      { id: "gumus", name: "Gümüş Balığı", r: "siradan", v: 8, b: "#c9d3dc", l: "#f4f8fb", t: "#9aa6b1" },
+      { id: "izmarit", name: "İzmarit", r: "siradan", v: 9, b: "#8a9aa8", l: "#e3e9ee", t: "#5f6f7d", s: "#4a5560" },
+      { id: "mezgit", name: "Mezgit", r: "siradan", v: 10, b: "#b0a58a", l: "#efe9da", t: "#857a60" },
+      { id: "kayabaligi", name: "Kaya Balığı", r: "siradan", v: 10, b: "#6b5a4a", l: "#c9b8a0", t: "#4a3d30", s: "#8a7560" },
+      { id: "mirmir", name: "Mırmır", r: "siradan", v: 11, b: "#b9b9a0", l: "#efefe2", t: "#8a8a70", s: "#5e5e4a" },
+      { id: "uskumru", name: "Uskumru", r: "siradan", v: 12, b: "#3e7f8a", l: "#e6f0f2", t: "#2a5c66", s: "#1d3f47" },
+      { id: "barbunya", name: "Barbunya", r: "siradan", v: 13, b: "#e57a6b", l: "#fbe3dc", t: "#b5503f" },
+      { id: "kirlangic", name: "Kırlangıç", r: "siradan", v: 13, b: "#d9534f", l: "#f7d6d3", t: "#2a7fff" },
+      { id: "dilbaligi", name: "Dil Balığı", r: "siradan", v: 14, shape: "flat", b: "#a08060", l: "#e8d8c0", t: "#7a5c40", s: "#6b4c30" },
+      // --- yeni nadirler ---
+      { id: "zargana", name: "Zargana", r: "nadir", v: 33, shape: "sword", b: "#5fb8a8", l: "#e4f6f2", t: "#3a8a7a" },
+      { id: "denizanasi", name: "Denizanası", r: "nadir", v: 35, shape: "jelly", b: "#ffb6e1", l: "#ffe0f2", t: "#ff6ad5" },
+      { id: "mercan", name: "Mercan", r: "nadir", v: 36, b: "#ff7a6b", l: "#ffe0d9", t: "#d94a3b", s: "#ffd166" },
+      { id: "sinarit", name: "Sinarit", r: "nadir", v: 39, b: "#c97a8a", l: "#f6dde2", t: "#9a4a5a", s: "#6fb3ff" },
+      { id: "lahoz", name: "Lahoz", r: "nadir", v: 40, shape: "catfish", b: "#7a5a3a", l: "#e0c8a8", t: "#4f3620" },
+      { id: "balon", name: "Balon Balığı", r: "nadir", v: 41, shape: "puffer", b: "#e6c35c", l: "#fff4c8", t: "#b5922e" },
+      { id: "orfoz", name: "Orfoz", r: "nadir", v: 42, b: "#6b4a3a", l: "#c9a890", t: "#4a3024", s: "#a87a5a" },
+      { id: "kalkan", name: "Kalkan", r: "nadir", v: 44, shape: "flat", b: "#8a8a6b", l: "#e0e0c8", t: "#5e5e45", s: "#c9c99a" },
+      { id: "papagan", name: "Papağan Balığı", r: "nadir", v: 45, b: "#34c7a8", l: "#c8fff0", t: "#ff6ad5", s: "#2a7fff" },
+      // --- yeni epikler ---
+      { id: "gokkusagi", name: "Gökkuşağı Alabalığı", r: "epik", v: 110, b: "#7aa8d9", l: "#ffe0f0", t: "#ff6ad5", s: "#ffcc00" },
+      { id: "gecedenizanasi", name: "Gece Denizanası", r: "epik", v: 115, shape: "jelly", b: "#7b5cff", l: "#c9b6ff", t: "#00f0ff" },
+      { id: "atesbaligi", name: "Ateş Balığı", r: "epik", v: 120, b: "#ff5a1f", l: "#ffd27a", t: "#ffe600", s: "#c81e1e" },
+      { id: "kristalbalon", name: "Kristal Balon", r: "epik", v: 125, shape: "puffer", b: "#9ff3ff", l: "#e4fbff", t: "#4fd6ff" },
+      { id: "kopekbaligi", name: "Köpekbalığı Yavrusu", r: "epik", v: 130, shape: "shark", b: "#7d8b96", l: "#e3e8ec", t: "#56636e" },
+      { id: "altinkalkan", name: "Altın Kalkan", r: "epik", v: 135, shape: "flat", b: "#ffcc00", l: "#fff2a8", t: "#d49b00", s: "#ff9500" },
+      { id: "fener", name: "Fener Balığı", r: "epik", v: 140, shape: "angler", b: "#2b2b3a", l: "#4a4a66", t: "#1a1a26" },
+      // --- yeni efsaneviler ---
+      { id: "hayaletbalik", name: "Hayalet Balık", r: "efsanevi", v: 450, b: "#e8f4ff", l: "#ffffff", t: "#b8d4f0", s: "#c9b6ff" },
+      { id: "ejderbaligi", name: "Ejder Balığı", r: "efsanevi", v: 500, shape: "eel", b: "#c81e1e", l: "#ffcc00", t: "#ff9500" },
+      { id: "kraliyet", name: "Kraliyet Köpekbalığı", r: "efsanevi", v: 550, shape: "shark", b: "#ffcc00", l: "#fff2a8", t: "#d49b00" },
+      { id: "aybaligi", name: "Ay Balığı", r: "efsanevi", v: 600, shape: "puffer", b: "#c9b6ff", l: "#f4f4ff", t: "#7b5cff" }
     ];
     const FISH_BY_ID = Object.fromEntries(FISHES.map(f => [f.id, f]));
     const TREASURE_ITEMS = ["balikciSapka", "dalgicMaske", "altinOlta", "denizYildizi", "korsanSapka"];
@@ -7717,13 +7769,20 @@
       if (f.shape === "eel") return ["..........XXXX..", "..XXX....XXEXXL.", ".XXXXX..XXXXXXX.", "XXLLXXXXXLLLXX..", "X...XXXXXX......"];
       if (f.shape === "sword") return ["..........FF......", "......XXXXXXXX..TT", "LLLLXXXXXXXXXXXTTT", ".....XEXXXXXXXXTT.", "......LLLLLLLL..TT", ".........FF......."];
       if (f.shape === "monster") return ["..F.F.F.........", ".XXXXXXXX.......", "XXEXXXXXXX......", "XXXXXXXXXXX..F.F", "LLLLXXXXXXXXXXXX", "..LLLXXXXXXXXXXX", "....XX..XXXX.TT.", "....X....XX..T.."];
+      if (f.shape === "can") return [".XXXXXX.", "XLLLLLLX", "XXXXXXXX", "XSXSXSXX", "XXXXXXXX", "XLLLLLLX", ".XXXXXX."];
+      if (f.shape === "flat") return ["..XXXXXXXXX...", ".XEXXSXXSXXXT.", "XXXXXXXXXXXXTT", ".XXXXSXXSXXXT.", "..LLLLLLLLL..."];
+      if (f.shape === "puffer") return ["...F.F.F....", "..XXXXXXX..T", ".XXXXXXXXXTT", "XXEXXXXXXXTT", "XXXXXXXXXXTT", ".LLLLLLLLXTT", "..LLLLLLL..T", "...F.F.F...."];
+      if (f.shape === "jelly") return ["...XXXXX...", "..XXXXXXX..", ".XXEXXXEXX.", ".XXXXXXXXX.", ".LLLLLLLLL.", ".T.T.T.T.T.", ".T..T.T..T.", "..T.T..T..."];
+      if (f.shape === "shark") return [".......F.........", "......FF.........", "..XXXXXXXXXXX..TT", "XXEXXXXXXXXXXXTT.", "XXXXXXXXXXXXXXTT.", ".LLLLLLLLLLXX..TT", "...F......F......"];
+      if (f.shape === "angler") return ["....TTT.....", "...T..T.....", "..XX..TF....", ".XXXXXXXX..T", "XEXXXXXXXXTT", "LLXXXXXXXXTT", "W.LLLLLLX..T", ".WWLLLL....."];
       if (f.shape === "catfish") return ["....XXXXX.....", "..XXXXXXXXX..T", "LXEXXXXXXXXXTT", "L.XXXXXXXXXXTT", "L..LLLLLLLL..T", "......F.F....."];
       const g = ["....XXXX.....", "..XXXXXXXX..T", ".XEXXSXXSXXTT", "XXXXXSXXSXXTT", ".LLLLLLLLLLTT", "..LLLLLLLL..T", "....F..F....."];
       return f.s ? g : g.map(r => r.replace(/S/g, "X"));
     }
     function drawFishSprite(ctx, f, ox, oy, px, flip = false) {
       const g = fishGrid(f);
-      const pal = { X: f.b, L: f.l, T: f.t, E: "#141010", S: f.s || f.b, F: f.t };
+      const pal = { X: f.b, L: f.l, T: f.t, E: "#141010", S: f.s || f.b, F: f.t, W: "#ffffff" };
+      if (f.shape === "angler") pal.F = "#ffe600";
       const H = g.length + 2, W = Math.max(...g.map(r => r.length)) + 2;
       const buf = Array.from({ length: H }, () => Array(W).fill(null));
       g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") buf[y + 1][x + 1] = pal[ch]; }));
@@ -7739,6 +7798,7 @@
     function fishUrl(id, px = 3) {
       const f = FISH_BY_ID[id]; const cv = document.createElement("canvas");
       cv.width = 20 * px; cv.height = 11 * px;
+      if (f.shape === "shark") cv.width = 20 * px;
       const ctx = cv.getContext("2d");
       const W = (Math.max(...fishGrid(f).map(r => r.length)) + 2) * px, H = (fishGrid(f).length + 2) * px;
       drawFishSprite(ctx, f, Math.floor((cv.width - W) / 2), Math.floor((cv.height - H) / 2), px);
@@ -7795,7 +7855,7 @@
       treasure: null, result: null, particles: [], ripples: [], shake: 0, reelTick: 0, busy: false
     };
     const BAR = { x: 206, y: 14, w: 22, h: 146 };
-    window.__fish = F;
+    window.__fish = F; window.__fishUrl = fishUrl; window.__fishes = FISHES;
 
     function rollFish() {
       let r = Math.random() * 100, rar = "siradan";
@@ -8061,6 +8121,7 @@
           const bag = { ...(data.fishBag || {}) }; bag[fish.id] = (bag[fish.id] || 0) + 1;
           const dex = { ...(data.fishDex || {}) }; dex[fish.id] = (dex[fish.id] || 0) + 1;
           const upd = { fishBag: bag, fishDex: dex, fishCaught: (data.fishCaught || 0) + 1 };
+          if (treasure) upd.treasureFound = (data.treasureFound || 0) + 1;
           if (treasure?.rulo) upd.rulo = Math.floor(data.rulo || 0) + treasure.rulo;
           if (treasure?.item) upd.owned = [...new Set([...(data.owned || []), treasure.item])];
           tx.update(ref, upd);

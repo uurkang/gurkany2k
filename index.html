@@ -3357,6 +3357,10 @@
         });
         playSfx("lock");
         claimModal.classList.add("hidden");
+        if (isFirebaseReady && db) {
+          updateDoc(doc(db, "users", currentUser.uid), { rulo: increment(BOX_RULO) }).catch(() => {});
+          showRuloToast(`+${BOX_RULO} 🧻 rulo — kutu doldurdun!`);
+        }
       } catch (err) {
         playSfx("error");
         claimModal.classList.add("hidden");
@@ -5429,6 +5433,14 @@
     // =========================================================================
     // RULO EKONOMİSİ & MAĞAZA
     // =========================================================================
+    const BOX_RULO = 50; // doldurulan her kutu için verilen rulo
+    function showRuloToast(text) {
+      const t = document.createElement("div");
+      t.textContent = text;
+      t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#fff;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #ff00aa;padding:8px 14px;font:700 13px 'Space Mono',monospace;transition:opacity .4s";
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 2600);
+    }
     // Slotlar: her slotta aynı anda tek eşya giyilir
     const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun" };
     const SHOP_CATS = [["all", "Hepsi"], ["limited", "⏳ Sınırlı"], ["head", "Başlık"], ["body", "Kıyafet"], ["feet", "Ayakkabı"], ["acc", "Aksesuar"]];

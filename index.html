@@ -7470,7 +7470,7 @@
 
     function startActivityFeed() {
       if (!isFirebaseReady || !db) return;
-      onSnapshot(query(collection(db, "activity"), orderBy("createdAt", "desc"), limit(15)), (snap) => {
+      onSnapshot(query(collection(db, "activity"), orderBy("createdAt", "desc"), limit(10)), (snap) => {
         const items = []; snap.forEach(d => items.push(d.data()));
         const isNew = items[0] && activityItems[0] && items[0].createdAt !== activityItems[0].createdAt;
         activityItems = items;

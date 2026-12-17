@@ -1304,6 +1304,9 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
       collection,
       doc,
       onSnapshot,
@@ -2329,7 +2332,9 @@
       if (hasConfig) {
         try {
           const app = initializeApp(FIREBASE_CONFIG);
-          db = getFirestore(app);
+          // Yerel önbellek: sayfa yenilenince her şeyi baştan okumak yerine sadece değişenleri çeker (okuma kotasını korur)
+          try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+          catch (e) { db = getFirestore(app); }
           storage = getStorage(app);
           isFirebaseReady = true;
           initAccounts(app);
@@ -6943,7 +6948,7 @@
     });
 
     function initSocialListeners() {
-      onSnapshot(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
+      onSnapshot(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
         cloudUpdates = [];
         snap.forEach(d => cloudUpdates.push({ id: d.id, ...d.data() }));
         renderUpdatesBoard();

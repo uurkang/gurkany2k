@@ -7,11 +7,14 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - `index.html` — sitenin neredeyse tamamı (~8.4k satır): Tailwind CDN, Firebase (Firestore + Auth) modül script'i, sekmeler, avatar, rozetler, mağaza, BOING!, balık tutma.
 - `cubun-data.js` — Cubun türleri (20 tür × 3 evrim): isim, element, nadirlik, temel stat, piksel çizimler. Çizim formatı: satır string'leri, harf = palet rengi, `.` boş; siyah kontur otomatik eklenir.
 - `cubun.js` — Cubun sistemi (yumurta, bakım, XP/evrim, koleksiyon, Cubundex, bakım odası canvas'ı). `window.Cubun.init(api)` ile index.html'den Firebase + yardımcıları alır.
-- `cubun-chibi.js` — avatardan 16×20 chibi üretir (Faz 2 haritası için, henüz bağlı değil).
+- `cubun-chibi.js` — avatardan 16×20 chibi üretir (haritada oyuncu ve NPC'ler).
+- `cubun-savas.js` — sıra tabanlı savaş (`CubunSavas.start`), hamleler, element üstünlüğü, Rulo Topu yakalama, sonuç kaydı.
+- `cubun-macera.js` — harita motoru, bölgeler (`ZONES`), NPC'ler ve konuşmaları (`TALK`), hikaye bayrakları, kayıt. Cubun sekmesinde "Macera" modu.
+- Script etiketlerinde `?v=N` var: JS dosyası değişince N'i artır (önbellek yüzünden eski dosya yüklenmesin).
 - Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.
 
 ## Firestore `users/{uid}` alanları (Cubun)
-`cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
+`cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Cubun'da `hp` (null = tam can). Macera: `macera: {zone, x, y, dir, flags:{metProf, starter, t_cem, t_nur, usta1, q1}, wins, caught}`, `items: {top1, top2, top3, iksir}`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
 
 ## Kararlar
 - Para birimi **rulo** 🧻. Kutu başı 40 rulo. Sağdaki sayaç `myRulo()`.
@@ -21,7 +24,9 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 
 ## Yol haritası (Cubun)
 1. ✅ Faz 1: sekme, 20 tür, yumurta, bakım, evrim, eski petlerin dönüşümü, rozetler.
-2. Faz 2: harita (köy, çayırlık, göl, mağara, zirve), chibi avatar + arkadan gelen Cubun, kısa hikaye, vahşi savaş (sıra tabanlı, element üstünlüğü), Rulo Topu ile yakalama (40/120/350), Turnuva Kulesi (6 kat + Şampiyon), zirvede çok güçlü boss (Lv45+ son evrim efsanevi gerekir, mitik rozet).
+2. Faz 2a ✅: Sifonköy + Çayırlık, Prof Sifon/Hemşire Rulo/Tüccar Kemal, eğitmenler Cem & Nur, Usta Yonca (Bitki Tıpası), vahşi savaş, yakalama, başlangıç Cubun'u (Kıvılcık/Salyo/Vırak).
+   Faz 2b: Göl, Mağara, Zirve, Turnuva Kulesi, boss. Hikaye: Büyük Sifon tıkandı, 5 Element Tıpası topla, zirvede boss "Tıkayıcı".
+   (Eski plan:) harita (köy, çayırlık, göl, mağara, zirve), chibi avatar + arkadan gelen Cubun, kısa hikaye, vahşi savaş (sıra tabanlı, element üstünlüğü), Rulo Topu ile yakalama (40/120/350), Turnuva Kulesi (6 kat + Şampiyon), zirvede çok güçlü boss (Lv45+ son evrim efsanevi gerekir, mitik rozet).
 3. Faz 3: asenkron PvP (rakip Cubun'u yapay zeka yönetir), savaş geçmişi tablosu, skor tablosu.
 
 ## Test

@@ -15,7 +15,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 
 ## Kararlar
 - Para birimi **rulo** 🧻. Kutu başı 40 rulo. Sağdaki sayaç `myRulo()`.
-- Cubun: elementler Su>Ateş>Bitki>Su, Elektrik>Hava>Toprak>Elektrik, Kozmik nötr. Evrim Lv10 ve Lv25. Bakım XP'si günde en fazla 35 ve sadece Lv20'ye kadar; ötesi savaşla. Bakımsızlık öldürmez, sadece formu/gücü düşürür. Sadece yanındaki Cubun'un ihtiyaçları azalır.
+- Cubun: elementler Su>Ateş>Bitki>Su, Elektrik>Hava>Toprak>Elektrik, Kozmik nötr. Evrim Lv10 ve Lv25 (efsanevi/mitik: Lv15 ve Lv30). Seviye başına gereken XP artar: toplam = 2.7×(L−1)². Bakım XP'si günde en fazla 35 ve sadece Lv20'ye kadar; ötesi savaşla. Bakımsızlık öldürmez, sadece formu/gücü düşürür. Sadece yanındaki Cubun'un ihtiyaçları azalır.
 - Mitikler sadece Altın Yumurta (ve ileride boss) — doğada yakalanmaz.
 - Çizim stili: ilk evrim sevimli, son evrim büyük/sivri/ürkütücü (Digimon gibi uçuk). Hayvandan esinli yaratıklar, düz hayvan değil. Pokémon tasarımlarını kopyalama.
 

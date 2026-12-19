@@ -30,7 +30,8 @@
   const MAX_EGGS = 3;
   const FOODS = { mama: { name: "Mama", emoji: "🍖", price: 15, f: 35, h: 5 }, ziyafet: { name: "Ziyafet", emoji: "🍗", price: 40, f: 80, h: 15 } };
   const CARE_XP_DAY = 35, CARE_XP_MAX_LEVEL = 20, MAX_LEVEL = 50;
-  const EVO_LEVELS = [10, 25];
+  // Efsanevi ve mitikler güçlerinin bedeli olarak 5 seviye geç evrimleşir
+  const evoLevels = (spId) => (["efsanevi", "mitik"].includes(SP[spId]?.rarity) ? [15, 30] : [10, 25]);
 
   let api = null;
   let busy = false;
@@ -85,6 +86,12 @@
     // Taban çizgisi ve sağ kenar eski 14x14 petle aynı yerde kalsın
     drawCubun(ctx, f.sp, f.stage, ox + 14 * px - p.w * scale, oy + 14 * px - p.h * scale, scale);
   }
+  // Sahnelerde (balık tutma, harita) tam boy: ortası cx, tabanı bottom
+  function drawFormAt(ctx, key, cx, bottom, px = 1) {
+    const f = parseForm(key); if (!f) return;
+    const p = spritePixels(f.sp, f.stage);
+    drawCubun(ctx, f.sp, f.stage, Math.round(cx - (p.w * px) / 2), Math.round(bottom - p.h * px), px);
+  }
   function eggUrl(eggId, px = 4, crack = false) {
     const e = EGG_BY_ID[eggId]; if (!e) return "";
     const key = ["egg", eggId, px, crack].join("|"); if (urlCache.has(key)) return urlCache.get(key);
@@ -106,8 +113,8 @@
   // ---------------------------------------------------------------- kurallar
   const xpForLevel = (L) => Math.round(2.7 * (L - 1) * (L - 1));
   function levelOf(xp) { let L = 1; while (L < MAX_LEVEL && xpForLevel(L + 1) <= xp) L++; return L; }
-  const stageForLevel = (L) => (L >= EVO_LEVELS[1] ? 2 : L >= EVO_LEVELS[0] ? 1 : 0);
-  const stageOf = (c) => stageForLevel(levelOf(c.xp || 0));
+  const stageForLevel = (L, spId) => { const e = evoLevels(spId); return L >= e[1] ? 2 : L >= e[0] ? 1 : 0; };
+  const stageOf = (c) => stageForLevel(levelOf(c.xp || 0), c.sp);
   const clamp = (v) => Math.max(0, Math.min(100, v));
   const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 
@@ -152,7 +159,7 @@
     return { emoji: "😐", text: "Pek keyfi yok" };
   }
   function statsOf(c) {
-    const s = SP[c.sp]; const L = levelOf(c.xp || 0); const st = stageForLevel(L);
+    const s = SP[c.sp]; const L = levelOf(c.xp || 0); const st = stageForLevel(L, c.sp);
     const m = RARITY[s.rarity].mult * (1 + st * 0.15);
     const g = (b) => Math.round((b * 2 * L) / 50 * m + 5);
     return { hp: Math.round((s.base.hp * 2 * L) / 50 * m + L + 10), atk: g(s.base.atk), df: g(s.base.df), spd: g(s.base.spd) };
@@ -497,7 +504,7 @@
 
   // ---------------------------------------------------------------- arayüz
   const esc = (s) => (api?.escapeHtml ? api.escapeHtml(String(s)) : String(s));
-  const bar = (label, v, color) => `<div class="flex items-center gap-2 text-[11px]"><span class="w-[74px] shrink-0 font-bold">${label}</span>
+  const bar = (label, v, color) => `<div class="flex items-center gap-2 text-[11px]"><span class="w-[92px] shrink-0 font-bold whitespace-nowrap">${label}</span>
     <div class="flex-1 h-3 bg-white border-2 border-black relative"><div style="width:${Math.round(v)}%;background:${color}" class="h-full"></div></div>
     <span class="w-7 text-right font-vt text-base leading-none">${Math.round(v)}</span></div>`;
   const fmtLeft = (ms) => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
@@ -509,14 +516,17 @@
     if (!api.user) { box.innerHTML = `<div class="text-xs p-2 bg-[#fff3cd] border border-[#d9a400]">Cubun'a bakmak için giriş yap.</div>`; return; }
     if (!id) { box.innerHTML = `<div class="text-xs p-2 bg-[#fff3cd] border border-[#d9a400]">Yanında bir Cubun yok. Sağdan bir yumurta al ya da koleksiyonundan birini seç.</div>`; return; }
     const cub = tick(myCubuns()[id], now); const s = SP[cub.sp];
-    const L = levelOf(cub.xp || 0), st = stageForLevel(L), form = formOf(cub), mood = moodOf(cub, now);
+    const L = levelOf(cub.xp || 0), st = stageForLevel(L, cub.sp), form = formOf(cub), mood = moodOf(cub, now);
     const curX = xpForLevel(L), nextX = xpForLevel(Math.min(MAX_LEVEL, L + 1));
     const xpPct = L >= MAX_LEVEL ? 100 : ((cub.xp - curX) / Math.max(1, nextX - curX)) * 100;
-    const nextEvo = st < 2 ? `${EVO_LEVELS[st]}. seviyede <strong>${s.names[st + 1]}</strong> olacak` : "Son evrimine ulaştı";
+    const nextEvo = st < 2 ? `${evoLevels(cub.sp)[st]}. seviyede <strong>${s.names[st + 1]}</strong> olacak` : "Son evrimine ulaştı";
     const careNote = L >= CARE_XP_MAX_LEVEL ? "Bakım artık XP vermiyor, güçlenmek için savaşmalı." : `Bugünkü bakım XP'si: ${cub.cx && cub.cxDay === dayKey(now) ? cub.cx : 0}/${CARE_XP_DAY}`;
     const sleeping = (cub.sleepUntil || 0) > now;
     const playCd = HOUR - (now - (cub.lastPlay || 0)), washCd = 3 * HOUR - (now - (cub.lastWash || 0));
-    const btn = (act, label, sub, dis = false) => `<button type="button" data-cubun-act="${act}" class="${dis ? "win-btn opacity-50" : "win-btn"} px-2 py-1.5 text-[11px] font-bold leading-tight" ${dis ? "disabled" : ""}>${label}${sub ? `<div class="text-[9px] font-normal opacity-80">${sub}</div>` : ""}</button>`;
+    const COLORS = { "feed:mama": ["#ff9500", "#000"], "feed:ziyafet": ["#ff5a1f", "#fff"], play: ["#ff00aa", "#fff"], wash: ["#00c8ff", "#000"], sleep: ["#7b5cff", "#fff"], poop: ["#aaff00", "#000"] };
+    const btn = (act, label, sub, dis = false) => { const [bg, fg] = COLORS[act] || ["#c0c0c0", "#000"];
+      return `<button type="button" data-cubun-act="${act}" class="win-btn px-2 py-2 text-[14px] font-bold leading-tight ${dis ? "cursor-not-allowed" : "hover:brightness-110"}"
+        style="background:${dis ? "#8a8a8a" : bg};color:${dis ? "#e8e8e8" : fg};text-shadow:${fg === "#fff" && !dis ? "1px 1px 0 #000" : "none"}" ${dis ? "disabled" : ""}>${label}${sub ? `<div class="text-[11px] font-bold mt-0.5 opacity-90">${sub}</div>` : ""}</button>`; };
     const stats = statsOf(cub);
     box.innerHTML = `
       <div class="flex flex-wrap items-center gap-1.5 mb-2">
@@ -564,12 +574,19 @@
     }).join("");
     const slots = Array.from({ length: MAX_EGGS }, (_, i) => {
       const eg = eggs[i];
-      if (!eg) return `<div class="win-inset p-2 h-[96px] flex items-center justify-center text-[10px] text-gray-500">boş</div>`;
+      if (!eg) return `<div class="win-inset p-2 h-[118px] flex items-center justify-center text-[10px] text-gray-500">boş</div>`;
       const left = eg.hatchAt - now, ready = left <= 0;
+      const total = Math.max(1, eg.hatchAt - (eg.boughtAt || eg.hatchAt - (EGG_BY_ID[eg.type]?.hours || 12) * HOUR));
+      const pct = Math.min(100, Math.max(0, 100 - (left / total) * 100));
+      const at = new Date(eg.hatchAt);
+      const when = (at.toDateString() === new Date(now).toDateString() ? "bugün " : at.toDateString() === new Date(now + 864e5).toDateString() ? "yarın " : at.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) + " ")
+        + at.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       return `<div class="win-inset p-1.5 text-center">
         <img src="${eggUrl(eg.type, 4, ready)}" alt="" class="mx-auto h-[40px] ${ready ? "animate-bounce" : ""}" style="image-rendering:pixelated" />
         ${ready ? `<button type="button" data-egg-hatch="${eg.id}" class="win-btn-primary w-full mt-1 px-1 py-1 text-[11px] font-bold">🐣 ÇATLAT</button>`
-                : `<div class="text-[10px] mt-1 font-bold">${fmtLeft(left)}</div>`}
+                : `<div class="mt-1 px-1 py-0.5 bg-[#000080] text-white text-[12px] font-bold leading-tight">⏳ ${fmtLeft(left)}</div>
+                   <div class="h-2 mt-1 bg-white border border-black"><div class="h-full bg-[#ff00aa]" style="width:${pct}%"></div></div>
+                   <div class="text-[10px] text-black mt-0.5">🐣 ${when}</div>`}
       </div>`;
     }).join("");
     box.innerHTML = `<div class="grid grid-cols-3 gap-1.5 mb-2">${shop}</div>
@@ -601,7 +618,9 @@
     const owned = {}; Object.values(myCubuns()).forEach(c => { owned[c.sp] = Math.max(owned[c.sp] ?? -1, stageOf(c)); });
     const n = Object.keys(owned).length;
     const cnt = document.getElementById("cubunDexCount"); if (cnt) cnt.textContent = `${n}/${SPECIES.length}`;
-    box.innerHTML = SPECIES.map((s, i) => {
+    const ORDER = ["yaygin", "nadir", "epik", "efsanevi", "mitik"];
+    const sorted = SPECIES.slice().sort((a, b) => ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity));
+    box.innerHTML = sorted.map((s, i) => {
       const have = owned[s.id] !== undefined;
       const st = have ? owned[s.id] : 0;
       const tip = have ? `${s.names.slice(0, st + 1).join(" → ")}${st < 2 ? " → ???" : ""} · ${s.el} · ${RARITY[s.rarity].label}` : `??? · ${s.el}`;
@@ -640,7 +659,7 @@
       const p = e.target.closest("[data-cubun-pick]"); if (p) { if (p.dataset.cubunPick !== activeId()) setActive(p.dataset.cubunPick); return; }
     });
     document.getElementById("cubunRoom")?.addEventListener("click", onRoomClick);
-    setInterval(() => { const s = document.getElementById("tab-cubun"); if (s && !s.classList.contains("hidden")) { renderCare(); renderEggs(); } }, 30000);
+    setInterval(() => { const s = document.getElementById("tab-cubun"); if (s && !s.classList.contains("hidden")) { renderCare(); renderEggs(); } }, 20000);
   }
 
   // Rozetler için özet
@@ -657,7 +676,7 @@
     init(a) { api = a; wire(); },
     onProfileChanged() { maybeMigrate(); render(); },
     show() { wire(); render(); },
-    render, drawForm, activePetOf, cubunUrl, parseForm, badgeStats,
+    render, drawForm, drawFormAt, activePetOf, cubunUrl, parseForm, badgeStats,
     levelOf, stageOf, statsOf, formOf, tick,
   };
 })();

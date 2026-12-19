@@ -393,7 +393,10 @@
   function rollEncounter() {
     const enc = Z().encounters; if (!enc || Math.random() > enc.rate) return null;
     const total = enc.table.reduce((s, e) => s + e[3], 0); let r = Math.random() * total;
-    for (const [sp, a, b, w] of enc.table) { if (r < w) return { sp, lv: lv(a, b) }; r -= w; }
+    // Vahşi Cubun senin Cubun'unun seviyesini en fazla 1 geçer (bölgenin en düşük seviyesinin altına inmez)
+    const lead = api.profile?.cubuns?.[api.profile?.activeCubun];
+    const leadLv = lead ? C().levelOf(lead.xp || 0) : 1;
+    for (const [sp, a, b, w] of enc.table) { if (r < w) return { sp, lv: Math.min(lv(a, b), Math.max(a, leadLv + 1)) }; r -= w; }
     return null;
   }
 

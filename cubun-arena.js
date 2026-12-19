@@ -8,7 +8,7 @@
 (function () {
   const C = () => window.Cubun;
   const PTS = { atkWin: 20, atkLose: -8, defWin: 6, defLose: -3 };
-  const DAY_LIMIT = 10, PER_FOE = 3, LOG_MAX = 40, WIN_RULO = 30;
+  const DAY_LIMIT = 10, PER_FOE = 3, LOG_MAX = 40, WIN_RULO = 15;
   const XP_EVERY = 12 * 36e5; // arena 12 saatte bir XP verir
   const xpLeft = () => Math.max(0, (api?.profile?.pvpXpAt || 0) + XP_EVERY - Date.now());
   const fmt = (ms) => { const m = Math.ceil(ms / 6e4); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
@@ -137,8 +137,55 @@
     });
   }
 
+  // Bir kerelik düzeltme: 12 saat kuralından önce arenada kasılan XP'yi geri al.
+  // Her 12 saatlik dilimde ilk savaş sayılır; sonraki KAZANILAN savaşların tahmini XP'si,
+  // savaşa ilk giren Cubun'dan düşülür (evrim sınırının altına inerse evrim de geri gider).
+  const RULE_TS = Date.UTC(2026, 11, 19, 11, 45);
+  let fixing = false;
+  async function maybeFixXp() {
+    const p = api?.profile;
+    if (!p || fixing || p.pvpXpFix1 || !api.user || !api.db) return;
+    if (!(p.pvpLog || []).some(l => l.at < RULE_TS)) return;
+    fixing = true; let total = 0;
+    try {
+      const ref = api.fs.doc(api.db, "users", api.user.uid);
+      await api.fs.runTransaction(api.db, async (tx) => {
+        const d = (await tx.get(ref)).data() || {}; if (d.pvpXpFix1) return;
+        const cubs = JSON.parse(JSON.stringify(d.cubuns || {}));
+        const log = (d.pvpLog || []).filter(l => l.at < RULE_TS).sort((a, b) => a.at - b.at);
+        let last = -Infinity; total = 0; const minus = {};
+        log.forEach(l => {
+          if (l.at - last >= XP_EVERY) { last = l.at; return; } // bu dilimin ilk savaşı: XP hakkıydı
+          if (!l.win) return;
+          const foeU = users()[l.d] || {};
+          const gain = (l.foe || []).reduce((sum, f) => {
+            const sp = String(f).split(":")[0];
+            const fc = Object.values(foeU.cubuns || {}).filter(c => c.sp === sp).sort((a, b) => (b.xp || 0) - (a.xp || 0))[0];
+            const lv = fc ? C().levelOf(fc.xp || 0) : 10;
+            return sum + Math.round((8 + lv * 4) * 1.5);
+          }, 0);
+          const leadSp = String((l.my || [])[0] || "").split(":")[0];
+          const id = Object.keys(cubs).filter(k => cubs[k].sp === leadSp).sort((a, b) => (cubs[b].xp || 0) - (cubs[a].xp || 0))[0] || d.activeCubun;
+          if (!id || !cubs[id]) return;
+          minus[id] = (minus[id] || 0) + gain;
+        });
+        const upd = { pvpXpFix1: { at: Date.now(), xp: 0 } };
+        Object.entries(minus).forEach(([id, n]) => {
+          const before = cubs[id].xp || 0; const after = Math.max(0, before - n);
+          total += before - after; upd[`cubuns.${id}.xp`] = after;
+          if (id === d.activeCubun) upd.activePet = cubs[id].sp + ":" + C().stageOf({ sp: cubs[id].sp, xp: after });
+        });
+        upd.pvpXpFix1.xp = total;
+        tx.update(ref, upd);
+      });
+      if (total > 0) api.showSystemDialog?.({ title: "ARENA DÜZELTMESİ", message: `Arena XP'si artık 12 saatte bir veriliyor. Daha önce arenada fazladan kazanılan ${total} XP geri alındı.` });
+    } catch (e) { console.warn("arena düzeltmesi:", e); }
+    fixing = false;
+  }
+
   window.CubunArena = {
     init(a) { api = a; },
+    onProfileChanged() { maybeFixXp(); },
     show() { wire(); render(); },
     render, standings,
   };

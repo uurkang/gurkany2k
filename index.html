@@ -6567,8 +6567,6 @@
       B("elci", "Gönül Elçisi", "efsanevi", "mektup", "50 farklı kutuya tepki bırak.", 50, c => c.given),
       // Profil ve South Park
       B("stilist", "Stilist", "yaygin", "palet", "Avatarını oluştur ve bir motto yaz.", 1, yesNo(c => c.styled)),
-      B("dizikurdu", "Dizi Kurdu", "nadir", "tv", "South Park çarkında 25 bölümü izlendi olarak işaretle.", 25, c => c.sp),
-      B("misir", "Patlamış Mısır", "efsanevi", "misir", "South Park çarkında 100 bölümü izlendi olarak işaretle.", 100, c => c.sp),
       // BOING!
       B("dalgic", "Dalgıç", "nadir", "balik", "BOING!'de 50. kata (Okyanus Dibi) ulaş.", 50, c => c.boingFloor),
       B("gunisigi", "Gün Işığı", "epik", "agac", "BOING!'de 100. kata (Yeryüzü) ulaş.", 100, c => c.boingFloor),
@@ -6603,9 +6601,12 @@
       B("arenakrali", "Arena Kralı", "mitik", "tac", "Arenada 60 saldırı kazan.", 60, c => c.cubun.pvpWins || 0),
       B("cubundex", "Tam Cubundex", "mitik", "dunya", "20 Cubun türünün hepsine sahip ol.", 20, c => c.cubun.species),
       // Koleksiyon
-      B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "20 rozet topla.", 20, c => c.badgeCount, true),
-      B("efsane", "Efsane", "mitik", "kupa", "35 rozet topla.", 35, c => c.badgeCount, true)
+      B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "32 rozet topla.", 32, c => c.badgeCount, true),
+      B("efsane", "Efsane", "mitik", "kupa", "Tüm rozetlerin %80'ini topla.", 1, c => c.badgeCount, true)
     ];
+    // Efsane: diğer tüm rozetlerin %80'i (yeni rozet eklendikçe otomatik güncellenir)
+    (() => { const e = BADGES.find(b => b.id === "efsane"); const total = BADGES.filter(b => b.id !== "efsane").length;
+      e.goal = Math.ceil(total * 0.8); e.desc = `Tüm rozetlerin %80'ini topla (${e.goal}/${total}).`; })();
 
     // Tüm rozetlerin durumu: kazanılanlar + ilerleme yüzdeleri
     function badgeStatus(uid) {
@@ -6635,7 +6636,6 @@
       { id: "modaikonu", name: "Moda İkonu", badge: "stilist" },
       { id: "muhtar", name: "Mahallenin Muhtarı", badge: "komsu" },
       { id: "hafsonu", name: "Hafta Sonu Canavarı", badge: "haftasonu" },
-      { id: "dizikurdu", name: "Dizi Kurdu", badge: "dizikurdu" },
       { id: "filozof", name: "Tuvalet Filozofu", badge: "roman" },
       { id: "dalgic", name: "Derin Dalgıç", badge: "dalgic" },
       { id: "yalnizkurt", name: "Yalnız Kurt", badge: "yalniz" },

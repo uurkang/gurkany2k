@@ -4,8 +4,9 @@
 // site yardımcılarını buraya verir.
 // =========================================================================
 (function () {
-  const SPECIES = window.CUBUN_SPECIES || [];
-  const SP = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+  const ALL_SPECIES = window.CUBUN_SPECIES || [];
+  const SPECIES = ALL_SPECIES.filter(s => !s.hidden); // boss gibi gizli türler Cubundex ve yumurtalarda yok
+  const SP = Object.fromEntries(ALL_SPECIES.map(s => [s.id, s]));
   const OLD_TO_SP = Object.fromEntries(SPECIES.filter(s => s.old).map(s => [s.old, s.id]));
   const HOUR = 36e5;
 
@@ -688,7 +689,8 @@
     const maxStage = cubs.reduce((m, c) => Math.max(m, stageOf(c)), 0);
     return { hatched: u?.cubunHatched || 0, species: species.size, maxStage: cubs.length ? maxStage + 1 : 0, care: u?.cubunCare || 0,
              legendFinal: cubs.some(c => SP[c.sp]?.rarity === "efsanevi" && stageOf(c) === 2) ? 1 : 0,
-             caught: u?.macera?.caught || 0, usta: Object.keys(u?.macera?.flags || {}).filter(k => k.startsWith("usta") && u.macera.flags[k]).length, wins: u?.macera?.wins || 0 };
+             caught: u?.macera?.caught || 0, usta: Object.keys(u?.macera?.flags || {}).filter(k => k.startsWith("usta") && u.macera.flags[k]).length, wins: u?.macera?.wins || 0,
+             kule: u?.macera?.kat || 0, boss: u?.macera?.flags?.boss ? 1 : 0 };
   }
 
   window.Cubun = {

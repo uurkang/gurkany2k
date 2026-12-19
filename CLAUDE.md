@@ -14,7 +14,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.
 
 ## Firestore `users/{uid}` alanları (Cubun)
-`cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Cubun'da `hp` (null = tam can). Macera: `macera: {zone, x, y, dir, flags:{metProf, starter, t_cem, t_nur, usta1, q1}, wins, caught}`, `items: {top1, top2, top3, iksir}`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
+`cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Cubun'da `hp` (null = tam can). Macera: `macera: {zone, x, y, dir, flags:{metProf, starter, t_*, usta1..usta5, q1, boss}, kat (kule: yenilen kat sayısı, 7 = şampiyon), championAt, wins, caught}`, `items: {top1, top2, top3, iksir}`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
 
 ## Kararlar
 - Para birimi **rulo** 🧻. Kutu başı 40 rulo. Sağdaki sayaç `myRulo()`.
@@ -25,7 +25,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 ## Yol haritası (Cubun)
 1. ✅ Faz 1: sekme, 20 tür, yumurta, bakım, evrim, eski petlerin dönüşümü, rozetler.
 2. Faz 2a ✅: Sifonköy + Çayırlık, Prof Sifon/Hemşire Rulo/Tüccar Kemal, eğitmenler Cem & Nur, Usta Yonca (Bitki Tıpası), vahşi savaş, yakalama, başlangıç Cubun'u (Kıvılcık/Salyo/Vırak).
-   Faz 2b: Göl, Mağara, Zirve, Turnuva Kulesi, boss. Hikaye: Büyük Sifon tıkandı, 5 Element Tıpası topla, zirvede boss "Tıkayıcı".
+   Faz 2b ✅: Göl Kıyısı (Usta Dalga, Su), Karanlık Mağara (Usta Kaya Toprak, Usta Köz Ateş), Sifon Zirvesi (Usta Bora Hava) + boss Tıkayıcı (gizli tür `tikayici`, Lv45+ son evrim efsanevi/mitik kapısı, ödül: mitik Cubun + 1000 rulo), Turnuva Kulesi (köyün kuzeyi, q1 sonrası; 6 kat + Şampiyon Sifonbey, şampiyonlar listesi). Bölgeler arası geçişler `gates` ile bayrağa bağlı. Hikaye: Büyük Sifon tıkandı, 5 Element Tıpası topla, zirvede boss "Tıkayıcı".
    (Eski plan:) harita (köy, çayırlık, göl, mağara, zirve), chibi avatar + arkadan gelen Cubun, kısa hikaye, vahşi savaş (sıra tabanlı, element üstünlüğü), Rulo Topu ile yakalama (40/120/350), Turnuva Kulesi (6 kat + Şampiyon), zirvede çok güçlü boss (Lv45+ son evrim efsanevi gerekir, mitik rozet).
 3. Faz 3: asenkron PvP (rakip Cubun'u yapay zeka yönetir), savaş geçmişi tablosu, skor tablosu.
 

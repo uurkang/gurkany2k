@@ -26,6 +26,7 @@
     "Hava": ["#e8f6ff", "#9fd8ff"], "Toprak": ["#8a5a32", "#c9a06b"], "Kozmik": ["#ff6ad5", "#00f0ff"], null: ["#ffffff", "#d0d0d0"] };
 
   function movesOf(m) {
+    if (m.moves) return m.moves;
     const list = [TACKLE];
     const el = MOVES[m.el] || MOVES["Ateş"];
     list.push({ name: el[0][0], el: m.el, pow: el[0][1], acc: el[0][2] });
@@ -111,6 +112,11 @@
   const BG = {
     cayir: { top: "#8fd3ff", bot: "#d8f4ff", ground: "#7ccf5a", plat: "#5aa83f", plat2: "#3f8a2c" },
     koy: { top: "#ffd6a0", bot: "#fff0d8", ground: "#c9e07a", plat: "#a8c25a", plat2: "#7d9a3a" },
+    gol: { top: "#8fd3ff", bot: "#e0f6ff", ground: "#f2dfa8", plat: "#7fb6e8", plat2: "#4f86c8" },
+    magara: { top: "#1a1222", bot: "#3a2e44", ground: "#4a3e4c", plat: "#6e5e70", plat2: "#2e2432" },
+    zirve: { top: "#9fc0ff", bot: "#f0f4ff", ground: "#d8dde8", plat: "#b8bcd0", plat2: "#8a90a8" },
+    kule: { top: "#3a1d8a", bot: "#ff00aa", ground: "#d6a050", plat: "#c0103a", plat2: "#7a0a24" },
+    boss: { top: "#0a0503", bot: "#3a2a1a", ground: "#2e2014", plat: "#4a3522", plat2: "#1a0a05" },
   };
   let lastDraw = 0;
   function draw(ts = 0) {
@@ -129,7 +135,8 @@
     // rakip
     if (S.foe && FX.foeGone < 30) {
       const key = S.foe.sp + ":" + S.foe.stage;
-      const y = 88 + FX.foeGone * 3;
+      const fh = (C().spritePixels(S.foe.sp, S.foe.stage)?.h || 20) * 3;
+      const y = Math.max(88, fh + 4) + FX.foeGone * 3; // büyük boss tepeden taşmasın
       if (!(S.catching)) C().drawFormAt(ctx, key, 184 + sh("foeShake") - FX.foeOff, y, 3, { silhouette: FX.foeFlash > 0 && FX.foeFlash-- % 4 < 2 ? "#ffffff" : "" });
     }
     // bizimki (ters çevrilmiş ön görünüm)
@@ -301,7 +308,7 @@
     Object.entries(cubs).forEach(([id, c]) => { if (C().SP[c.sp]) team[id] = mine(id, c); });
     const leadId = prof.activeCubun && team[prof.activeCubun]?.hp > 0 ? prof.activeCubun : Object.keys(team).find(id => team[id].hp > 0);
     if (!leadId) { api.showSystemDialog?.({ title: "SAVAŞAMAZSIN", message: "Savaşabilecek Cubun'un yok. Hemşire Rulo'ya git ya da bir yumurta çatlat." }); return { result: "none" }; }
-    S = { kind: opts.kind, bg: opts.zoneBg || "cayir", team, mine: null, foes: opts.foes.map(f => wild(f.sp, f.lv)), foeIdx: 0, foe: null,
+    S = { kind: opts.kind, bg: opts.zoneBg || "cayir", team, mine: null, foes: opts.foes.map(f => { const m = wild(f.sp, f.lv); if (f.boost) { m.maxHp = m.hp = Math.round(m.maxHp * f.boost); } if (f.moves) m.moves = f.moves; return m; }), foeIdx: 0, foe: null,
       items: { ...(prof.items || {}) }, itemsUsed: {}, used: new Set(), xpGain: {}, caught: null, catching: false };
     Object.assign(FX, { foeOff: 0, mineOff: 0, foeShake: 0, mineShake: 0, foeFlash: 0, mineFlash: 0, foeGone: 0, mineGone: 0, parts: [], ball: null });
     S.foe = S.foes[0];

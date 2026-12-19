@@ -1404,11 +1404,11 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="cubun-data.js?v=5"></script>
-  <script src="cubun.js?v=5"></script>
-  <script src="cubun-chibi.js?v=5"></script>
-  <script src="cubun-savas.js?v=6"></script>
-  <script src="cubun-macera.js?v=6"></script>
+  <script src="cubun-data.js?v=7"></script>
+  <script src="cubun.js?v=7"></script>
+  <script src="cubun-chibi.js?v=7"></script>
+  <script src="cubun-savas.js?v=7"></script>
+  <script src="cubun-macera.js?v=7"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -6575,6 +6575,9 @@
       B("ilkyakalama", "İlk Yakalama", "yaygin", "yildiz", "Macerada Rulo Topu ile ilk vahşi Cubun'unu yakala.", 1, c => c.cubun.caught || 0),
       B("cayirustasi", "Bitki Tıpası", "nadir", "kupa", "Çayır Ustası Yonca'yı yen.", 1, c => c.cubun.usta || 0),
       B("savasci", "Savaşçı", "epik", "ates", "Macerada 50 savaş kazan.", 50, c => c.cubun.wins || 0),
+      B("tipalar", "Tıpa Koleksiyoncusu", "efsanevi", "kupa", "5 Element Tıpası'nın hepsini topla.", 5, c => c.cubun.usta || 0),
+      B("kulesampiyonu", "Kule Şampiyonu", "efsanevi", "tac", "Turnuva Kulesi'nin 6 katını ve Şampiyon'u yen.", 7, c => c.cubun.kule || 0),
+      B("sifonkurtaricisi", "Sifon Kurtarıcısı", "mitik", "gezegen", "Zirvedeki Tıkayıcı'yı yen ve Büyük Sifon'u aç.", 1, c => c.cubun.boss || 0),
       B("cubundex", "Tam Cubundex", "mitik", "dunya", "20 Cubun türünün hepsine sahip ol.", 20, c => c.cubun.species),
       // Koleksiyon
       B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "20 rozet topla.", 20, c => c.badgeCount, true),

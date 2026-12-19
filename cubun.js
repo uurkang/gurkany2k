@@ -87,10 +87,14 @@
     drawCubun(ctx, f.sp, f.stage, ox + 14 * px - p.w * scale, oy + 14 * px - p.h * scale, scale);
   }
   // Sahnelerde (balık tutma, harita) tam boy: ortası cx, tabanı bottom
-  function drawFormAt(ctx, key, cx, bottom, px = 1) {
+  function drawFormAt(ctx, key, cx, bottom, px = 1, opts = {}) {
     const f = parseForm(key); if (!f) return;
     const p = spritePixels(f.sp, f.stage);
-    drawCubun(ctx, f.sp, f.stage, Math.round(cx - (p.w * px) / 2), Math.round(bottom - p.h * px), px);
+    const w = p.w * px, h = p.h * px;
+    if (opts.flip) {
+      ctx.save(); ctx.translate(Math.round(cx + w / 2), 0); ctx.scale(-1, 1);
+      drawCubun(ctx, f.sp, f.stage, 0, Math.round(bottom - h), px, opts); ctx.restore();
+    } else drawCubun(ctx, f.sp, f.stage, Math.round(cx - w / 2), Math.round(bottom - h), px, opts);
   }
   function eggUrl(eggId, px = 4, crack = false) {
     const e = EGG_BY_ID[eggId]; if (!e) return "";
@@ -668,7 +672,8 @@
     const species = new Set(cubs.map(c => c.sp).filter(id => SP[id]));
     const maxStage = cubs.reduce((m, c) => Math.max(m, stageOf(c)), 0);
     return { hatched: u?.cubunHatched || 0, species: species.size, maxStage: cubs.length ? maxStage + 1 : 0, care: u?.cubunCare || 0,
-             legendFinal: cubs.some(c => SP[c.sp]?.rarity === "efsanevi" && stageOf(c) === 2) ? 1 : 0 };
+             legendFinal: cubs.some(c => SP[c.sp]?.rarity === "efsanevi" && stageOf(c) === 2) ? 1 : 0,
+             caught: u?.macera?.caught || 0, usta: Object.keys(u?.macera?.flags || {}).filter(k => k.startsWith("usta") && u.macera.flags[k]).length, wins: u?.macera?.wins || 0 };
   }
 
   window.Cubun = {
@@ -677,6 +682,7 @@
     onProfileChanged() { maybeMigrate(); render(); },
     show() { wire(); render(); },
     render, drawForm, drawFormAt, activePetOf, cubunUrl, parseForm, badgeStats,
-    levelOf, stageOf, statsOf, formOf, tick,
+    levelOf, stageOf, statsOf, formOf, tick, powerOf, newCub, xpForLevel, formKeyOf, nameOf, spritePixels, evoLevels,
+    get api() { return api; },
   };
 })();

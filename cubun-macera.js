@@ -1,0 +1,509 @@
+// =========================================================================
+// CUBUN MACERA — harita, chibi yürüyüş, takip eden Cubun, NPC + diyalog, hikaye
+// Bölüm 1: Sifonköy + Çayırlık. Savaşlar cubun-savas.js'de.
+// =========================================================================
+(function () {
+  const C = () => window.Cubun;
+  const TS = 16, VW = 256, VH = 176;
+
+  // ---------------------------------------------------------------- haritalar
+  // T ağaç · . çim · , uzun ot · = yol · * çiçek · ~ su · F çit · R kaya · : kum · S tabela
+  const ZONES = {
+    koy: {
+      name: "Sifonköy", bg: "koy",
+      map: [
+        "TTTTTTTTTT====TTTTTTTTTT",
+        "T.........====.........T",
+        "T......................T",
+        "T......................T",
+        "T......................T",
+        "T......................T",
+        "T*..=.....S.......=...*T",
+        "T...=..............=...T",
+        "T=======================",
+        "T=======================",
+        "T.........==...........T",
+        "T..........=.....~~~~~.T",
+        "T..........=....~~~~~~.T",
+        "T*.........=....~~~~~~.T",
+        "T..........=.....~~~~..T",
+        "T.*....*...=.......*.S.T",
+        "T......................T",
+        "TTTTTTTTTTTTTTTTTTTTTTTT",
+      ],
+      buildings: [
+        { x: 2, y: 2, w: 6, h: 4, roof: "#2f7cff", label: "LAB" },
+        { x: 15, y: 2, w: 6, h: 4, roof: "#ff3b6f", label: "CUBUN MERKEZİ" },
+        { x: 2, y: 11, w: 5, h: 3, roof: "#ffcc00", label: "TÜCCAR", stall: true },
+      ],
+      signs: { "10,6": ["SİFONKÖY", "Temiz su, temiz kalp. Lütfen sifonu çekiniz."], "21,15": ["GÖLET", "Balık tutmak için Oyunlar sekmesine bak!"] },
+      warps: [{ x: 23, y: 8, to: "cayir", tx: 1, ty: 8 }, { x: 23, y: 9, to: "cayir", tx: 1, ty: 9 }],
+      npcs: ["prof", "hemsire", "tuccar", "bekci", "nine", "efe"],
+    },
+    cayir: {
+      name: "Çayırlık", bg: "cayir",
+      map: [
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "T,,,,,,......TTTT......,,,,,,,,,...T",
+        "T,,,,,,......TTTT......,,,,,,,,,...T",
+        "T,,,,,,..............,,,,,,,,,,,...T",
+        "T......*...,,,,,,,...,,,,,,..TT....T",
+        "T..........,,,,,,,..........TT....RT",
+        "TT...TT....,,,,,,,.....*..........RT",
+        "TT...TT.......S...................RT",
+        "=====================.............SR",
+        "=====================..............R",
+        "T.......,,,,,.......=.....,,,,,...RT",
+        "T......,,,,,,,......=....,,,,,,,..RT",
+        "T......,,,,,,,......=....,,,,,,,...T",
+        "T*.....,,,,,,,......====...,,,,....T",
+        "T...........*..........=...........T",
+        "T..TT.................==.....*.....T",
+        "T..TT.....,,,,,,,,....=.......TT...T",
+        "T.........,,,,,,,,....=.......TT...T",
+        "T..*......,,,,,,,,.........*.......T",
+        "T..........................,,,,,,..T",
+        "T............*.............,,,,,,..T",
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      ],
+      buildings: [],
+      signs: { "14,7": ["ÇAYIRLIK", "Uzun otlarda vahşi Cubun'lar var. Rulo Topun yanında olsun!"], "34,8": ["GÖL YOLU", "Kaya düşmesi nedeniyle kapalı. Bölüm 2'de açılacak."] },
+      warps: [{ x: 0, y: 8, to: "koy", tx: 22, ty: 8 }, { x: 0, y: 9, to: "koy", tx: 22, ty: 9 }],
+      npcs: ["cem", "nur", "yonca"],
+      encounters: { rate: 0.11, table: [["virak", 2, 5, 30], ["ruzgaga", 2, 5, 25], ["zipzap", 3, 5, 15], ["kivilcik", 3, 5, 10], ["yoncatik", 4, 6, 10], ["salyo", 3, 5, 8], ["kokgeyik", 6, 7, 2]] },
+    },
+  };
+
+  // ---------------------------------------------------------------- NPC'ler
+  const AV = (o) => ({ skin: "#f9d0b9", eyes: "normal", eyeColor: "#4a2e1d", lashes: "yok", brows: "normal", mouth: "gulumseme", makeup: "yok", facial: "yok",
+    hair: "kisa", hairColor: "#3b2a20", head: "yok", headColor: "#ff00aa", top: "tisort", topColor: "#00f0ff", bottom: "pantolon", bottomColor: "#000080",
+    shoeStyle: "spor", shoes: "#ffffff", glasses: "yok", acc: "yok", ...o });
+  const NPCS = {
+    prof: { name: "Profesör Sifon", zone: "koy", x: 5, y: 6, dir: "down", av: AV({ hair: "kel", hairColor: "#f4f4f4", facial: "sakal", glasses: "yuvarlak", top: "takim", topColor: "#ffffff", bottom: "pantolon", bottomColor: "#2b2b33", skin: "#f2c1b0" }) },
+    hemsire: { name: "Hemşire Rulo", zone: "koy", x: 18, y: 6, dir: "down", av: AV({ hair: "topuz", hairColor: "#ff6fae", top: "elbise", topColor: "#ffffff", head: "bandana", headColor: "#ff3b30", makeup: "allik", lashes: "var", shoeStyle: "topuklu", shoes: "#ffffff" }) },
+    tuccar: { name: "Tüccar Kemal", zone: "koy", x: 7, y: 13, dir: "left", av: AV({ hair: "kisa", hairColor: "#141010", facial: "biyik", top: "ceket", topColor: "#a2845e", head: "sapka", headColor: "#682639", skin: "#e0a47e" }) },
+    bekci: { name: "Kule Bekçisi", zone: "koy", x: 12, y: 1, dir: "down", av: AV({ hair: "kazinmis", top: "kapusonlu", topColor: "#2b2b33", bottomColor: "#2b2b33", glasses: "gunes", mouth: "duz" }) },
+    nine: { name: "Yaşlı Nine", zone: "koy", x: 9, y: 14, dir: "right", av: AV({ hair: "topuz", hairColor: "#c0c0c0", top: "kazak", topColor: "#af52de", bottom: "uzunetek", bottomColor: "#682639", glasses: "gozluk", skin: "#ffe5d2" }) },
+    efe: { name: "Çocuk Efe", zone: "koy", x: 14, y: 11, dir: "left", wander: true, av: AV({ hair: "diken", hairColor: "#e6c35c", top: "cizgili", topColor: "#ff9500", bottom: "sort", bottomColor: "#007aff", mouth: "sirit" }) },
+    cem: { name: "Böcekçi Cem", zone: "cayir", x: 13, y: 4, dir: "down", av: AV({ hair: "kisa", hairColor: "#6b4423", head: "sapka", headColor: "#34c759", top: "atlet", topColor: "#aaff00", bottom: "sort", bottomColor: "#a2845e" }) },
+    nur: { name: "Kuşçu Nur", zone: "cayir", x: 24, y: 12, dir: "left", av: AV({ hair: "atkuyrugu", hairColor: "#a0522d", top: "crop", topColor: "#5ac8fa", bottom: "etek", bottomColor: "#2b2b33", lashes: "var", shoeStyle: "bot", shoes: "#3b2a20" }) },
+    yonca: { name: "Yonca Abla", zone: "cayir", x: 31, y: 9, dir: "left", usta: true, av: AV({ hair: "dalgali", hairColor: "#34c759", top: "askili", topColor: "#2fa84f", head: "cicek", headColor: "#ff6fae", lashes: "var", makeup: "ruj", shoeStyle: "sandalet", shoes: "#a2845e" }) },
+  };
+
+  // ---------------------------------------------------------------- durum
+  let api = null, wired = false;
+  const P = { zone: "koy", x: 11, y: 9, dir: "down", px: 0, py: 0, moving: false, tx: 0, ty: 0, step: 0, prev: null };
+  const PET = { x: 11, y: 8, px: 0, py: 0, tx: 11, ty: 8 };
+  const keys = new Set();
+  let busy = false;      // diyalog / savaş sırasında yürüme yok
+  let frame = 0, raf = 0, lastSave = 0, dirty = false;
+  const npcState = {};   // dolaşan NPC'lerin anlık konumu
+
+  const flags = () => api?.profile?.macera?.flags || {};
+  const items = () => api?.profile?.items || {};
+  const ref = () => api.fs.doc(api.db, "users", api.user.uid);
+
+  // ---------------------------------------------------------------- tile çizimleri
+  const tileCache = {};
+  function mkTile(key, fn) { const cv = document.createElement("canvas"); cv.width = TS; cv.height = TS; const g = cv.getContext("2d"); fn(g); tileCache[key] = cv; return cv; }
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  function grass(g) { R(g, 0, 0, 16, 16, "#7ccf5a"); [[2, 3], [9, 1], [13, 9], [5, 12], [11, 14]].forEach(([x, y]) => { R(g, x, y, 1, 2, "#5fb848"); R(g, x + 1, y + 1, 1, 1, "#5fb848"); }); }
+  function tile(ch, anim) {
+    const key = ch + (anim ? 1 : 0);
+    if (tileCache[key]) return tileCache[key];
+    return mkTile(key, (g) => {
+      if (ch === "=") { R(g, 0, 0, 16, 16, "#e8cf96"); [[3, 4], [11, 2], [7, 10], [13, 13], [2, 13]].forEach(([x, y]) => R(g, x, y, 2, 1, "#d4b67a")); return; }
+      if (ch === ":") { R(g, 0, 0, 16, 16, "#f2dfa8"); return; }
+      if (ch === "~") { R(g, 0, 0, 16, 16, "#2a7fd0"); const o = anim ? 4 : 0; R(g, (2 + o) % 16, 4, 5, 1, "#8fd3ff"); R(g, (9 + o) % 16, 11, 5, 1, "#8fd3ff"); R(g, 0, 0, 16, 1, "#1d5fa8"); return; }
+      grass(g);
+      if (ch === ",") { R(g, 0, 0, 16, 16, "#5fb848"); const s = anim ? 1 : 0; for (let i = 0; i < 4; i++) { const x = 1 + i * 4; R(g, x + s, 3, 1, 5, "#3f8a2c"); R(g, x + 2, 2, 1, 6, "#3f8a2c"); R(g, x + 1 + s, 10, 1, 5, "#3f8a2c"); R(g, x + 3, 9, 1, 6, "#2e7d32"); } return; }
+      if (ch === "*") { [[3, 4, "#ff3b6f"], [11, 6, "#ffe14d"], [6, 11, "#ffffff"], [12, 12, "#ff3b6f"]].forEach(([x, y, c]) => { R(g, x, y, 3, 3, c); R(g, x + 1, y + 1, 1, 1, "#ff9500"); }); return; }
+      if (ch === "T") { R(g, 6, 11, 4, 5, "#7a4a22"); R(g, 1, 1, 14, 11, "#141010"); R(g, 2, 0, 12, 13, "#141010"); R(g, 2, 2, 12, 9, "#2f8f4a"); R(g, 3, 1, 10, 11, "#2f8f4a"); R(g, 4, 2, 5, 3, "#4cb35e"); R(g, 5, 3, 2, 1, "#7be08a"); return; }
+      if (ch === "R") { R(g, 2, 4, 12, 10, "#141010"); R(g, 3, 5, 10, 8, "#9a8f86"); R(g, 4, 6, 4, 2, "#c4bab1"); R(g, 9, 10, 3, 2, "#625a54"); return; }
+      if (ch === "F") { R(g, 0, 6, 16, 2, "#a0632b"); R(g, 0, 11, 16, 2, "#a0632b"); R(g, 2, 4, 2, 11, "#7a4a22"); R(g, 12, 4, 2, 11, "#7a4a22"); return; }
+      if (ch === "S") { R(g, 7, 9, 2, 6, "#7a4a22"); R(g, 2, 3, 12, 7, "#141010"); R(g, 3, 4, 10, 5, "#d9a66b"); R(g, 4, 5, 8, 1, "#7a4a22"); R(g, 4, 7, 6, 1, "#7a4a22"); return; }
+    });
+  }
+  const SOLID = new Set(["T", "~", "F", "R", "S"]);
+
+  // ---------------------------------------------------------------- chibi sprite önbelleği
+  const chibiCache = new Map();
+  function chibiCanvas(av, dir, key) {
+    const k = key + "|" + dir;
+    if (chibiCache.has(k)) return chibiCache.get(k);
+    const CH = window.CUBUN_CHIBI; if (!CH) return null;
+    let px = CH.buildChibiPixels(av).map(r => r.slice());
+    if (dir === "up") { // arkadan: yüz yerine saç
+      const hair = av.hair === "kel" ? av.skin : av.hairColor;
+      for (let y = 4; y <= 10; y++) for (let x = 2; x <= 13; x++) { if (px[y][x] && px[y][x] !== "#141010") px[y][x] = hair; }
+      for (let x = 3; x <= 12; x++) if (px[11][x] && px[11][x] !== "#141010") px[11][x] = av.skin;
+    }
+    const cv = document.createElement("canvas"); cv.width = 16; cv.height = 20;
+    const g = cv.getContext("2d");
+    px.forEach((row, y) => row.forEach((c, x) => { if (c) { g.fillStyle = c; g.fillRect(dir === "left" ? 15 - x : x, y, 1, 1); } }));
+    chibiCache.set(k, cv); return cv;
+  }
+  function myAvatar() { return api?.avatarOf && api.user ? api.avatarOf(api.user.uid) : AV({}); }
+
+  // ---------------------------------------------------------------- yardımcılar
+  const Z = () => ZONES[P.zone];
+  const tileAt = (x, y) => { const row = Z().map[y]; return row ? row[x] || "T" : "T"; };
+  function buildingAt(x, y) { return Z().buildings.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); }
+  function npcsHere() { return Z().npcs.map(id => ({ id, ...NPCS[id], ...(npcState[id] || {}) })); }
+  function npcAt(x, y) { return npcsHere().find(n => n.x === x && n.y === y); }
+  function blocked(x, y) {
+    if (SOLID.has(tileAt(x, y))) return true;
+    if (buildingAt(x, y)) return true;
+    if (npcAt(x, y)) return true;
+    return false;
+  }
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  // ---------------------------------------------------------------- diyalog
+  function dlgEl() { return document.getElementById("maceraDlg"); }
+  function talkBox(who, text, choices) {
+    return new Promise((res) => {
+      const box = dlgEl(); if (!box) return res(0);
+      const npc = typeof who === "string" ? NPCS[who] : who;
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="flex gap-2 items-start">
+          ${npc && npc.av ? `<canvas id="dlgFace" width="32" height="26" class="shrink-0 border-2 border-black bg-[#c9e8ff]" style="image-rendering:pixelated;width:56px;height:46px"></canvas>` : ""}
+          <div class="flex-1 min-w-0"><div class="font-pixel text-[10px] text-[#ff00aa] mb-1">${npc ? npc.name : ""}</div>
+          <div id="dlgText" class="text-[13px] sm:text-[15px] font-bold leading-snug min-h-[40px]"></div>
+          <div id="dlgChoices" class="flex flex-wrap gap-1.5 mt-2"></div></div>
+          <div id="dlgNext" class="self-end text-[#00f0ff] animate-pulse text-sm">▼</div></div>`;
+      if (npc && npc.av) { const cv = document.getElementById("dlgFace"); const sp = chibiCanvas(npc.av, "down", npc.name); if (sp) cv.getContext("2d").drawImage(sp, 0, 0, 16, 13, 0, 0, 32, 26); }
+      const tEl = document.getElementById("dlgText"); let i = 0, done = false;
+      const typer = setInterval(() => { i += 1; tEl.textContent = text.slice(0, i); if (i % 3 === 0) api?.playSfx?.("tick"); if (i >= text.length) { clearInterval(typer); finishType(); } }, 22);
+      function finishType() {
+        if (done) return; done = true; clearInterval(typer); tEl.textContent = text;
+        if (choices) {
+          document.getElementById("dlgNext").classList.add("hidden");
+          document.getElementById("dlgChoices").innerHTML = choices.map((c, k) => `<button type="button" data-k="${k}" class="win-btn px-2 py-1 text-[12px] font-bold">${c}</button>`).join("");
+          document.getElementById("dlgChoices").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; api?.playSfx?.("click"); close(+b.dataset.k); };
+        }
+      }
+      function close(v) { box.onclick = null; advance = null; box.classList.add("hidden"); res(v); }
+      advance = () => { if (!done) finishType(); else if (!choices) close(0); };
+      box.onclick = (e) => { if (e.target.closest("[data-k]")) return; advance?.(); };
+    });
+  }
+  let advance = null;
+  const say = (who, text) => talkBox(who, text, null);
+  const choose = (who, text, opts) => talkBox(who, text, opts);
+
+  async function setFlags(obj) {
+    const upd = {}; Object.entries(obj).forEach(([k, v]) => { upd[`macera.flags.${k}`] = v; });
+    try { await api.fs.updateDoc(ref(), upd); } catch (e) { console.warn(e); }
+  }
+  async function giveItems(add, rulo = 0) {
+    await api.fs.runTransaction(api.db, async (tx) => {
+      const d = (await tx.get(ref())).data() || {}; const it = { ...(d.items || {}) };
+      Object.entries(add).forEach(([k, n]) => { it[k] = (it[k] || 0) + n; });
+      const upd = { items: it }; if (rulo) upd.rulo = (d.rulo || 0) + rulo; tx.update(ref(), upd);
+    });
+  }
+
+  // ---------------------------------------------------------------- savaş köprüsü
+  async function battle(opts) {
+    busy = true; save(true);
+    const view = document.getElementById("maceraView"), host = document.getElementById("maceraBattle");
+    view.classList.add("hidden"); host.classList.remove("hidden");
+    document.getElementById("maceraPad")?.classList.add("hidden");
+    let r = { result: "none" };
+    try { r = await window.CubunSavas.start({ host, zoneBg: Z().bg, ...opts }); } catch (e) { console.error(e); }
+    host.classList.add("hidden"); host.innerHTML = ""; view.classList.remove("hidden");
+    document.getElementById("maceraPad")?.classList.remove("hidden");
+    if (r.result === "lose") { // köye dön, Cubun'lar iyileşti
+      P.zone = "koy"; P.x = 18; P.y = 7; P.dir = "up"; snapPet(); save(true);
+      await say("hemsire", "Aman Tanrım, Cubun'ların bayılmış! Onları iyileştirdim. Bir dahaki sefere daha dikkatli ol, tamam mı?");
+    }
+    busy = false; renderInfo();
+    return r;
+  }
+  const lv = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function rollEncounter() {
+    const enc = Z().encounters; if (!enc || Math.random() > enc.rate) return null;
+    const total = enc.table.reduce((s, e) => s + e[3], 0); let r = Math.random() * total;
+    for (const [sp, a, b, w] of enc.table) { if (r < w) return { sp, lv: lv(a, b) }; r -= w; }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- hikaye / NPC konuşmaları
+  const hasCubun = () => Object.keys(api.profile?.cubuns || {}).length > 0;
+  async function chooseStarter() {
+    const picks = [["kivilcik", "🔥 Kıvılcık"], ["salyo", "💧 Salyo"], ["virak", "🌿 Vırak"]];
+    for (;;) {
+      const k = await choose("prof", "Senin hiç Cubun'un yok! Al sana bir tane, hangisini istersin? Kıvılcık ateşli, Salyo sakin, Vırak inatçıdır.", picks.map(p => p[1]));
+      const sp = picks[k][0];
+      const ok = await choose("prof", `${C().SP[sp].names[0]} mi? Emin misin?`, ["Evet!", "Bir daha bakayım"]);
+      if (ok !== 0) continue;
+      const now = Date.now(); const cub = C().newCub(sp, now); cub.xp = C().xpForLevel(5);
+      const id = now.toString(36) + "st";
+      await api.fs.runTransaction(api.db, async (tx) => {
+        const d = (await tx.get(ref())).data() || {};
+        const upd = { [`cubuns.${id}`]: cub, "macera.flags.starter": true, cubunMigrated: true };
+        if (!d.activeCubun || !d.cubuns?.[d.activeCubun]) { upd.activeCubun = id; upd.activePet = C().formKeyOf(cub); }
+        tx.update(ref(), upd);
+      });
+      api.playSfx?.("win");
+      await say(null, `🎉 ${C().SP[sp].names[0]} artık senin! Seni takip edecek.`);
+      return;
+    }
+  }
+  const TALK = {
+    async prof() {
+      const f = flags();
+      if (!f.metProf) {
+        await say("prof", "Ooo, sonunda geldin! Ben Profesör Sifon, Sifonköy'ün Cubun uzmanıyım.");
+        await say("prof", "Kötü haber: Dünyanın Büyük Sifonu tıkandı! Elementler birbirine karıştı, Cubun'lar huysuzlandı.");
+        await say("prof", "Her bölgenin ustası bir Element Tıpası koruyor. Tıpaları toplarsak sifonu açabiliriz.");
+        if (!hasCubun()) await chooseStarter();
+        await say("prof", "İlk durak doğudaki Çayırlık. Ustası Yonca Abla. Ama seni ciddiye alması için önce oradaki iki eğitmeni yenmelisin.");
+        await giveItems({ top1: 5, iksir: 2 });
+        await setFlags({ metProf: true });
+        api.playSfx?.("win");
+        await say(null, "🎁 5 Rulo Topu ve 2 İyileştirici aldın!");
+        await say("prof", "Uzun otlarda vahşi Cubun'lar saklanır. Canları azalınca Rulo Topu fırlat. Hadi bakalım!");
+        return;
+      }
+      if (!hasCubun()) { await chooseStarter(); return; }
+      if (!f.usta1) { await say("prof", "Çayırlık doğuda, yolu takip et. Cubun'ların yorulursa Hemşire Rulo'ya uğra."); return; }
+      if (!f.q1) {
+        await say("prof", "Bu... Bitki Tıpası! İnanmıyorum, gerçekten başardın!");
+        await giveItems({ top2: 3 }, 300);
+        await setFlags({ q1: true });
+        api.playSfx?.("win");
+        await say(null, "🎁 300 rulo ve 3 Süper Rulo aldın!");
+        await say("prof", "Sıradaki tıpa Göl Kıyısı'nda. Ama yol kaya düşmesi yüzünden kapalı, mühendislerim çalışıyor.");
+        await say("prof", "Hazır olunca haber vereceğim. Bu arada Cubun'larını güçlendir! (Bölüm 2 yakında)");
+        return;
+      }
+      await say("prof", "Göl yolu yakında açılacak. Cubundex'ini doldurmayı unutma!");
+    },
+    async hemsire() {
+      const k = await choose("hemsire", "Cubun Merkezi'ne hoş geldin! Cubun'larını dinlendireyim mi?", ["Evet, lütfen", "Gerek yok"]);
+      if (k !== 0) { await say("hemsire", "Peki! Kendine iyi bak."); return; }
+      await api.fs.runTransaction(api.db, async (tx) => {
+        const d = (await tx.get(ref())).data() || {}; const upd = {};
+        Object.keys(d.cubuns || {}).forEach(id => { upd[`cubuns.${id}.hp`] = null; });
+        if (Object.keys(upd).length) tx.update(ref(), upd);
+      });
+      api.playSfx?.("win");
+      await say("hemsire", "Tamamdır! Hepsi pırıl pırıl, mis kokulu ve savaşa hazır. ♥");
+    },
+    async tuccar() {
+      const SHOP = [["top1", "🧻 Rulo Topu", 40], ["top2", "🧻✨ Süper Rulo", 120], ["top3", "🧻👑 Altın Rulo", 350], ["iksir", "💊 İyileştirici", 30]];
+      await say("tuccar", "Hoş geldin! Kemal'in dükkanında her şey taze, rulolar çift katlı!");
+      for (;;) {
+        const it = items(); const bal = Math.floor(api.profile?.rulo || 0);
+        const k = await choose("tuccar", `Ne alırsın? (Sende 🧻 ${bal} rulo var)`, [...SHOP.map(([key, n, p]) => `${n} · ${p} (${it[key] || 0})`), "Çık"]);
+        if (k >= SHOP.length) { await say("tuccar", "Yine beklerim!"); return; }
+        const [key, n, price] = SHOP[k];
+        const q = await choose("tuccar", `${n} kaç tane?`, ["1", "5", "10", "Vazgeç"]);
+        if (q === 3) continue;
+        const cnt = [1, 5, 10][q];
+        try {
+          await api.fs.runTransaction(api.db, async (tx) => {
+            const d = (await tx.get(ref())).data() || {};
+            if ((d.rulo || 0) < price * cnt) throw new Error("poor");
+            const its = { ...(d.items || {}) }; its[key] = (its[key] || 0) + cnt;
+            tx.update(ref(), { rulo: d.rulo - price * cnt, items: its });
+          });
+          api.playSfx?.("win"); await say("tuccar", `Al bakalım, ${cnt} ${n.replace(/^\S+\s/, "")}! Güle güle kullan.`);
+        } catch (e) { api.playSfx?.("error"); await say("tuccar", "Rulon yetmiyor dostum. Biraz kutu doldur, balık tut, öyle gel!"); }
+      }
+    },
+    async bekci() { await say("bekci", "Turnuva Kulesi tadilatta. Ustalar kemerlerini parlatıyor. Yakında açılacak, sabret!"); },
+    async nine() { await say("nine", "Benim zamanımda tuvalet kağıdı yoktu evladım, gazete vardı. Cubun'lar da gazeteden çıkardı!"); },
+    async efe() { await say("efe", "Biliyor musun? Kakaları temizlemezsen Cubun'un surat asar. Benimki üç gündür bana küs."); },
+    async cem() {
+      if (flags().t_cem) { await say("cem", "Bir gün en büyük Volkanböcü benim olacak. Bekle sen!"); return; }
+      await say("cem", "Hey! Uzun otlara izinsiz giremezsin! Böceklerim seni ısırmak istiyor!");
+      await battle({ kind: "trainer", trainer: { name: "Böcekçi Cem", intro: "Böcekçi Cem savaşmak istiyor!", lose: "Böceklerim... uyuyakalmış olmalı." }, foes: [{ sp: "kozcuk", lv: 4 }, { sp: "zipzap", lv: 5 }], reward: 80, winUpdates: { "macera.flags.t_cem": true } });
+    },
+    async nur() {
+      if (flags().t_nur) { await say("nur", "Rüzgar bugün senden yanaymış. Yonca Abla'ya git bakalım!"); return; }
+      await say("nur", "Rüzgarın sesini duyuyor musun? Bana zafer fısıldıyor!");
+      await battle({ kind: "trainer", trainer: { name: "Kuşçu Nur", intro: "Kuşçu Nur savaşmak istiyor!", lose: "Rüzgar döndü galiba..." }, foes: [{ sp: "ruzgaga", lv: 5 }, { sp: "ruzgaga", lv: 6 }], reward: 90, winUpdates: { "macera.flags.t_nur": true } });
+    },
+    async yonca() {
+      const f = flags();
+      if (f.usta1) { await say("yonca", "Profesör Sifon'a selamımı söyle tatlım. Köklerin sağlam olsun!"); return; }
+      if (!f.t_cem || !f.t_nur) { await say("yonca", "Önce Cem'i ve Nur'u yen, sonra gel tatlım. Çayırın kuralları böyle."); return; }
+      await say("yonca", "Ben Yonca, Çayırlık'ın ustasıyım. Bitki Tıpası bende. Hadi bakalım, köklerin sağlam mı?");
+      const r = await battle({ kind: "trainer", trainer: { name: "Usta Yonca", intro: "Çayır Ustası Yonca savaşmak istiyor!", lose: "Köklerin sağlammış! Bu tıpa artık senin." },
+        foes: [{ sp: "yoncatik", lv: 7 }, { sp: "virak", lv: 8 }, { sp: "kokgeyik", lv: 9 }], reward: 250, winUpdates: { "macera.flags.usta1": true } });
+      if (r.result === "win") {
+        api.postActivity?.("badge", "Çayır Ustası Yonca'yı yenip Bitki Tıpası'nı aldı! 🌿");
+        await say(null, "🌿 BİTKİ TIPASI'nı aldın! Profesör Sifon'a götür.");
+      }
+    },
+  };
+
+  // ---------------------------------------------------------------- hareket
+  function snapPet() { const [dx, dy] = DIRS[P.dir]; PET.x = PET.tx = P.x - dx; PET.y = PET.ty = P.y - dy; if (blocked(PET.x, PET.y) && !(PET.x === P.x && PET.y === P.y)) { PET.x = PET.tx = P.x; PET.y = PET.ty = P.y; } PET.px = PET.x * TS; PET.py = PET.y * TS; P.px = P.x * TS; P.py = P.y * TS; }
+  function tryMove(dir) {
+    P.dir = dir;
+    const [dx, dy] = DIRS[dir]; const nx = P.x + dx, ny = P.y + dy;
+    const warp = Z().warps.find(w => w.x === nx && w.y === ny) || (nx < 0 || ny < 0 || nx >= Z().map[0].length || ny >= Z().map.length ? Z().warps.find(w => w.x === P.x && w.y === P.y) : null);
+    if (warp && (nx < 0 || nx >= Z().map[0].length)) { doWarp(warp); return; }
+    if (blocked(nx, ny)) { if (frame % 12 === 0) api?.playSfx?.("tick"); return; }
+    PET.tx = P.x; PET.ty = P.y;
+    P.tx = nx; P.ty = ny; P.moving = true; P.step++;
+  }
+  function doWarp(w) {
+    P.zone = w.to; P.x = w.tx; P.y = w.ty; snapPet(); dirty = true; save(true);
+    showZoneName();
+  }
+  let zoneBanner = 0;
+  function showZoneName() { zoneBanner = 90; }
+  async function interact() {
+    if (busy) { advance?.(); return; }
+    const [dx, dy] = DIRS[P.dir]; const fx = P.x + dx, fy = P.y + dy;
+    const n = npcAt(fx, fy);
+    if (n) {
+      busy = true;
+      npcState[n.id] = { ...(npcState[n.id] || {}), dir: { up: "down", down: "up", left: "right", right: "left" }[P.dir] };
+      try { await TALK[n.id]?.(); } catch (e) { console.error(e); api?.showSystemDialog?.({ title: "OLMADI", message: "Bir şeyler ters gitti, tekrar dene." }); }
+      busy = false; renderInfo(); return;
+    }
+    const sg = Z().signs[`${fx},${fy}`];
+    if (sg) { busy = true; await say({ name: "📜 " + sg[0], av: null }, sg[1]); busy = false; return; }
+    const b = buildingAt(fx, fy);
+    if (b) { busy = true; await say(null, b.stall ? "Tezgahın arkasında Tüccar Kemal duruyor. Onunla konuş!" : `${b.label}: Kapı kilitli. İçeri girmek için kapının önündeki kişiyle konuş.`); busy = false; }
+  }
+
+  function update() {
+    frame++;
+    if (P.moving) {
+      const sp = 2;
+      const gx = P.tx * TS, gy = P.ty * TS;
+      P.px += Math.sign(gx - P.px) * Math.min(sp, Math.abs(gx - P.px));
+      P.py += Math.sign(gy - P.py) * Math.min(sp, Math.abs(gy - P.py));
+      PET.px += Math.sign(PET.tx * TS - PET.px) * Math.min(sp, Math.abs(PET.tx * TS - PET.px));
+      PET.py += Math.sign(PET.ty * TS - PET.py) * Math.min(sp, Math.abs(PET.ty * TS - PET.py));
+      if (P.px === gx && P.py === gy) {
+        P.moving = false; P.x = P.tx; P.y = P.ty; PET.x = PET.tx; PET.y = PET.ty; dirty = true;
+        const w = Z().warps.find(w => w.x === P.x && w.y === P.y);
+        if (w && (P.x === 0 || P.x === Z().map[0].length - 1)) { doWarp(w); return; }
+        if (tileAt(P.x, P.y) === ",") { const e = rollEncounter(); if (e) { battle({ kind: "wild", foes: [e] }); return; } }
+      }
+    }
+    if (!P.moving && !busy) {
+      const k = [...keys].pop();
+      if (k) tryMove(k);
+    }
+    // dolaşan NPC
+    npcsHere().filter(n => n.wander).forEach(n => {
+      if (frame % 150 !== 0 || busy) return;
+      const ds = Object.keys(DIRS); const d = ds[Math.floor(Math.random() * 4)]; const [dx, dy] = DIRS[d];
+      const base = NPCS[n.id]; const nx = n.x + dx, ny = n.y + dy;
+      if (Math.abs(nx - base.x) > 2 || Math.abs(ny - base.y) > 2 || blocked(nx, ny) || (nx === P.x && ny === P.y) || (nx === PET.x && ny === PET.y) || (nx === P.tx && ny === P.ty)) { npcState[n.id] = { ...(npcState[n.id] || {}), dir: d }; return; }
+      npcState[n.id] = { x: nx, y: ny, dir: d };
+    });
+    if (dirty && Date.now() - lastSave > 15000) save();
+  }
+
+  // ---------------------------------------------------------------- çizim
+  function render() {
+    const cv = document.getElementById("mapCanvas"); if (!cv) return;
+    const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    const zm = Z().map, W = zm[0].length * TS, H = zm.length * TS;
+    const camX = Math.round(Math.max(0, Math.min(W - VW, P.px + 8 - VW / 2)));
+    const camY = Math.round(Math.max(0, Math.min(H - VH, P.py + 8 - VH / 2)));
+    const anim = Math.floor(frame / 30) % 2 === 1;
+    g.fillStyle = "#2f8f4a"; g.fillRect(0, 0, VW, VH);
+    const x0 = Math.floor(camX / TS), y0 = Math.floor(camY / TS);
+    for (let y = y0; y <= y0 + VH / TS + 1; y++) for (let x = x0; x <= x0 + VW / TS + 1; x++) {
+      const ch = zm[y]?.[x]; if (!ch) continue;
+      g.drawImage(tile(ch === "S" ? "S" : ch, anim && (ch === "~" || ch === ",")), x * TS - camX, y * TS - camY);
+    }
+    // binalar
+    Z().buildings.forEach(b => {
+      const bx = b.x * TS - camX, by = b.y * TS - camY, bw = b.w * TS, bh = b.h * TS;
+      R(g, bx, by + bh * 0.45, bw, bh * 0.55, "#141010"); R(g, bx + 1, by + bh * 0.45 + 1, bw - 2, bh * 0.55 - 2, b.stall ? "#c99a6b" : "#f6e7c8");
+      for (let i = 0; i < 4; i++) R(g, bx - 3 + i, by + i * 4, bw + 6 - i * 2, 6, "#141010");
+      R(g, bx - 1, by + 2, bw + 2, bh * 0.45 - 2, b.roof); R(g, bx + 2, by + 4, bw - 4, 2, "rgba(255,255,255,0.35)");
+      for (let i = 0; i < b.w; i++) R(g, bx + i * TS, by + bh * 0.45 - 3, TS - 2, 3, "rgba(0,0,0,0.2)");
+      if (!b.stall) { const dx = bx + Math.floor(b.w / 2) * TS - 4; R(g, dx, by + bh - 20, 14, 20, "#141010"); R(g, dx + 1, by + bh - 19, 12, 19, "#7a4a22"); R(g, dx + 9, by + bh - 10, 2, 2, "#ffd23f");
+        R(g, bx + 6, by + bh - 22, 12, 10, "#141010"); R(g, bx + 7, by + bh - 21, 10, 8, "#8fd3ff"); R(g, bx + bw - 18, by + bh - 22, 12, 10, "#141010"); R(g, bx + bw - 17, by + bh - 21, 10, 8, "#8fd3ff"); }
+      else { R(g, bx + 4, by + bh - 14, bw - 8, 4, "#ffffff"); for (let i = 0; i < 4; i++) R(g, bx + 6 + i * 16, by + bh - 20, 8, 6, ["#ff3b6f", "#ffffff", "#ffd23f", "#00f0ff"][i]); }
+      g.font = "bold 7px monospace"; g.textAlign = "center"; g.fillStyle = "#141010"; g.fillText(b.label, bx + bw / 2 + 1, by + 13); g.fillStyle = "#ffffff"; g.fillText(b.label, bx + bw / 2, by + 12);
+    });
+    // varlıklar (y sırasına göre)
+    const ents = [];
+    npcsHere().forEach(n => ents.push({ y: n.y * TS, draw: () => { const sp = chibiCanvas(n.av, n.dir || "down", n.name); if (sp) g.drawImage(sp, n.x * TS - camX, n.y * TS - camY - 6); if (n.usta && !flags().usta1) { g.fillStyle = "#ffd23f"; g.font = "bold 9px monospace"; g.textAlign = "center"; g.fillText("★", n.x * TS - camX + 8, n.y * TS - camY - 8); } } }));
+    const pet = api?.user ? C()?.activePetOf(api.user.uid) : null;
+    if (pet) ents.push({ y: PET.py - 1, draw: () => { const hop = P.moving ? (Math.floor(frame / 6) % 2) : (Math.floor(frame / 30) % 2); C().drawFormAt(g, pet, PET.px + 8 - camX, PET.py + 16 - camY - hop, 1, { flip: P.dir === "left" }); } });
+    ents.push({ y: P.py, draw: () => {
+      const sp = chibiCanvas(myAvatar(), P.dir, "me" + JSON.stringify(myAvatar()));
+      const bob = P.moving && Math.floor(frame / 6) % 2 ? 1 : 0;
+      g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(P.px - camX + 3, P.py - camY + 14, 10, 2);
+      if (sp) g.drawImage(sp, Math.round(P.px - camX), Math.round(P.py - camY - 6 - bob));
+    } });
+    ents.sort((a, b) => a.y - b.y).forEach(e => e.draw());
+    // bölge adı
+    if (zoneBanner > 0) { zoneBanner--; const a = Math.min(1, zoneBanner / 20); g.globalAlpha = a; R(g, 0, 8, 120, 18, "#0b1030"); R(g, 0, 26, 120, 2, "#ff00aa"); g.fillStyle = "#ffffff"; g.font = "bold 10px monospace"; g.textAlign = "left"; g.fillText(Z().name.toLocaleUpperCase("tr"), 8, 21); g.globalAlpha = 1; }
+  }
+  function loop() {
+    raf = 0;
+    const sec = document.getElementById("maceraPanel");
+    if (!sec || sec.classList.contains("hidden") || document.getElementById("tab-cubun")?.classList.contains("hidden")) { save(); return; }
+    if (!busy || !window.CubunSavas?.active) { update(); render(); }
+    raf = requestAnimationFrame(loop);
+  }
+
+  // ---------------------------------------------------------------- kayıt
+  async function save(force) {
+    if (!api?.user || !api.db || (!dirty && !force)) return;
+    dirty = false; lastSave = Date.now();
+    try { await api.fs.updateDoc(ref(), { "macera.zone": P.zone, "macera.x": P.x, "macera.y": P.y, "macera.dir": P.dir }); } catch (e) { console.warn("macera kaydı:", e); }
+  }
+  function load() {
+    const m = api?.profile?.macera;
+    if (m && ZONES[m.zone] && Number.isFinite(m.x)) { P.zone = m.zone; P.x = m.x; P.y = m.y; P.dir = m.dir || "down"; }
+    if (blocked(P.x, P.y)) { P.zone = "koy"; P.x = 11; P.y = 9; }
+    P.moving = false; snapPet();
+  }
+
+  function renderInfo() {
+    const box = document.getElementById("maceraInfo"); if (!box) return;
+    const it = items(), f = flags();
+    const goal = !f.metProf ? "Profesör Sifon ile konuş (Lab'ın önünde)." : !f.t_cem || !f.t_nur ? "Çayırlık'taki eğitmenleri yen: Böcekçi Cem, Kuşçu Nur." : !f.usta1 ? "Çayır Ustası Yonca'yı yen." : !f.q1 ? "Bitki Tıpası'nı Profesör Sifon'a götür." : "Bölüm 2 yakında! Cubun'larını güçlendir.";
+    box.innerHTML = `<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] sm:text-[12px]"><span>🎯 <strong>${goal}</strong></span></div>
+      <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] mt-1 opacity-90"><span>🧻 Rulo Topu ×${it.top1 || 0}</span><span>✨ Süper ×${it.top2 || 0}</span><span>👑 Altın ×${it.top3 || 0}</span><span>💊 İyileştirici ×${it.iksir || 0}</span>
+      <span>🌿 Tıpa: ${f.usta1 ? "1" : "0"}/5</span></div>`;
+  }
+
+  // ---------------------------------------------------------------- kontroller
+  const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+  function visible() { const p = document.getElementById("maceraPanel"); return p && !p.classList.contains("hidden") && !document.getElementById("tab-cubun")?.classList.contains("hidden"); }
+  function wire() {
+    if (wired) return; wired = true;
+    document.addEventListener("keydown", (e) => {
+      if (!visible() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+      if (KEYMAP[e.key]) { e.preventDefault(); keys.delete(KEYMAP[e.key]); keys.add(KEYMAP[e.key]); }
+      if (e.key === " " || e.key === "Enter" || e.key === "e" || e.key === "E") { e.preventDefault(); if (!e.repeat) interact(); }
+    });
+    document.addEventListener("keyup", (e) => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
+    window.addEventListener("blur", () => keys.clear());
+    const pad = document.getElementById("maceraPad");
+    pad?.querySelectorAll("[data-pad]").forEach(b => {
+      const d = b.dataset.pad;
+      const on = (e) => { e.preventDefault(); if (d === "a") interact(); else { keys.delete(d); keys.add(d); } };
+      const off = (e) => { e.preventDefault(); if (d !== "a") keys.delete(d); };
+      b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+    });
+    document.getElementById("mapCanvas")?.addEventListener("click", () => interact());
+  }
+
+  let loaded = false;
+  window.CubunMacera = {
+    ZONES, NPCS, _P: P, _talk: (id) => TALK[id](),
+    init(a) { api = a; },
+    show() { wire(); if (!loaded && api?.profile) { load(); loaded = true; showZoneName(); } renderInfo(); if (!raf) raf = requestAnimationFrame(loop); },
+    onProfileChanged() { if (!loaded && api?.profile && visible()) { load(); loaded = true; } renderInfo(); },
+    hide() { keys.clear(); save(true); },
+  };
+})();

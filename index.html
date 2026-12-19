@@ -919,7 +919,40 @@
         </div>
         <div class="text-[10px] text-gray-300 leading-snug">💧 Su &gt; 🔥 Ateş &gt; 🌿 Bitki &gt; 💧 Su<br>⚡ Elektrik &gt; 🌪️ Hava &gt; 🪨 Toprak &gt; ⚡ Elektrik</div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div id="cubunModes" class="flex gap-2 mb-3">
+        <button type="button" data-cmode="bakim" class="win-btn px-3 py-2 text-sm font-bold">🏠 Bakım</button>
+        <button type="button" data-cmode="macera" class="win-btn px-3 py-2 text-sm font-bold">🗺️ Macera <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+      </div>
+      <div id="maceraPanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 win-window p-2">
+          <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🗺️ MACERA — BÖLÜM 1</span><span class="opacity-80">OK TUŞLARI · BOŞLUK</span></div>
+          <div id="maceraView" class="relative">
+            <canvas id="mapCanvas" width="256" height="176" class="w-full block select-none" style="image-rendering:pixelated;aspect-ratio:256/176;touch-action:none"></canvas>
+            <div id="maceraDlg" class="hidden absolute left-[2%] right-[2%] bottom-[3%] bg-[#0b1030] text-white border-[3px] border-white outline outline-2 outline-black p-2 cursor-pointer"></div>
+          </div>
+          <div id="maceraBattle" class="hidden"></div>
+          <div id="maceraPad" class="flex items-center justify-between gap-3 mt-2 select-none">
+            <div class="grid grid-cols-3 gap-1 w-[132px]">
+              <span></span><button type="button" data-pad="up" class="win-btn h-10 text-lg font-bold">▲</button><span></span>
+              <button type="button" data-pad="left" class="win-btn h-10 text-lg font-bold">◀</button><span></span><button type="button" data-pad="right" class="win-btn h-10 text-lg font-bold">▶</button>
+              <span></span><button type="button" data-pad="down" class="win-btn h-10 text-lg font-bold">▼</button><span></span>
+            </div>
+            <div id="maceraInfo" class="flex-1 min-w-0 bg-[#0b1030] text-white p-2 border-2 border-black"></div>
+            <button type="button" data-pad="a" class="w-16 h-16 rounded-full border-[3px] border-black bg-[#ff00aa] text-white font-pixel text-sm shadow-[2px_2px_0_#000]">A</button>
+          </div>
+        </div>
+        <div class="lg:col-span-4 space-y-3">
+          <div class="win-window p-3 text-[12px] leading-snug space-y-1.5">
+            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2">📖 NASIL OYNANIR</div>
+            <div>⬆️⬇️⬅️➡️ / WASD: yürü · <strong>Boşluk / A</strong>: konuş, ilerle</div>
+            <div>🌾 Uzun otlarda vahşi Cubun'lar çıkar. Canını azalt, sonra <strong>Rulo Topu</strong> at.</div>
+            <div>❤️ Hemşire Rulo Cubun'larını bedavaya iyileştirir. Tüccar Kemal top ve iyileştirici satar.</div>
+            <div>💪 Bakımlı Cubun daha sert vurur: form düşükse saldırı gücü de düşer.</div>
+            <div>🔥 Element üstünlüğü: Su &gt; Ateş &gt; Bitki &gt; Su · Elektrik &gt; Hava &gt; Toprak &gt; Elektrik</div>
+          </div>
+        </div>
+      </div>
+      <div id="bakimPanel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-7 space-y-4">
           <div class="win-window p-2">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🏠 BAKIM ODASI</span><span class="opacity-80">KAKALARA TIKLA</span></div>
@@ -1371,8 +1404,11 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="cubun-data.js?v=3"></script>
-  <script src="cubun.js?v=3"></script>
+  <script src="cubun-data.js?v=4"></script>
+  <script src="cubun.js?v=4"></script>
+  <script src="cubun-chibi.js?v=4"></script>
+  <script src="cubun-savas.js?v=4"></script>
+  <script src="cubun-macera.js?v=4"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2301,6 +2337,14 @@
       const b = e.target.closest("[data-game]"); if (!b) return;
       playSfx("click"); selectGame(b.dataset.game);
     });
+    function setCubunMode(m) {
+      document.getElementById("bakimPanel").classList.toggle("hidden", m !== "bakim");
+      document.getElementById("maceraPanel").classList.toggle("hidden", m !== "macera");
+      document.querySelectorAll("[data-cmode]").forEach(b => { const on = b.dataset.cmode === m; b.style.background = on ? "#000080" : ""; b.style.color = on ? "#fff" : ""; });
+      if (m === "macera") window.CubunMacera?.show(); else { window.CubunMacera?.hide(); window.Cubun?.render(); }
+    }
+    document.getElementById("cubunModes").addEventListener("click", (e) => { const b = e.target.closest("[data-cmode]"); if (b) { playSfx("click"); setCubunMode(b.dataset.cmode); } });
+    setCubunMode("bakim");
     const tabButtons = document.querySelectorAll(".y2k-tab");
     const tabSections = document.querySelectorAll(".tab-section");
 
@@ -2320,7 +2364,8 @@
         if (target === "southpark") drawSpWheel();
         if (target === "players") renderPlayersTab();
         if (target === "shop") renderShop();
-        if (target === "cubun") window.Cubun?.show();
+        if (target === "cubun") { window.Cubun?.show(); if (!document.getElementById("maceraPanel").classList.contains("hidden")) window.CubunMacera?.show(); }
+        else window.CubunMacera?.hide();
         if (target === "suggest") { startSuggestions(); renderSuggestions(); }
         if (target === "updates") renderUpdatesBoard();
       });
@@ -3044,11 +3089,13 @@
         if (!accountModal.classList.contains("hidden")) renderProfileSwatches();
       }, (err) => console.warn("colors izin uyarısı:", err.code));
 
-      window.Cubun?.init({
+      const cubunApi = {
         db, fs: { doc, runTransaction, updateDoc },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
-        showSystemDialog, postActivity: (t, txt) => postActivity(t, txt), playSfx, escapeHtml,
-      });
+        showSystemDialog, postActivity: (t, txt) => postActivity(t, txt), playSfx, escapeHtml, avatarOf,
+      };
+      window.Cubun?.init(cubunApi);
+      window.CubunMacera?.init(cubunApi);
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
@@ -6437,7 +6484,7 @@
         crowded: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dh, dm]) => filledAt(h + dh, m + dm))),
         boingFloor: Math.max(u.boingBestFloor || 0, lbFloor),
         boingStomps: u.boingStomps || 0,
-        cubun: window.Cubun ? window.Cubun.badgeStats(u) : { hatched: 0, species: 0, maxStage: 0, care: 0, legendFinal: 0 },
+        cubun: window.Cubun ? window.Cubun.badgeStats(u) : { hatched: 0, species: 0, maxStage: 0, care: 0, legendFinal: 0, caught: 0, usta: 0, wins: 0 },
         sp: Array.isArray(u.spWatched) ? u.spWatched.length : 0,
         styled: !!(u.avatar && u.motto),
         fishCaught: u.fishCaught || 0,
@@ -6525,6 +6572,9 @@
       B("evrim2", "Son Form", "epik", "kupa", "Bir Cubun'u 3. evrimine ulaştır.", 3, c => c.cubun.maxStage),
       B("cubun10", "Cubun Toplayıcı", "epik", "kitap", "10 farklı Cubun türüne sahip ol.", 10, c => c.cubun.species),
       B("efsaneform", "Efsanenin Uyanışı", "efsanevi", "gezegen", "Efsanevi bir Cubun'u son evrimine ulaştır.", 1, c => c.cubun.legendFinal),
+      B("ilkyakalama", "İlk Yakalama", "yaygin", "yildiz", "Macerada Rulo Topu ile ilk vahşi Cubun'unu yakala.", 1, c => c.cubun.caught || 0),
+      B("cayirustasi", "Bitki Tıpası", "nadir", "kupa", "Çayır Ustası Yonca'yı yen.", 1, c => c.cubun.usta || 0),
+      B("savasci", "Savaşçı", "epik", "ates", "Macerada 50 savaş kazan.", 50, c => c.cubun.wins || 0),
       B("cubundex", "Tam Cubundex", "mitik", "dunya", "20 Cubun türünün hepsine sahip ol.", 20, c => c.cubun.species),
       // Koleksiyon
       B("koleksiyoncu", "Koleksiyoncu", "efsanevi", "sandik", "20 rozet topla.", 20, c => c.badgeCount, true),
@@ -8155,6 +8205,7 @@
 
     function onProfileChanged() {
       window.Cubun?.onProfileChanged();
+      window.CubunMacera?.onProfileChanged();
       syncWatchedFromProfile();
       applyRuloAdjustment();
       tryRuloBackpay();

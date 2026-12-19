@@ -446,11 +446,20 @@
     // bölge adı
     if (zoneBanner > 0) { zoneBanner--; const a = Math.min(1, zoneBanner / 20); g.globalAlpha = a; R(g, 0, 8, 120, 18, "#0b1030"); R(g, 0, 26, 120, 2, "#ff00aa"); g.fillStyle = "#ffffff"; g.font = "bold 10px monospace"; g.textAlign = "left"; g.fillText(Z().name.toLocaleUpperCase("tr"), 8, 21); g.globalAlpha = 1; }
   }
-  function loop() {
+  // Sabit 60 adım/sn: 120/144 Hz ekranlarda karakter hızlanmasın
+  let lastTs = 0, acc = 0;
+  function loop(ts) {
     raf = 0;
     const sec = document.getElementById("maceraPanel");
-    if (!sec || sec.classList.contains("hidden") || document.getElementById("tab-cubun")?.classList.contains("hidden")) { save(); return; }
-    if (!busy || !window.CubunSavas?.active) { update(); render(); }
+    if (!sec || sec.classList.contains("hidden") || document.getElementById("tab-cubun")?.classList.contains("hidden")) { save(); lastTs = 0; return; }
+    if (!lastTs) lastTs = ts;
+    acc += Math.min(100, ts - lastTs); lastTs = ts;
+    if (!busy || !window.CubunSavas?.active) {
+      let n = 0;
+      while (acc >= 1000 / 60 && n < 6) { update(); acc -= 1000 / 60; n++; }
+      if (n === 6) acc = 0;
+      render();
+    } else acc = 0;
     raf = requestAnimationFrame(loop);
   }
 

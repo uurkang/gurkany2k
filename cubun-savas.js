@@ -112,8 +112,11 @@
     cayir: { top: "#8fd3ff", bot: "#d8f4ff", ground: "#7ccf5a", plat: "#5aa83f", plat2: "#3f8a2c" },
     koy: { top: "#ffd6a0", bot: "#fff0d8", ground: "#c9e07a", plat: "#a8c25a", plat2: "#7d9a3a" },
   };
-  function draw() {
+  let lastDraw = 0;
+  function draw(ts = 0) {
     raf = 0; if (!S) return;
+    if (ts && ts - lastDraw < 1000 / 61) { raf = requestAnimationFrame(draw); return; } // 60 fps sınırı
+    lastDraw = ts;
     const cv = document.getElementById("svCanvas"); if (!cv) return;
     const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
     const b = BG[S.bg] || BG.cayir; FX.t++;

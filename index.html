@@ -1371,8 +1371,8 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="cubun-data.js"></script>
-  <script src="cubun.js"></script>
+  <script src="cubun-data.js?v=3"></script>
+  <script src="cubun.js?v=3"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -7806,7 +7806,7 @@
       const av = myAvatarForFishing();
       const ay = PIER_Y - 52 + (F.state === "fight" ? Math.round(Math.sin(t / 3)) : 0);
       const myPet = currentUser ? activePetOf(currentUser.uid) : null;
-      if (myPet) window.Cubun?.drawFormAt(fctx, myPet, 13, PIER_Y + 1 - (Math.floor(t / 18) % 2), 1); // yanımızdaki Cubun iskelede bekler
+      if (myPet) window.Cubun?.drawFormAt?.(fctx, myPet, 13, PIER_Y + 1 - (Math.floor(t / 18) % 2), 1); // yanımızdaki Cubun iskelede bekler
       drawAvatar(fctx, av, AV_X, ay, 1, false);
       // olta
       const hand = { x: AV_X + 26, y: ay + 36 };

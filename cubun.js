@@ -195,16 +195,18 @@
   let migrating = false;
   async function maybeMigrate() {
     const p = profile();
-    if (!p || p.cubunMigrated || migrating || !api.user || !api.db) return;
-    migrating = true;
+    const noCubun = !Object.keys(p?.cubuns || {}).length;
+    if (!p || (p.cubunMigrated && !(noCubun && !p.cubunGift)) || migrating || !api.user || !api.db) return;
+    migrating = true; let gifted = null;
     try {
       const ref = api.fs.doc(api.db, "users", api.user.uid);
       await api.fs.runTransaction(api.db, async (tx) => {
         const snap = await tx.get(ref); if (!snap.exists()) return;
-        const data = snap.data(); if (data.cubunMigrated) return;
+        const data = snap.data();
         const now = Date.now();
         const cubuns = { ...(data.cubuns || {}) };
-        let active = null;
+        let active = data.activeCubun && cubuns[data.activeCubun] ? data.activeCubun : null;
+        if (!data.cubunMigrated) {
         Object.entries(data.pets || {}).forEach(([oldId, n]) => {
           const sp = OLD_TO_SP[oldId]; if (!sp) return;
           for (let i = 0; i < (n || 0); i++) {
@@ -212,14 +214,27 @@
             if (!active && data.activePet === oldId) active = id;
           }
         });
+        }
+        // Hiç Cubun'u olmayan herkese bir kereliğine rastgele yaygın bir Cubun hediye
+        const upd = { cubunMigrated: true };
+        if (!Object.keys(cubuns).length && !data.cubunGift) {
+          const pool = SPECIES.filter(s => s.rarity === "yaygin");
+          const sp = pool[Math.floor(Math.random() * pool.length)].id;
+          const id = uidGen() + "g"; cubuns[id] = newCub(sp, now); active = id;
+          upd.cubunGift = sp; gifted = sp;
+        }
         if (!active) active = Object.keys(cubuns)[0] || null;
-        tx.update(ref, {
-          cubuns, activeCubun: active, cubunMigrated: true,
-          activePet: active ? formKeyOf(cubuns[active]) : null,
-        });
+        Object.assign(upd, { cubuns, activeCubun: active, activePet: active ? formKeyOf(cubuns[active]) : null });
+        tx.update(ref, upd);
       });
-    } catch (e) { console.warn("Cubun dönüşümü:", e); }
+    } catch (e) { console.warn("Cubun dönüşümü:", e); gifted = null; }
     migrating = false;
+    if (gifted) {
+      const s = SP[gifted];
+      api.playSfx?.("win");
+      api.showSystemDialog?.({ title: "🎁 HEDİYE CUBUN!", message: `Sana bir Cubun hediye edildi: ${s.names[0]} (${ELEMENTS[s.el].emoji} ${s.el})! Cubun sekmesinden ona bakabilirsin.` });
+      api.postActivity?.("pet", `hediye Cubun'unu aldı: ${s.names[0]}!`);
+    }
   }
 
   // Aktif Cubun üzerinde bir işlem yap (transaction): fn(cub, data, now) → { cub, extra, ok, msg }

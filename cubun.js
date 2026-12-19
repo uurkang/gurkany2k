@@ -567,6 +567,8 @@
         <span>${mood.emoji} ${mood.text}</span><span>💪 Form: <strong style="color:${form >= 80 ? "#aaff00" : form >= 50 ? "#ffe14d" : form >= 20 ? "#ff9500" : "#ff4d4d"}">%${form}</strong> (güç %${Math.round(powerOf(form) * 100)})</span>
         <span class="opacity-80">❤${stats.hp} ⚔${stats.atk} 🛡${stats.df} 💨${stats.spd}</span>
       </div>
+      ${(() => { const sg = window.CubunSavas?.sigOf(cub.sp, Math.max(1, st)); if (!sg) return "";
+        return `<div class="text-[11px] mb-2 px-1.5 py-1 border-2 border-black" style="background:${st >= 1 ? "#ffd23f" : "#e8e8e8"}">⭐ <strong>İmza yeteneği: ${esc(sg.name)}</strong> — güç ${sg.pow}, ${esc(sg.desc)}. ${st >= 1 ? (st < 2 ? "Son evrimde ★ olup güçlenir." : "") : "<em>İlk evrimde açılır.</em>"}</div>`; })()}
       <div class="grid grid-cols-3 gap-1.5">
         ${btn("feed:mama", `${FOODS.mama.emoji} Mama`, `🧻 ${FOODS.mama.price}`, sleeping)}
         ${btn("feed:ziyafet", `${FOODS.ziyafet.emoji} Ziyafet`, `🧻 ${FOODS.ziyafet.price}`, sleeping)}

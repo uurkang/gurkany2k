@@ -29,5 +29,8 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
    (Eski plan:) harita (köy, çayırlık, göl, mağara, zirve), chibi avatar + arkadan gelen Cubun, kısa hikaye, vahşi savaş (sıra tabanlı, element üstünlüğü), Rulo Topu ile yakalama (40/120/350), Turnuva Kulesi (6 kat + Şampiyon), zirvede çok güçlü boss (Lv45+ son evrim efsanevi gerekir, mitik rozet).
 3. Faz 3 ✅: `cubun-arena.js` — Cubun sekmesinde "Arena" modu. Asenkron PvP: rakibin takımı (yanındaki + en yüksek 2) yapay zekayla savaşır, çanta yok, tam can, can kaybı kalıcı değil, kazanınca 15 rulo; XP 12 saatte bir (`pvpXpAt`). Kuraldan önceki fazla arena XP'si girişte bir kerelik geri alındı (`pvpXpFix1`). Günde 10 saldırı, aynı kişiye 3. Yeni koleksiyon AÇILMADI (Firestore kuralları bilinmiyor): kayıt sadece saldıranın belgesinde `pvpLog` (son 40) + kalıcı `pvpAtk {pts,w,l}`. Puan: saldırı +20/−8 (pvpAtk), savunma +6/−3 (başkalarının pvpLog'larından hesaplanır).
 
+## İmza yetenekleri
+`cubun-savas.js` → `SIGS`: her türe özel yetenek (crit, stun, defDown, shield, drain, multi, heal, recoil, atkUp). İlk evrimde açılır, son evrimde ★ (×1.2 güç, etki ×1.15). Güç nadirlikle: yaygın 55 / nadir 70 / epik 85 / efsanevi 100 / mitik 115; etki çarpanı 1 / 1.3 / 1.6 / 2 / 2.4. Savaş başına 3 kullanım. Hamle düzeni: Lv0 Çarpma+el1 · 1. evrim +el2 +İmza · 2. evrim Çarpma, el2, el3, İmza★.
+
 ## Test
 Firebase/Tailwind CDN'leri bu ortamdan erişilemeyebilir; Cubun'u sahte api ile test etmek için `cubun.js`'i bir harness sayfasında `Cubun.init(mockApi)` ile çalıştır. Modül sözdizimi: index.html'deki `<script type="module">` içeriğini `node --check` ile kontrol et.

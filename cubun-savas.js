@@ -25,13 +25,41 @@
   const PARTICLE = { "Ateş": ["#ff3b1f", "#ffd23f"], "Su": ["#2f7cff", "#9fe8ff"], "Bitki": ["#2fa84f", "#b8ff6b"], "Elektrik": ["#ffe14d", "#ffffff"],
     "Hava": ["#e8f6ff", "#9fd8ff"], "Toprak": ["#8a5a32", "#c9a06b"], "Kozmik": ["#ff6ad5", "#00f0ff"], null: ["#ffffff", "#d0d0d0"] };
 
+  // ---------------- İMZA YETENEKLERİ: her türe özel, ilk evrimde açılır, son evrimde ★ olur.
+  // Güç ve etki nadirlikle artar. Savaş başına 3 kullanım.
+  const SIGS = {
+    kivilcik: ["Kızgın Pati", "crit"], kozcuk: ["Kor Işıltısı", "stun"], kertenkor: ["Ejder Nefesi", "defDown"],
+    salyo: ["Sümük Kalkanı", "shield"], buzgaga: ["Buz Gagası", "stun"], baloncuk: ["Derin Yutuş", "drain"],
+    virak: ["Yosun Emişi", "drain"], yoncatik: ["Diken Yağmuru", "multi"], kokgeyik: ["Kadim Kökler", "heal"],
+    zipzap: ["Statik Zıplama", "stun"], voltapot: ["Sekiz Kollu Şok", "multi"], simsekkurt: ["Yıldırım Dişi", "crit"],
+    ruzgaga: ["Vakvak Fırtınası", "defDown"], pusyarasa: ["Gölge Isırığı", "drain"], kartal: ["Gökyüzü Pikesi", "recoil"],
+    havtas: ["Taş Havlama", "atkUp"], kostebek: ["Matkap Delici", "defDown"], altinzirh: ["Altın Zırh", "shield"],
+    nebulika: ["Nebula Pençesi", "drain"], kuantilki: ["Kuantum Kuyruk", "multi"],
+  };
+  const SIG_POW = { yaygin: 55, nadir: 70, epik: 85, efsanevi: 100, mitik: 115 };
+  const SIG_RF = { yaygin: 1, nadir: 1.3, epik: 1.6, efsanevi: 2, mitik: 2.4 };
+  const SIG_USES = 3;
+  function effText(kind, rf) {
+    const pct = (x) => Math.round(x * 100);
+    return { crit: "her zaman kritik vurur", stun: `%${pct(Math.min(0.4, 0.15 * rf))} ihtimalle rakibi sersemletir`, defDown: `rakibin savunmasını %${pct(0.1 * rf)} düşürür`,
+      shield: `sonraki darbeyi %${pct(Math.min(0.6, 0.25 * rf))} azaltır`, drain: `verdiği hasarın %${pct(Math.min(0.6, 0.25 * rf))}'ini can olarak emer`,
+      multi: `${rf >= 1.6 ? 3 : 2} kez vurur`, heal: `canının %${pct(0.1 * rf)}'ini yeniler`, recoil: "çok güçlü ama kendine de hasar verir",
+      atkUp: `saldırısını %${pct(0.1 * rf)} artırır` }[kind] || "";
+  }
+  function sigOf(spId, stage) {
+    const sg = SIGS[spId]; const s = C().SP[spId]; if (!sg || !s) return null;
+    const rf = SIG_RF[s.rarity] || 1; const star = stage >= 2;
+    let pow = Math.round((SIG_POW[s.rarity] || 55) * (star ? 1.2 : 1));
+    if (sg[1] === "recoil") pow = Math.round(pow * 1.3);
+    return { name: sg[0] + (star ? " ★" : ""), el: s.el, pow, acc: sg[1] === "crit" || sg[1] === "multi" ? 95 : 100, sig: sg[1], rf: rf * (star ? 1.15 : 1), desc: effText(sg[1], rf * (star ? 1.15 : 1)) };
+  }
   function movesOf(m) {
     if (m.moves) return m.moves;
     const list = [TACKLE];
     const el = MOVES[m.el] || MOVES["Ateş"];
-    list.push({ name: el[0][0], el: m.el, pow: el[0][1], acc: el[0][2] });
-    if (m.stage >= 1) list.push({ name: el[1][0], el: m.el, pow: el[1][1], acc: el[1][2] });
-    if (m.stage >= 2) list.push({ name: el[2][0], el: m.el, pow: el[2][1], acc: el[2][2] });
+    const mk = (i) => ({ name: el[i][0], el: m.el, pow: el[i][1], acc: el[i][2] });
+    if (m.stage >= 2) list.push(mk(1), mk(2)); else { list.push(mk(0)); if (m.stage >= 1) list.push(mk(1)); }
+    if (m.stage >= 1) { const sg = sigOf(m.sp, m.stage); if (sg) list.push(sg); }
     return list;
   }
   function effOf(mvEl, defEl) {
@@ -183,23 +211,42 @@
     return { dmg, eff, crit: crit > 1 };
   }
   async function attack(att, def, mv, attIsMine) {
-    await say(`${attIsMine ? "" : (S.kind === "wild" ? "Vahşi " : "Rakip ")}${att.name}, ${mv.name} kullandı!`, 700);
+    const who = (m, mine) => `${mine ? "" : (S.kind === "wild" ? "Vahşi " : "Rakip ")}${m.name}`;
+    if (att.stunned) { att.stunned = false; await say(`${who(att, attIsMine)} sersemlemiş, hareket edemiyor!`, 800); return; }
+    if (mv.sig) { att.sigLeft = (att.sigLeft ?? SIG_USES) - 1; await say(`⭐ ${who(att, attIsMine)}, İMZA YETENEĞİ: ${mv.name}!`, 900); }
+    else await say(`${who(att, attIsMine)}, ${mv.name} kullandı!`, 700);
     if (Math.random() * 100 >= mv.acc) { await say("Ama ıskaladı!", 700); return; }
-    if (attIsMine) FX.mineOff = 18; else FX.foeOff = 18;
-    await sleep(160);
-    const r = damage(att, def, mv);
     const tx = attIsMine ? 184 : 70, ty = attIsMine ? 64 : 130;
-    burst(tx, ty, mv.el);
-    if (attIsMine) { FX.foeShake = 12; FX.foeFlash = 12; } else { FX.mineShake = 12; FX.mineFlash = 12; }
-    C().api?.playSfx?.(r.eff > 1 ? "lock" : "tick");
-    def.hp = Math.max(0, def.hp - r.dmg); refreshBoxes();
-    await sleep(350);
-    if (r.crit) await say("Kritik vuruş!", 600);
-    if (r.eff > 1) await say("Çok etkili!", 650);
-    else if (r.eff < 1) await say("Pek etkili değil...", 650);
+    if (mv.sig === "heal") { const h = Math.round(att.maxHp * 0.1 * mv.rf); att.hp = Math.min(att.maxHp, att.hp + h); burst(attIsMine ? 70 : 184, attIsMine ? 130 : 64, "Bitki", 14); refreshBoxes(); await say(`${att.name} ${h} can yeniledi!`, 700); }
+    const hits = mv.sig === "multi" ? (mv.rf >= 1.6 ? 3 : 2) : 1;
+    let total = 0, last = null;
+    for (let i = 0; i < hits && def.hp > 0; i++) {
+      if (attIsMine) FX.mineOff = 18; else FX.foeOff = 18;
+      await sleep(160);
+      const r = damage(att, def, hits > 1 ? { ...mv, pow: Math.round(mv.pow * 0.45) } : mv);
+      if (mv.sig === "crit" && !r.crit) { r.dmg = Math.round(r.dmg * 1.5); r.crit = true; }
+      if (def.shield) { r.dmg = Math.max(1, Math.round(r.dmg * (1 - def.shield))); def.shield = 0; await say("Kalkan darbeyi azalttı!", 500); }
+      burst(tx, ty, mv.el);
+      if (attIsMine) { FX.foeShake = 12; FX.foeFlash = 12; } else { FX.mineShake = 12; FX.mineFlash = 12; }
+      C().api?.playSfx?.(r.eff > 1 ? "lock" : "tick");
+      def.hp = Math.max(0, def.hp - r.dmg); total += r.dmg; last = r; refreshBoxes();
+      await sleep(hits > 1 ? 220 : 350);
+    }
+    if (hits > 1) await say(`${hits} kez vurdu!`, 600);
+    if (last?.crit) await say("Kritik vuruş!", 600);
+    if (last?.eff > 1) await say("Çok etkili!", 650);
+    else if (last?.eff < 1) await say("Pek etkili değil...", 650);
+    if (!mv.sig) return;
+    const rf = mv.rf || 1;
+    if (mv.sig === "drain" && total) { const h = Math.round(total * Math.min(0.6, 0.25 * rf)); att.hp = Math.min(att.maxHp, att.hp + h); refreshBoxes(); await say(`${att.name} ${h} can emdi!`, 700); }
+    if (mv.sig === "stun" && def.hp > 0 && Math.random() < Math.min(0.4, 0.15 * rf)) { def.stunned = true; await say(`${def.name} sersemledi!`, 700); }
+    if (mv.sig === "defDown" && def.hp > 0) { def.df = Math.max(1, Math.round(def.df * (1 - 0.1 * rf))); await say(`🛡️⬇️ ${def.name}: savunma düştü!`, 700); }
+    if (mv.sig === "atkUp") { att.atk = Math.round(att.atk * (1 + 0.1 * rf)); await say(`⚔️⬆️ ${att.name}: saldırı arttı!`, 700); }
+    if (mv.sig === "shield") { att.shield = Math.min(0.6, 0.25 * rf); await say(`${att.name} kalkan kurdu!`, 700); }
+    if (mv.sig === "recoil" && total) { const rc = Math.max(1, Math.round(total * 0.25)); att.hp = Math.max(0, att.hp - rc); refreshBoxes(); await say(`${att.name} geri tepmeden ${rc} hasar aldı!`, 700); }
   }
   function foeMove() {
-    const ms = movesOf(S.foe);
+    const ms = movesOf(S.foe).filter(m => !m.sig || (S.foe.sigLeft ?? SIG_USES) > 0);
     if (Math.random() < 0.3) return ms[Math.floor(Math.random() * ms.length)];
     return ms.reduce((best, m) => (m.pow * effOf(m.el, S.mine.el) * (m.el === S.foe.el ? 1.2 : 1) * m.acc > best.pow * effOf(best.el, S.mine.el) * best.acc ? m : best), ms[0]);
   }
@@ -230,9 +277,12 @@
       ]);
       if (act === "fight") {
         const ms = movesOf(S.mine);
-        const opts = ms.map(m => ({ label: m.name, sub: `${m.el ? C().ELEMENTS[m.el].emoji + " " + m.el : "Normal"} · güç ${m.pow}${m.el && effOf(m.el, S.foe.el) > 1 ? " · ÇOK ETKİLİ" : m.el && effOf(m.el, S.foe.el) < 1 ? " · zayıf" : ""}`,
-          value: m, color: m.el ? C().ELEMENTS[m.el].color : "#d0d0d0", fg: m.el ? "#fff" : "#000" }));
-        while (opts.length < 4) opts.push({ label: "🔒 ???", sub: "evrimle açılır", value: null, disabled: true });
+        const left = S.mine.sigLeft ?? SIG_USES;
+        const opts = ms.map(m => ({ label: m.sig ? `⭐ ${m.name}` : m.name,
+          sub: m.sig ? `İMZA · güç ${m.pow} · ${m.desc} · ${left}/${SIG_USES}` : `${m.el ? C().ELEMENTS[m.el].emoji + " " + m.el : "Normal"} · güç ${m.pow}${m.el && effOf(m.el, S.foe.el) > 1 ? " · ÇOK ETKİLİ" : m.el && effOf(m.el, S.foe.el) < 1 ? " · zayıf" : ""}`,
+          value: m, disabled: !!m.sig && left <= 0,
+          color: m.sig ? "#ffd23f" : m.el ? C().ELEMENTS[m.el].color : "#d0d0d0", fg: m.sig ? "#000" : m.el ? "#fff" : "#000" }));
+        if (S.mine.stage < 1) { opts.push({ label: "🔒 ???", sub: "evrimle açılır", value: null, disabled: true }); const sg = sigOf(S.mine.sp, 1); opts.push({ label: `🔒 ⭐ ${sg ? sg.name : "İmza"}`, sub: "ilk evrimde açılır", value: null, disabled: true }); }
         opts.push({ label: "↩ Geri", value: "back" });
         const mv = await menu(opts);
         if (mv === "back" || !mv) continue;
@@ -416,5 +466,5 @@
     return { evolved };
   }
 
-  window.CubunSavas = { start: run, BALLS, movesOf, effOf, get active() { return !!S; } };
+  window.CubunSavas = { start: run, BALLS, movesOf, effOf, sigOf, get active() { return !!S; } };
 })();

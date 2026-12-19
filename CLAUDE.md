@@ -1,0 +1,28 @@
+# gurkany2k (Pis Post) — çalışma notları
+
+Arkadaş grubu için eğlence sitesi. GitHub Pages'te yayında: https://uurkang.github.io/gurkany2k/ — `main`'e push = canlıya çıkış.
+Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türkçe**. Kısa açıklama sever.
+
+## Yapı
+- `index.html` — sitenin neredeyse tamamı (~8.4k satır): Tailwind CDN, Firebase (Firestore + Auth) modül script'i, sekmeler, avatar, rozetler, mağaza, BOING!, balık tutma.
+- `cubun-data.js` — Cubun türleri (20 tür × 3 evrim): isim, element, nadirlik, temel stat, piksel çizimler. Çizim formatı: satır string'leri, harf = palet rengi, `.` boş; siyah kontur otomatik eklenir.
+- `cubun.js` — Cubun sistemi (yumurta, bakım, XP/evrim, koleksiyon, Cubundex, bakım odası canvas'ı). `window.Cubun.init(api)` ile index.html'den Firebase + yardımcıları alır.
+- `cubun-chibi.js` — avatardan 16×20 chibi üretir (Faz 2 haritası için, henüz bağlı değil).
+- Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.
+
+## Firestore `users/{uid}` alanları (Cubun)
+`cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
+
+## Kararlar
+- Para birimi **rulo** 🧻. Kutu başı 40 rulo. Sağdaki sayaç `myRulo()`.
+- Cubun: elementler Su>Ateş>Bitki>Su, Elektrik>Hava>Toprak>Elektrik, Kozmik nötr. Evrim Lv10 ve Lv25. Bakım XP'si günde en fazla 35 ve sadece Lv20'ye kadar; ötesi savaşla. Bakımsızlık öldürmez, sadece formu/gücü düşürür. Sadece yanındaki Cubun'un ihtiyaçları azalır.
+- Mitikler sadece Altın Yumurta (ve ileride boss) — doğada yakalanmaz.
+- Çizim stili: ilk evrim sevimli, son evrim büyük/sivri/ürkütücü (Digimon gibi uçuk). Hayvandan esinli yaratıklar, düz hayvan değil. Pokémon tasarımlarını kopyalama.
+
+## Yol haritası (Cubun)
+1. ✅ Faz 1: sekme, 20 tür, yumurta, bakım, evrim, eski petlerin dönüşümü, rozetler.
+2. Faz 2: harita (köy, çayırlık, göl, mağara, zirve), chibi avatar + arkadan gelen Cubun, kısa hikaye, vahşi savaş (sıra tabanlı, element üstünlüğü), Rulo Topu ile yakalama (40/120/350), Turnuva Kulesi (6 kat + Şampiyon), zirvede çok güçlü boss (Lv45+ son evrim efsanevi gerekir, mitik rozet).
+3. Faz 3: asenkron PvP (rakip Cubun'u yapay zeka yönetir), savaş geçmişi tablosu, skor tablosu.
+
+## Test
+Firebase/Tailwind CDN'leri bu ortamdan erişilemeyebilir; Cubun'u sahte api ile test etmek için `cubun.js`'i bir harness sayfasında `Cubun.init(mockApi)` ile çalıştır. Modül sözdizimi: index.html'deki `<script type="module">` içeriğini `node --check` ile kontrol et.

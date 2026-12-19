@@ -34,3 +34,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 
 ## Test
 Firebase/Tailwind CDN'leri bu ortamdan erişilemeyebilir; Cubun'u sahte api ile test etmek için `cubun.js`'i bir harness sayfasında `Cubun.init(mockApi)` ile çalıştır. Modül sözdizimi: index.html'deki `<script type="module">` içeriğini `node --check` ile kontrol et.
+
+## Çağlar Boyu Savaş (Oyunlar → ⚔️)
+Age of War tarzı. `caglar-motor.js` (kurallar, yapay zeka; node'da `require` edilebilir → simülasyonla denge), `caglar-cizim.js` (kodla piksel çizimler), `caglar.js` (arayüz, döngü). Para = oyun içi altın, **rulo vermez**, Firestore'a yazmaz; kayıt `localStorage` (`caglarSave1`, `caglarStats1`).
+6 çağ × 4 asker (yakın/uzak/tank/özel), 3 kule katı, kuleler çağ atlayınca değişmez (sat %50, yenisini al), çağ gücü (80 sn), asker gücü yükseltmesi (5 kademe). Oyuncu tecrübeyle (`XP_NEED`), rakip zamanla (`DIFF.ageMin`) ya da oyuncu atlayınca `catchS` sn sonra çağ atlar. Hedef süre 30-45 dk.

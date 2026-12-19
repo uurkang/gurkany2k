@@ -712,11 +712,16 @@
     <!-- ========================================================= -->
     <section id="tab-games" class="tab-section hidden px-3 pt-3 sm:px-4 sm:pt-4">
       <div id="gamePicker" class="flex flex-wrap gap-2">
-        <button type="button" data-game="fishing" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎣</span> Balık Tutma <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+        <button type="button" data-game="caglar" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">⚔️</span> Çağlar Boyu Savaş <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+        <button type="button" data-game="fishing" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎣</span> Balık Tutma</button>
         <button type="button" data-game="jumper" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🦘</span> BOING!</button>
         <span class="hidden sm:inline-block win-btn px-3 py-2 text-xs font-bold opacity-50 cursor-default">🃏 Kart Oyunu · yakında</span>
         <span class="hidden sm:inline-block win-btn px-3 py-2 text-xs font-bold opacity-50 cursor-default">⚔️ Macera · yakında</span>
       </div>
+    </section>
+
+    <section id="tab-caglar" class="tab-section hidden p-3 sm:p-4">
+      <div id="caglarRoot" class="max-w-[980px] mx-auto"></div>
     </section>
 
     <section id="tab-jumper" class="tab-section hidden p-3 sm:p-4">
@@ -1426,6 +1431,9 @@
   <script src="cubun-savas.js?v=13"></script>
   <script src="cubun-macera.js?v=8"></script>
   <script src="cubun-arena.js?v=12"></script>
+  <script src="caglar-motor.js?v=1"></script>
+  <script src="caglar-cizim.js?v=1"></script>
+  <script src="caglar.js?v=1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2347,8 +2355,9 @@
     function selectGame(g) {
       currentGame = g;
       document.querySelectorAll(".game-pick").forEach(b => { const on = b.dataset.game === g; b.style.background = on ? "#000080" : ""; b.style.color = on ? "#fff" : ""; });
-      ["jumper", "fishing"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
-      if (g === "jumper") drawJumperScene(); else openFishing();
+      ["jumper", "fishing", "caglar"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
+      if (g !== "caglar") window.CaglarOyun?.hide();
+      if (g === "jumper") drawJumperScene(); else if (g === "caglar") { if (!window._caglarMounted && window.CaglarOyun) { window.CaglarOyun.mount(document.getElementById("caglarRoot")); window._caglarMounted = 1; } window.CaglarOyun?.show(); } else openFishing();
     }
     document.getElementById("gamePicker").addEventListener("click", (e) => {
       const b = e.target.closest("[data-game]"); if (!b) return;
@@ -2378,7 +2387,7 @@
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
           sec.classList.toggle("hidden", !show);
         });
-        if (target === "games") selectGame(currentGame);
+        if (target === "games") selectGame(currentGame); else window.CaglarOyun?.hide();
 
         if (target === "southpark") drawSpWheel();
         if (target === "players") renderPlayersTab();

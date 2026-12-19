@@ -238,6 +238,7 @@
         if (mv === "back" || !mv) continue;
         return { type: "move", mv };
       }
+      if (act === "bag" && S.noItems) { await say("Arena savaşlarında çanta kullanılamaz!", 800); continue; }
       if (act === "bag") {
         const it = S.items;
         const opts = [
@@ -305,16 +306,16 @@
     const api = C().api; const prof = api.profile || {};
     const cubs = prof.cubuns || {};
     const team = {};
-    Object.entries(cubs).forEach(([id, c]) => { if (C().SP[c.sp]) team[id] = mine(id, c); });
+    Object.entries(cubs).forEach(([id, c]) => { if (C().SP[c.sp]) { team[id] = mine(id, c); if (opts.fullHp) team[id].hp = team[id].maxHp; } });
     const leadId = prof.activeCubun && team[prof.activeCubun]?.hp > 0 ? prof.activeCubun : Object.keys(team).find(id => team[id].hp > 0);
     if (!leadId) { api.showSystemDialog?.({ title: "SAVAŞAMAZSIN", message: "Savaşabilecek Cubun'un yok. Hemşire Rulo'ya git ya da bir yumurta çatlat." }); return { result: "none" }; }
-    S = { kind: opts.kind, bg: opts.zoneBg || "cayir", team, mine: null, foes: opts.foes.map(f => { const m = wild(f.sp, f.lv); if (f.boost) { m.maxHp = m.hp = Math.round(m.maxHp * f.boost); } if (f.moves) m.moves = f.moves; return m; }), foeIdx: 0, foe: null,
-      items: { ...(prof.items || {}) }, itemsUsed: {}, used: new Set(), xpGain: {}, caught: null, catching: false };
+    S = { kind: opts.kind, bg: opts.zoneBg || "cayir", team, mine: null, foes: opts.foes.map(f => { const m = f.xp != null ? mkMon(f.sp, f.xp) : wild(f.sp, f.lv); if (f.name) m.name = f.name; if (f.power) m.power = f.power; if (f.boost) { m.maxHp = m.hp = Math.round(m.maxHp * f.boost); } if (f.moves) m.moves = f.moves; return m; }), foeIdx: 0, foe: null,
+      items: { ...(prof.items || {}) }, itemsUsed: {}, noItems: !!opts.noItems, used: new Set(), xpGain: {}, caught: null, catching: false };
     Object.assign(FX, { foeOff: 0, mineOff: 0, foeShake: 0, mineShake: 0, foeFlash: 0, mineFlash: 0, foeGone: 0, mineGone: 0, parts: [], ball: null });
     S.foe = S.foes[0];
     buildDom(opts.host); refreshBoxes(); draw();
     if (S.kind === "wild") await say(`Vahşi bir ${S.foe.name} çıktı! (${C().ELEMENTS[S.foe.el].emoji} ${S.foe.el}, Lv ${S.foe.lv})`, 1100);
-    else { await say(opts.trainer?.intro || `${opts.trainer?.name} savaşmak istiyor!`, 1400); await say(`${opts.trainer?.name}, ${S.foe.name} gönderdi!`, 900); }
+    else { await say(opts.trainer?.intro || `${opts.trainer?.name} savaşmak istiyor!`, 1400); await say(`${opts.trainer?.name}, ${S.foe.name} gönderdi! (Lv ${S.foe.lv})`, 900); }
     await sendIn(leadId);
 
     let result = null;
@@ -386,7 +387,7 @@
           const xp = (cur.xp || 0) + gain;
           const hp = result === "lose" ? null : (m.hp >= m.maxHp ? null : Math.round(m.hp));
           if (gain) upd[`cubuns.${m.id}.xp`] = xp;
-          if (S.used.has(m.id) || result === "lose") upd[`cubuns.${m.id}.hp`] = hp;
+          if (!opts.keepHp && (S.used.has(m.id) || result === "lose")) upd[`cubuns.${m.id}.hp`] = hp;
           const after = C().stageOf({ sp: cur.sp, xp });
           if (after !== before) {
             evolved.push([C().SP[cur.sp].names[before], C().SP[cur.sp].names[after]]);
@@ -405,6 +406,7 @@
         }
         if (result === "win" || result === "caught") upd["macera.wins"] = (data.macera?.wins || 0) + 1;
         if (result === "win") { if (opts.reward) upd.rulo = (data.rulo || 0) + opts.reward; Object.assign(upd, opts.winUpdates || {}); }
+        if (opts.extraFn) Object.assign(upd, opts.extraFn(data, result) || {});
         tx.update(ref, upd);
       });
     } catch (e) { console.warn("savaş kaydı:", e); api.showSystemDialog?.({ title: "KAYIT HATASI", message: "Savaş sonucu kaydedilemedi, bağlantını kontrol et." }); }

@@ -690,7 +690,7 @@
     return { hatched: u?.cubunHatched || 0, species: species.size, maxStage: cubs.length ? maxStage + 1 : 0, care: u?.cubunCare || 0,
              legendFinal: cubs.some(c => SP[c.sp]?.rarity === "efsanevi" && stageOf(c) === 2) ? 1 : 0,
              caught: u?.macera?.caught || 0, usta: Object.keys(u?.macera?.flags || {}).filter(k => k.startsWith("usta") && u.macera.flags[k]).length, wins: u?.macera?.wins || 0,
-             kule: u?.macera?.kat || 0, boss: u?.macera?.flags?.boss ? 1 : 0 };
+             kule: u?.macera?.kat || 0, boss: u?.macera?.flags?.boss ? 1 : 0, pvpWins: u?.pvpAtk?.w || 0 };
   }
 
   window.Cubun = {

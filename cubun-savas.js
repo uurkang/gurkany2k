@@ -338,7 +338,7 @@
       // hamle sırası
       const foeMv = foeMove();
       if (act.type === "move") {
-        const meFirst = S.mine.spd >= S.foe.spd;
+        const meFirst = true; // hamleni seçince her zaman önce sen vurursun (öneri: nemo)
         const order = meFirst ? [[S.mine, S.foe, act.mv, true], [S.foe, S.mine, foeMv, false]] : [[S.foe, S.mine, foeMv, false], [S.mine, S.foe, act.mv, true]];
         for (const [a, d, mv, isMine] of order) {
           if (a.hp <= 0 || d.hp <= 0) continue;

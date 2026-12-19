@@ -9,6 +9,9 @@
   const C = () => window.Cubun;
   const PTS = { atkWin: 20, atkLose: -8, defWin: 6, defLose: -3 };
   const DAY_LIMIT = 10, PER_FOE = 3, LOG_MAX = 40, WIN_RULO = 30;
+  const XP_EVERY = 12 * 36e5; // arena 12 saatte bir XP verir
+  const xpLeft = () => Math.max(0, (api?.profile?.pvpXpAt || 0) + XP_EVERY - Date.now());
+  const fmt = (ms) => { const m = Math.ceil(ms / 6e4); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
   let api = null, wired = false, fighting = false;
 
   const esc = (s) => (api?.escapeHtml ? api.escapeHtml(String(s ?? "")) : String(s ?? ""));
@@ -66,7 +69,8 @@
       .sort((a, b) => teamPower(b.team) - teamPower(a.team));
     const myPow = teamPower(myTeam);
     box.innerHTML = `<div class="text-[11px] mb-2 p-1.5 bg-[#0b1030] text-white flex flex-wrap gap-x-3">
-        <span>⚔️ Bugün kalan saldırı: <strong>${Math.max(0, lim.day)}/${DAY_LIMIT}</strong></span><span>Takımın: ${myTeam.length ? myTeam.map(m => esc(m.name)).join(", ") : "yok"}</span></div>
+        <span>⚔️ Bugün kalan saldırı: <strong>${Math.max(0, lim.day)}/${DAY_LIMIT}</strong></span>
+        <span>✨ XP: <strong>${xpLeft() ? fmt(xpLeft()) + " sonra" : "hazır!"}</strong></span><span>Takımın: ${myTeam.length ? myTeam.map(m => esc(m.name)).join(", ") : "yok"}</span></div>
       ${rows.length ? rows.map(({ uid, u, team }) => {
         const l = limitsLeft(uid); const can = myTeam.length && l.day > 0 && l.foe > 0;
         const diff = teamPower(team) - myPow;
@@ -104,8 +108,10 @@
     const panel = document.getElementById("arenaMain"), host = document.getElementById("arenaBattle");
     panel.classList.add("hidden"); host.classList.remove("hidden");
     let r = { result: "none" };
+    const xpOk = !xpLeft();
     try {
       r = await window.CubunSavas.start({
+        noXp: !xpOk, noXpMsg: `Arena XP'si 12 saatte bir verilir (${fmt(xpLeft())} kaldı). Bu savaş sadece puan ve rulo için.`,
         host, kind: "trainer", zoneBg: "kule", noItems: true, fullHp: true, keepHp: true,
         trainer: { name: foe.name, intro: `⚔️ ARENA! Rakip: ${foe.name}. Cubun'larını yapay zeka yönetiyor!`, lose: "Bu sefer sen kazandın!" },
         foes: team, reward: WIN_RULO,
@@ -113,8 +119,9 @@
           if (result !== "win" && result !== "lose") return {};
           const entry = { d: foeUid, dName: foe.name, win: result === "win", at: Date.now(), my: teamOf(me()).map(m => m.sp + ":" + C().stageOf(m)), foe: team.map(m => m.sp + ":" + C().stageOf(m)) };
           const agg = data.pvpAtk || { pts: 0, w: 0, l: 0 };
+          const xpStamp = xpOk ? { pvpXpAt: Date.now() } : {};
           return { pvpLog: [...(data.pvpLog || []), entry].slice(-LOG_MAX),
-                   pvpAtk: { pts: agg.pts + (entry.win ? PTS.atkWin : PTS.atkLose), w: agg.w + (entry.win ? 1 : 0), l: agg.l + (entry.win ? 0 : 1) } };
+                   pvpAtk: { pts: agg.pts + (entry.win ? PTS.atkWin : PTS.atkLose), w: agg.w + (entry.win ? 1 : 0), l: agg.l + (entry.win ? 0 : 1) }, ...xpStamp };
         },
       });
     } catch (e) { console.error(e); }

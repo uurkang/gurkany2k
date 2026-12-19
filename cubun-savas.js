@@ -289,6 +289,7 @@
     await giveXp(S.mine, gain);
   }
   async function giveXp(m, gain) {
+    if (S.noXp) { if (!S.noXpSaid) { S.noXpSaid = true; await say(S.noXpMsg || "Bu savaştan XP kazanılmaz.", 900); } return; }
     const before = m.lv;
     m.xp += gain; S.xpGain[m.id] = (S.xpGain[m.id] || 0) + gain;
     const st = C().statsOf({ sp: m.sp, xp: m.xp }); const nl = C().levelOf(m.xp);
@@ -310,7 +311,7 @@
     const leadId = prof.activeCubun && team[prof.activeCubun]?.hp > 0 ? prof.activeCubun : Object.keys(team).find(id => team[id].hp > 0);
     if (!leadId) { api.showSystemDialog?.({ title: "SAVAŞAMAZSIN", message: "Savaşabilecek Cubun'un yok. Hemşire Rulo'ya git ya da bir yumurta çatlat." }); return { result: "none" }; }
     S = { kind: opts.kind, bg: opts.zoneBg || "cayir", team, mine: null, foes: opts.foes.map(f => { const m = f.xp != null ? mkMon(f.sp, f.xp) : wild(f.sp, f.lv); if (f.name) m.name = f.name; if (f.power) m.power = f.power; if (f.boost) { m.maxHp = m.hp = Math.round(m.maxHp * f.boost); } if (f.moves) m.moves = f.moves; return m; }), foeIdx: 0, foe: null,
-      items: { ...(prof.items || {}) }, itemsUsed: {}, noItems: !!opts.noItems, used: new Set(), xpGain: {}, caught: null, catching: false };
+      items: { ...(prof.items || {}) }, itemsUsed: {}, noItems: !!opts.noItems, noXp: !!opts.noXp, noXpMsg: opts.noXpMsg, used: new Set(), xpGain: {}, caught: null, catching: false };
     Object.assign(FX, { foeOff: 0, mineOff: 0, foeShake: 0, mineShake: 0, foeFlash: 0, mineFlash: 0, foeGone: 0, mineGone: 0, parts: [], ball: null });
     S.foe = S.foes[0];
     buildDom(opts.host); refreshBoxes(); draw();

@@ -2516,8 +2516,8 @@
               cloudMins[docSnap.id] = docSnap.data();
             });
             cloudMinuteKeys = new Set(Object.keys(cloudMins));
-            // Yerel yedek ile buluttaki verileri birleştir ki hiçbir kayıt kaybolmasın
-            minutesData = { ...minutesData, ...cloudMins };
+            // Bulut tek doğru kaynak: sadece bu tarayıcıda kalmış (buluta hiç gitmemiş) kutular silinir
+            minutesData = cloudMins;
             persistLocalState();
             refreshAllCells();
             tryRuloBackpay();
@@ -2595,30 +2595,25 @@
       if (minutesData[minuteKey]) {
         throw new Error("ALREADY_CLAIMED");
       }
-
-      // 1. Anında yerel hafızaya ve ekrana kaydet (F5 atılsa dahi asla kaybolmaz)
-      minutesData[minuteKey] = payload;
-      persistLocalState();
-      refreshAllCells();
-
-      // 2. Bulut veritabanı aktifse eşzamanlı olarak buluta da gönder
+      // Bulut varsa ÖNCE bulutta kap (aynı anda iki kişi basarsa sadece biri kazanır),
+      // ekrana/yerel kayda ancak kazandıktan sonra yaz. Böylece kaybedene rozet/rulo gitmez.
       if (isFirebaseReady && db) {
+        const docRef = doc(db, "minutes", minuteKey);
         try {
-          const docRef = doc(db, "minutes", minuteKey);
           await runTransaction(db, async (transaction) => {
             const existing = await transaction.get(docRef);
-            if (existing.exists()) {
-              throw new Error("ALREADY_CLAIMED");
-            }
+            if (existing.exists()) throw new Error("ALREADY_CLAIMED");
             transaction.set(docRef, payload);
           });
         } catch (err) {
-          if (err && err.message === "ALREADY_CLAIMED") {
-            throw err;
-          }
-          console.warn("Bulut eşitleme uyarısı (yerel kayıt korundu):", err);
+          if (err && err.message === "ALREADY_CLAIMED") throw err;
+          console.warn("Kutu kaydedilemedi:", err);
+          throw new Error("NETWORK");
         }
       }
+      minutesData[minuteKey] = payload;
+      persistLocalState();
+      refreshAllCells();
     }
 
     async function updateMinuteInDB(minuteKey, updates) {
@@ -3570,10 +3565,9 @@
       } catch (err) {
         playSfx("error");
         claimModal.classList.add("hidden");
-        await showSystemDialog({
-          title: "KUTU DOLU",
-          message: "Bu dakika az önce başka biri tarafından sahiplenildi!"
-        });
+        await showSystemDialog(err && err.message === "NETWORK"
+          ? { title: "KAYDEDİLEMEDİ", message: "Bağlantı sorunu yüzünden kutu kaydedilemedi. Tekrar dene." }
+          : { title: "KUTU DOLU", message: "Bu dakika az önce başka biri tarafından sahiplenildi!" });
       }
     });
 

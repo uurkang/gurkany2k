@@ -3,7 +3,7 @@
 (() => {
   const SATIS_SONU = Date.UTC(2026, 11, 31, 21, 0, 0); // 1 Ocak 2027 00:00 (İstanbul)
   const TEMA_SONU = Date.UTC(2027, 0, 7, 21, 0, 0);    // 8 Ocak 2027 00:00: süs ve hediye dağıtımı biter
-  const HEDIYE = "noelSapka";
+  const HEDIYE = "noelSapka", HEDIYE_RULO = 4000;
   const R = "#d3202f", RD = "#96121f", RL = "#ef4a55", W = "#ffffff", WD = "#d5dde6", G = "#1f8a3b", GD = "#12602a", GL = "#3fbf5f", Y = "#ffcc00", K = "#141010", BR = "#7a4a24";
   const ev = { limited: 7, event: true, noel: true, until: SATIS_SONU };
 
@@ -172,32 +172,35 @@
   }
   kur();
 
-  // ---------- Herkese hediye Noel şapkası (hesap başına bir kez) ----------
+  // ---------- Herkese hediye Noel şapkası + 4000 rulo (hesap başına birer kez, ayrı bayraklarla) ----------
   let api = null, calisiyor = false, deneme = 0;
   async function onProfileChanged() {
     const pr = api?.profile, u = api?.user;
-    if (!u || !pr || pr.noelHediye2027 || calisiyor || deneme >= 3 || !acik()) return;
+    if (!u || !pr || (pr.noelHediye2027 && pr.noelRulo2027) || calisiyor || deneme >= 3 || !acik()) return;
     calisiyor = true; deneme++;
     try {
-      let verildi = false;
+      let verildi = null;
       await api.fs.runTransaction(api.db, async (tx) => {
-        verildi = false;
+        verildi = null;
         const ref = api.fs.doc(api.db, "users", u.uid), snap = await tx.get(ref);
         if (!snap.exists()) return;
         const data = snap.data();
-        if (data.noelHediye2027) return;
-        tx.update(ref, { owned: [...new Set([...(data.owned || []), HEDIYE])], noelHediye2027: true });
-        verildi = true;
+        const upd = {};
+        if (!data.noelHediye2027) { upd.owned = [...new Set([...(data.owned || []), HEDIYE])]; upd.noelHediye2027 = true; }
+        if (!data.noelRulo2027) { upd.rulo = Math.max(0, Math.floor(data.rulo || 0)) + HEDIYE_RULO; upd.noelRulo2027 = true; }
+        if (!Object.keys(upd).length) return;
+        tx.update(ref, upd);
+        verildi = { sapka: !!upd.noelHediye2027, rulo: !!upd.noelRulo2027 };
       });
-      if (verildi) { deneme = 0; setTimeout(() => goster(u.uid), 900); }
+      if (verildi) { deneme = 0; setTimeout(() => goster(u.uid, verildi), 900); }
     } catch (e) { console.warn("Noel hediyesi verilemedi:", e); }
     finally { calisiyor = false; }
   }
 
-  function goster(uid) {
+  function goster(uid, h) {
     if (api.user?.uid !== uid) return;
     // çekiliş bildirimi açıksa onun kapanmasını bekle
-    if (document.getElementById("cekilisPopup")) { setTimeout(() => goster(uid), 500); return; }
+    if (document.getElementById("cekilisPopup")) { setTimeout(() => goster(uid, h), 500); return; }
     const w = document.createElement("div");
     w.id = "noelPopup"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "noelBaslik");
     w.style.cssText = "position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
@@ -205,26 +208,29 @@
       <div class="win-window" style="margin:auto;width:100%;max-width:320px;">
         <div class="win-titlebar px-3 py-1.5 font-pixel text-[10px]">YENİ YIL HEDİYESİ</div>
         <div class="p-3" style="text-align:center;">
-          <p id="noelBaslik" class="text-sm font-bold mb-2">Kırmızı Noel şapkası artık senin!</p>
-          <div style="background:#14235f;border:2px solid #000;padding:12px;margin-bottom:10px;"><canvas width="128" height="216" style="image-rendering:pixelated;display:block;margin:auto;"></canvas></div>
-          <p class="text-xs mb-3">İstediğin zaman avatar düzenleyicideki Eşyalarım bölümünden takıp çıkarabilirsin.</p>
+          <p id="noelBaslik" class="text-sm font-bold mb-2">${h.sapka && h.rulo ? "Noel şapkası ve 4.000 rulo senin!" : h.rulo ? "Yılbaşı hediyen: 4.000 rulo!" : "Kırmızı Noel şapkası artık senin!"}</p>
+          <div style="background:#14235f;color:#fff;border:2px solid #000;padding:12px;margin-bottom:10px;">
+            ${h.rulo ? `<div style="font-size:28px;font-weight:700;line-height:1.4;">🧻 +4.000</div>` : ""}
+            ${h.sapka ? `<canvas width="128" height="216" style="image-rendering:pixelated;display:block;margin:auto;"></canvas>` : ""}
+          </div>
+          <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı avatar düzenleyicideki Eşyalarım bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
           <p data-hata role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
-          <button type="button" data-giy class="win-btn-primary text-xs font-bold cursor-pointer" style="width:100%;padding:12px;margin-bottom:6px;">ŞİMDİ TAK</button>
-          <button type="button" data-kapat class="win-btn text-xs font-bold cursor-pointer" style="width:100%;padding:10px;">SONRA</button>
+          ${h.sapka ? `<button type="button" data-giy class="win-btn-primary text-xs font-bold cursor-pointer" style="width:100%;padding:12px;margin-bottom:6px;">ŞAPKAYI TAK</button>` : ""}
+          <button type="button" data-kapat class="${h.sapka ? "win-btn" : "win-btn-primary"} text-xs font-bold cursor-pointer" style="width:100%;padding:11px;">${h.sapka ? "SONRA" : "TAMAM"}</button>
         </div>
       </div>`;
     const av = api.avatarOf(uid);
-    api.drawAvatar(w.querySelector("canvas").getContext("2d"), { ...av, shop: { ...(av.shop || {}), head: HEDIYE } }, 0, 0, 4, false);
+    if (h.sapka) api.drawAvatar(w.querySelector("canvas").getContext("2d"), { ...av, shop: { ...(av.shop || {}), head: HEDIYE } }, 0, 0, 4, false);
     const kapat = () => w.remove();
     w.querySelector("[data-kapat]").addEventListener("click", kapat);
     w.addEventListener("keydown", (e) => { if (e.key === "Escape") kapat(); });
-    w.querySelector("[data-giy]").addEventListener("click", async (e) => {
+    w.querySelector("[data-giy]")?.addEventListener("click", async (e) => {
       e.target.disabled = true;
       try { await api.fs.updateDoc(api.fs.doc(api.db, "users", uid), { "equipped.head": HEDIYE }); api.playSfx("win"); kapat(); }
       catch { w.querySelector("[data-hata]").textContent = "Takılamadı, tekrar dene."; e.target.disabled = false; }
     });
     document.body.append(w);
-    w.querySelector("[data-giy]").focus();
+    (w.querySelector("[data-giy]") || w.querySelector("[data-kapat]")).focus();
   }
 
   window.Noel = { init: (a) => { api = a; }, onProfileChanged };

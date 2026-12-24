@@ -2,7 +2,7 @@
 // Eşleşmeler düz yazı değil, kaynak koduna bakınca okunmasın diye karıştırılmış halde durur (tam güvenlik değil, sürpriz koruması).
 // Eşleşmeleri çözüp commit'e, loglara ya da sohbete YAZMA. Yılbaşından sonra kaldırılabilir.
 (() => {
-  const DATA = {"Yeis":{"s":"5uREygVbeek1Yz8zXSgsGA==","i":"A/j8X+u0jANpoF4f","c":"//OPlpSnewlNgr49HH0lzio5vfyUfKHm1HQGalK6igU="},"BAYRULF":{"s":"0JtM60phZfmndGWNorAJjQ==","i":"QQXlXAN4Hg3BXx3k","c":"HU+b3mPRFjvZe6f/FtcXaxPOYtsUm+Oe2X0In25+xuk="},"nemo":{"s":"g4rM8q2BbMVM/7faM0gZew==","i":"h7sGVHA92NWIO89P","c":"tJzyOiMiodnjlFObsB9/6+spy7JZ8Lqcx6cb+o/N8cY="},"schwarskopf":{"s":"jhK5KE3mtbHJ2nhYqAgvCQ==","i":"B861dL/H56FTMdF3","c":"cCpi2HAayErUrHo6SoVnB8wN8/Ce+ms7RviAKEfbccg="},"tembelizor":{"s":"6UInqEvtU3j7twEhW8UYBg==","i":"MX9mIcQHLXO3ZJju","c":"od0WoLr3LCRzEYU1YYaZqfioR7ccxBXoqvvFydC6TU0="},"evlul":{"s":"NhCV3Du3ssFHZNCn/nHTmA==","i":"2oo0BE3AF1m9MsCL","c":"IRZlyEX3Y+/pFQ4WfecD6ewAzxQEC9Fcp8W4nC+AvnU="}};
+  const DATA = {"Yeis":{"s":"xrQuis2O1K5R4GWqY9aZyw==","i":"AqBGNWBur6F6gJnU","c":"Gmz8sm8Dx9onWTK2gnCIzH1KrMeNJx6MSJI3U8S2yTM="},"BAYRULF":{"s":"SivXeka/4nz4EG0lkvJ12Q==","i":"0mWxgedvINO5F9Ut","c":"zzRI1ZryCAgIB4Kirphsbdflu1AnNHUxQFusSsN4WKk="},"nemo":{"s":"Wa/EgpiNa+Rxe2dTO4DjZQ==","i":"U6DFG8C1u+gF02S/","c":"YuYK7LpztBypsvF9vIs+0kkN6NBxbvvoYyv50MjE0ew="},"schwarskopf":{"s":"KKAaL5jalDuMXOahVSQSDQ==","i":"E5qPJ67JY87Im7Xf","c":"b27AsBhr/39HPyVCmiS6HlDBKOF8w18zON7ve7nPgEw="},"tembelizor":{"s":"y2lQ/W+Ex8o7zsjQP2jurg==","i":"dytgO4LIeCVRKtkE","c":"YSrP52wIBriBubWoAfu3Rv2IslrGmveYm9mlLOxRZo4="},"evlul":{"s":"Oz2zuuHLUDDo4iroqFIEXQ==","i":"Ott1d+yaVOZSx8hG","c":"+8cI6G7d45QXlmRinb1YPbKvyzzWVhoYY98jVgqjHpg="}};
   const RULO = `<svg viewBox="0 0 260 190" aria-hidden="true">
 <ellipse cx="130" cy="176" rx="98" ry="10" fill="#01030a"/>
 <path d="M40 62v88c0 16 40 28 90 28s90-12 90-28V62z" fill="#fffaf5"/><path d="M178 80v92c26-5 42-13 42-22V62z" fill="#ecd9d3"/>
@@ -13,7 +13,7 @@
   const key = (s) => (s || "").trim().toLocaleLowerCase("tr").replace(/ı/g, "i");
   const NICKS = Object.fromEntries(Object.keys(DATA).map(n => [key(n), n]));
   const bytes = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const seenKey = (n) => "cekilisGoruldu2027:" + n;
+  const seenKey = (n) => "cekilisGoruldu2027-2:" + n;
   let nick = null, popup = null;
 
   async function pairOf(n) {
@@ -60,11 +60,11 @@
         <div class="p-3" style="text-align:center;">
           <p id="ckBaslik" class="text-sm font-bold mb-2"></p>
           <div class="win-inset-dark p-3 mb-3"><div id="ckRulo">${RULO}<div id="ckKagit"><span>Hediye alacağın kişi</span><b></b></div></div></div>
-          <p class="text-xs mb-3">Kimseye söyleme! Bunu sadece sen görüyorsun, ismi sitenin üstünde de duracak.</p>
+          <p class="text-xs mb-3">Önceki sonucu unut, geçerli olan bu. Kimseye söyleme! Bunu sadece sen görüyorsun, ismi sitenin üstünde de duracak.</p>
           <button type="button" id="ckTamam" class="win-btn-primary text-xs font-bold cursor-pointer" style="width:100%;padding:12px;">TAMAM</button>
         </div>
       </div>`;
-    popup.querySelector("#ckBaslik").textContent = `Selam ${who}, çekiliş yapıldı!`;
+    popup.querySelector("#ckBaslik").textContent = `Selam ${who}, çekiliş yenilendi!`;
     popup.querySelector("#ckKagit b").textContent = name;
     const done = () => { try { localStorage.setItem(seenKey(who), "1"); } catch {} popup?.remove(); popup = null; };
     popup.querySelector("#ckTamam").addEventListener("click", done);

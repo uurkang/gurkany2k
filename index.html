@@ -1439,7 +1439,7 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
   <script src="cekilis.js?v=2"></script>
-  <script src="noel.js?v=2"></script>
+  <script src="noel.js?v=3"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -5992,7 +5992,10 @@
 
     function drawShopLayer(av, helpers) {
       const eq = av.shop || {};
-      SLOT_ORDER.forEach(slot => {
+      // Çizme gibi "ustte" ayakkabılar pantolonun üstüne çizilir (ayağa kadar inen "uzun" kostümler hariç)
+      const feetOver = SHOP_BY_ID[eq.feet]?.ustte && !SHOP_BY_ID[eq.body]?.uzun;
+      const order = feetOver ? ["body", "feet", ...SLOT_ORDER.filter(s => s !== "body" && s !== "feet")] : SLOT_ORDER;
+      order.forEach(slot => {
         const it = SHOP_BY_ID[eq[slot]];
         if (it && it.slot === slot) { try { it.d(helpers); } catch (e) {} }
       });

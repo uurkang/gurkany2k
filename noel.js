@@ -35,7 +35,7 @@
       span(17, 13, 16, "#b5434d"); // ağız
       [[9, 18], [12, 20], [17, 20], [20, 18], [10, 22], [19, 22], [14, 23], [15, 23], [12, 24], [17, 24], [11, 16], [18, 16]].forEach(([x, y]) => set(x, y, WD));
     } },
-    { ...ev, id: "noelBot", name: "Noel Baba Çizmesi", slot: "feet", price: 500, d: ({ r, span, set }) => {
+    { ...ev, ustte: true, id: "noelBot", name: "Noel Baba Çizmesi", slot: "feet", price: 500, d: ({ r, span, set }) => {
       r(7, 41, 7, 7, "#26262e"); r(16, 41, 7, 7, "#26262e"); r(6, 46, 8, 2, "#26262e"); r(16, 46, 8, 2, "#26262e"); span(48, 6, 13, K); span(48, 16, 23, K);
       r(7, 40, 7, 2, W); r(16, 40, 7, 2, W); r(8, 43, 1, 3, "#5b5b68"); r(17, 43, 1, 3, "#5b5b68"); set(10, 45, Y); set(19, 45, Y);
     } },
@@ -67,7 +67,7 @@
       for (let x = 7; x <= 21; x += 4) { r(x, 22, 3, 2, R); set(x + 1, 24, R); set(x + 1, 25, Y); }
       r(6, 31, 18, 2, K); r(13, 30, 4, 4, Y); r(14, 31, 2, 2, K); r(3, 32, 3, 2, R); r(24, 32, 3, 2, R);
     } },
-    { ...ev, id: "cinAyakkabi", name: "Zilli Cin Ayakkabısı", slot: "feet", price: 400, d: ({ r, span, set }) => {
+    { ...ev, ustte: true, id: "cinAyakkabi", name: "Zilli Cin Ayakkabısı", slot: "feet", price: 400, d: ({ r, span, set }) => {
       r(8, 44, 6, 4, G); r(16, 44, 6, 4, G); r(5, 46, 9, 2, G); r(16, 46, 9, 2, G); span(48, 6, 13, GD); span(48, 16, 23, GD);
       set(4, 45, G); set(4, 44, G); set(25, 45, G); set(25, 44, G); r(3, 42, 2, 2, Y); r(25, 42, 2, 2, Y); r(8, 43, 6, 1, R); r(16, 43, 6, 1, R);
     } },
@@ -78,7 +78,7 @@
       [3, 5, 24, 26].forEach(x => { set(x, 26, W); set(x, 30, W); }); set(4, 27, W); set(25, 27, W); set(4, 31, W); set(25, 31, W);
       set(14, 26, Y); set(15, 26, Y); span(27, 13, 16, GL); span(28, 12, 17, GL); span(29, 11, 18, GL); r(14, 30, 2, 1, BR); set(13, 28, W); set(16, 29, Y); set(12, 29, "#00f0ff");
     } },
-    { ...ev, id: "kardanAdam", name: "Kardan Adam Kostümü", slot: "body", price: 1000, d: (p) => {
+    { ...ev, uzun: true, id: "kardanAdam", name: "Kardan Adam Kostümü", slot: "body", price: 1000, d: (p) => {
       const { r, span, set } = p;
       r(3, 23, 3, 9, W); r(24, 23, 3, 9, W); span(22, 8, 21, W); r(5, 23, 20, 10, W); span(33, 6, 23, WD);
       for (let y = 34; y <= 46; y++) { const w = y < 36 ? 10 : y > 44 ? 10 : 12; span(y, 15 - w, 14 + w, W); }

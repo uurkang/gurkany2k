@@ -322,6 +322,8 @@
 
   <!-- ANA PENCERE -->
   <main class="max-w-[1380px] mx-auto win-window rounded-sm">
+    <!-- Yılbaşı şeridi: noel.js çizer, 8 Ocak 2027'de kendiliğinden kalkar -->
+    <button id="noelBar" type="button" style="display:none" title="Noel reyonuna git"></button>
     <!-- Üst Windows 2000 / Y2K Başlık Çubuğu -->
     <header class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -1437,6 +1439,7 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
   <script src="cekilis.js?v=1"></script>
+  <script src="noel.js?v=1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -3118,11 +3121,12 @@
       const cubunApi = {
         db, fs: { doc, runTransaction, updateDoc },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
-        showSystemDialog, postActivity: (t, txt) => postActivity(t, txt), playSfx, escapeHtml, avatarOf,
+        showSystemDialog, postActivity: (t, txt) => postActivity(t, txt), playSfx, escapeHtml, avatarOf, drawAvatar,
       };
       window.Cubun?.init(cubunApi);
       window.CubunMacera?.init(cubunApi);
       window.CubunArena?.init(cubunApi);
+      window.Noel?.init(cubunApi);
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
@@ -5835,6 +5839,8 @@
         r(6, 18, 3, 4, c); r(21, 18, 3, 4, c); r(13, 22, 4, 2, "#ffcc00");
         span(39, 1, 3, cl); span(39, 26, 28, cl); set(1, 40, c); set(28, 40, c);
       } },
+      // ---------- YILBAŞI (noel.js) ----------
+      ...(window.NOEL_ITEMS || []),
       // ---------- YÜZÜKLER DİYARINA GÖZ KIRPANLAR ----------
       { id: "elfPelerin", name: "Elf Pelerini", slot: "body", price: 1400, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, span, set }) => {
         const c = "#4f7a3a", cl = "#6f9a52";
@@ -7250,11 +7256,11 @@
       const lim = currentLimited();
       const limIds = new Set(lim.map(l => l.item.id));
       const owned = myOwned();
-      let list = SHOP_ITEMS.filter(i => (!i.limited || limIds.has(i.id) || owned.has(i.id)) && (!i.treasure || owned.has(i.id)));
+      let list = SHOP_ITEMS.filter(i => (!i.limited || limIds.has(i.id) || owned.has(i.id)) && (!(i.treasure || i.gift) || owned.has(i.id)));
       if (shopCat === "limited") list = list.filter(i => i.limited);
       else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face"].includes(i.slot));
       else if (shopCat !== "all") list = list.filter(i => i.slot === shopCat && !i.acc);
-      const rank = (i) => i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : 3;
+      const rank = (i) => i.noel ? -1 : i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : 3;
       return list.sort((a, b) => rank(a) - rank(b) || itemPrice(a) - itemPrice(b));
     }
 
@@ -7339,7 +7345,7 @@
 
     function cartItems() {
       const owned = myOwned();
-      return Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]).filter(it => it && !owned.has(it.id) && !it.treasure);
+      return Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]).filter(it => it && !owned.has(it.id) && !it.treasure && !it.gift);
     }
     function renderShopCart() {
       const box = document.getElementById("shopCart");
@@ -7410,6 +7416,7 @@
           : it.discount ? `<span class="shop-tag bg-[#d6244d]">%${it.discount} İNDİRİM</span>`
           : it.rare ? `<span class="shop-tag bg-[#ffcc00] text-black">👑 EN NADİR</span>`
           : it.treasure ? `<span class="shop-tag bg-[#8b5a2b]">🎁 HAZİNE</span>`
+          : it.gift ? `<span class="shop-tag bg-[#d6244d]">🎁 HEDİYE</span>`
           : it.ref ? `<span class="shop-tag bg-[#000080]">🎮</span>` : "";
         return `<button type="button" data-shop-item="${it.id}" class="${cls.join(" ")}">
           ${tag}
@@ -8246,6 +8253,7 @@
       window.Cubun?.onProfileChanged();
       window.CubunMacera?.onProfileChanged();
       window.CubunArena?.onProfileChanged();
+      window.Noel?.onProfileChanged();
       syncWatchedFromProfile();
       applyRuloAdjustment();
       tryRuloBackpay();

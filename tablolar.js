@@ -316,6 +316,8 @@
       if (hedef) return sec(hedef);
     }
     haritaAyarla();
+    const gizli = (x) => $(x).classList.contains("hidden");
+    if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
     const v = vitrin(), t = aktif && liste[aktif], bar = $("tabloBar");
     bar.innerHTML = `
       <div class="flex flex-wrap items-center gap-1.5">
@@ -360,7 +362,7 @@
 
   // Süre kuralı olan tabloda açık/kapalı boş kutuların görünümü
   function sureBoya() {
-    if (!api) return;
+    if (!api || $("tab-capsule").classList.contains("hidden")) return;
     const s = izle ? 0 : sure();
     for (const k in api.cells) {
       const c = api.cells[k], dolu = aktif ? veri[k] : true;

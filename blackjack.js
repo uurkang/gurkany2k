@@ -5,7 +5,7 @@
 // =========================================================================
 (function () {
   "use strict";
-  const PUL = [5, 10, 25, 50, 100, 200], MAX = 200, DESTE = 4, KES = 52;
+  const PUL = [5, 10, 25, 50, 100, 200], DESTE = 4, KES = 52;
   const RENK = { 5: "#e8e2d4", 10: "#3a8dff", 25: "#2fb35a", 50: "#ff8a1f", 100: "#2b2b38", 200: "#b04bff" };
 
   // ------------------------------------------------------------ kurallar (DOM'suz)
@@ -133,30 +133,31 @@
   }
 
   // arka plan: dönen boya girdabı (WebGL, olmazsa düz renk)
-  let gl = null, glU = {}, ex = null, son = 0;
-  function zeminKur() {
-    const c = root.querySelector(".zemin"); ex = root.querySelector(".efekt").getContext("2d");
+  let zemin = null, ex = null, son = 0;
+  function zeminYap(c, [a1, a2, b1, b2, c0]) { // renkler: sakin A, coşkulu A, sakin B, coşkulu B, koyu
     try {
-      gl = c.getContext("webgl", { antialias: false }); if (!gl) return;
-      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
+      const gl = c.getContext("webgl", { antialias: false }); if (!gl) return null;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram(), v = (x) => `vec3(${x.map(n => n.toFixed(2)).join(",")})`;
       gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
       gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;uniform vec2 r;uniform float t,c;
         void main(){vec2 u=(floor(gl_FragCoord.xy/2.)*2.-.5*r)/min(r.x,r.y);float d=length(u);float a=atan(u.y,u.x)+2.2/(d+.55)-t*.09;vec2 q=vec2(cos(a),sin(a))*d*3.2;
         for(int i=0;i<4;i++){float f=float(i);q+=vec2(sin(q.y*1.3+t*.23+f),cos(q.x*1.1-t*.19+f*1.7))*.62;}
         float m=.5+.5*sin(q.x+q.y*.8),n=.5+.5*cos(q.x*.7-q.y);m=floor(m*7.)/7.;
-        vec3 A=mix(vec3(.05,.26,.24),vec3(.42,.08,.2),c),B=mix(vec3(.09,.42,.36),vec3(.86,.35,.12),c),C=vec3(.04,.12,.17);
-        vec3 k=mix(mix(C,A,n),B,m*.6);k*=1.-.32*d;gl_FragColor=vec4(k,1.);}`));
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl = null; return; } gl.useProgram(p);
+        vec3 A=mix(${v(a1)},${v(a2)},c),B=mix(${v(b1)},${v(b2)},c);
+        vec3 k=mix(mix(${v(c0)},A,n),B,m*.6);k*=1.-.32*min(d,1.6);gl_FragColor=vec4(k,1.);}`));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const l = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-      glU = { r: gl.getUniformLocation(p, "r"), t: gl.getUniformLocation(p, "t"), c: gl.getUniformLocation(p, "c") };
-    } catch (e) { gl = null; }
+      const R = gl.getUniformLocation(p, "r"), T = gl.getUniformLocation(p, "t"), K = gl.getUniformLocation(p, "c"); let sonra = 0;
+      return (W, H, t, k) => { if (t - sonra < .03 && t > sonra) return; sonra = t; const w = W >> 1, h = H >> 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(R, w, h); gl.uniform1f(T, t); gl.uniform1f(K, Math.min(1, k)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    } catch (e) { return null; }
   }
+  function zeminKur() { ex = root.querySelector(".efekt").getContext("2d"); zemin = zeminYap(root.querySelector(".zemin"), [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]]); }
   function kare(now) {
     raf = requestAnimationFrame(kare); const dt = Math.min(.05, (now - son) / 1000 || 0); son = now;
     const s = $("bjSahne"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
     cosku = Math.max(0, cosku - dt * .28);
-    if (gl) { const c = gl.canvas, w = W >> 1, h = H >> 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(glU.r, w, h); gl.uniform1f(glU.t, sakin ? 8 : now / 1000); gl.uniform1f(glU.c, Math.min(1, cosku)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    zemin?.(W, H, sakin ? 8 : now / 1000, cosku);
     const c = ex.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } else ex.clearRect(0, 0, W, H);
     parca = parca.filter(p => (p.o -= dt) > 0);
     for (const p of parca) { p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; ex.save(); ex.translate(p.x, p.y); ex.rotate(p.a); ex.globalAlpha = Math.min(1, p.o * 2); ex.fillStyle = p.c; ex.fillRect(-p.b / 2, -p.b / 3, p.b, p.b * .66 * Math.abs(Math.cos(p.a * 1.7)) + 1); ex.restore(); }
@@ -192,9 +193,9 @@
     if (!uid() || !api.profile) { a.innerHTML = `<div class="bjsira">${dg("giris", "Oynamak için giriş yap", "y")}</div>`; return; }
     if (!g) {
       const kalan = bakiye() - bahis;
-      a.innerHTML = `<div class="bjyigin" id="bjBahis">${bahis ? miniPul(bahis) + `<span>${bahis} rulo</span>` : `<span style="opacity:.85">Pullara dokunup bahsini koy (en çok ${MAX})</span>`}</div>
-        <div class="bjsira">${PUL.map(p => pulBtn(p, bahis + p > MAX || p > kalan ? "disabled" : "")).join("")}</div>
-        <div class="bjsira">${dg("temizle", "Geri al", "g", !bahis)}${sonBahis && !bahis ? dg("ayni", `Aynısı (${sonBahis})`, "s", sonBahis > bakiye()) : ""}${dg("dagit", "DAĞIT", "y", !bahis)}</div>`;
+      a.innerHTML = `<div class="bjyigin" id="bjBahis">${bahis ? miniPul(bahis) + `<span>${tl(bahis)} rulo</span>` : `<span style="opacity:.85">Pullara dokun, aynı puldan istediğin kadar koy</span>`}</div>
+        <div class="bjsira">${PUL.map(p => pulBtn(p, p > kalan ? "disabled" : "")).join("")}</div>
+        <div class="bjsira">${dg("temizle", "Geri al", "g", !bahis)}${sonBahis && !bahis ? dg("ayni", `Aynısı (${tl(sonBahis)})`, "s", sonBahis > bakiye()) : ""}${dg("dagit", "DAĞIT", "y", !bahis)}</div>`;
       return;
     }
     if (g.evre === "sigorta") { const s = Math.floor(g.eller[0].b / 2); a.innerHTML = `<div class="bjsira">${dg("sig1", `Sigorta yap (${s})`, "s", s > bakiye())}${dg("sig0", "Sigortasız devam", "g")}</div>`; return; }
@@ -206,7 +207,7 @@
     a.innerHTML = "";
   }
   function pulKoy(p, btn) {
-    if (g || bahis + p > MAX || p > bakiye() - bahis) return S.yok();
+    if (g || p > bakiye() - bahis) return S.yok();
     if (!bahis) { masaTemiz(); mesaj(""); }
     const c = btn.cloneNode(true), s = $("bjSahne").getBoundingClientRect(), r = btn.getBoundingClientRect(); S.pul(); bahis += p; altCiz();
     if (!sakin) { const h = $("bjBahis").getBoundingClientRect(); c.removeAttribute("data-p"); c.disabled = false; Object.assign(c.style, { position: "absolute", left: r.left - s.left + "px", top: r.top - s.top + "px", zIndex: 5, pointerEvents: "none" }); $("bjSahne").append(c); c.animate([{ transform: "none" }, { transform: `translate(${(h.left + h.width / 2 - r.left - r.width / 2) * .6}px,-90px) rotate(200deg)`, offset: .5 }, { transform: `translate(${h.left + h.width / 2 - r.left - r.width / 2}px,${h.top - r.top - 10}px) rotate(360deg) scale(.5)` }], { duration: 320, easing: "ease-in" }).onfinish = () => c.remove(); }
@@ -225,7 +226,7 @@
     if (mesgul) return;
     if (a === "giris") return api.openLogin?.("Blackjack oynamak için giriş yap.");
     if (a === "temizle") { bahis = 0; S.pul(); return altCiz(); }
-    if (a === "ayni") { masaTemiz(); mesaj(""); bahis = Math.min(sonBahis, MAX); S.pul(); return altCiz(); }
+    if (a === "ayni") { masaTemiz(); mesaj(""); bahis = Math.min(sonBahis, bakiye()); S.pul(); return altCiz(); }
     mesgul = true; [...$("bjAlt").querySelectorAll("button")].forEach(b => b.disabled = true);
     try {
       if (a === "dagit") await dagit();
@@ -321,5 +322,6 @@
   }
   function show() { gorunur = true; if (!mesgul && (masaUid !== (uid() || null) || !deste.length)) kur(); else if (!mesgul) altCiz(); tablo(); if (!raf) { son = performance.now(); raf = requestAnimationFrame(kare); } }
   function hide() { gorunur = false; cancelAnimationFrame(raf); raf = 0; }
+  window.OyunOrtak = { zeminYap, hisir, nota, S, PUL, RENK, miniPul, rast, sesAc };
   window.Blackjack = { init: (a) => { api = a; }, mount, show, hide, onProfileChanged() { if (!root || !gorunur || mesgul) return; if (masaUid !== (uid() || null)) kur(); else altCiz(); }, _t: { get g() { return g; }, set deste(d) { deste = d; }, get mesgul() { return mesgul; } } };
 })();

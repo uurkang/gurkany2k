@@ -107,6 +107,7 @@
   ];
 
   // ---------- Girişteki karlı şerit ----------
+  let serit = () => {}; // oyun oynanırken kar durur (performans)
   const bar = document.getElementById("noelBar");
   const acik = () => Date.now() < TEMA_SONU;
   function sayac() {
@@ -134,7 +135,7 @@
       bar.querySelector("i").textContent = Date.now() < SATIS_SONU ? "Noel reyonu açık, bakmak için dokun" : "";
     };
     yaz(); setInterval(yaz, 30000);
-    let WW = 0, kar = [], gorunur = true;
+    let calis = true; serit = (a) => { calis = a; }; let WW = 0, kar = [], gorunur = true;
     const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
     const boy = () => { WW = Math.max(120, Math.round(bar.clientWidth / 2)); cv.width = WW; cv.height = H; kar = Array.from({ length: Math.round(WW / 6) }, () => ({ x: Math.random() * WW, y: Math.random() * H, v: .25 + Math.random() * .45, s: Math.random() * 6, b: Math.random() < .25 ? 2 : 1 })); };
     const ampul = ["#ff3b30", "#ffcc00", "#34c759", "#00c8ff", "#ff5fc8"];
@@ -162,7 +163,7 @@
     boy(); ciz(0);
     new ResizeObserver(() => { boy(); ciz(performance.now()); }).observe(bar);
     new IntersectionObserver(e => { gorunur = e[0].isIntersecting; }).observe(bar);
-    if (!az) setInterval(() => { if (!gorunur || document.hidden || !acik()) return; kar.forEach(k => { k.y += k.v; if (k.y > H) { k.y = -2; k.x = Math.random() * WW; } }); ciz(performance.now()); }, 60);
+    if (!az) setInterval(() => { if (!gorunur || !calis || document.hidden || !acik()) return; kar.forEach(k => { k.y += k.v; if (k.y > H) { k.y = -2; k.x = Math.random() * WW; } }); ciz(performance.now()); }, 60);
     bar.addEventListener("click", () => {
       document.querySelector('.y2k-tab[data-tab="shop"]')?.click();
       document.querySelector('#shopCats [data-cat="limited"]')?.click();
@@ -231,5 +232,5 @@
     (w.querySelector("[data-giy]") || w.querySelector("[data-kapat]")).focus();
   }
 
-  window.Noel = { init: (a) => { api = a; }, onProfileChanged };
+  window.Noel = { serit: (a) => serit(a), init: (a) => { api = a; }, onProfileChanged };
 })();

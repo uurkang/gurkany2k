@@ -724,6 +724,7 @@
     <section id="tab-games" class="tab-section hidden px-3 pt-3 sm:px-4 sm:pt-4">
       <div id="gamePicker" class="flex flex-wrap gap-2">
         <button type="button" data-game="blackjack" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🃏</span> Blackjack <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+        <button type="button" data-game="rulet" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎡</span> Rulet <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="pinball" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🚽</span> Pinball <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="caglar" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">⚔️</span> Çağlar Boyu Savaş <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="fishing" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎣</span> Balık Tutma</button>
@@ -734,6 +735,10 @@
 
     <section id="tab-blackjack" class="tab-section hidden p-2 sm:p-4">
       <div id="blackjackRoot" class="max-w-[860px] mx-auto"></div>
+    </section>
+
+    <section id="tab-rulet" class="tab-section hidden p-2 sm:p-4">
+      <div id="ruletRoot" class="max-w-[860px] mx-auto"></div>
     </section>
 
     <section id="tab-pinball" class="tab-section hidden p-2 sm:p-4">
@@ -1456,10 +1461,11 @@
   <script src="caglar-motor.js?v=1"></script>
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
-  <script src="noel.js?v=4"></script>
-  <script src="blackjack.js?v=1"></script>
+  <script src="noel.js?v=5"></script>
+  <script src="blackjack.js?v=2"></script>
+  <script src="rulet.js?v=1"></script>
   <script src="pinball.js?v=1"></script>
-  <script src="tablolar.js?v=3"></script>
+  <script src="tablolar.js?v=4"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2383,14 +2389,14 @@
     function selectGame(g) {
       currentGame = g;
       document.querySelectorAll(".game-pick").forEach(b => { const on = b.dataset.game === g; b.style.background = on ? "#000080" : ""; b.style.color = on ? "#fff" : ""; });
-      ["jumper", "fishing", "caglar", "blackjack", "pinball"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
+      ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
       if (g !== "caglar") window.CaglarOyun?.hide();
       // kendi dosyasındaki oyunlar: ilk açılışta kurulur, sekmeden çıkınca durur
-      for (const [id, o] of [["blackjack", window.Blackjack], ["pinball", window.Pinball]]) {
+      for (const [id, o] of [["blackjack", window.Blackjack], ["rulet", window.Rulet], ["pinball", window.Pinball]]) {
         if (g !== id) o?.hide(); else if (o) { const k = document.getElementById(`${id}Root`); if (!k.firstChild) o.mount(k); o.show(); }
       }
-      if (g === "blackjack" || g === "pinball") return;
-      if (g === "jumper") drawJumperScene(); else if (g === "caglar") { if (!window._caglarMounted && window.CaglarOyun) { window.CaglarOyun.mount(document.getElementById("caglarRoot")); window._caglarMounted = 1; } window.CaglarOyun?.show(); } else openFishing();
+      if (["blackjack", "rulet", "pinball"].includes(g)) return;
+      if (g === "jumper") { drawJumperScene(); renderLeaderboard(); renderCharacterGallery(); } else if (g === "caglar") { if (!window._caglarMounted && window.CaglarOyun) { window.CaglarOyun.mount(document.getElementById("caglarRoot")); window._caglarMounted = 1; } window.CaglarOyun?.show(); } else openFishing();
     }
     document.getElementById("gamePicker").addEventListener("click", (e) => {
       const b = e.target.closest("[data-game]"); if (!b) return;
@@ -2420,8 +2426,11 @@
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
           sec.classList.toggle("hidden", !show);
         });
-        if (target === "games") selectGame(currentGame); else { window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Pinball?.hide(); }
+        if (target === "games") selectGame(currentGame); else { window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); }
 
+        if (target === "capsule") { if (gridKirli) refreshAllCells(); Tablolar.ciz(); }
+        if (target === "servers") Tablolar.ciz();
+        window.Noel?.serit(target !== "games" && target !== "cubun");
         if (target === "southpark") drawSpWheel();
         if (target === "players") renderPlayersTab();
         if (target === "shop") renderShop();
@@ -2950,7 +2959,17 @@
       if (map) { tryRuloBackpay(); setTimeout(backfillActivityFeed, 1500); }
     }
 
+    // Kapsül ekranda değilken 1440 kutu + not listesi çizilmez, sekme açılınca bir kerede güncellenir
+    // (yoksa başka birinin her rulo kazanışı oyunları takıltıyor)
+    let gridKirli = false;
+    const gizliSekme = (id) => document.getElementById(id).classList.contains("hidden");
     function refreshAllCells() {
+      if (gizliSekme("tab-capsule")) {
+        gridKirli = true;
+        if (typeof scheduleSocialRefresh === "function") scheduleSocialRefresh();
+        return;
+      }
+      gridKirli = false;
       const veri = gridVeri();
       let filledCount = 0;
       const colorCounts = {};
@@ -3150,11 +3169,11 @@
       window.CubunArena?.init(cubunApi);
       window.Noel?.init(cubunApi);
       const oyunApi = {
-        db, fs: { doc, runTransaction, updateDoc, increment }, postActivity: (t, txt) => postActivity(t, txt), escapeHtml,
+        db, fs: { doc, runTransaction, updateDoc, increment }, postActivity: (t, txt) => postActivity(t, txt), escapeHtml, avatarOf, drawAvatar,
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; }, get ses() { return sfxEnabled; },
         openLogin: (msg) => openAccountModal("login", msg)
       };
-      window.Blackjack?.init(oyunApi); window.Pinball?.init(oyunApi);
+      window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi);
       Tablolar.init({
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
@@ -7299,7 +7318,8 @@
         if (!document.getElementById("tab-players").classList.contains("hidden")) renderPlayersTab();
         if (!profileModal.classList.contains("hidden") && !document.getElementById("profileViewPane").classList.contains("hidden")) renderProfileView();
         if (viewingMinuteKey && !viewModal.classList.contains("hidden")) renderViewReactions(viewingMinuteKey);
-        checkNewAchievements();
+        // rozet hesabı ağır: tarayıcının boş anına bırak ki oyun takılmasın
+        if (window.requestIdleCallback) requestIdleCallback(checkNewAchievements, { timeout: 4000 }); else checkNewAchievements();
       }, 400);
     }
 
@@ -8323,7 +8343,7 @@
       window.CubunMacera?.onProfileChanged();
       window.CubunArena?.onProfileChanged();
       window.Noel?.onProfileChanged();
-      window.Blackjack?.onProfileChanged(); window.Pinball?.onProfileChanged();
+      window.Blackjack?.onProfileChanged(); window.Rulet?.onProfileChanged(); window.Pinball?.onProfileChanged();
       syncWatchedFromProfile();
       applyRuloAdjustment();
       tryRuloBackpay();
@@ -8332,8 +8352,7 @@
       if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop();
       if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishPanel();
       updateGameOverlayIdentity();
-      renderLeaderboard();
-      renderCharacterGallery();
+      if (!gizliSekme("tab-jumper")) { if (!gameRunning) { renderLeaderboard(); renderCharacterGallery(); } }
       scheduleSocialRefresh();
       if (viewingMinuteKey && !viewModal.classList.contains("hidden")) renderViewReactions(viewingMinuteKey);
     }

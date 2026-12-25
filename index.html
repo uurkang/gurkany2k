@@ -633,7 +633,7 @@
       </div>
 
       <!-- KRONOLOJİK NOT AKIŞI (GÜNCELDEN GEÇMİŞE) -->
-      <div class="mt-4 win-window p-3 bg-[#d0d0d0]">
+      <div id="tabloNotlar" class="mt-4 win-window p-3 bg-[#d0d0d0]">
         <div class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
             <span class="px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px]">TIMELINE_LOG</span>
@@ -1448,7 +1448,7 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
   <script src="noel.js?v=4"></script>
-  <script src="tablolar.js?v=1"></script>
+  <script src="tablolar.js?v=2"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2606,6 +2606,7 @@
           console.warn("Kutu kaydedilemedi:", err);
           throw new Error("NETWORK");
         }
+        Tablolar.haritayaIsle("ana", minuteKey);
       }
       minutesData[minuteKey] = payload;
       persistLocalState();
@@ -2922,7 +2923,7 @@
 
     // Ekrandaki tablo: Ana Tablo ya da açık olan özel tablo (rozetler hep Ana Tablo'dan sayılır)
     const Tablolar = window.Tablolar;
-    function gridVeri() { return Tablolar.aktif ? Tablolar.gorunen() : minutesData; }
+    function gridVeri() { return Tablolar.vitrin ? Tablolar.vitrinVeri() : Tablolar.aktif ? Tablolar.gorunen() : minutesData; }
 
     // tablolar.js Ana Tablo'yu açınca/kapatınca çağırır (null = erişim yok)
     function setMainMinutes(map) {
@@ -3035,12 +3036,12 @@
         ttStatus.textContent = "DOLU";
         ttStatus.style.backgroundColor = entry.color || "#00f0ff";
         ttStatus.style.color = "#000";
-        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${escapeHtml(entry.note || "")}`;
+        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${Tablolar.vitrin ? "Not gizli" : escapeHtml(entry.note || "")}`;
       } else {
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
         ttStatus.style.color = "#aaff00";
-        ttBody.textContent = Tablolar.acikMi(key) ? "Bu dakikayı sahiplenmek için tıkla!" : `Süre kuralı: bu kutu ${Tablolar.araligi(key)} arası kilitlenebilir.`;
+        ttBody.textContent = Tablolar.vitrin ? "Bu kutu boş." : Tablolar.acikMi(key) ? "Bu dakikayı sahiplenmek için tıkla!" : `Süre kuralı: bu kutu ${Tablolar.araligi(key)} arası kilitlenebilir.`;
       }
       hoverTooltip.classList.remove("hidden");
       moveTooltip(e);
@@ -3136,7 +3137,7 @@
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
         cells: cellElements, adminUid: ADMIN_UID, isAdmin: () => isAdmin,
-        dialog: showSystemDialog, playSfx, escapeHtml, avatarHeadUrl,
+        dialog: showSystemDialog, playSfx, escapeHtml, avatarHeadUrl, ownerOf: ownerOfEntry,
         refresh: refreshAllCells, setMain: setMainMinutes,
         openLogin: (msg) => openAccountModal("login", msg),
         goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
@@ -3495,6 +3496,7 @@
 
     function handleCellClick(key) {
       playSfx("click");
+      if (Tablolar.vitrin) { Tablolar.vitrinKutu(key); return; }
       const entry = gridVeri()[key];
       if (!entry) {
         if (!currentUser || !currentProfile) {

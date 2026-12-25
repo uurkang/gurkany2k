@@ -12,6 +12,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - `cubun-macera.js` — harita motoru, bölgeler (`ZONES`), NPC'ler ve konuşmaları (`TALK`), hikaye bayrakları, kayıt. Cubun sekmesinde "Macera" modu.
 - `noel.js` — yılbaşı teması: `#noelBar` şeridi (8 Ocak 2027'de kendiliğinden kalkar), 7 günlük Noel reyonu (`NOEL_ITEMS`, satış 1 Ocak 2027 00:00'da biter), herkese hediye `noelSapka` (`users.noelHediye2027` bayrağı) ve 4000 rulo (`users.noelRulo2027` bayrağı). Eşya tanımlarını silme, alanların dolabında kalır.
 - `tablolar.js` — gizli Ana Tablo kapısı + kullanıcı tabloları (Sunucular sekmesi, davet kodu, süre kuralı 0/5/15/30/60 dk, kurucu paneli). Kişi başı 1 tablo (`boards/{kurucuUid}`). Kapsül ekranı `gridVeri()` okur; rozetler/oyuncu sayıları hep Ana Tablo'dan (`minutesData`), göremeyenler `users.anaOzet {n,t,b}` özetinden. Özel tabloda günde ilk 5 kutu rulo verir (`users.tabloOdul`).
+- Vitrin: üye olmayanlar (Ana Tablo dahil) `haritalar/{tabloId|ana}` belgesinden sadece renk/kişi/dakika görür. Bu belge herkese açık, içine ASLA not yazma.
 - `firestore-tablolar.rules` — tabloların güvenlik kuralları. Gizliliği asıl bu sağlar; Firebase konsolundaki canlı kurallara elle eklenmeli (push ile yayınlanmaz). Canlıdaki diğer blokları silme.
 - Script etiketlerinde `?v=N` var: JS dosyası değişince N'i artır (önbellek yüzünden eski dosya yüklenmesin).
 - Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.

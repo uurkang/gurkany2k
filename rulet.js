@@ -12,10 +12,10 @@
   const BAHIS = { kirmizi: [n => renk(n) === "kirmizi", 1, "KIRMIZI"], siyah: [n => renk(n) === "siyah", 1, "SİYAH"], tek: [n => n % 2 === 1, 1, "TEK"], cift: [n => n && n % 2 === 0, 1, "ÇİFT"], dusuk: [n => n >= 1 && n <= 18, 1, "1-18"], yuksek: [n => n >= 19, 1, "19-36"] };
   for (let i = 0; i < 3; i++) { BAHIS["d" + i] = [n => n > i * 12 && n <= i * 12 + 12, 2, ["1-12", "13-24", "25-36"][i]]; BAHIS["k" + i] = [n => n && (n - 1) % 3 === i, 2, "2'ye 1"]; }
   for (let i = 0; i <= 36; i++) BAHIS["n" + i] = [n => n === i, 35, String(i)];
-  // Tek sayı 35 katı ödediği için çift sınır: sayı başına en çok rulo + bir elde en çok farklı sayı
-  const SAYI_MAX = 100, SAYI_ADET = 14;
+  // Bir elde en çok 14 farklı sayı oynanır (sayı başına rulo sınırı yok)
+  const SAYI_ADET = 14;
   const sayi = (k) => /^n\d/.test(k), sayiAdet = (b) => Object.keys(b).filter(sayi).length;
-  const izinli = (b, k, v) => !sayi(k) ? v : !b[k] && sayiAdet(b) >= SAYI_ADET ? 0 : Math.min(v, SAYI_MAX - (b[k] || 0));
+  const izinli = (b, k) => !sayi(k) || !!b[k] || sayiAdet(b) < SAYI_ADET;
   const odeme = (b, n) => Object.entries(b).reduce((t, [k, v]) => t + (BAHIS[k][0](n) ? v * (BAHIS[k][1] + 1) : 0), 0);
   if (typeof module !== "undefined") { module.exports = { izinli, SIRA, KIRMIZI, BAHIS, odeme, renk }; return; }
 
@@ -113,12 +113,10 @@
   }
   function koy(k) {
     if (mesgul) return; if (!uid()) return api.openLogin?.("Rulet oynamak için giriş yap.");
-    const v = izinli(masa, k, pul);
-    if (v <= 0) { O.S.yok(); de(masa[k] ? `Bir sayıya en çok ${SAYI_MAX} rulo.` : `Bir elde en çok ${SAYI_ADET} sayı.`); return; }
-    if (v < pul) de(`Bir sayıya en çok ${SAYI_MAX} rulo.`);
-    if (v > bakiye() - toplam()) { O.S.yok(); de("O kadar rulon yok."); return; }
+    if (!izinli(masa, k)) { O.S.yok(); de(`Bir elde en çok ${SAYI_ADET} sayı.`); return; }
+    if (pul > bakiye() - toplam()) { O.S.yok(); de("O kadar rulon yok."); return; }
     if (buyuk) { buyuk = null; $("rlMasa").querySelectorAll(".kazan").forEach(e => e.classList.remove("kazan")); }
-    masa[k] = (masa[k] || 0) + v; sirali.push([k, v]); O.S.pul(); pulCiz(); altCiz(); const p = $("rlMasa").querySelector(`[data-b="${k}"] .rlp`); if (!sakin) p.animate([{ transform: "translate(-50%,-190%) scale(1.7)" }, { transform: "translate(-50%,-50%) scale(.85)" }, { transform: "translate(-50%,-50%)" }], { duration: 210, easing: "ease-in" });
+    masa[k] = (masa[k] || 0) + pul; sirali.push([k, pul]); O.S.pul(); pulCiz(); altCiz(); const p = $("rlMasa").querySelector(`[data-b="${k}"] .rlp`); if (!sakin) p.animate([{ transform: "translate(-50%,-190%) scale(1.7)" }, { transform: "translate(-50%,-50%) scale(.85)" }, { transform: "translate(-50%,-50%)" }], { duration: 210, easing: "ease-in" });
   }
   async function dus(n) {
     let ok = false; await api.fs.runTransaction(api.db, async (tx) => { const r = api.fs.doc(api.db, "users", uid()), v = Math.max(0, Math.floor((await tx.get(r)).data()?.rulo || 0)); ok = v >= n; if (ok) tx.update(r, { rulo: v - n }); }); return ok;
@@ -164,13 +162,13 @@
     root = el; sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; carkYap(); topYer = 0;
     el.innerHTML = `<style>${CSS}</style><div id="rlSahne"><canvas class="zemin"></canvas><div id="rlIc"><div class="rlust"><div>Rulon<b id="rlBakiye">0</b></div><div style="text-align:right">Masadaki bahis<b id="rlToplam">0</b></div></div>
       <canvas id="rlCark" role="img" aria-label="Rulet çarkı ve krupiye"></canvas><div id="rlGecmis"></div><div id="rlMasa"></div><div id="rlAlt"></div></div></div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-black text-xs"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul style="list-style:disc;padding-left:18px;line-height:1.6"><li>Pul seç, masada istediğin yere dokun. Aynı yere tekrar dokundukça üst üste biner.</li><li>Tek sayı 35 katını, 12'lik gruplar ve sütunlar 2 katını kazandırır.</li><li>Kırmızı-siyah, tek-çift, 1-18 ve 19-36 bahsin kadar kazandırır.</li><li>Tek sayıya en çok ${SAYI_MAX} rulo, bir elde en çok ${SAYI_ADET} farklı sayı oynanır. Diğer bahislerde sınır yok.</li><li>0 yeşildir, gelirse sayı dışındaki bütün bahisler kaybeder.</li></ul></div><div class="win-window p-3"><div class="font-bold text-sm mb-1">En kârlı oyuncular</div><div id="rlTablo" class="space-y-1"></div></div></div>`;
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-black text-xs"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul style="list-style:disc;padding-left:18px;line-height:1.6"><li>Pul seç, masada istediğin yere dokun. Aynı yere tekrar dokundukça üst üste biner.</li><li>Tek sayı 35 katını, 12'lik gruplar ve sütunlar 2 katını kazandırır.</li><li>Kırmızı-siyah, tek-çift, 1-18 ve 19-36 bahsin kadar kazandırır.</li><li>Bir elde en çok ${SAYI_ADET} farklı sayı oynanır. Üstlerine istediğin kadar pul koyabilirsin.</li><li>0 yeşildir, gelirse sayı dışındaki bütün bahisler kaybeder.</li></ul></div><div class="win-window p-3"><div class="font-bold text-sm mb-1">En kârlı oyuncular</div><div id="rlTablo" class="space-y-1"></div></div></div>`;
     cv = $("rlCark"); c = cv.getContext("2d"); zemin = O.zeminYap(root.querySelector(".zemin"), [[.24, .05, .2], [.55, .3, .04], [.45, .08, .2], [.95, .62, .15], [.09, .03, .13]]);
     $("rlMasa").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) koy(b.dataset.b); });
     $("rlAlt").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b || b.disabled) return; const a = b.dataset.a; if (b.dataset.p) { pul = +b.dataset.p; O.S.pul(); return altCiz(); }
       if (a === "giris") return api.openLogin?.("Rulet oynamak için giriş yap."); if (a === "hizli") { if (donus) donus.hizli = 1; return; } if (a === "cevir") return cevir();
-      if (a === "geri") { const s = sirali.pop(); if (s) { masa[s[0]] -= s[1]; if (masa[s[0]] <= 0) delete masa[s[0]]; } } else if (a === "temiz") { masa = {}; sirali = []; } else if (a === "kat") { for (const k in masa) { const v = izinli(masa, k, masa[k]); if (v > 0) { sirali.push([k, v]); masa[k] += v; } } } else if (a === "ayni") { masa = { ...sonMasa }; sirali = Object.entries(masa); buyuk = null; $("rlMasa").querySelectorAll(".kazan").forEach(x => x.classList.remove("kazan")); }
+      if (a === "geri") { const s = sirali.pop(); if (s) { masa[s[0]] -= s[1]; if (masa[s[0]] <= 0) delete masa[s[0]]; } } else if (a === "temiz") { masa = {}; sirali = []; } else if (a === "kat") { for (const k in masa) { sirali.push([k, masa[k]]); masa[k] *= 2; } } else if (a === "ayni") { masa = { ...sonMasa }; sirali = Object.entries(masa); buyuk = null; $("rlMasa").querySelectorAll(".kazan").forEach(x => x.classList.remove("kazan")); }
       O.S.pul(); pulCiz(); altCiz();
     });
     new ResizeObserver(() => { boyut(); masaCiz(); }).observe(root);

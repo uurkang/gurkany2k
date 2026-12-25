@@ -1,5 +1,5 @@
 // Piss Post tabloları: Ana Tablo (herkes renkleri görür, notlar üyelere), kullanıcıların kendi tabloları ("sunucular"), davet kodu, süre kuralı, kurucu paneli.
-// index.html window.Tablolar.init(api) ile Firebase + yardımcıları verir. Gizliliği asıl sağlayan Firestore kurallarıdır: firestore-tablolar.rules
+// index.html window.Tablolar.init(api) ile Firebase + yardımcıları verir. Gizliliği asıl sağlayan Firestore kurallarıdır: firestore.rules
 //
 // Veri: boards/{kurucuUid} {name, ownerUid, createdAt, sure}  (herkese açık: sadece isim/kurucu/süre)
 //       boards/{id}/minutes/{SS:DD}, /members/{uid}, /joins/{uid}, /bans/{uid}, /ozel/kod, /ozel/mesaj

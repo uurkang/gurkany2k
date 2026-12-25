@@ -304,8 +304,6 @@
   </style>
 </head>
 <body class="p-2 sm:p-4 md:p-6">
-  <!-- Yılbaşı çekilişi şeridi: cekilis.js doldurur, sadece çekiliştekiler görür -->
-  <div id="cekilisBar" style="display:none;width:100%;background:#c4213a;color:#fff;text-align:center;font-weight:700;font-size:14px;line-height:1.6;padding:8px 12px;border:2px solid #000;margin-bottom:8px;"></div>
   <!-- CRT Tarama Çizgisi Katmanı -->
   <div id="crtOverlay" class="crt-overlay"></div>
 
@@ -1438,8 +1436,7 @@
   <script src="caglar-motor.js?v=1"></script>
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
-  <script src="cekilis.js?v=2"></script>
-  <script src="noel.js?v=3"></script>
+  <script src="noel.js?v=4"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -3155,7 +3152,6 @@
     }
 
     function updateAccountButton() {
-      window.Cekilis?.setProfile(currentProfile);
       const chip = document.getElementById("accountBtnChip");
       const text = document.getElementById("accountBtnText");
       if (currentProfile) {

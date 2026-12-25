@@ -199,8 +199,6 @@
 
   function goster(uid, h) {
     if (api.user?.uid !== uid) return;
-    // çekiliş bildirimi açıksa onun kapanmasını bekle
-    if (document.getElementById("cekilisPopup")) { setTimeout(() => goster(uid, h), 500); return; }
     const w = document.createElement("div");
     w.id = "noelPopup"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "noelBaslik");
     w.style.cssText = "position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";

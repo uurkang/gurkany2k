@@ -10,7 +10,6 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - `cubun-chibi.js` — avatardan 16×20 chibi üretir (haritada oyuncu ve NPC'ler).
 - `cubun-savas.js` — sıra tabanlı savaş (`CubunSavas.start`), hamleler, element üstünlüğü, Rulo Topu yakalama, sonuç kaydı.
 - `cubun-macera.js` — harita motoru, bölgeler (`ZONES`), NPC'ler ve konuşmaları (`TALK`), hikaye bayrakları, kayıt. Cubun sekmesinde "Macera" modu.
-- `cekilis.js` — yılbaşı çekilişi: listedeki 6 hesap girişte bildirim + üstte şerit görür. Eşleşmeleri çözüp hiçbir yere yazma (sürpriz). Yılbaşından sonra kaldırılabilir (`#cekilisBar`, script etiketi, `updateAccountButton` içindeki çağrı).
 - `noel.js` — yılbaşı teması: `#noelBar` şeridi (8 Ocak 2027'de kendiliğinden kalkar), 7 günlük Noel reyonu (`NOEL_ITEMS`, satış 1 Ocak 2027 00:00'da biter), herkese hediye `noelSapka` (`users.noelHediye2027` bayrağı) ve 4000 rulo (`users.noelRulo2027` bayrağı). Eşya tanımlarını silme, alanların dolabında kalır.
 - Script etiketlerinde `?v=N` var: JS dosyası değişince N'i artır (önbellek yüzünden eski dosya yüklenmesin).
 - Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.

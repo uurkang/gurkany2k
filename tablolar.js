@@ -1,10 +1,10 @@
-// Pis Post tabloları: gizli Ana Tablo kapısı, kullanıcıların kendi tabloları ("sunucular"), davet kodu, süre kuralı, kurucu paneli.
+// Piss Post tabloları: Ana Tablo (herkes renkleri görür, notlar üyelere), kullanıcıların kendi tabloları ("sunucular"), davet kodu, süre kuralı, kurucu paneli.
 // index.html window.Tablolar.init(api) ile Firebase + yardımcıları verir. Gizliliği asıl sağlayan Firestore kurallarıdır: firestore-tablolar.rules
 //
 // Veri: boards/{kurucuUid} {name, ownerUid, createdAt, sure}  (herkese açık: sadece isim/kurucu/süre)
 //       boards/{id}/minutes/{SS:DD}, /members/{uid}, /joins/{uid}, /bans/{uid}, /ozel/kod, /ozel/mesaj
 //       haritalar/{tabloId | "ana"} {k: {"10:05": uid}, son}  (herkese açık vitrin: kim hangi dakikayı doldurmuş; NOT YAZILMAZ)
-//       boardCodes/{KOD} {board}  ·  uyelik/{uid} {tabloId: true} (sadece sahibi okur)  ·  mainMembers/{uid} {minute} (Ana Tablo üyeliği)
+//       boardCodes/{KOD} {board}  ·  uyelik/{uid} {tabloId: true} (sadece sahibi okur)  ·  mainMembers/{uid} {minute | kod} (Ana Tablo üyeliği: kutusu olan ya da davet koduyla gelen), mainMembers/_kod {kod}
 (() => {
   const SURELER = [
     { v: 0, ad: "Süre yok", acik: "Herkes istediği dakikayı istediği zaman kilitler." },
@@ -51,10 +51,21 @@
     if (ist === haritaId) return;
     haritaBirak?.(); haritaBirak = null; harita = null; haritaId = ist;
     if (!ist) return;
-    haritaBirak = api.fs.onSnapshot(D("haritalar", ist), (s) => {
-      if (haritaId !== ist) return;
-      harita = s.exists() ? s.data().k || {} : (ist === "ana" ? null : {}); api.refresh(); ciz();
-    }, () => {});
+    let yedekBirak = null, asil = false;
+    const koy = (h) => { if (haritaId !== ist) return; harita = h; api.refresh(); ciz(); };
+    // Ana Tablo haritası henüz yoksa (kurallar/yönetici girişi bekleniyorsa) kutulardan üretilir; not hafızaya bile alınmaz
+    const yedek = () => {
+      if (ist !== "ana") return koy({});
+      if (yedekBirak) return;
+      yedekBirak = api.fs.onSnapshot(C("minutes"), (s) => {
+        if (asil) return;
+        const k = {}; s.forEach(d => { const e = d.data(); k[d.id] = api.ownerOf(e) || String(e.color || "#9e9e9e").toLowerCase(); }); koy(k);
+      }, () => { if (!asil) koy(null); });
+    };
+    const birak = api.fs.onSnapshot(D("haritalar", ist), (s) => {
+      if (s.exists()) { asil = true; yedekBirak?.(); yedekBirak = null; koy(s.data().k || {}); } else yedek();
+    }, yedek);
+    haritaBirak = () => { birak(); yedekBirak?.(); };
   }
   function vitrinVeri() {
     const m = {};
@@ -111,7 +122,7 @@
     const yeni = user?.uid || null, n = ++sira;
     uid = yeni;
     tabloKapat(); uyelikBirak?.(); uyelikBirak = null; uyelik = {}; uyelikHazir = false; ilkSecim = false;
-    panelKapat();
+    panelKapat(); anaKod = null;
     anaKapat(uid ? "yukleniyor" : "giris");
     listeBaslat();
     if (!uid) return;
@@ -214,6 +225,13 @@
     const s = await api.fs.getDoc(D("boardCodes", kod));
     if (!s.exists()) throw new Error("Bu kod geçersiz ya da kurucu kodu yenilemiş.");
     const id = s.data().board;
+    if (id === "ana") {
+      if (anaDurum !== "acik") {
+        try { await api.fs.setDoc(D("mainMembers", uid), { kod }); } catch (e) { throw new Error("Ana Tablo'ya katılamadın, tekrar dene."); }
+        await anaGiris(sira);
+      }
+      return null;
+    }
     if (!uyelik[id]) {
       const uye = (await api.fs.getDoc(D("boards", id, "members", uid))).exists();
       try {
@@ -266,6 +284,27 @@
   const secili = "background:#000080;color:#fff;";
   const benimkiler = () => Object.keys(uyelik).filter(id => uyelik[id] && liste[id]).sort((a, b) => (b === uid) - (a === uid) || liste[a].name.localeCompare(liste[b].name, "tr"));
 
+  // Kapsül'deki tablo düğmeleri: benimkiler + en yeni diğer tablolar (bakılan hep görünür)
+  function secenekler() {
+    const b = benimkiler(), d = Object.keys(liste).filter(id => !b.includes(id)).sort((x, y) => (liste[y].createdAt || 0) - (liste[x].createdAt || 0)).slice(0, 8);
+    if (aktif && liste[aktif] && !b.includes(aktif) && !d.includes(aktif)) d.push(aktif);
+    return [...b, ...d];
+  }
+
+  // Ana Tablo davet kodu (sadece yönetici)
+  let anaKod = null;
+  async function anaKodAc(yenile) {
+    if (!api.isAdmin()) return;
+    try {
+      const s = await api.fs.getDoc(D("mainMembers", "_kod")), eski = s.exists() ? s.data().kod : "";
+      if (eski && !yenile) { anaKod = eski; return ciz(); }
+      const kod = kodUret(), b = api.fs.writeBatch(api.db);
+      if (eski) b.delete(D("boardCodes", eski));
+      b.set(D("boardCodes", kod), { board: "ana" }); b.set(D("mainMembers", "_kod"), { kod });
+      await b.commit(); anaKod = kod; ciz();
+    } catch (e) { api.playSfx("error"); api.dialog({ title: "HENÜZ DEĞİL", message: izinYok(e) ? "Davet kodu, veritabanı izinleri yayınlanınca çalışacak." : "Bağlantı sorunu, tekrar dene." }); }
+  }
+
   function ciz() {
     if (!api) return;
     // Ana Tablo'ya giremeyen üye, son baktığı kendi tablosunda açılır
@@ -273,7 +312,7 @@
       ilkSecim = true;
       let son = ""; try { son = localStorage.getItem("sonTablo:" + uid) || ""; } catch (e) {}
       const b = benimkiler();
-      const hedef = b.includes(son) ? son : (anaDurum === "kapali" ? b[0] : null);
+      const hedef = b.includes(son) ? son : null; // yoksa ana ekranda Ana Tablo durur
       if (hedef) return sec(hedef);
     }
     haritaAyarla();
@@ -281,9 +320,9 @@
     bar.innerHTML = `
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-xs font-bold mr-1">TABLO:</span>
-        ${btn('data-tb-sec=""', (anaDurum === "acik" ? "" : "🔒 ") + "Ana Tablo", "", aktif ? "" : secili)}
-        ${benimkiler().map(id => btn(`data-tb-sec="${esc(id)}"`, (id === uid ? "👑 " : "") + esc(liste[id].name), "max-w-full truncate", aktif === id ? secili : "")).join("")}
-        ${izle && t ? btn(`data-tb-sec="${esc(aktif)}"`, "👀 " + esc(t.name), "max-w-full truncate", secili) : ""}
+        ${btn('data-tb-sec=""', "Ana Tablo", "", aktif ? "" : secili)}
+        ${secenekler().map(id => btn(`data-tb-sec="${esc(id)}"`, (id === uid ? "👑 " : uyelik[id] ? "" : "👀 ") + esc(liste[id].name), "max-w-full truncate", aktif === id ? secili : "")).join("")}
+        ${Object.keys(liste).length > secenekler().length ? btn("data-tb-sunucu", "Tüm tablolar") : ""}
         ${btn("data-tb-sunucu", "+ Tablo kur / katıl", "", "background:#aaff00;color:#000;")}
       </div>
       ${t ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black">
@@ -294,9 +333,11 @@
         ${mesaj ? `<div class="mt-1.5 bg-[#ffffcc] border border-gray-600 p-2 whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
         ${sure() && !izle ? `<div class="mt-1.5 font-bold text-[#000080]">⏱ Süre kuralı: her kutu, kendi saatinden sonraki ${sure() === 60 ? "1 saat" : sure() + " dakika"} içinde kilitlenebilir. Şu an açık olanlar yeşil çerçeveli. ${btn("data-tb-git", "Açık kutuya git")}</div>` : ""}
       </div>` : ""}
+      ${!aktif && api.isAdmin() ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black flex flex-wrap items-center gap-1.5">
+        ${anaKod ? `<span>👑 Ana Tablo davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Ana Tablo'ya davet kodu")}</div>` : ""}
       ${v ? `<div class="mt-2 bg-[#ffffcc] border border-gray-600 p-2 text-xs text-black flex flex-wrap items-center justify-between gap-2">
-        <div class="flex-1" style="min-width:200px;"><b>👀 Dışarıdan bakıyorsun.</b> Kimin hangi dakikayı doldurduğunu görürsün, notları sadece ${aktif ? "tablonun üyeleri" : "Ana Tablo'da kutusu olanlar"} okuyabilir.</div>
-        ${!uid ? btn("data-tb-giris", "Giriş yap") : aktif ? btn("data-tb-sunucu", "Kodla katıl") : ""}</div>` : ""}`;
+        <div class="flex-1" style="min-width:200px;"><b>🔒 Notlar üyelere özel.</b> Kimin hangi dakikayı doldurduğunu görebilirsin, notları okumak için bu tablonun üyesi olman gerekir.</div>
+        ${!uid ? btn("data-tb-giris", "Giriş yap") : btn("data-tb-sunucu", "Kodla katıl")}</div>` : ""}`;
     const kapali = !aktif && anaDurum !== "acik" && !v;
     $("tabloNotlar").style.display = v || izle ? "none" : "";
     $("tabloIcerik").style.display = kapali ? "none" : "";
@@ -306,11 +347,11 @@
       const [b, m] = {
         yukleniyor: ["Tablo açılıyor...", ""],
         hata: ["Tabloya ulaşılamadı", "Bağlantını kontrol et, birazdan kendiliğinden tekrar denenecek."],
-        giris: ["Bu tablo gizli", "Görmek için giriş yap. Hesabın yoksa kayıt olup kendi tablonu kurabilirsin."],
-        kapali: ["Ana Tablo gizli", "Burayı sadece daha önce kutu doldurmuş kişiler görebiliyor. Sen kendi tablonu kurup arkadaşlarını çağırabilir ya da bir davet koduyla başka tabloya girebilirsin."]
+        giris: ["Tablo hazırlanıyor", "Renkler birazdan burada görünecek. Üyeysen giriş yap."],
+        kapali: ["Tablo hazırlanıyor", "Renkler birazdan burada görünecek."]
       }[anaDurum];
       k.innerHTML = `<div class="win-inset-dark p-6 text-white text-center">
-        <div style="font-size:40px;line-height:1.2;">${anaDurum === "yukleniyor" ? "🧻" : "🔒"}</div>
+        <div style="font-size:40px;line-height:1.2;">🧻</div>
         <h2 class="font-pixel text-sm text-[#00f0ff] my-2">${b}</h2><p class="text-xs text-gray-300 mx-auto" style="max-width:460px;">${m}</p>
         ${anaDurum === "giris" ? `<div class="mt-3">${btn("data-tb-giris", "GİRİŞ YAP / KAYIT OL")}</div>` : anaDurum === "kapali" ? `<div class="mt-3">${btn("data-tb-sunucu", "TABLO KUR YA DA KATIL")}</div>` : ""}</div>`;
     }
@@ -334,7 +375,7 @@
     $("tab-servers").innerHTML = `
       <div class="win-inset-dark p-4 text-white mb-4">
         <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">PISSPOST_SERVERS.EXE</div>
-        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">PIS POST SUNUCULARI</h2>
+        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">PISS POST SUNUCULARI</h2>
         <p class="text-xs text-gray-300 mt-1">Kendi tablonu kur, kodunu arkadaşlarına at. Başkalarının tablosunda renklere ve kimin hangi dakikayı doldurduğuna bakabilirsin, notları yalnızca üyeleri okur.</p>
       </div>
       <div id="tbNot"></div>
@@ -512,8 +553,8 @@
   // Vitrinde kutuya dokununca: kim, hangi dakika (not yok)
   function vitrinKutu(key) {
     const e = vitrinVeri()[key];
-    api.dialog(e ? { title: `KUTU ${key}`, message: `${key} kutusunu ${e.author} doldurmuş. Notu sadece ${aktif ? "tablonun üyeleri" : "Ana Tablo'da kutusu olanlar"} okuyabilir.` }
-      : { title: `KUTU ${key}`, message: aktif ? "Bu kutu boş. Doldurmak için tablonun davet koduyla katılman gerekir." : "Bu kutu boş. Ana Tablo yeni kişilere kapalı, istersen kendi tablonu kurabilirsin." });
+    api.dialog(e ? { title: `KUTU ${key}`, message: `${key} kutusunu ${e.author} doldurmuş. Notu sadece tablonun üyeleri okuyabilir.` }
+      : { title: `KUTU ${key}`, message: "Bu kutu boş. Doldurmak için tablonun davet koduyla üye olman gerekir." });
   }
 
   // Kutu penceresine kurucu için "Kutuyu sil"
@@ -532,7 +573,7 @@
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git]"); if (!b) return;
+      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
       if ("tbSec" in d) sec(d.tbSec || null);
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
@@ -540,6 +581,9 @@
       else if ("tbGiris" in d) api.openLogin();
       else if ("tbPanel" in d) panelAc();
       else if ("tbAyril" in d) ayril();
+      else if ("tbAnakod" in d) anaKodAc(false);
+      else if ("tbAnayeni" in d) anaKodAc(true);
+      else if ("tbAnakopya" in d) { try { await navigator.clipboard.writeText(kodYaz(anaKod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Elle seç"; } }
       else if ("tbGit" in d) api.cells[dkYaz(simdiDk())].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
       else if ("tbAd" in d && api.isAdmin()) {
         const ad = await api.dialog({ title: "ADI DEĞİŞTİR", message: `"${liste[d.tbAd]?.name}" tablosunun yeni adı:`, isPrompt: true, placeholder: "Yeni ad" });

@@ -13,15 +13,17 @@ service cloud.firestore {
     }
 
     // === TABLOLAR BAŞLANGIÇ ===
-    // Ana Tablo üyeliği: en az bir kutusu olan herkes kendini kanıtlayıp üye olur
+    // Ana Tablo üyeliği: kutusu olan kendini kanıtlayıp üye olur, yeni gelen yöneticinin davet koduyla girer
     function mainMember() {
       return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/mainMembers/$(request.auth.uid)));
     }
     match /mainMembers/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['minute'])
-        && get(/databases/$(database)/documents/minutes/$(request.resource.data.minute)).data.ownerUid == uid);
+        && ((request.resource.data.keys().hasOnly(['minute'])
+              && get(/databases/$(database)/documents/minutes/$(request.resource.data.minute)).data.ownerUid == uid)
+            || (request.resource.data.keys().hasOnly(['kod'])
+              && get(/databases/$(database)/documents/boardCodes/$(request.resource.data.kod)).data.board == 'ana')));
       allow update, delete: if isAdmin();
     }
     match /minutes/{minute} {
@@ -68,8 +70,9 @@ service cloud.firestore {
     match /boardCodes/{code} {
       allow get: if signedIn();
       allow create: if signedIn() && code.size() == 8
-        && request.resource.data.keys().hasOnly(['board']) && request.resource.data.board == request.auth.uid;
-      allow delete: if signedIn() && resource.data.board == request.auth.uid;
+        && request.resource.data.keys().hasOnly(['board'])
+        && (request.resource.data.board == request.auth.uid || (request.resource.data.board == 'ana' && isAdmin()));
+      allow delete: if signedIn() && (resource.data.board == request.auth.uid || (resource.data.board == 'ana' && isAdmin()));
     }
 
     // Kullanıcı tabloları: tablo kimliği = kurucunun uid'si (kişi başı bir tablo)

@@ -1,0 +1,499 @@
+// Pis Post tabloları: gizli Ana Tablo kapısı, kullanıcıların kendi tabloları ("sunucular"), davet kodu, süre kuralı, kurucu paneli.
+// index.html window.Tablolar.init(api) ile Firebase + yardımcıları verir. Gizliliği asıl sağlayan Firestore kurallarıdır: firestore-tablolar.rules
+//
+// Veri: boards/{kurucuUid} {name, ownerUid, createdAt, sure}  (herkese açık: sadece isim/kurucu/süre)
+//       boards/{id}/minutes/{SS:DD}, /members/{uid}, /joins/{uid}, /bans/{uid}, /ozel/kod, /ozel/mesaj
+//       boardCodes/{KOD} {board}  ·  uyelik/{uid} {tabloId: true} (sadece sahibi okur)  ·  mainMembers/{uid} {minute} (Ana Tablo üyeliği)
+(() => {
+  const SURELER = [
+    { v: 0, ad: "Süre yok", acik: "Herkes istediği dakikayı istediği zaman kilitler." },
+    { v: 5, ad: "5 dakika", acik: "10:05 kutusu sadece 10:05-10:10 arası kilitlenir." },
+    { v: 15, ad: "15 dakika", acik: "10:05 kutusu sadece 10:05-10:20 arası kilitlenir." },
+    { v: 30, ad: "30 dakika", acik: "10:05 kutusu sadece 10:05-10:35 arası kilitlenir." },
+    { v: 60, ad: "1 saat", acik: "10:05 kutusu sadece 10:05-11:05 arası kilitlenir." }
+  ];
+  const GUNLUK_ODUL = 5; // özel tablolarda günde ilk 5 kutu rulo verir (rulo kasmayı önler)
+  const HARF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => api.escapeHtml(s);
+  const p2 = (n) => String(n).padStart(2, "0");
+
+  let api = null, uid = null, sira = 0;
+  let anaDurum = "yukleniyor"; // yukleniyor | giris | kapali | acik | hata
+  let anaBirak = null, listeBirak = null, uyelikBirak = null, tabloBirak = [];
+  let liste = {}, listeDurum = "yukleniyor", uyelik = {}, uyelikHazir = false;
+  let aktif = null, veri = {}, veriHazir = false, mesaj = "", ilkSecim = false, sonDk = -1;
+
+  const D = (...yol) => api.fs.doc(api.db, ...yol);
+  const C = (...yol) => api.fs.collection(api.db, ...yol);
+  const izinYok = (e) => e && e.code === "permission-denied";
+  const giris = () => !!(api.user && api.profile);
+  const adOf = (u) => api.users[u]?.name || "?";
+  const kodUret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => HARF[b % HARF.length]).join("");
+  const kodYaz = (k) => k.slice(0, 4) + "-" + k.slice(4);
+
+  // ---------- Süre kuralı (Türkiye saati, sunucu kuralıyla aynı hesap) ----------
+  const simdiDk = () => { const d = new Date(Date.now() + 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+  const keyDk = (k) => +k.slice(0, 2) * 60 + +k.slice(3, 5);
+  const dkYaz = (m) => { m = (m + 1440) % 1440; return p2(Math.floor(m / 60)) + ":" + p2(m % 60); };
+  const sure = () => (aktif && liste[aktif]?.sure) || 0;
+  const acikMi = (key) => { const s = sure(); return !s || (simdiDk() - keyDk(key) + 1440) % 1440 <= s; };
+  const araligi = (key) => `${key}-${dkYaz(keyDk(key) + sure())}`;
+
+  // ---------- Ana Tablo kapısı: sadece kutu doldurmuş hesaplar ----------
+  function anaKapat(d) { anaDurum = d; if (anaBirak) { anaBirak(); anaBirak = null; } api.setMain(null); ciz(); }
+
+  async function anaGiris(n) {
+    const u = uid;
+    try {
+      let uye = api.isAdmin();
+      if (!uye) { try { uye = (await api.fs.getDoc(D("mainMembers", u))).exists(); } catch (e) {} }
+      if (!uye) {
+        const q = await api.fs.getDocs(api.fs.query(C("minutes"), api.fs.where("ownerUid", "==", u), api.fs.limit(1)));
+        if (n !== sira) return;
+        if (!q.empty) { uye = true; try { await api.fs.setDoc(D("mainMembers", u), { minute: q.docs[0].id }); } catch (e) {} }
+        else if (q.metadata?.fromCache) throw new Error("CEVRIMDISI");
+      }
+      if (n !== sira) return;
+      if (!uye) return anaKapat("kapali");
+      anaBirak = api.fs.onSnapshot(C("minutes"), (s) => {
+        const m = {}; s.forEach(d => { m[d.id] = d.data(); });
+        const yeni = anaDurum !== "acik"; anaDurum = "acik";
+        api.setMain(m); if (yeni) ciz();
+      }, () => anaKapat("hata"));
+    } catch (e) { if (n === sira) { anaKapat("hata"); setTimeout(() => { if (n === sira && anaDurum === "hata") anaGiris(n); }, 15000); } }
+  }
+
+  function onUser(user) {
+    const yeni = user?.uid || null, n = ++sira;
+    uid = yeni;
+    tabloKapat(); uyelikBirak?.(); uyelikBirak = null; uyelik = {}; uyelikHazir = false; ilkSecim = false;
+    panelKapat();
+    anaKapat(uid ? "yukleniyor" : "giris");
+    listeBaslat();
+    if (!uid) return;
+    anaGiris(n);
+    uyelikBirak = api.fs.onSnapshot(D("uyelik", uid), (s) => { uyelik = s.exists() ? s.data() : {}; uyelikHazir = true; if (aktif && !uyelik[aktif]) sec(null); ciz(); }, () => {});
+  }
+
+  function listeBaslat() {
+    if (listeBirak) return;
+    listeBirak = api.fs.onSnapshot(api.fs.query(C("boards"), api.fs.limit(300)), (s) => {
+      liste = {}; s.forEach(d => { liste[d.id] = d.data(); }); listeDurum = "hazir";
+      if (aktif && !liste[aktif] && !s.metadata?.fromCache) { sec(null); api.dialog({ title: "TABLO KAPANDI", message: "Bu tablo kurucusu tarafından silindi." }); }
+      ciz(); sureBoya();
+    }, (e) => { listeBirak = null; listeDurum = izinYok(e) ? "kurulum" : "hata"; ciz(); });
+  }
+
+  // ---------- Tablo açma / kapama ----------
+  function tabloKapat() { tabloBirak.forEach(f => f()); tabloBirak = []; aktif = null; veri = {}; veriHazir = false; mesaj = ""; }
+
+  function sec(id) {
+    api.closeModals(); panelKapat(); tabloKapat(); ilkSecim = true;
+    aktif = id;
+    try { if (uid) localStorage.setItem("sonTablo:" + uid, id || ""); } catch (e) {}
+    if (id) {
+      const benim = () => aktif === id;
+      tabloBirak = [
+        api.fs.onSnapshot(C("boards", id, "minutes"), (s) => {
+          if (!benim()) return;
+          veri = {}; s.forEach(d => { veri[d.id] = d.data(); }); veriHazir = true; api.refresh(); ciz();
+        }, (e) => { if (benim() && izinYok(e)) cikarildin(id); }),
+        api.fs.onSnapshot(D("boards", id, "members", uid), (s) => {
+          if (benim() && !s.exists() && !s.metadata?.fromCache) cikarildin(id);
+        }, () => {}),
+        api.fs.onSnapshot(D("boards", id, "ozel", "mesaj"), (s) => { if (benim()) { mesaj = s.exists() ? s.data().text || "" : ""; ciz(); } }, () => {})
+      ];
+    }
+    api.refresh(); ciz();
+  }
+
+  function cikarildin(id) {
+    sec(null);
+    api.fs.setDoc(D("uyelik", uid), { [id]: api.fs.deleteField() }, { merge: true }).catch(() => {});
+    api.dialog({ title: "TABLODAN ÇIKTIN", message: "Bu tabloya artık erişimin yok." });
+  }
+
+  // Kutu rengi/ismi hesabın güncel haliyle gösterilir (renk değişince eski kutular da değişir)
+  function gorunen() {
+    const m = {};
+    for (const k in veri) { const e = veri[k], u = api.users[e.ownerUid]; m[k] = u ? { ...e, color: u.color || e.color, author: u.name || e.author } : e; }
+    return m;
+  }
+
+  async function claim(key, payload) {
+    const id = aktif;
+    if (veri[key]) throw new Error("ALREADY_CLAIMED");
+    if (!acikMi(key)) throw new Error("SURE");
+    const ref = D("boards", id, "minutes", key);
+    try {
+      await api.fs.runTransaction(api.db, async (tx) => {
+        if ((await tx.get(ref)).exists()) throw new Error("ALREADY_CLAIMED");
+        tx.set(ref, payload);
+      });
+    } catch (e) { if (e?.message === "ALREADY_CLAIMED") throw e; throw new Error(izinYok(e) && sure() ? "SURE" : "NETWORK"); }
+  }
+
+  // Özel tablo kutusu için rulo: günde ilk GUNLUK_ODUL kutu
+  async function odul(miktar) {
+    const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    let n = 0;
+    await api.fs.runTransaction(api.db, async (tx) => {
+      const ref = D("users", uid), d = (await tx.get(ref)).data() || {};
+      const once = d.tabloOdul?.gun === gun ? d.tabloOdul.n : 0;
+      n = 0; if (once >= GUNLUK_ODUL) return;
+      n = once + 1;
+      tx.update(ref, { rulo: Math.max(0, Math.floor(d.rulo || 0)) + miktar, tabloOdul: { gun, n } });
+    });
+    return n;
+  }
+
+  // ---------- Kurma / katılma / ayrılma ----------
+  async function kur(ad, s) {
+    const b = api.fs.writeBatch(api.db), kod = kodUret();
+    b.set(D("boards", uid), { name: ad, ownerUid: uid, createdAt: Date.now(), sure: s });
+    b.set(D("boards", uid, "members", uid), { at: Date.now() });
+    b.set(D("boards", uid, "ozel", "kod"), { kod });
+    b.set(D("boardCodes", kod), { board: uid });
+    b.set(D("uyelik", uid), { [uid]: true }, { merge: true });
+    await b.commit();
+    uyelik[uid] = true; liste[uid] = liste[uid] || { name: ad, ownerUid: uid, createdAt: Date.now(), sure: s };
+    return kod;
+  }
+
+  async function katil(ham) {
+    const kod = ham.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (kod.length !== 8) throw new Error("Kod 8 karakter olmalı.");
+    const s = await api.fs.getDoc(D("boardCodes", kod));
+    if (!s.exists()) throw new Error("Bu kod geçersiz ya da kurucu kodu yenilemiş.");
+    const id = s.data().board;
+    if (!uyelik[id]) {
+      const uye = (await api.fs.getDoc(D("boards", id, "members", uid))).exists();
+      try {
+        const b = api.fs.writeBatch(api.db);
+        if (!uye) { b.set(D("boards", id, "joins", uid), { kod }); b.set(D("boards", id, "members", uid), { at: Date.now() }); }
+        b.set(D("uyelik", uid), { [id]: true }, { merge: true });
+        await b.commit();
+      } catch (e) { throw new Error(izinYok(e) ? "Bu tabloya giremiyorsun. Kurucu seni engellemiş olabilir." : "Bağlantı sorunu, tekrar dene."); }
+      uyelik[id] = true;
+    }
+    return id;
+  }
+
+  async function ayril() {
+    const id = aktif;
+    if (!id || id === uid) return;
+    if (!await api.dialog({ title: "TABLODAN AYRIL", confirm: true, message: `"${liste[id]?.name || ""}" tablosundan ayrılıyorsun. Kutuların orada kalır, geri dönmek için yeniden kod gerekir. Emin misin?` })) return;
+    try {
+      const b = api.fs.writeBatch(api.db);
+      b.delete(D("boards", id, "members", uid));
+      b.set(D("uyelik", uid), { [id]: api.fs.deleteField() }, { merge: true });
+      sec(null); // önce dinlemeyi bırak ki "çıkarıldın" uyarısı gelmesin
+      await b.commit();
+    } catch (e) { api.playSfx("error"); api.dialog({ title: "OLMADI", message: "Ayrılamadın, tekrar dene." }); }
+  }
+
+  async function sil() {
+    const id = uid, ad = liste[id]?.name || "";
+    const yazi = await api.dialog({ title: "TABLOYU SİL", message: `Bütün kutular ve notlar kalıcı olarak silinir, geri alınamaz. Onaylamak için tablonun adını yaz: ${ad}`, isPrompt: true, placeholder: ad });
+    if (yazi === null) return;
+    if ((yazi || "").trim() !== ad) { api.dialog({ title: "SİLİNMEDİ", message: "Yazdığın isim uyuşmadı, tabloya dokunulmadı." }); return; }
+    try {
+      const refs = [];
+      for (const alt of ["minutes", "joins", "bans", "members"]) (await api.fs.getDocs(C("boards", id, alt))).forEach(d => { if (!(alt === "members" && d.id === id)) refs.push(D("boards", id, alt, d.id)); });
+      const kod = await api.fs.getDoc(D("boards", id, "ozel", "kod"));
+      if (kod.exists() && kod.data().kod) refs.push(D("boardCodes", kod.data().kod));
+      sec(null);
+      refs.push(D("boards", id, "ozel", "kod"), D("boards", id, "ozel", "mesaj"));
+      for (let i = 0; i < refs.length; i += 400) { const b = api.fs.writeBatch(api.db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
+      const son = api.fs.writeBatch(api.db);
+      son.delete(D("boards", id, "members", id)); son.delete(D("boards", id));
+      son.set(D("uyelik", id), { [id]: api.fs.deleteField() }, { merge: true });
+      await son.commit();
+      api.playSfx("lock"); api.dialog({ title: "SİLİNDİ", message: "Tablon silindi. İstersen yenisini kurabilirsin." });
+    } catch (e) { console.warn(e); api.playSfx("error"); api.dialog({ title: "SİLİNEMEDİ", message: "Bağlantı sorunu oldu. Tekrar denersen kaldığı yerden siler." }); }
+  }
+
+  // ---------- Çizim: Kapsül sekmesindeki tablo çubuğu ----------
+  const btn = (attr, yazi, ek = "", stil = "") => `<button type="button" ${attr} class="win-btn px-2.5 py-1.5 text-xs font-bold ${ek}" style="${stil}">${yazi}</button>`;
+  const secili = "background:#000080;color:#fff;";
+  const benimkiler = () => Object.keys(uyelik).filter(id => uyelik[id] && liste[id]).sort((a, b) => (b === uid) - (a === uid) || liste[a].name.localeCompare(liste[b].name, "tr"));
+
+  function ciz() {
+    if (!api) return;
+    // Ana Tablo'ya giremeyen üye, son baktığı kendi tablosunda açılır
+    if (!ilkSecim && uyelikHazir && listeDurum === "hazir" && anaDurum !== "yukleniyor") {
+      ilkSecim = true;
+      let son = ""; try { son = localStorage.getItem("sonTablo:" + uid) || ""; } catch (e) {}
+      const b = benimkiler();
+      const hedef = b.includes(son) ? son : (anaDurum === "kapali" ? b[0] : null);
+      if (hedef) return sec(hedef);
+    }
+    const t = aktif && liste[aktif], bar = $("tabloBar");
+    bar.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-bold mr-1">TABLO:</span>
+        ${btn('data-tb-sec=""', (anaDurum === "acik" ? "" : "🔒 ") + "Ana Tablo", "", aktif ? "" : secili)}
+        ${benimkiler().map(id => btn(`data-tb-sec="${esc(id)}"`, (id === uid ? "👑 " : "") + esc(liste[id].name), "max-w-full truncate", aktif === id ? secili : "")).join("")}
+        ${btn("data-tb-sunucu", "+ Tablo kur / katıl", "", "background:#aaff00;color:#000;")}
+      </div>
+      ${t ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0"><b class="text-sm break-words">${esc(t.name)}</b> <span class="text-gray-700">Kurucu: ${esc(adOf(aktif))}</span></div>
+          <div class="flex flex-wrap gap-1.5">${aktif === uid ? btn("data-tb-panel", "👑 Tabloyu yönet", "", "background:#ffe600;color:#000;") : btn("data-tb-ayril", "Ayrıl")}</div>
+        </div>
+        ${mesaj ? `<div class="mt-1.5 bg-[#ffffcc] border border-gray-600 p-2 whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
+        ${sure() ? `<div class="mt-1.5 font-bold text-[#000080]">⏱ Süre kuralı: her kutu, kendi saatinden sonraki ${sure() === 60 ? "1 saat" : sure() + " dakika"} içinde kilitlenebilir. Şu an açık olanlar yeşil çerçeveli. ${btn("data-tb-git", "Açık kutuya git")}</div>` : ""}
+      </div>` : ""}`;
+    const kapali = !aktif && anaDurum !== "acik";
+    $("tabloIcerik").style.display = kapali ? "none" : "";
+    $("tabloStats").style.display = kapali ? "none" : "";
+    const k = $("tabloKilit"); k.style.display = kapali ? "" : "none";
+    if (kapali) {
+      const [b, m] = {
+        yukleniyor: ["Tablo açılıyor...", ""],
+        hata: ["Tabloya ulaşılamadı", "Bağlantını kontrol et, birazdan kendiliğinden tekrar denenecek."],
+        giris: ["Bu tablo gizli", "Görmek için giriş yap. Hesabın yoksa kayıt olup kendi tablonu kurabilirsin."],
+        kapali: ["Ana Tablo gizli", "Burayı sadece daha önce kutu doldurmuş kişiler görebiliyor. Sen kendi tablonu kurup arkadaşlarını çağırabilir ya da bir davet koduyla başka tabloya girebilirsin."]
+      }[anaDurum];
+      k.innerHTML = `<div class="win-inset-dark p-6 text-white text-center">
+        <div style="font-size:40px;line-height:1.2;">${anaDurum === "yukleniyor" ? "🧻" : "🔒"}</div>
+        <h2 class="font-pixel text-sm text-[#00f0ff] my-2">${b}</h2><p class="text-xs text-gray-300 mx-auto" style="max-width:460px;">${m}</p>
+        ${anaDurum === "giris" ? `<div class="mt-3">${btn("data-tb-giris", "GİRİŞ YAP / KAYIT OL")}</div>` : anaDurum === "kapali" ? `<div class="mt-3">${btn("data-tb-sunucu", "TABLO KUR YA DA KATIL")}</div>` : ""}</div>`;
+    }
+    sunucuCiz();
+  }
+
+  // Süre kuralı olan tabloda açık/kapalı boş kutuların görünümü
+  function sureBoya() {
+    if (!api) return;
+    const s = sure();
+    for (const k in api.cells) {
+      const c = api.cells[k], dolu = aktif ? veri[k] : true;
+      c.classList.toggle("tb-acik", !!(s && !dolu && acikMi(k)));
+      c.classList.toggle("tb-kapali", !!(s && !dolu && !acikMi(k)));
+    }
+  }
+
+  // ---------- Çizim: Sunucular sekmesi ----------
+  let arama = "", yeniSure = 0;
+  function iskelet() {
+    $("tab-servers").innerHTML = `
+      <div class="win-inset-dark p-4 text-white mb-4">
+        <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">PISSPOST_SERVERS.EXE</div>
+        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">PIS POST SUNUCULARI</h2>
+        <p class="text-xs text-gray-300 mt-1">Kendi tablonu kur, kodunu arkadaşlarına at. Burada herkesin tablosunun sadece adı ve kurucusu görünür, içini yalnızca üyeleri görür.</p>
+      </div>
+      <div id="tbNot"></div>
+      <div id="tbFormlar" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-black">
+        <form id="tbKatilForm" class="win-window p-3 space-y-2">
+          <div class="font-bold text-sm">Kodla katıl</div>
+          <label for="tbKod" class="block text-xs">Sana gönderilen davet kodu</label>
+          <input id="tbKod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" class="w-full win-inset p-2 font-bold focus:outline-none" style="font-size:16px;text-transform:uppercase;letter-spacing:.1em;" />
+          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 text-xs font-bold cursor-pointer">TABLOYA GİR</button>
+          <p id="tbKatilHata" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
+        </form>
+        <div class="win-window p-3"><div id="tbBenim" style="display:none;"></div>
+        <form id="tbKurForm" class="space-y-2">
+          <div class="font-bold text-sm">Kendi tablonu kur</div>
+          <label for="tbAd" class="block text-xs">Tablonun adı (herkes görür)</label>
+          <input id="tbAd" maxlength="24" autocomplete="off" placeholder="Örn: Ofis Tuvaleti" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;" />
+          <div class="text-xs">Kutular ne zaman kilitlenebilsin?</div>
+          <div id="tbSure" class="flex flex-wrap gap-1.5"></div>
+          <p id="tbSureAcik" class="text-xs text-gray-700"></p>
+          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 text-xs font-bold cursor-pointer">TABLOYU KUR</button>
+          <p id="tbKurHata" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
+        </form></div>
+      </div>
+      <div class="win-window p-3 text-black">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="font-bold text-sm">Bütün tablolar <span id="tbSayi" class="text-gray-700"></span></div>
+          <input id="tbAra" type="search" aria-label="Tablo ya da kurucu ara" placeholder="Tablo ya da kurucu ara" class="win-inset px-2 py-1.5 focus:outline-none" style="font-size:16px;max-width:100%;" />
+        </div>
+        <div id="tbListe" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>`;
+    $("tbAra").addEventListener("input", (e) => { arama = e.target.value; listeCiz(); });
+    $("tbSure").addEventListener("click", (e) => { const b = e.target.closest("[data-sure]"); if (b) { api.playSfx("click"); yeniSure = +b.dataset.sure; sureCiz(); } });
+    sureCiz();
+    const kilitle = async (form, hataId, is) => {
+      const b = form.querySelector("[type=submit]"), h = $(hataId); h.textContent = "";
+      if (!giris()) return api.openLogin("Tablo kurmak ya da katılmak için giriş yap.");
+      b.disabled = true;
+      try { await is(); } catch (e) { api.playSfx("error"); h.textContent = e.code || !e.message ? "Olmadı, tekrar dene." : e.message; if (e.code) console.warn(e); }
+      finally { b.disabled = false; }
+    };
+    $("tbKatilForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKatilHata", async () => {
+      const id = await katil($("tbKod").value); $("tbKod").value = ""; api.playSfx("lock"); sec(id); api.goCapsule();
+    }); });
+    $("tbKurForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKurHata", async () => {
+      const ad = $("tbAd").value.trim().replace(/\s+/g, " ");
+      if (ad.length < 2) throw new Error("Tablona en az 2 harflik bir ad ver.");
+      if (liste[uid]) throw new Error("Zaten bir tablon var.");
+      await kur(ad, yeniSure); $("tbAd").value = ""; api.playSfx("lock"); sec(uid); api.goCapsule(); panelAc();
+    }); });
+  }
+  function sureCiz() {
+    $("tbSure").innerHTML = SURELER.map(s => btn(`data-sure="${s.v}" aria-pressed="${s.v === yeniSure}"`, s.ad, "", s.v === yeniSure ? secili : "")).join("");
+    $("tbSureAcik").textContent = SURELER.find(s => s.v === yeniSure).acik;
+  }
+  function sunucuCiz() {
+    if (!$("tbListe")) return;
+    const kapali = listeDurum === "kurulum";
+    $("tbFormlar").style.display = kapali ? "none" : "";
+    $("tbNot").innerHTML = kapali || listeDurum === "hata" ? `<div class="win-window p-3 mb-4 text-xs font-bold text-black">${kapali ? "Tablo kurma çok yakında açılıyor, son ayarlar yapılıyor." : "Tablolara ulaşılamadı, sayfayı yenileyip tekrar dene."}</div>` : "";
+    const benim = !!(uid && liste[uid]);
+    $("tbKurForm").style.display = benim ? "none" : "";
+    $("tbBenim").style.display = benim ? "" : "none";
+    if (benim) $("tbBenim").innerHTML = `<div class="font-bold text-sm mb-1">Senin tablon</div><div class="text-sm mb-2 break-words">👑 ${esc(liste[uid].name)}</div><div class="flex flex-wrap gap-1.5">${btn(`data-tb-gir="${esc(uid)}"`, "Aç")}${btn("data-tb-panel", "Yönet ve kod al", "", "background:#ffe600;color:#000;")}</div>`;
+    listeCiz();
+  }
+  function listeCiz() {
+    const q = arama.trim().toLocaleLowerCase("tr"), yonetici = api.adminUid;
+    const hepsi = Object.entries(liste).sort((a, b) => (b[0] === uid) - (a[0] === uid) || !!uyelik[b[0]] - !!uyelik[a[0]] || (b[1].createdAt || 0) - (a[1].createdAt || 0));
+    $("tbSayi").textContent = `(${hepsi.length + 1})`;
+    const kart = (id, ad, kurucu, gir, ana) => `
+      <div class="win-inset p-2 flex items-center gap-2">
+        ${api.users[kurucu] ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" class="w-9 h-8 shrink-0 object-contain border border-gray-600" style="image-rendering:pixelated;background:${esc(api.users[kurucu].color || "#ccc")};" />` : ""}
+        <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(ad)}</div><div class="text-xs text-gray-700 truncate">Kurucu: ${esc(adOf(kurucu))}</div></div>
+        ${gir ? btn(`data-tb-gir="${ana ? "" : esc(id)}"`, "Gir") : `<span class="text-xs font-bold text-gray-700 shrink-0">🔒 ${ana ? "Kapalı" : "Kodla girilir"}</span>`}
+        ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}
+      </div>`;
+    const uyar = (ad, k) => !q || ad.toLocaleLowerCase("tr").includes(q) || adOf(k).toLocaleLowerCase("tr").includes(q);
+    const ana = uyar("Ana Tablo", yonetici) ? kart("", "Ana Tablo", yonetici, anaDurum === "acik", true) : "";
+    $("tbListe").innerHTML = (ana + hepsi.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id, !!uyelik[id])).join("")) || `<div class="text-xs text-gray-700">Aramana uyan tablo yok.</div>`;
+  }
+
+  // ---------- Kurucu paneli ----------
+  let panel = null;
+  function panelKapat() { panel?.remove(); panel = null; }
+  async function panelAc() {
+    if (!uid || !liste[uid]) return;
+    panelKapat();
+    const t = liste[uid], w = panel = document.createElement("div");
+    w.id = "tbPanel"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Tablo yönetimi");
+    w.style.cssText = "position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
+    w.innerHTML = `<div class="win-window text-black" style="margin:auto;width:100%;max-width:460px;">
+      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">TABLO YÖNETİMİ</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-7 h-6 text-xs font-bold">×</button></div>
+      <div class="p-3 space-y-3 text-xs">
+        <div class="bg-[#ffffcc] border border-gray-600 p-2">
+          <div class="font-bold mb-1">Davet kodu</div><div data-kod class="font-bold" style="font-size:24px;letter-spacing:.08em;">...</div>
+          <p class="mb-2">Bu kodu alan herkes tablona girebilir.</p><div data-kodbtn class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <form data-ayar class="space-y-2">
+          <div><label for="tbpAd" class="block font-bold mb-1">Tablo adı</label><input id="tbpAd" maxlength="24" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;" /></div>
+          <div><label for="tbpSure" class="block font-bold mb-1">Kutu kilitleme süresi</label><select id="tbpSure" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;">${SURELER.map(s => `<option value="${s.v}">${s.ad}</option>`).join("")}</select><p data-sureacik class="mt-1 text-gray-700"></p></div>
+          <div><label for="tbpMesaj" class="block font-bold mb-1">Üyelere duyuru (boş olabilir)</label><textarea id="tbpMesaj" rows="2" maxlength="200" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;"></textarea></div>
+          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 font-bold cursor-pointer">KAYDET</button><p data-ayarnot role="status" class="font-bold"></p>
+        </form>
+        <div><div class="font-bold mb-1">Üyeler</div><div data-uyeler class="win-inset p-2 space-y-1" style="max-height:220px;overflow-y:auto;">Yükleniyor...</div></div>
+        <p class="text-gray-700">Uygunsuz bir notu silmek için tabloda o kutuya dokun, "Kutuyu sil" düğmesi sadece sende çıkar.</p>
+        ${btn("data-sil", "Tabloyu tamamen sil", "", "background:#b00020;color:#fff;")}
+      </div></div>`;
+    document.body.append(w);
+    const q = (s) => w.querySelector(s);
+    q("#tbpAd").value = t.name; q("#tbpSure").value = String(t.sure || 0); 
+    const acikla = () => { q("[data-sureacik]").textContent = SURELER.find(s => s.v === +q("#tbpSure").value).acik; };
+    acikla(); q("#tbpSure").addEventListener("change", acikla);
+    let kod = "";
+    const kodCiz = () => {
+      q("[data-kod]").textContent = kod ? kodYaz(kod) : "Davetler kapalı";
+      q("[data-kodbtn]").innerHTML = kod ? btn("data-kopya", "Kodu kopyala", "", "background:#aaff00;color:#000;") + btn("data-yeni", "Kodu yenile") + btn("data-kapa", "Davetleri kapat") : btn("data-yeni", "Davetleri aç");
+    };
+    const kodAyar = async (yeni) => {
+      const b = api.fs.writeBatch(api.db);
+      if (kod) b.delete(D("boardCodes", kod));
+      if (yeni) b.set(D("boardCodes", yeni), { board: uid });
+      b.set(D("boards", uid, "ozel", "kod"), { kod: yeni });
+      await b.commit(); kod = yeni; kodCiz();
+    };
+    const uyeler = async () => {
+      const [u, y] = await Promise.all([api.fs.getDocs(C("boards", uid, "members")), api.fs.getDocs(C("boards", uid, "bans"))]);
+      if (panel !== w) return;
+      const satir = (id, sag) => `<div class="flex items-center justify-between gap-2"><span class="truncate font-bold">${esc(adOf(id))}</span>${sag}</div>`;
+      const a = [], b = []; u.forEach(d => a.push(d.id)); y.forEach(d => b.push(d.id));
+      q("[data-uyeler]").innerHTML = a.sort((m, n) => (n === uid) - (m === uid)).map(id => satir(id, id === uid ? "<span>👑 Kurucu</span>" : btn(`data-cikar="${esc(id)}"`, "Çıkar"))).join("")
+        + (b.length ? `<div class="font-bold pt-2 border-t border-gray-400">Engellenenler</div>` + b.map(id => satir(id, btn(`data-affet="${esc(id)}"`, "Affet"))).join("") : "");
+    };
+    const hata = (e) => { console.warn(e); api.playSfx("error"); q("[data-ayarnot]").textContent = "Olmadı, tekrar dene."; };
+    w.addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b || b.type === "submit") return;
+      api.playSfx("click");
+      if ("kapat" in b.dataset) return panelKapat();
+      if ("sil" in b.dataset) { panelKapat(); return sil(); }
+      if ("kopya" in b.dataset) {
+        try { await navigator.clipboard.writeText(kodYaz(kod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Kopyalanamadı, elle seç"; }
+        return;
+      }
+      b.disabled = true;
+      try {
+        if ("yeni" in b.dataset) await kodAyar(kodUret());
+        else if ("kapa" in b.dataset) await kodAyar("");
+        else if (b.dataset.cikar) {
+          const id = b.dataset.cikar, x = api.fs.writeBatch(api.db);
+          x.set(D("boards", uid, "bans", id), { at: Date.now() }); x.delete(D("boards", uid, "members", id)); x.delete(D("boards", uid, "joins", id));
+          await x.commit(); await uyeler();
+        } else if (b.dataset.affet) { await api.fs.deleteDoc(D("boards", uid, "bans", b.dataset.affet)); await uyeler(); }
+      } catch (err) { hata(err); } finally { b.disabled = false; }
+    });
+    w.addEventListener("keydown", (e) => { if (e.key === "Escape") panelKapat(); });
+    q("[data-ayar]").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ad = q("#tbpAd").value.trim().replace(/\s+/g, " "), n = q("[data-ayarnot]"), s = +q("#tbpSure").value;
+      if (ad.length < 2) { n.textContent = "Ad en az 2 harf olmalı."; return; }
+      try {
+        const b = api.fs.writeBatch(api.db);
+        b.update(D("boards", uid), { name: ad, sure: s });
+        b.set(D("boards", uid, "ozel", "mesaj"), { text: q("#tbpMesaj").value.trim() });
+        await b.commit(); api.playSfx("lock"); n.textContent = "Kaydedildi.";
+      } catch (err) { hata(err); }
+    });
+    try {
+      const [k, m] = await Promise.all([api.fs.getDoc(D("boards", uid, "ozel", "kod")), api.fs.getDoc(D("boards", uid, "ozel", "mesaj"))]);
+      if (panel !== w) return;
+      kod = k.exists() ? k.data().kod || "" : ""; kodCiz();
+      q("#tbpMesaj").value = m.exists() ? m.data().text || "" : "";
+      await uyeler();
+    } catch (e) { if (panel === w) hata(e); }
+  }
+
+  // Kutu penceresine kurucu için "Kutuyu sil"
+  function kutuPenceresi(key) {
+    $("tbKutuSil")?.remove();
+    if (!aktif || aktif !== uid) return;
+    const b = document.createElement("button");
+    b.id = "tbKutuSil"; b.type = "button"; b.className = "win-btn px-3 py-1.5 text-xs font-bold"; b.style.cssText = "background:#b00020;color:#fff;margin-right:auto;"; b.textContent = "Kutuyu sil";
+    b.addEventListener("click", async () => {
+      if (!await api.dialog({ title: "KUTUYU SİL", confirm: true, message: `${key} kutusu ve notu kalıcı olarak silinsin mi?` })) return;
+      try { await api.fs.deleteDoc(D("boards", uid, "minutes", key)); api.playSfx("lock"); api.closeModals(); } catch (e) { api.playSfx("error"); }
+    });
+    $("okViewBtn").before(b);
+  }
+
+  function init(a) {
+    api = a; iskelet(); ciz();
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git]"); if (!b) return;
+      const d = b.dataset; api.playSfx("click");
+      if ("tbSec" in d) sec(d.tbSec || null);
+      else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
+      else if ("tbSunucu" in d) document.querySelector('.y2k-tab[data-tab="servers"]').click();
+      else if ("tbGiris" in d) api.openLogin();
+      else if ("tbPanel" in d) panelAc();
+      else if ("tbAyril" in d) ayril();
+      else if ("tbGit" in d) api.cells[dkYaz(simdiDk())].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      else if ("tbAd" in d && api.isAdmin()) {
+        const ad = await api.dialog({ title: "ADI DEĞİŞTİR", message: `"${liste[d.tbAd]?.name}" tablosunun yeni adı:`, isPrompt: true, placeholder: "Yeni ad" });
+        const y = (ad || "").trim().slice(0, 24); if (y.length < 2) return;
+        try { await api.fs.updateDoc(D("boards", d.tbAd), { name: y }); } catch (err) { api.playSfx("error"); }
+      }
+    });
+    setInterval(() => { const m = simdiDk(); if (m !== sonDk) { sonDk = m; if (sure()) sureBoya(); } }, 2000);
+  }
+
+  window.Tablolar = {
+    init, onUser, ciz, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
+    get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
+    kutuYolu: (key) => aktif ? ["boards", aktif, "minutes", key] : ["minutes", key],
+    tepki(key, r) { if (veri[key]) veri[key] = { ...veri[key], reactions: r }; }
+  };
+})();

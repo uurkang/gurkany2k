@@ -180,6 +180,9 @@
       box-shadow: inset 1px 1px 0 rgba(255,255,255,0.5), inset -1px -1px 0 rgba(0,0,0,0.45);
     }
 
+    .minute-cell.tb-kapali { background-image: linear-gradient(45deg, transparent 44%, rgba(255,255,255,.16) 44%, rgba(255,255,255,.16) 56%, transparent 56%); cursor: not-allowed; }
+    .minute-cell.tb-acik { border-color: #aaff00; background-color: rgba(170, 255, 0, 0.28); box-shadow: 0 0 5px #aaff00; }
+
     .minute-cell.highlighted {
       outline: 2px solid #aaff00;
       outline-offset: 1px;
@@ -417,6 +420,7 @@
     <nav class="px-2 pt-2 sticky top-0 z-30">
       <div class="nav-strip border-2 border-gray-600 border-b-0">
         <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
+        <button data-tab="servers" class="y2k-tab" title="Pis Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span><span class="tab-new">YENİ</span></button>
         <button data-tab="southpark" class="y2k-tab" title="South Park Rastgele Bölüm Çarkı"><span class="tab-ico">📺</span><span>SP Çarkı</span></button>
         <button data-tab="games" class="y2k-tab" title="Oyunlar"><span class="tab-ico">🎮</span><span>Oyunlar</span></button>
         <button data-tab="cubun" class="y2k-tab" title="Cubun: yumurta, bakım, evrim"><span class="tab-ico">🥚</span><span>Cubun</span><span class="tab-new">YENİ</span></button>
@@ -451,7 +455,7 @@
             </p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+          <div id="tabloStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
             <div class="win-window p-2 text-center text-black min-w-[92px]">
               <div class="text-[10px] font-bold text-gray-700">TOPLAM</div>
               <div class="font-vt text-2xl font-bold text-[#000080]">1440</div>
@@ -565,6 +569,10 @@
         </div>
       </div>
 
+      <!-- Tablo seçici, kilit ekranı (tablolar.js çizer) -->
+      <div id="tabloBar" class="mt-3 bg-[#d4d4d4] p-2 border border-gray-500"></div>
+      <div id="tabloKilit" class="mt-3" style="display:none"></div>
+      <div id="tabloIcerik">
       <!-- Kontrol & Filtre Çubuğu -->
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -641,6 +649,7 @@
             Henüz doldurulmuş kutu yok. İlk dakikayı sahiplendiğinde notun burada en üstte görünecek!
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -1047,6 +1056,8 @@
       <div id="sugList" class="space-y-2"></div>
     </section>
 
+    <section id="tab-servers" class="tab-section hidden p-3 sm:p-4"></section>
+
     <section id="tab-players" class="tab-section hidden p-3 sm:p-4">
       <div class="win-inset-dark p-4 text-white mb-4">
         <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">
@@ -1437,6 +1448,7 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
   <script src="noel.js?v=4"></script>
+  <script src="tablolar.js?v=1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1458,7 +1470,9 @@
       getDoc,
       writeBatch,
       deleteField,
-      increment
+      increment,
+      getDocs,
+      where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth,
@@ -2413,7 +2427,7 @@
     const promptConfirmBtn = document.getElementById("promptConfirmBtn");
     const closePromptBtn = document.getElementById("closePromptBtn");
 
-    function showSystemDialog({ title = "SİSTEM MESAJI", message = "", isPrompt = false, placeholder = "" }) {
+    function showSystemDialog({ title = "SİSTEM MESAJI", message = "", isPrompt = false, placeholder = "", confirm = false }) {
       return new Promise((resolve) => {
         promptTitle.textContent = title;
         promptMessage.textContent = message;
@@ -2425,7 +2439,7 @@
           promptCancelBtn.classList.remove("hidden");
         } else {
           promptInput.classList.add("hidden");
-          promptCancelBtn.classList.add("hidden");
+          promptCancelBtn.classList.toggle("hidden", !confirm);
         }
 
         promptModal.classList.remove("hidden");
@@ -2466,10 +2480,7 @@
     // =========================================================================
     function loadLocalBackup() {
       try {
-        const savedMins = localStorage.getItem("y2k_1440_minutes_v2");
-        if (savedMins) {
-          minutesData = { ...JSON.parse(savedMins), ...minutesData };
-        }
+        localStorage.removeItem("y2k_1440_minutes_v2"); // tablo artık gizli: eski düz kopya silinir
         const savedSet = localStorage.getItem("y2k_1440_settings_v2");
         if (savedSet) {
           siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
@@ -2507,25 +2518,7 @@
 
           const handleSnapshotError = (colName) => (err) => {
             console.warn(`Firestore (${colName}) izin uyarısı:`, err.code || err.message);
-            if (colName === "minutes" && err.code === "permission-denied") {
-              isFirebaseReady = false;
-              setLocalStatusBadge();
-            }
           };
-
-          onSnapshot(collection(db, "minutes"), (snapshot) => {
-            const cloudMins = {};
-            snapshot.forEach((docSnap) => {
-              cloudMins[docSnap.id] = docSnap.data();
-            });
-            cloudMinuteKeys = new Set(Object.keys(cloudMins));
-            // Bulut tek doğru kaynak: sadece bu tarayıcıda kalmış (buluta hiç gitmemiş) kutular silinir
-            minutesData = cloudMins;
-            persistLocalState();
-            refreshAllCells();
-            tryRuloBackpay();
-            setTimeout(backfillActivityFeed, 1500);
-          }, handleSnapshotError("minutes"));
 
           onSnapshot(doc(db, "settings", "general"), (docSnap) => {
             if (docSnap.exists()) {
@@ -2589,12 +2582,12 @@
 
     function persistLocalState() {
       try {
-        localStorage.setItem("y2k_1440_minutes_v2", JSON.stringify(minutesData));
         localStorage.setItem("y2k_1440_settings_v2", JSON.stringify(siteSettings));
       } catch (e) {}
     }
 
     async function claimMinuteInDB(minuteKey, payload) {
+      if (Tablolar.aktif) return Tablolar.claim(minuteKey, payload);
       if (minutesData[minuteKey]) {
         throw new Error("ALREADY_CLAIMED");
       }
@@ -2698,7 +2691,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileStats",
       "#profileTitlePicker", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#profileSwatches", "#legacyColors", "#promptModal", "#visualizerBox", "#hoverTooltip"].join(",");
+      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -2927,13 +2920,27 @@
       }
     }
 
+    // Ekrandaki tablo: Ana Tablo ya da açık olan özel tablo (rozetler hep Ana Tablo'dan sayılır)
+    const Tablolar = window.Tablolar;
+    function gridVeri() { return Tablolar.aktif ? Tablolar.gorunen() : minutesData; }
+
+    // tablolar.js Ana Tablo'yu açınca/kapatınca çağırır (null = erişim yok)
+    function setMainMinutes(map) {
+      minutesData = map || {};
+      cloudMinuteKeys = new Set(Object.keys(minutesData));
+      persistLocalState();
+      refreshAllCells();
+      if (map) { tryRuloBackpay(); setTimeout(backfillActivityFeed, 1500); }
+    }
+
     function refreshAllCells() {
+      const veri = gridVeri();
       let filledCount = 0;
       const colorCounts = {};
 
       Object.keys(cellElements).forEach((key) => {
         const cell = cellElements[key];
-        const entry = minutesData[key];
+        const entry = veri[key];
 
         if (entry) {
           filledCount++;
@@ -2966,6 +2973,7 @@
 
       renderColorStatsPanel(colorCounts, filledCount);
       renderChronologicalNotes();
+      Tablolar.sureBoya();
       if (typeof scheduleSocialRefresh === "function") scheduleSocialRefresh();
     }
 
@@ -3021,7 +3029,7 @@
     });
 
     function showTooltip(e, key) {
-      const entry = minutesData[key];
+      const entry = gridVeri()[key];
       ttTime.textContent = key;
       if (entry) {
         ttStatus.textContent = "DOLU";
@@ -3032,7 +3040,7 @@
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
         ttStatus.style.color = "#aaff00";
-        ttBody.textContent = "Bu dakikayı sahiplenmek için tıkla!";
+        ttBody.textContent = Tablolar.acikMi(key) ? "Bu dakikayı sahiplenmek için tıkla!" : `Süre kuralı: bu kutu ${Tablolar.araligi(key)} arası kilitlenebilir.`;
       }
       hoverTooltip.classList.remove("hidden");
       moveTooltip(e);
@@ -3124,11 +3132,22 @@
       window.CubunMacera?.init(cubunApi);
       window.CubunArena?.init(cubunApi);
       window.Noel?.init(cubunApi);
+      Tablolar.init({
+        db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
+        get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
+        cells: cellElements, adminUid: ADMIN_UID, isAdmin: () => isAdmin,
+        dialog: showSystemDialog, playSfx, escapeHtml, avatarHeadUrl,
+        refresh: refreshAllCells, setMain: setMainMinutes,
+        openLogin: (msg) => openAccountModal("login", msg),
+        goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
+        closeModals: () => { claimModal.classList.add("hidden"); viewModal.classList.add("hidden"); hideTooltip(); selectedColorFilter = null; }
+      });
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
         usersById = map;
         refreshAllCells();
+        Tablolar.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
         window.CubunArena?.render();
       }, (err) => console.warn("users izin uyarısı:", err.code));
@@ -3137,6 +3156,7 @@
         currentUser = user;
         if (unsubProfile) { unsubProfile(); unsubProfile = null; }
         setAdminState(!!user && user.uid === ADMIN_UID);
+        Tablolar.onUser(user);
         if (!user) {
           currentProfile = null;
           updateAccountButton();
@@ -3475,10 +3495,14 @@
 
     function handleCellClick(key) {
       playSfx("click");
-      const entry = minutesData[key];
+      const entry = gridVeri()[key];
       if (!entry) {
         if (!currentUser || !currentProfile) {
           openAccountModal("login", "Bir dakikayı sahiplenmek için önce giriş yap ya da kayıt ol. Her renk bir kişiye ait!");
+          return;
+        }
+        if (!Tablolar.acikMi(key)) {
+          showSystemDialog({ title: "KUTU ŞU AN KAPALI", message: `Bu tabloda süre kuralı var. ${key} kutusu sadece ${Tablolar.araligi(key)} arası kilitlenebilir.` });
           return;
         }
         document.getElementById("claimAccountChip").style.backgroundColor = currentProfile.color;
@@ -3498,7 +3522,8 @@
         document.getElementById("viewTimestamp").textContent = entry.createdAtText || "-";
 
         const adminControls = document.getElementById("adminCellControls");
-        if (isAdmin) {
+        Tablolar.kutuPenceresi(key);
+        if (isAdmin && !Tablolar.aktif) {
           adminControls.classList.remove("hidden");
           document.getElementById("adminEditAuthor").value = entry.author || "Anonim";
           document.getElementById("adminEditColor").value = entry.color || "#00f0ff";
@@ -3562,21 +3587,25 @@
         });
         playSfx("lock");
         claimModal.classList.add("hidden");
-        if (isFirebaseReady && db) {
+        if (Tablolar.aktif) {
+          Tablolar.odul(BOX_RULO).then(n => { if (n) showRuloToast(`+${BOX_RULO} 🧻 rulo, bugün ${n}/${Tablolar.gunlukOdul}`); }).catch(() => {});
+        } else if (isFirebaseReady && db) {
           updateDoc(doc(db, "users", currentUser.uid), { rulo: increment(BOX_RULO) }).catch(() => {});
           showRuloToast(`+${BOX_RULO} 🧻 rulo — kutu doldurdun!`);
         }
       } catch (err) {
         playSfx("error");
         claimModal.classList.add("hidden");
-        await showSystemDialog(err && err.message === "NETWORK"
+        await showSystemDialog(err && err.message === "SURE"
+          ? { title: "SÜRE DOLDU", message: "Bu kutunun kilitleme süresi bitti. Yeşil çerçeveli kutulardan birini seç." }
+          : err && err.message === "NETWORK"
           ? { title: "KAYDEDİLEMEDİ", message: "Bağlantı sorunu yüzünden kutu kaydedilemedi. Tekrar dene." }
           : { title: "KUTU DOLU", message: "Bu dakika az önce başka biri tarafından sahiplenildi!" });
       }
     });
 
     document.getElementById("adminSaveCellBtn").addEventListener("click", async () => {
-      if (!isAdmin || !viewingMinuteKey) return;
+      if (!isAdmin || !viewingMinuteKey || Tablolar.aktif) return;
       const author = document.getElementById("adminEditAuthor").value.trim() || "Anonim";
       const color = document.getElementById("adminEditColor").value || "#00f0ff";
       const note = document.getElementById("adminEditNote").value.trim();
@@ -3587,7 +3616,7 @@
     });
 
     document.getElementById("adminDeleteCellBtn").addEventListener("click", async () => {
-      if (!isAdmin || !viewingMinuteKey) return;
+      if (!isAdmin || !viewingMinuteKey || Tablolar.aktif) return;
       await deleteMinuteInDB(viewingMinuteKey);
       playSfx("lock");
       viewModal.classList.add("hidden");
@@ -3796,7 +3825,7 @@
       const countBadge = document.getElementById("chronologicalCountBadge");
       if (!listEl || !countBadge) return;
 
-      const entries = Object.values(minutesData).sort((a, b) => {
+      const entries = Object.values(gridVeri()).sort((a, b) => {
         const timeA = a.createdAt || 0;
         const timeB = b.createdAt || 0;
         if (timeB !== timeA) return timeB - timeA;
@@ -5583,7 +5612,7 @@
     }
 
     function renderViewReactions(key) {
-      const entry = minutesData[key];
+      const entry = gridVeri()[key];
       const wrap = document.getElementById("viewReactions");
       const who = document.getElementById("viewReactionWho");
       const hint = document.getElementById("viewReactionHint");
@@ -5613,8 +5642,8 @@
         openAccountModal("login", "Tepki bırakmak için giriş yap.");
         return;
       }
-      const entry = minutesData[key];
-      if (!entry || !cloudMinuteKeys.has(key)) return;
+      const entry = gridVeri()[key];
+      if (!entry || (!Tablolar.aktif && !cloudMinuteKeys.has(key))) return;
       const uid = currentUser.uid;
       const removing = entry.reactions?.[uid] === emoji;
       playSfx(removing ? "click" : "boing");
@@ -5622,12 +5651,13 @@
       // Ekranda anında göster
       const reactions = { ...(entry.reactions || {}) };
       if (removing) delete reactions[uid]; else reactions[uid] = emoji;
-      minutesData[key] = { ...entry, reactions };
+      const yol = Tablolar.kutuYolu(key);
+      if (Tablolar.aktif) Tablolar.tepki(key, reactions); else minutesData[key] = { ...entry, reactions };
       renderViewReactions(key);
       renderChronologicalNotes();
 
       try {
-        await updateDoc(doc(db, "minutes", key), { [`reactions.${uid}`]: removing ? deleteField() : emoji });
+        await updateDoc(doc(db, ...yol), { [`reactions.${uid}`]: removing ? deleteField() : emoji });
       } catch (err) {
         console.warn("Tepki kaydedilemedi:", err);
         playSfx("error");
@@ -6639,9 +6669,24 @@
       // Admin'in elle verdiği rozetler (kalıcı)
       const gu = usersById[uid] || {};
       (BADGE_GRANTS[gu.nameKey || nameKey(gu.name || "")] || []).forEach(id => { const b = BADGES.find(x => x.id === id); if (b) { earned.add(id); progress[id] = { cur: b.goal, goal: b.goal, pct: 100 }; } });
+      if (Tablolar.anaDurum !== "acik") (gu.anaOzet?.b || []).forEach(id => { const b = BADGES.find(x => x.id === id); if (b) { earned.add(id); progress[id] = { cur: b.goal, goal: b.goal, pct: 100 }; } });
       ctx.badgeCount = earned.size;
       BADGES.filter(b => b.meta).forEach(evalBadge);
       return { earned, progress, pct: Math.floor((earned.size / BADGES.length) * 100) };
+    }
+
+    // Ana Tablo gizli: göremeyenler kutu/tepki sayısını profil özetinden okur
+    function anaSayi(uid) {
+      if (Tablolar.anaDurum !== "acik") return { n: usersById[uid]?.anaOzet?.n || 0, t: usersById[uid]?.anaOzet?.t || 0 };
+      const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
+      return { n: mine.length, t: mine.reduce((s, e) => s + Object.keys(e.reactions || {}).length, 0) };
+    }
+    function anaOzetYaz(earned) {
+      if (Tablolar.anaDurum !== "acik" || !isFirebaseReady || !db) return;
+      const uid = currentUser.uid, ozet = { ...anaSayi(uid), b: [...earned].sort() };
+      const eski = usersById[uid].anaOzet;
+      if (eski && eski.n === ozet.n && eski.t === ozet.t && (eski.b || []).join() === ozet.b.join()) return;
+      updateDoc(doc(db, "users", uid), { anaOzet: ozet }).catch(() => {});
     }
 
     function badgesOf(uid) {
@@ -6735,9 +6780,11 @@
     }
 
     function checkNewAchievements() {
-      if (!currentUser || !usersById[currentUser.uid] || cloudMinuteKeys.size === 0) return;
+      if (!currentUser || !usersById[currentUser.uid]) return;
+      if (Tablolar.anaDurum === "acik" ? cloudMinuteKeys.size === 0 : Tablolar.anaDurum !== "kapali") return;
       const uid = currentUser.uid;
       const earned = badgesOf(uid);
+      anaOzetYaz(earned);
       const key = `y2k_badges_${uid}`;
       let stored = null;
       try { stored = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
@@ -6810,7 +6857,7 @@
         grid.innerHTML = ids.map(uid => {
           const u = usersById[uid];
           const st = statusMap[uid];
-          const count = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid).length;
+          const count = anaSayi(uid).n;
           return `
             <button type="button" data-open-profile="${escapeHtml(uid)}" class="win-btn p-2 flex flex-col items-center gap-1 text-center hover:bg-[#ffffcc]">
               <div class="p-1" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">${avatarCanvasHtml(uid, 2)}</div>
@@ -6888,12 +6935,11 @@
       const petId = activePetOf(uid);
       if (petId) drawPet(ctx, petId, 96, 162 - 14 * 3, 3);
 
-      const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
-      const received = mine.reduce((sum, e) => sum + Object.keys(e.reactions || {}).length, 0);
+      const { n: kutuSayisi, t: received } = anaSayi(uid);
       const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString("tr-TR") : "-";
       const stat = (label, val, color) => `<div class="win-window p-1 text-center"><div class="text-[9px] font-bold text-gray-700">${label}</div><div class="font-vt text-xl leading-none" style="color:${color}">${val}</div></div>`;
       document.getElementById("profileStats").innerHTML =
-        stat("KUTU", mine.length, "#ff00aa") +
+        stat("KUTU", kutuSayisi, "#ff00aa") +
         stat("ROZET", `${earned.size}/${BADGES.length}`, "#000080") +
         stat("TEPKİ", received, "#ff9500") +
         stat("BOING REKOR", u.boingBest || 0, "#007aff") +

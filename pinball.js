@@ -240,7 +240,7 @@
     const skor = g.skor, r = oduler(skor), pr = api?.profile, uid = api?.user?.uid; const rekor = skor > (pr?.pinball?.best || 0); sonOdul = { r: uid && pr ? r : 0, rekor: !!pr && rekor && skor > 0 }; setTimeout(kapak, 1100);
     if (!uid || !pr) return;
     const u = { rulo: api.fs.increment(r), "pinball.oyun": api.fs.increment(1) }; if (rekor) u["pinball.best"] = skor;
-    try { await api.fs.updateDoc(api.fs.doc(api.db, "users", uid), u); if (rekor && skor >= 100000) api.postActivity?.("rekor", `Pinball'da yeni rekor kırdı: ${tl(skor)} puan! 🎰`); } catch (e) { console.warn("Pinball sonucu yazılamadı:", e); }
+    try { await api.fs.updateDoc(api.fs.doc(api.db, "users", uid), u); if (rekor && skor >= 100000) api.postActivity?.("rekor", `Klozet Pinball'da yeni rekor kırdı: ${tl(skor)} puan! 🎰`); } catch (e) { console.warn("Pinball sonucu yazılamadı:", e); }
     setTimeout(tablo, 800);
   }
   function tablo() {

@@ -112,7 +112,7 @@
       <div class="rls"><button type="button" class="rlb g" data-a="geri" ${t ? "" : "disabled"}>Geri al</button><button type="button" class="rlb g" data-a="temiz" ${t ? "" : "disabled"}>Temizle</button>${t ? `<button type="button" class="rlb s" data-a="kat" ${t <= k ? "" : "disabled"}>2 katı</button>` : st ? `<button type="button" class="rlb s" data-a="ayni" ${st <= k ? "" : "disabled"}>Aynısı (${tl(st)})</button>` : ""}<button type="button" class="rlb y" data-a="cevir" ${t ? "" : "disabled"}>ÇEVİR</button></div>`;
   }
   function koy(k) {
-    if (mesgul) return; if (!uid()) return api.openLogin?.("Rulet oynamak için giriş yap.");
+    if (mesgul) return; if (!uid()) return api.openLogin?.("Şans Sifonu oynamak için giriş yap.");
     if (!izinli(masa, k)) { O.S.yok(); de(`Bir elde en çok ${SAYI_ADET} sayı.`); return; }
     if (pul > bakiye() - toplam()) { O.S.yok(); de("O kadar rulon yok."); return; }
     if (buyuk) { buyuk = null; $("rlMasa").querySelectorAll(".kazan").forEach(e => e.classList.remove("kazan")); }
@@ -136,7 +136,7 @@
     topYer = d.pa; gecmis.unshift(n); gecmis = gecmis.slice(0, 14); gecmisCiz();
     buyuk = { n, t: 0, net, y: net > 0 ? `+${tl(net)} RULO` : p ? net ? `${tl(net)} rulo` : "Bahsin geri döndü" : `${tl(net)} rulo` };
     for (const k in BAHIS) if (BAHIS[k][0](n)) $("rlMasa").querySelector(`[data-b="${k}"]`)?.classList.add("kazan");
-    if (net > 0) { cosku = tam ? 1.5 : .9; konfeti(tam ? 170 : 50); tam ? O.S.bj() : O.S.kazan(); ziplama = 1; de(n + " " + ad + "! " + sec(tam ? ["Tam isabet, inanılmaz!", "Kasayı batırdın!"] : ["Helal olsun!", "Güzel gördün!", "Şans seninle."]), 4); if (tam) api.postActivity?.("rekor", `Rulette ${n} sayısını tutturdu ve ${tl(net)} rulo kazandı! 🎡`); }
+    if (net > 0) { cosku = tam ? 1.5 : .9; konfeti(tam ? 170 : 50); tam ? O.S.bj() : O.S.kazan(); ziplama = 1; de(n + " " + ad + "! " + sec(tam ? ["Tam isabet, inanılmaz!", "Kasayı batırdın!"] : ["Helal olsun!", "Güzel gördün!", "Şans seninle."]), 4); }
     else { p ? O.S.bere() : O.S.kaybet(); de(n + (n ? " " + ad : " yeşil") + ". " + sec(["Kasa kazanır.", "Bir dahakine artık.", "Olur öyle.", "Az kalmıştı."]), 4); }
     masa = {}; sirali = []; setTimeout(() => { mesgul = false; if (!root) return; pulCiz(); altCiz(); krupiyeSec(); tablo(); }, gorunur ? 2300 : 0);
   }
@@ -167,7 +167,7 @@
     $("rlMasa").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) koy(b.dataset.b); });
     $("rlAlt").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b || b.disabled) return; const a = b.dataset.a; if (b.dataset.p) { pul = +b.dataset.p; O.S.pul(); return altCiz(); }
-      if (a === "giris") return api.openLogin?.("Rulet oynamak için giriş yap."); if (a === "hizli") { if (donus) donus.hizli = 1; return; } if (a === "cevir") return cevir();
+      if (a === "giris") return api.openLogin?.("Şans Sifonu oynamak için giriş yap."); if (a === "hizli") { if (donus) donus.hizli = 1; return; } if (a === "cevir") return cevir();
       if (a === "geri") { const s = sirali.pop(); if (s) { masa[s[0]] -= s[1]; if (masa[s[0]] <= 0) delete masa[s[0]]; } } else if (a === "temiz") { masa = {}; sirali = []; } else if (a === "kat") { for (const k in masa) { sirali.push([k, masa[k]]); masa[k] *= 2; } } else if (a === "ayni") { masa = { ...sonMasa }; sirali = Object.entries(masa); buyuk = null; $("rlMasa").querySelectorAll(".kazan").forEach(x => x.classList.remove("kazan")); }
       O.S.pul(); pulCiz(); altCiz();
     });

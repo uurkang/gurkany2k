@@ -224,7 +224,7 @@
 
   async function eylem(a) {
     if (mesgul) return;
-    if (a === "giris") return api.openLogin?.("Blackjack oynamak için giriş yap.");
+    if (a === "giris") return api.openLogin?.("Rulo 21 oynamak için giriş yap.");
     if (a === "temizle") { bahis = 0; S.pul(); return altCiz(); }
     if (a === "ayni") { masaTemiz(); mesaj(""); bahis = Math.min(sonBahis, bakiye()); S.pul(); return altCiz(); }
     mesgul = true; [...$("bjAlt").querySelectorAll("button")].forEach(b => b.disabled = true);
@@ -292,7 +292,6 @@
     if (net > 0) { seri++; cosku = Math.min(1.5, .7 + seri * .15); if (bjVar) { S.bj(); sarsinti = 14; } else S.kazan(); mesaj(bjVar ? `BLACKJACK! +${net}` : seri > 2 ? `${seri}. ÜST ÜSTE! +${net}` : `KAZANDIN! +${net}`, true); }
     else if (net === 0) { S.bere(); mesaj("Berabere, bahsin geri döndü."); }
     else { seri = 0; S.kaybet(); mesaj(son[0] === "teslim" ? `Teslim oldun, ${-net} rulo gitti.` : `Krupiye aldı. ${net} rulo`); }
-    if (bjVar) api.postActivity?.("rekor", `Blackjack yaptı ve ${net} rulo kazandı! 🃏`);
     setTimeout(tablo, 900);
   }
 

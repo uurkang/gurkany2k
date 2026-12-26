@@ -557,7 +557,7 @@
             <input id="editSpSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
-            <label class="block font-bold mb-1">3. Sekme Başlığı (BOING! Oyunu):</label>
+            <label class="block font-bold mb-1">Zıplama Oyunu Başlığı (artık görünmüyor):</label>
             <input id="editGameTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
@@ -772,15 +772,9 @@
     <!-- SEKME 3: BOING! ZIPLAMA OYUNU (CHIBI KARAKTER)            -->
     <!-- ========================================================= -->
     <section id="tab-games" class="tab-section hidden px-3 pt-3 sm:px-4 sm:pt-4">
-      <div id="gamePicker" class="misafir flex flex-wrap gap-2">
-        <button type="button" data-game="blackjack" data-sans class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🃏</span> Blackjack <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
-        <button type="button" data-game="rulet" data-sans class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎡</span> Rulet <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
-        <button type="button" data-game="pinball" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🚽</span> Pinball <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
-        <button type="button" data-game="caglar" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">⚔️</span> Çağlar Boyu Savaş <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
-        <button type="button" data-game="fishing" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎣</span> Balık Tutma</button>
-        <button type="button" data-game="jumper" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🦘</span> BOING!</button>
-        <span class="hidden sm:inline-block win-btn px-3 py-2 text-xs font-bold opacity-50 cursor-default">⚔️ Macera · yakında</span>
-      </div>
+      <!-- Oyun salonu: kapakları oyun-salonu.js çizer -->
+      <div id="gamePicker" class="misafir"></div>
+      <div id="oyunUst" class="hidden"><button type="button" id="oyunGeri" class="win-btn">‹ Oyunlar</button><h2 id="oyunUstAd" class="truncate"></h2></div>
     </section>
 
     <section id="tab-blackjack" class="tab-section hidden p-2 sm:p-4">
@@ -800,15 +794,10 @@
     </section>
 
     <section id="tab-jumper" class="tab-section hidden p-3 sm:p-4">
-      <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">
-            ARCADE // BOING_JUMPER.EXE
-          </div>
-          <h2 id="gameTitleDisplay" class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
-            BOING! ZIPLAMA OYUNU
-          </h2>
-          <p id="gameSubtitleDisplay" class="text-xs text-gray-300 mt-1">
+      <div class="win-inset-dark px-3 py-2 text-white mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0 flex-1" style="flex-basis:220px">
+          <h2 id="gameTitleDisplay" class="hidden"></h2>
+          <p id="gameSubtitleDisplay" class="text-xs text-gray-300">
             Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta yeni bir dünya: Yeraltı → Okyanus → Yeryüzü → Gökyüzü → Uzay!
           </p>
         </div>
@@ -837,7 +826,7 @@
 
               <div id="gameOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 text-center z-10">
                 <div class="win-window p-4 w-full max-w-[300px] text-black space-y-3">
-                  <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">BOING! HAZIR</div>
+                  <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">HAZIR MISIN?</div>
                   <p id="gameOverlayMsg" class="text-xs text-gray-800">
                     Mağaradan uzaya tırman! Düşmanların tepesine zıplayarak ez, altınları topla, güçlendirmeleri kap.
                   </p>
@@ -912,7 +901,7 @@
           <div class="win-window p-3">
             <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between">
               <span>OYUN REHBERİ</span>
-              <span class="text-[#aaff00]">BOING_HELP.TXT</span>
+              <span class="text-[#aaff00]">NASIL_OYNANIR.TXT</span>
             </div>
             <div class="flex gap-1 border-b-2 border-gray-500" id="guideTabs">
               <button type="button" data-guide="kontrol" class="av-tab av-tab-active">🎮 Kontroller</button>
@@ -966,7 +955,7 @@
     <section id="tab-fishing" class="tab-section hidden p-3 sm:p-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8 win-window p-2">
-          <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🎣 GÖL KENARI</span><span class="opacity-80">BOŞLUK / DOKUN</span></div>
+          <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🎣 REZERVUAR</span><span class="opacity-80">BOŞLUK / DOKUN</span></div>
           <canvas id="fishCanvas" width="256" height="176" class="w-full block select-none" style="image-rendering:pixelated; aspect-ratio:256/176; touch-action:none; cursor:pointer"></canvas>
           <div class="text-[10px] sm:text-[11px] text-gray-700 mt-2 leading-snug">
             <strong>Nasıl oynanır:</strong> Basılı tut, güç dolunca bırak → olta atılır. Şamandıra batınca <strong>hemen tıkla</strong>. Sonra sağdaki çubukta basılı tutunca yeşil alan yükselir, bırakınca düşer: balığı yeşilin içinde tut. Bazen bir <strong>hazine sandığı</strong> belirir, onu da yeşilin içine alırsan içinden rulo ya da mağazada olmayan eşyalar çıkar.
@@ -1538,12 +1527,13 @@
   <script src="cubun-arena.js?v=12"></script>
   <script src="caglar-motor.js?v=1"></script>
   <script src="caglar-cizim.js?v=1"></script>
-  <script src="caglar.js?v=1"></script>
+  <script src="caglar.js?v=2"></script>
   <script src="noel.js?v=5"></script>
   <script src="hediye.js?v=1"></script>
-  <script src="blackjack.js?v=2"></script>
-  <script src="rulet.js?v=3"></script>
-  <script src="pinball.js?v=3"></script>
+  <script src="oyun-salonu.js?v=1"></script>
+  <script src="blackjack.js?v=3"></script>
+  <script src="rulet.js?v=4"></script>
+  <script src="pinball.js?v=4"></script>
   <script src="tablolar.js?v=6"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -2044,13 +2034,13 @@
 
     // ŞANS OYUNLARI (blackjack, rulet): giriş yapmayana ne oyun ne de adı geçen yazı gösterilir
     const SANS_OYUNLARI = ["blackjack", "rulet"];
-    const SANS_RE = /şans oyun|blackjack|rulet|krupiye|kumar|bahis|bahsi/;
+    const SANS_RE = /şans oyun|blackjack|rulet|krupiye|kumar|bahis|bahsi|rulo 21|şans sifonu/;
     const sansYazisi = (t) => { const x = String(t || ""); return SANS_RE.test(x.toLocaleLowerCase("tr")) || SANS_RE.test(x.toLowerCase()); };
     const sansGizli = (t) => !currentUser && sansYazisi(t);
     function sansGuncelle() {
       document.getElementById("gamePicker").classList.toggle("misafir", !currentUser);
       if (!currentUser && SANS_OYUNLARI.includes(currentGame)) {
-        if (document.getElementById("tab-games").classList.contains("hidden")) currentGame = "fishing"; else selectGame("fishing");
+        if (document.getElementById("tab-games").classList.contains("hidden")) currentGame = null; else selectGame(null);
       }
       applySiteSettingsUI();
       renderUpdatesBoard();
@@ -2479,24 +2469,26 @@
     // =========================================================================
     // SEKME GEÇİŞLERİ
     // =========================================================================
-    let currentGame = "fishing";
+    let currentGame = null; // null = oyun salonu (kapaklar)
     function selectGame(g) {
-      if (!currentUser && SANS_OYUNLARI.includes(g)) g = "fishing";
+      if (!currentUser && SANS_OYUNLARI.includes(g)) g = null;
       currentGame = g;
-      document.querySelectorAll(".game-pick").forEach(b => { const on = b.dataset.game === g; b.style.background = on ? "#000080" : ""; b.style.color = on ? "#fff" : ""; });
+      document.getElementById("gamePicker").classList.toggle("hidden", !!g);
+      window.OyunSalonu?.ust(g); if (!g) window.OyunSalonu?.ciz();
       ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
       if (g !== "caglar") window.CaglarOyun?.hide();
       // kendi dosyasındaki oyunlar: ilk açılışta kurulur, sekmeden çıkınca durur
       for (const [id, o] of [["blackjack", window.Blackjack], ["rulet", window.Rulet], ["pinball", window.Pinball]]) {
         if (g !== id) o?.hide(); else if (o) { const k = document.getElementById(`${id}Root`); if (!k.firstChild) o.mount(k); o.show(); }
       }
-      if (["blackjack", "rulet", "pinball"].includes(g)) return;
+      if (!g || ["blackjack", "rulet", "pinball"].includes(g)) return;
       if (g === "jumper") { drawJumperScene(); renderLeaderboard(); renderCharacterGallery(); } else if (g === "caglar") { if (!window._caglarMounted && window.CaglarOyun) { window.CaglarOyun.mount(document.getElementById("caglarRoot")); window._caglarMounted = 1; } window.CaglarOyun?.show(); } else openFishing();
     }
     document.getElementById("gamePicker").addEventListener("click", (e) => {
       const b = e.target.closest("[data-game]"); if (!b) return;
-      playSfx("click"); selectGame(b.dataset.game);
+      playSfx("click"); selectGame(b.dataset.game); window.scrollTo(0, 0);
     });
+    document.getElementById("oyunGeri").addEventListener("click", () => { playSfx("click"); selectGame(null); window.scrollTo(0, 0); });
     function setCubunMode(m) {
       document.getElementById("bakimPanel").classList.toggle("hidden", m !== "bakim");
       document.getElementById("maceraPanel").classList.toggle("hidden", m !== "macera");
@@ -2514,6 +2506,7 @@
       btn.addEventListener("click", () => {
         playSfx("click");
         const target = btn.dataset.tab;
+        if (target === "games" && !gizliSekme("tab-games")) currentGame = null; // Oyunlar'a tekrar basınca salona dön
         tabButtons.forEach(b => b.classList.toggle("active-tab", b.dataset.tab === target)); // aynı sekme hem şeritte hem menüde olabilir
         document.getElementById("menuBtn").classList.toggle("active-tab", ["servers", "suggest", "updates"].includes(target));
 
@@ -2807,7 +2800,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip"].join(",");
+      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -3278,7 +3271,7 @@
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; }, get ses() { return sfxEnabled; },
         openLogin: (msg) => openAccountModal("login", msg)
       };
-      window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi);
+      window.OyunSalonu?.init(oyunApi); window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi);
       Tablolar.init({
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
@@ -4984,7 +4977,7 @@
         });
         const profUpdates = { boingStomps: increment(stompCount) };
         if (coinsCollected > 0) profUpdates.rulo = increment(coinsCollected);
-        if (score > (currentProfile.boingBest || 0)) { profUpdates.boingBest = score; postActivity("record", `BOING!'de yeni rekor kırdı: ${score} puan (${floor}. kat)`); }
+        if (score > (currentProfile.boingBest || 0)) { profUpdates.boingBest = score; postActivity("record", `Lağımdan Uzaya'da yeni rekor kırdı: ${score} puan (${floor}. kat)`); }
         if (floor > (currentProfile.boingBestFloor || 0)) profUpdates.boingBestFloor = floor;
         await updateDoc(doc(db, "users", currentUser.uid), profUpdates);
         return true;
@@ -6810,12 +6803,12 @@
       // Profil ve South Park
       B("stilist", "Stilist", "yaygin", "palet", "Avatarını oluştur ve bir motto yaz.", 1, yesNo(c => c.styled)),
       // BOING!
-      B("dalgic", "Dalgıç", "nadir", "balik", "BOING!'de 50. kata (Okyanus Dibi) ulaş.", 50, c => c.boingFloor),
-      B("gunisigi", "Gün Işığı", "epik", "agac", "BOING!'de 100. kata (Yeryüzü) ulaş.", 100, c => c.boingFloor),
-      B("bulutgezgini", "Bulut Gezgini", "epik", "bulut", "BOING!'de 150. kata (Gökyüzü) ulaş.", 150, c => c.boingFloor),
-      B("astronot", "Astronot", "efsanevi", "roket", "BOING!'de 200. kata (Uzay) ulaş.", 200, c => c.boingFloor),
-      B("galaksi", "Galaksi Fatihi", "mitik", "gezegen", "BOING!'de 300. kata ulaş.", 300, c => c.boingFloor),
-      B("ezici", "Düşman Avcısı", "epik", "bot", "BOING!'de toplam 100 düşman ez.", 100, c => c.boingStomps),
+      B("dalgic", "Dalgıç", "nadir", "balik", "Lağımdan Uzaya'da 50. kata (Okyanus Dibi) ulaş.", 50, c => c.boingFloor),
+      B("gunisigi", "Gün Işığı", "epik", "agac", "Lağımdan Uzaya'da 100. kata (Yeryüzü) ulaş.", 100, c => c.boingFloor),
+      B("bulutgezgini", "Bulut Gezgini", "epik", "bulut", "Lağımdan Uzaya'da 150. kata (Gökyüzü) ulaş.", 150, c => c.boingFloor),
+      B("astronot", "Astronot", "efsanevi", "roket", "Lağımdan Uzaya'da 200. kata (Uzay) ulaş.", 200, c => c.boingFloor),
+      B("galaksi", "Galaksi Fatihi", "mitik", "gezegen", "Lağımdan Uzaya'da 300. kata ulaş.", 300, c => c.boingFloor),
+      B("ezici", "Düşman Avcısı", "epik", "bot", "Lağımdan Uzaya'da toplam 100 düşman ez.", 100, c => c.boingStomps),
       // Balık tutma
       B("ilkav", "İlk Av", "yaygin", "balik", "Göl kenarında ilk balığını tut.", 1, c => c.fishCaught),
       B("oltaustasi", "Olta Ustası", "nadir", "balik", "Toplam 50 balık tut.", 50, c => c.fishCaught),
@@ -7153,7 +7146,7 @@
         stat("KUTU", kutuSayisi, "#ff00aa") +
         stat("ROZET", `${earned.size}/${BADGES.length}`, "#000080") +
         stat("TEPKİ", received, "#ff9500") +
-        stat("BOING REKOR", u.boingBest || 0, "#007aff") +
+        stat("ZIPLAMA REKORU", u.boingBest || 0, "#007aff") +
         stat("SP İZLENEN", Array.isArray(u.spWatched) ? u.spWatched.length : 0, "#34c759") +
         stat("ÜYE", joined, "#141010");
 
@@ -7653,7 +7646,7 @@
         showSystemDialog({ title: "SATIN ALINDI!", message: `${items.length} eşya senin oldu (🧻 ${total}). Hepsi üstüne giydirildi.` });
       } catch (e) {
         playSfx("error");
-        const msg = e.message === "poor" ? "Yeterli rulon yok. Kutu doldur ya da BOING! oyna." : e.message === "expired" ? "Sepetteki bir eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
+        const msg = e.message === "poor" ? "Yeterli rulon yok. Kutu doldur ya da oyun oyna." : e.message === "expired" ? "Sepetteki bir eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
         showSystemDialog({ title: "OLMADI", message: msg });
       } finally { shopBusy = false; renderShop(); }
     }
@@ -7713,7 +7706,7 @@
         showSystemDialog({ title: "SATIN ALINDI!", message: `${it.name} artık senin. Üstüne giydirildi.` });
       } catch (e) {
         playSfx("error");
-        const msg = e.message === "poor" ? "Yeterli rulon yok. BOING! oynayıp rulo topla." : e.message === "expired" ? "Bu eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
+        const msg = e.message === "poor" ? "Yeterli rulon yok. Oyun oynayıp rulo topla." : e.message === "expired" ? "Bu eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
         showSystemDialog({ title: "OLMADI", message: msg });
       } finally { shopBusy = false; }
     }
@@ -7788,6 +7781,7 @@
 
     function postActivity(type, text, docId) {
       if (!currentUser || !currentProfile || !isFirebaseReady || !db) return;
+      if (sansYazisi(text)) return; // şans oyunları son olaylara yazılmaz
       const data = { uid: currentUser.uid, name: currentProfile.name, color: currentProfile.color || "#00f0ff", type, text: String(text).slice(0, 200), createdAt: Date.now() };
       const p = docId ? setDoc(doc(db, "activity", docId), data) : addDoc(collection(db, "activity"), data);
       p.catch(() => {}); // aynı rozet ikinci kez yazılamaz (kural gereği) — sorun değil
@@ -7809,7 +7803,7 @@
       const line = document.getElementById("activityLine");
       const list = document.getElementById("activityList");
       if (!line) return;
-      const olaylar = activityItems.filter(a => !sansGizli(a.text));
+      const olaylar = activityItems.filter(a => !sansYazisi(a.text)); // şans oyunu başarıları kimseye gösterilmez;
       if (!olaylar.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
       const a = olaylar[activityIdx % olaylar.length];
       line.innerHTML = `<span class="mr-1">${ACT_ICON[a.type] || "📢"}</span>${activityLineHtml(a)}`;

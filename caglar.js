@@ -41,7 +41,7 @@
     el.innerHTML = `
       <div class="win-window p-2">
         <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between gap-2">
-          <span>⚔️ ÇAĞLAR BOYU SAVAŞ</span>
+          <span>⚔️ TAHT SAVAŞLARI</span>
           <span class="flex items-center gap-1">
             <span id="cgClock" class="opacity-80 mr-1">0:00</span>
             <button type="button" id="cgSpeed" class="win-btn px-1.5 text-black text-[10px]">1x</button>
@@ -129,7 +129,7 @@
     if (kind === "start") {
       const s = ls.get(SAVE);
       const cont = s && s.v === 1 && !s.over ? ob("cont", `▶ DEVAM ET <span class="font-normal">(${M.DIFF[s.diff].name} · ${M.AGES[s.sides[0].age].name} · ${mmss(s.t)})</span>`) + "<br>" : "";
-      overlay(`<div class="font-pixel text-[13px] sm:text-[16px] text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa] mb-1">ÇAĞLAR BOYU SAVAŞ</div>
+      overlay(`<div class="font-pixel text-[13px] sm:text-[16px] text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa] mb-1">TAHT SAVAŞLARI</div>
         <div class="text-[11px] text-gray-200 mb-2">Taş devrinden uzay çağına 6 çağ. Asker yolla, üssünü koru, rakibin üssünü yık. Bir oyun ~30-45 dk.</div>
         ${cont}${ob("new", "⚔️ YENİ OYUN")}${statsLine()}`);
     } else if (kind === "diff") {

@@ -1,6 +1,6 @@
 # gurkany2k (Piss Post) — çalışma notları
 
-Arkadaş grubu için eğlence sitesi. GitHub Pages'te yayında: https://uurkang.github.io/gurkany2k/ — `main`'e push = canlıya çıkış.
+Arkadaş grubu için eğlence sitesi. Cloudflare Pages'te yayında: https://www.pisspost.com (proje: `pisspost`) — `main`'e push = canlıya çıkış. Eski https://uurkang.github.io/gurkany2k/ adresi index.html başındaki script ile yeni adrese yönlenir; GitHub Pages'i kapatma.
 Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türkçe**. Kısa açıklama sever.
 
 ## Yapı

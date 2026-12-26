@@ -1,12 +1,14 @@
 // =========================================================================
 // PINBALL "SİFON" — window.Pinball.{init,mount,show,hide}. Fizik motoru DOM'suz (node ile denge testi yapılır).
-// Rekor: users.pinball {best, oyun}. Oyun sonunda skora göre en çok 1476 rulo (oduler).
+// Rekor: users.pinball {best, oyun}. Oyun sonunda skora göre en çok 1107 rulo (oduler).
 // =========================================================================
 (function () {
   "use strict";
   const W = 420, H = 760, R = 8, G = 720, TAU = Math.PI * 2;
-  // 1 milyonda 424 rulo; sonrasında katlanarak artar, 20 milyonda durur (tavan 1476)
-  const oduler = (s) => s < 1e6 ? Math.floor(10 * (Math.sqrt(s / 1500) + s / 60000)) : Math.round(424 * (1476 / 424) ** ((Math.min(s, 2e7) / 1e6 - 1) / 19));
+  // 500 bine kadar 10 kat; 500 bin-1 milyon arası 265'ten 318'e düz artar; sonrası katlanarak, 20 milyonda durur (tavan 1107)
+  const oduler = (s) => s <= 5e5 ? Math.floor(10 * (Math.sqrt(s / 1500) + s / 60000))
+    : s < 1e6 ? Math.floor(265 + 53 * (s - 5e5) / 5e5)
+    : Math.round(318 * (1107 / 318) ** ((Math.min(s, 2e7) / 1e6 - 1) / 19));
 
   // ------------------------------------------------------------ masa
   // duvar: x1,y1,x2,y2,yarıçap,sekme,tür

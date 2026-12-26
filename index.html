@@ -274,17 +274,56 @@
       #menuPanel { top: auto; bottom: calc(100% + 6px); }
       #menuPanel .y2k-tab { min-height: 46px; }
       #menuPanel .sadece-dar { display: flex; }
-      /* tablo ilk ekrana sığsın: filtreler tablonun altına iner */
       #noelBar { height: 58px !important; }
       #noelBar span { top: 9px !important; }
-      #tabloIcerik { display: flex; flex-direction: column; }
-      #tabloIcerik > * { order: 2; }
-      #tabloIcerik > .cam-kasa { order: 0; }
-      #tabloFiltre { order: 1; }
       .cam-kasa { padding: 7px; }
       #siteSubtitleDisplay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       #achievementToasts { bottom: calc(76px + env(safe-area-inset-bottom)); }
     }
+
+    /* ---- Tablo paneli: seçici, görünüm, dakikaya git, renkler ---- */
+    .tp { background: #cfcfcf; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 0 0 0 1px #000; color: #111; font-size: 12px; }
+    .tp-satir { display: flex; align-items: center; gap: 8px; padding: 7px 8px; min-width: 0; }
+    #tabloAraclar .tp-satir, .tp-ek { border-top: 1px solid #8a8a8a; box-shadow: inset 0 1px 0 #ececec; }
+    .tp-ek { padding: 8px; }
+    .tp-kay { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 2px; }
+    .tp-kay::-webkit-scrollbar { display: none; }
+    .tp-sec, .tp-renk { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; font-weight: 700; white-space: nowrap; cursor: pointer; background: #e6e6e6; border: 1px solid #555; color: #111; }
+    .tp-sec:hover, .tp-renk:hover { background: #fff; }
+    .tp-sec > span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .tp-sec.secili { background: #000080; color: #fff; border-color: #000; box-shadow: inset 0 -3px 0 #ff00aa; }
+    .tp-kur { flex: none; background: #aaff00; border-color: #000; } .tp-kur:hover { background: #c6ff52; }
+    .tp-arac { justify-content: space-between; }
+    .tp-seg { display: inline-flex; border: 1px solid #555; background: #e6e6e6; }
+    .tp-seg button { min-height: 32px; padding: 0 13px; font-weight: 700; cursor: pointer; border-left: 1px solid #999; } .tp-seg button:first-child { border-left: 0; }
+    .tp-seg button:hover { background: #fff; } .tp-seg button.active { background: #000080; color: #fff; }
+    .tp-git { display: flex; align-items: center; min-width: 0; } .tp-git label { font-weight: 700; margin-right: 8px; white-space: nowrap; }
+    .tp-git input { width: 72px; height: 34px; padding: 0 8px; font: 700 14px 'Space Mono', monospace; text-align: center; background: #fff; border: 1px solid #555; border-radius: 0; }
+    .tp-git input.hata { background: #ffd9e4; border-color: #d6004f; }
+    .tp-git button { height: 34px; padding: 0 12px; font-weight: 700; background: #000080; color: #fff; cursor: pointer; }
+    .tp-renk { padding: 0 8px; } .tp-renk i { width: 14px; height: 14px; border: 1px solid #000; } .tp-renk b { font-family: 'VT323', monospace; font-size: 18px; line-height: 1; }
+    .tp-renk.secili { background: #ffffcc; border-color: #000; box-shadow: inset 0 0 0 2px #ff00aa; } .tp-sifir { background: #ffffcc; } .tp-sifir.hidden { display: none; }
+    .tp :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
+    @media (min-width: 768px) { .tp-kay { flex-wrap: wrap; } }
+    @media (max-width: 767px) { .tp-satir { padding: 5px 6px; } .tp-git label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tp-git input { font-size: 16px; } .tp-sec, .tp-renk, .tp-seg button { min-height: 36px; } .tp-git input, .tp-git button { height: 38px; } }
+
+    /* ---- Profil penceresi ---- */
+    .pr-kapat { width: 32px; height: 32px; font-size: 18px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .pr-ust { display: flex; gap: 14px; align-items: flex-start; }
+    .pr-ad { display: flex; align-items: center; gap: 8px; } .pr-ad i { flex: none; width: 16px; height: 16px; border: 2px solid #000; }
+    .pr-ad b { min-width: 0; overflow-wrap: anywhere; font-size: 19px; line-height: 1.2; color: #000080; }
+    .pr-motto { margin-top: 8px; padding: 6px 9px; background: #ffffcc; border-left: 3px solid #ff00aa; font-size: 13px; line-height: 1.4; font-style: italic; overflow-wrap: anywhere; }
+    .pr-uye { margin-top: 8px; font-size: 12px; color: #444; }
+    .pr-sayi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #060913; border: 2px solid; border-color: #404040 #fff #fff #404040; }
+    .pr-sayi div { padding: 8px 4px 7px; text-align: center; color: #c9cede; font-size: 12px; } .pr-sayi div + div { border-left: 1px solid #2c3350; }
+    .pr-sayi b { display: block; font: 400 30px/1 'VT323', monospace; }
+    .pr-is { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; } .pr-is.hidden { display: none; }
+    .pr-is button { min-height: 38px; padding: 0 10px; font-size: 13px; font-weight: 700; }
+    .pr-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #000080; } .pr-bas span { font-size: 12px; color: #333; }
+    #profileModal .title-chip { font-size: 9px !important; padding: 4px 6px; }
+    #avatarOptions [data-av-group] { flex: 1 1 auto; min-width: 0; min-height: 38px; padding: 4px 3px; font-size: 12px; white-space: nowrap; }
+    @media (max-width: 480px) { #avatarOptions [data-av-group] { font-size: 11px; letter-spacing: -.03em; } } #avatarOptions .win-btn { min-height: 34px; padding: 0 10px; font-size: 12px; }
+    #avatarOptions [data-av-key]:not(.win-btn) { width: 32px; height: 32px; } #avatarOptions .av-scroll > div > div:first-child { font-size: 13px; margin-bottom: 6px; } #avatarOptions .av-scroll .flex-wrap { gap: 6px; }
 
     /* ---- Arcade ekranı: kasa, cam ve camın altından gelen ışık ---- */
     .cam-kasa {
@@ -611,26 +650,30 @@
         </div>
       </div>
 
-      <!-- Tablo seçici, kilit ekranı (tablolar.js çizer) -->
-      <div id="tabloBar" class="mt-3 bg-[#d4d4d4] p-2 border border-gray-500"></div>
-      <div id="tabloKilit" class="mt-3" style="display:none"></div>
-      <div id="tabloIcerik">
-      <!-- Kontrol & Filtre Çubuğu -->
-      <div id="tabloFiltre" class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold mr-1">GÖRÜNÜM:</span>
-          <button data-filter="all" class="filter-btn win-btn active px-2.5 py-1 text-xs font-bold">Tümü (1440)</button>
-          <button data-filter="empty" class="filter-btn win-btn px-2.5 py-1 text-xs font-bold">Boş Kutular</button>
-          <button data-filter="filled" class="filter-btn win-btn px-2.5 py-1 text-xs font-bold">Dolu Kutular</button>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <label for="jumpTimeInput" class="text-xs font-bold">DAKİKAYA GİT:</label>
-          <input id="jumpTimeInput" type="text" placeholder="Örn: 14:23" maxlength="5" class="win-inset px-2 py-1 text-xs w-24 font-mono focus:outline-none" />
-          <button id="jumpTimeBtn" class="win-btn px-2.5 py-1 text-xs font-bold">BUL</button>
+      <!-- Tablo paneli: üst satır tablo seçici (tablolar.js çizer), alt satırlar görünüm, dakikaya git ve renk sayacı -->
+      <div class="tp mt-3">
+        <div id="tabloBar"></div>
+        <div id="tabloAraclar">
+          <div class="tp-satir tp-arac">
+            <div class="tp-seg" role="group" aria-label="Görünüm">
+              <button type="button" data-filter="all" class="filter-btn active">Tümü</button>
+              <button type="button" data-filter="empty" class="filter-btn">Boş</button>
+              <button type="button" data-filter="filled" class="filter-btn">Dolu</button>
+            </div>
+            <form id="jumpForm" class="tp-git" novalidate>
+              <label for="jumpTimeInput">Dakikaya git</label>
+              <input id="jumpTimeInput" type="text" inputmode="numeric" placeholder="14:23" maxlength="5" autocomplete="off" />
+              <button id="jumpTimeBtn" type="submit">Git</button>
+            </form>
+          </div>
+          <div class="tp-satir tp-renkler">
+            <button type="button" id="resetColorFilterBtn" class="hidden tp-renk tp-sifir">× Tüm renkler</button>
+            <div id="colorStatsContainer" class="tp-kay"></div>
+          </div>
         </div>
       </div>
-
+      <div id="tabloKilit" class="mt-3" style="display:none"></div>
+      <div id="tabloIcerik">
       <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
       <!-- Arcade camı: .cam-isik kutuların renklerini bulanık yansıtır, .cam-on cam yansımasıdır; ikisi de tıklamayı engellemez -->
       <div class="mt-3 cam-kasa">
@@ -651,40 +694,8 @@
       </div>
       </div>
 
-      <!-- CANLI RENK İSTATİSTİKLERİ PANELİ -->
-      <div class="mt-3 win-window p-2.5 bg-[#cfcfcf]">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-500 pb-1.5 mb-2">
-          <div class="flex items-center gap-2">
-            <span class="px-1.5 py-0.5 bg-[#000080] text-[#00f0ff] font-pixel text-[9px]">COLOR_COUNTER</span>
-            <span class="font-bold text-xs text-black">RENK İSTATİSTİKLERİ (Tıklayarak Izgarada Filtrele)</span>
-          </div>
-          <button id="resetColorFilterBtn" class="hidden win-btn px-2 py-0.5 text-[11px] font-bold bg-[#aaff00]">
-            Tüm Renkleri Göster [×]
-          </button>
-        </div>
-        <div id="colorStatsContainer" class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-gray-600 italic text-[11px]">Henüz doldurulmuş kutu yok. İlk kutuyu boyadığında renk sayacı burada görünecek!</span>
-        </div>
-      </div>
-
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-800">
-        <div class="flex items-center gap-4">
-          <span class="flex items-center gap-1.5">
-            <span class="inline-block w-3.5 h-3.5 bg-[#060913] border border-gray-500"></span>
-            Boş Dakika (Tıkla & Sahiplen)
-          </span>
-          <span class="flex items-center gap-1.5">
-            <span class="inline-block w-3.5 h-3.5 bg-gradient-to-r from-[#00f0ff] to-[#ff00aa] border border-white"></span>
-            Kilitli Dakika (Notu Oku)
-          </span>
-        </div>
-        <div class="text-[11px] font-bold text-[#000080]">
-          * Her kutu yalnızca 1 kez doldurulabilir ve sonradan değiştirilemez.
-        </div>
-      </div>
-
       <!-- KRONOLOJİK NOT AKIŞI (GÜNCELDEN GEÇMİŞE) -->
-      <div id="tabloNotlar" class="mt-4 win-window p-3 bg-[#d0d0d0]">
+      <div id="tabloNotlar" class="mt-3 win-window p-3 bg-[#d0d0d0]">
         <div class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
             <span class="px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px]">TIMELINE_LOG</span>
@@ -701,6 +712,7 @@
           </div>
         </div>
       </div>
+      <p class="mt-2.5 text-[11px] text-gray-800">Boş bir kutuya dokunup o dakikayı sahiplen. Dolu kutuya dokununca notu açılır. Her kutu bir kez doldurulur.</p>
       </div>
     </section>
 
@@ -1172,43 +1184,38 @@
       <div class="win-window w-full max-w-xl max-h-[94vh] overflow-y-auto">
         <div class="win-titlebar px-3 py-1.5 flex items-center justify-between sticky top-0 z-10">
           <span id="profileModalTitle" class="font-pixel text-[10px]">PROFİL.EXE</span>
-          <button id="closeProfileModal" type="button" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+          <button id="closeProfileModal" type="button" class="win-btn pr-kapat" aria-label="Kapat">×</button>
         </div>
 
         <!-- GÖRÜNTÜLEME -->
-        <div id="profileViewPane" class="p-4 space-y-3 text-xs">
-          <div class="flex gap-3 items-start">
+        <div id="profileViewPane" class="p-3 sm:p-4 space-y-4 text-xs">
+          <div class="pr-ust">
             <div class="win-inset-dark p-1 shrink-0" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">
               <canvas id="profileAvatarCanvas" width="138" height="162" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
-            <div class="flex-1 min-w-0 space-y-1.5">
-              <div class="flex items-center gap-2">
-                <span id="profileColorChip" class="inline-block w-4 h-4 border-2 border-black shrink-0"></span>
-                <span id="profileNameDisplay" class="font-pixel text-xs text-[#000080] truncate">-</span>
-                <span id="profileTags" class="flex flex-wrap gap-1"></span>
-              </div>
-              <div id="profileMottoDisplay" class="bg-[#ffffcc] border border-gray-600 px-2 py-1 italic text-[11px] min-h-[24px]"></div>
-              <div id="profileStats" class="grid grid-cols-3 gap-1.5"></div>
-              <div id="profileOwnActions" class="hidden flex flex-wrap gap-1.5 pt-1">
-                <button id="profileEditBtn" type="button" class="win-btn px-2 py-1 text-[11px] font-bold bg-[#00f0ff]">✎ AVATAR & MOTTO</button>
-                <button id="profileAccountBtn" type="button" class="win-btn px-2 py-1 text-[11px] font-bold">⚙ HESAP AYARLARI</button>
-                <button id="profileLogoutBtn" type="button" class="win-btn px-2 py-1 text-[11px] font-bold bg-red-600 text-white">ÇIKIŞ</button>
-              </div>
+            <div class="flex-1 min-w-0">
+              <div class="pr-ad"><i id="profileColorChip"></i><b id="profileNameDisplay">-</b></div>
+              <div id="profileTags" class="flex flex-wrap gap-1 mt-2"></div>
+              <div id="profileMottoDisplay" class="pr-motto"></div>
+              <div id="profileUye" class="pr-uye"></div>
             </div>
+          </div>
+          <div id="profileStats" class="pr-sayi"></div>
+          <div id="profileOwnActions" class="hidden pr-is">
+            <button id="profileEditBtn" type="button" class="win-btn-primary cursor-pointer">Avatarı düzenle</button>
+            <button id="profileAccountBtn" type="button" class="win-btn">Hesap ayarları</button>
+            <button id="profileLogoutBtn" type="button" class="win-btn">Çıkış</button>
           </div>
 
           <div>
-            <div class="font-pixel text-[10px] text-[#000080] border-b-2 border-gray-500 pb-1 mb-2">ÜYE OLDUĞU TABLOLAR</div>
+            <div class="pr-bas">Tablolar</div>
             <div id="profileTablolar" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <div id="profileTitlePicker" class="hidden"></div>
 
           <div>
-            <div class="flex items-center justify-between border-b-2 border-gray-500 pb-1 mb-2">
-              <span class="font-pixel text-[10px] text-[#000080]">ROZETLER</span>
-              <span id="profileBadgeCount" class="font-bold text-[11px]"></span>
-            </div>
+            <div class="pr-bas">Rozetler <span id="profileBadgeCount"></span></div>
             <div id="profileBadgeProgress" class="mb-2"></div>
             <style>
               /* Kapalıyken sadece ilk sıra: telefonda 4, geniş ekranda 6 (grid sütunlarıyla aynı) */
@@ -1216,7 +1223,7 @@
               @media (min-width: 640px) { #profileBadges.kapali > :nth-child(-n+6) { display: flex; } }
             </style>
             <div id="profileBadges" class="kapali grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
-            <button id="profileBadgesToggle" type="button" class="win-btn w-full mt-1.5 px-2 py-1.5 text-[11px] font-bold" aria-expanded="false" aria-controls="profileBadges"></button>
+            <button id="profileBadgesToggle" type="button" class="win-btn w-full mt-2 px-2 py-2 text-xs font-bold" aria-expanded="false" aria-controls="profileBadges"></button>
             <div id="profileBadgeDetail" class="hidden mt-2 win-inset p-2 bg-white"></div>
           </div>
         </div>
@@ -1235,10 +1242,10 @@
                 </div>
                 <input id="mottoInput" type="text" maxlength="30" placeholder="Örn: Sifonu çek, geleceği yakala" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
               </div>
-              <button id="avatarRandomBtn" type="button" class="win-btn w-full px-2 py-1 text-[11px] font-bold bg-[#ffe600]">🎲 RASTGELE AVATAR</button>
+              <button id="avatarRandomBtn" type="button" class="win-btn w-full px-2 py-2 text-xs font-bold bg-[#ffe600]">🎲 Rastgele avatar</button>
               <div class="flex gap-1.5">
-                <button id="avatarCancelBtn" type="button" class="win-btn flex-1 px-2 py-1.5 text-[11px] font-bold">İPTAL</button>
-                <button id="avatarSaveBtn" type="button" class="win-btn-primary flex-1 px-2 py-1.5 text-[11px] cursor-pointer">KAYDET</button>
+                <button id="avatarCancelBtn" type="button" class="win-btn flex-1 px-2 py-2 text-xs font-bold">İptal</button>
+                <button id="avatarSaveBtn" type="button" class="win-btn-primary flex-1 px-2 py-2 text-xs cursor-pointer">Kaydet</button>
               </div>
             </div>
           </div>
@@ -1535,7 +1542,7 @@
   <script src="blackjack.js?v=3"></script>
   <script src="rulet.js?v=4"></script>
   <script src="pinball.js?v=4"></script>
-  <script src="tablolar.js?v=6"></script>
+  <script src="tablolar.js?v=7"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2799,7 +2806,7 @@
     };
     const TXT_DYNAMIC_ROOTS = ["#gridContainer", "#minuteHeaderRow", "#chronologicalNotesList", "#colorStatsContainer", "#playersGrid",
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
-      "#profileTitlePicker", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
+      "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
       "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
@@ -3158,22 +3165,12 @@
       else resetBtn.classList.add("hidden");
 
       const entries = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
-        container.innerHTML = `<span class="text-gray-600 italic text-[11px]">Henüz doldurulmuş kutu yok. İlk kutuyu boyadığında renk sayacı burada görünecek!</span>`;
-        return;
-      }
-
-      container.innerHTML = entries.map(([hex, count]) => {
-        const pct = ((count / filledCount) * 100).toFixed(0);
-        const isSelected = selectedColorFilter === hex;
-        return `
-          <button type="button" data-filter-color="${hex}" class="win-btn px-2 py-1 flex items-center gap-1.5 text-[11px] ${isSelected ? 'active ring-2 ring-[#ff00aa] bg-[#ffffcc]' : ''}">
-            <span class="inline-block w-3 h-3 border border-black shrink-0" style="background-color:${hex};"></span>
-            <span class="font-bold">${escapeHtml(getColorLabel(hex))}</span>
-            <span class="px-1 bg-black text-[#aaff00] font-mono text-[10px]">${count} (%${pct})</span>
-          </button>
-        `;
+      const kay = container.scrollLeft; // yeniden çizince kaydırma başa dönmesin
+      container.innerHTML = entries.length === 0 ? `<span class="p-1.5 text-gray-700">Henüz dolu kutu yok.</span>` : entries.map(([hex, count]) => {
+        const sec = selectedColorFilter === hex, ad = escapeHtml(getColorLabel(hex));
+        return `<button type="button" data-filter-color="${hex}" class="tp-renk ${sec ? "secili" : ""}" aria-pressed="${sec}" title="${ad}: ${count} kutu, %${((count / filledCount) * 100).toFixed(0)}"><i style="background:${hex}"></i>${ad} <b>${count}</b></button>`;
       }).join("");
+      container.scrollLeft = kay;
 
       container.querySelectorAll("[data-filter-color]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -3854,14 +3851,19 @@
       });
     });
 
-    document.getElementById("jumpTimeBtn").addEventListener("click", () => {
-      const raw = document.getElementById("jumpTimeInput").value.trim();
-      const match = raw.match(/^(\d{1,2}):(\d{2})$/);
-      if (!match) {
-        playSfx("error");
-        return;
-      }
-      const key = `${pad2(Number(match[1]))}:${match[2]}`;
+    // Dakikaya git: rakam yazınca ":" kendiliğinden gelir
+    const jumpInput = document.getElementById("jumpTimeInput");
+    jumpInput.addEventListener("input", (e) => {
+      jumpInput.classList.remove("hata");
+      const d = jumpInput.value.replace(/\D/g, "").slice(0, 4);
+      if (!/^\d:/.test(jumpInput.value) && !(e.inputType || "").startsWith("delete")) jumpInput.value = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d;
+    });
+    document.getElementById("jumpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const match = jumpInput.value.trim().match(/^(\d{1,2})[:.]?(\d{2})$/);
+      const key = match ? `${pad2(Number(match[1]))}:${match[2]}` : "";
+      if (!cellElements[key]) { jumpInput.classList.add("hata"); playSfx("error"); return; }
+      jumpInput.blur();
       const cell = cellElements[key];
       if (cell) {
         playSfx("click");
@@ -7132,7 +7134,7 @@
       document.getElementById("profileBadges").classList.toggle("kapali", !acik);
       const btn = document.getElementById("profileBadgesToggle");
       btn.setAttribute("aria-expanded", String(acik));
-      btn.textContent = acik ? "ROZETLERİ KAPAT ▲" : `TÜM ROZETLERİ GÖSTER (${BADGES.length}) ▼`;
+      btn.textContent = acik ? "Rozetleri kapat ▲" : `Tüm rozetleri göster (${BADGES.length}) ▼`;
     }
     document.getElementById("profileBadgesToggle").addEventListener("click", () => {
       playSfx("click"); rozetleriAc(document.getElementById("profileBadges").classList.contains("kapali"));
@@ -7159,7 +7161,8 @@
       document.getElementById("profileColorChip").style.backgroundColor = u.color;
       document.getElementById("profileTags").innerHTML = userTagsHtml(uid);
       const motto = document.getElementById("profileMottoDisplay");
-      motto.textContent = u.motto ? `“${u.motto}”` : (isMe ? "Henüz motton yok. Avatar & Motto'dan ekle!" : "Motto yok.");
+      motto.textContent = u.motto ? `“${u.motto}”` : isMe ? "Henüz motton yok, Avatarı düzenle'den ekle." : "";
+      motto.classList.toggle("hidden", !motto.textContent);
       document.getElementById("profileOwnActions").classList.toggle("hidden", !isMe);
 
       const cv = document.getElementById("profileAvatarCanvas");
@@ -7170,15 +7173,10 @@
       if (petId) drawPet(ctx, petId, 96, 162 - 14 * 3, 3);
 
       const { n: kutuSayisi, t: received } = anaSayi(uid);
-      const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString("tr-TR") : "-";
-      const stat = (label, val, color) => `<div class="win-window p-1 text-center"><div class="text-[9px] font-bold text-gray-700">${label}</div><div class="font-vt text-xl leading-none" style="color:${color}">${val}</div></div>`;
+      document.getElementById("profileUye").textContent = u.createdAt ? `${new Date(u.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} tarihinden beri üye` : "";
+      const stat = (ad, val, renk) => `<div><b style="color:${renk}">${val}</b>${ad}</div>`;
       document.getElementById("profileStats").innerHTML =
-        stat("KUTU", kutuSayisi, "#ff00aa") +
-        stat("ROZET", `${earned.size}/${BADGES.length}`, "#000080") +
-        stat("TEPKİ", received, "#ff9500") +
-        stat("ZIPLAMA REKORU", u.boingBest || 0, "#007aff") +
-        stat("SP İZLENEN", Array.isArray(u.spWatched) ? u.spWatched.length : 0, "#34c759") +
-        stat("ÜYE", joined, "#141010");
+        stat("kutu", kutuSayisi, "#ff5cc8") + stat("rozet", earned.size, "#00f0ff") + stat("tepki", received, "#ffb340");
 
       document.getElementById("profileTablolar").innerHTML = Tablolar.tablolari(uid, kutuSayisi > 0)
         .map(t => `<span class="win-inset bg-white px-2 py-1 text-[11px] font-bold break-words" title="${t.kurucu ? "Kurucusu" : "Üyesi"}">${t.kurucu ? "👑 " : ""}${escapeHtml(t.ad)}</span>`).join("")
@@ -7198,8 +7196,8 @@
         titleBox.innerHTML = `
           <details ${wasOpen ? "open" : ""} class="win-inset bg-[#efefef]">
           <summary class="cursor-pointer select-none px-2 py-1.5 flex items-center justify-between gap-2">
-            <span class="font-pixel text-[10px] text-[#000080]">🏷 UNVANIM: ${curTitle ? titleChipHtml(curTitle) : `<span class="text-[11px] font-bold text-gray-600 font-mono">Yok</span>`}</span>
-            <span class="font-bold text-[11px] whitespace-nowrap">${unlocked} / ${TITLES.length} açık ▾</span>
+            <span class="flex items-center flex-wrap gap-2 text-sm font-bold text-[#000080]">Unvanım ${curTitle ? titleChipHtml(curTitle) : `<span class="font-normal text-gray-700">yok</span>`}</span>
+            <span class="text-xs whitespace-nowrap">${unlocked} / ${TITLES.length} açık ▾</span>
           </summary>
           <div class="flex flex-wrap gap-1.5 p-2 pt-0">
             <button type="button" data-title="" class="title-pick ${!current ? "title-pick-on" : ""}"><span class="title-chip text-[8px]" style="background:#dfdfdf;color:#555">UNVAN YOK</span></button>
@@ -7209,7 +7207,7 @@
               return `<button type="button" ${ok ? `data-title="${t.id}"` : "disabled"} class="title-pick ${current === t.id ? "title-pick-on" : ""} ${ok ? "" : "opacity-40 cursor-not-allowed"}" title="${ok ? "Seçmek için tıkla" : "Kilitli: " + escapeHtml(b ? b.name + " rozetini kazan" : "")}">${ok ? "" : "🔒"}${titleChipHtml(t)}</button>`;
             }).join("")}
           </div>
-          <div class="px-2 pb-1.5 text-[10px] text-gray-600">Unvanlar rozet kazandıkça açılır. Kilitli olanın üzerine gelince hangi rozet gerektiği yazar.</div>
+          <div class="px-2 pb-2 text-[11px] text-gray-700">Unvanlar rozet kazandıkça açılır. Kilitli olanın üzerine gelince hangi rozet gerektiği yazar.</div>
           </details>`;
         titleBox.querySelectorAll("[data-title]").forEach(btn => btn.addEventListener("click", async () => {
           playSfx("click");
@@ -7234,8 +7232,8 @@
         return `
         <button type="button" data-badge="${b.id}" class="flex flex-col items-center gap-0.5 p-1 hover:bg-[#ffffcc] ${has ? "" : "opacity-70"}" title="${escapeHtml(b.name)}">
           ${badgeSvg(b, 44, !has)}
-          <span class="text-[9px] font-bold leading-tight text-center ${has ? "" : "text-gray-500"}">${escapeHtml(b.name)}</span>
-          ${has ? "" : `<div class="w-full">${progressBar(pr.pct, RARITIES[b.rarity].color)}</div><span class="text-[8px] font-mono text-gray-600">%${pr.pct}</span>`}
+          <span class="text-[11px] font-bold leading-tight text-center w-full ${has ? "" : "text-gray-500"}">${escapeHtml(b.name)}</span>
+          ${has ? "" : `<div class="w-full">${progressBar(pr.pct, RARITIES[b.rarity].color)}</div><span class="text-[11px] text-gray-700">%${pr.pct}</span>`}
         </button>`;
       }).join("");
       const detail = document.getElementById("profileBadgeDetail");

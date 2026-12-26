@@ -353,15 +353,18 @@
     const gizli = (x) => $(x).classList.contains("hidden");
     if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
     const v = vitrin(), t = aktif && liste[aktif], bar = $("tabloBar");
+    const kay = bar.querySelector(".tp-kay")?.scrollLeft || 0;
+    const sekme = (id, ad, acik) => `<button type="button" data-tb-sec="${esc(id)}" class="tp-sec ${acik ? "secili" : ""}" aria-pressed="${acik}"><span>${ad}</span></button>`;
     bar.innerHTML = `
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-xs font-bold mr-1">TABLO:</span>
-        ${btn('data-tb-sec=""', esc(anaAd()), "max-w-full truncate", aktif ? "" : secili)}
-        ${secenekler().map(id => btn(`data-tb-sec="${esc(id)}"`, (id === uid ? "👑 " : uyelik[id] ? "" : "👀 ") + esc(liste[id].name), "max-w-full truncate", aktif === id ? secili : "")).join("")}
-        ${Object.keys(liste).length > secenekler().length ? btn("data-tb-sunucu", "Tüm tablolar") : ""}
-        ${btn("data-tb-sunucu", "+ Tablo kur / katıl", "", "background:#aaff00;color:#000;")}
+      <div class="tp-satir">
+        <div class="tp-kay" role="group" aria-label="Tablo seç">
+          ${sekme("", esc(anaAd()), !aktif)}
+          ${secenekler().map(id => sekme(id, (id === uid ? "👑 " : uyelik[id] ? "" : "👀 ") + esc(liste[id].name), aktif === id)).join("")}
+          ${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tp-sec">Tüm tablolar</button>` : ""}
+        </div>
+        <button type="button" data-tb-sunucu class="tp-sec tp-kur">+ Kur / katıl</button>
       </div>
-      ${t ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black">
+      ${t ? `<div class="tp-ek">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0"><b class="text-sm break-words">${esc(t.name)}</b> <span class="text-gray-700">Kurucu: ${esc(adOf(aktif))}</span></div>
           <div class="flex flex-wrap gap-1.5">${aktif === uid ? btn("data-tb-panel", "👑 Tabloyu yönet", "", "background:#ffe600;color:#000;") : izle ? "" : btn("data-tb-ayril", "Ayrıl")}</div>
@@ -369,14 +372,16 @@
         ${mesaj ? `<div class="mt-1.5 bg-[#ffffcc] border border-gray-600 p-2 whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
         ${sure() && !izle ? `<div class="mt-1.5 font-bold text-[#000080]">⏱ Süre kuralı: her kutu, kendi saatinden sonraki ${sure() === 60 ? "1 saat" : sure() + " dakika"} içinde kilitlenebilir. Şu an açık olanlar yeşil çerçeveli. ${btn("data-tb-git", "Açık kutuya git")}</div>` : ""}
       </div>` : ""}
-      ${!aktif && api.isAdmin() ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black flex flex-wrap items-center gap-1.5">
+      ${!aktif && api.isAdmin() ? `<div class="tp-ek flex flex-wrap items-center gap-1.5">
         ${anaKod ? `<span>👑 Davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Davet kodu")}${btn("data-tb-anaad", "✎ Tablo adını değiştir")}</div>` : ""}
-      ${v ? `<div class="mt-2 bg-[#ffffcc] border border-gray-600 p-2 text-xs text-black flex flex-wrap items-center justify-between gap-2">
+      ${v ? `<div class="tp-ek bg-[#ffffcc] flex flex-wrap items-center justify-between gap-2">
         <div class="flex-1" style="min-width:170px;"><b>🔒 Notlar üyelere özel.</b> Okumak için bu tabloya üye ol.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap") : btn("data-tb-sunucu", "Kodla katıl")}</div>` : ""}`;
+    bar.querySelector(".tp-kay").scrollLeft = kay;
     const kapali = !aktif && anaDurum !== "acik" && !v;
     $("tabloNotlar").style.display = v || izle ? "none" : "";
     $("tabloIcerik").style.display = kapali ? "none" : "";
+    $("tabloAraclar").style.display = kapali ? "none" : "";
     $("tabloStats").style.display = kapali ? "none" : "";
     const k = $("tabloKilit"); k.style.display = kapali ? "" : "none";
     if (kapali) {

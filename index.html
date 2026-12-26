@@ -171,12 +171,12 @@
       justify-content: center;
     }
 
-    .minute-cell:hover {
+    @media (hover: hover) { .minute-cell:hover {
       transform: scale(1.45);
       z-index: 20;
       border-color: #ffffff;
       box-shadow: 0 0 8px #00f0ff, 0 0 2px #fff;
-    }
+    } }
 
     .minute-cell.filled {
       border: 1px solid rgba(255, 255, 255, 0.65);
@@ -292,10 +292,11 @@
       border: 2px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.12), 0 1px 0 #fff;
     }
     .cam-ekran { position: relative; border-radius: 12px; overflow: hidden; background: #04060e; box-shadow: 0 0 0 2px #000; }
-    .cam-ic { position: relative; }
-    .cam-isik { position: absolute; left: 48px; top: 0; width: calc(100% - 48px); height: 100%; pointer-events: none; z-index: 22; filter: blur(9px) saturate(1.5); mix-blend-mode: screen; opacity: .62; }
+    .cam-ic { position: relative; contain: content; overscroll-behavior-x: contain; }
+    .cam-isik { position: absolute; left: 48px; top: 0; width: calc(100% - 48px); height: 100%; pointer-events: none; z-index: 0; will-change: transform; }
+    #gridContainer { position: relative; z-index: 1; } /* filter/blend KULLANMA: telefonda kaydırmayı kasar, bulanıklık camIsikCiz'de hazırlanır */
     .cam-on {
-      position: absolute; inset: 0; pointer-events: none; z-index: 30; border-radius: inherit;
+      position: absolute; inset: 0; pointer-events: none; z-index: 30; border-radius: inherit; will-change: transform;
       background:
         linear-gradient(115deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.05) 17%, transparent 17.3%, transparent 24%, rgba(255,255,255,.055) 24.3%, rgba(255,255,255,.02) 31%, transparent 31.3%),
         radial-gradient(120% 60% at 50% -22%, rgba(190,225,255,.22), transparent 62%),
@@ -642,7 +643,7 @@
           </div>
           <div class="relative">
             <div id="gridContainer" class="space-y-[2px]"></div>
-            <canvas id="camIsik" class="cam-isik" width="60" height="24" aria-hidden="true"></canvas>
+            <canvas id="camIsik" class="cam-isik" width="240" height="96" aria-hidden="true"></canvas>
           </div>
         </div>
       </div>
@@ -3097,17 +3098,46 @@
       if (typeof scheduleSocialRefresh === "function") scheduleSocialRefresh();
     }
 
-    // Arcade camı: dolu kutuların renkleri 60x24'lük bir tuvale basılır, CSS bunu bulanıklaştırıp kutuların üstüne yansıtır
+    // Arcade camı: dolu kutuların renkleri küçük bir tuvale basılır ve bulanıklık BİR KERE burada hesaplanır.
+    // (CSS filter/mix-blend ile yapılınca telefonda tablo kaydırılırken her karede yeniden hesaplanıp kasıyordu.)
+    const isikKucuk = document.createElement("canvas"); isikKucuk.width = 60; isikKucuk.height = 24;
+    let isikImza = "";
     function camIsikCiz(veri) {
-      const c = document.getElementById("camIsik").getContext("2d");
-      c.clearRect(0, 0, 60, 24);
+      let imza = ""; const dolu = [];
       Object.keys(cellElements).forEach(key => {
         const e = veri[key]; if (!e) return;
-        c.globalAlpha = Number(cellElements[key].style.opacity || 1);
-        c.fillStyle = e.color || "#00f0ff";
-        c.fillRect(+key.slice(3), +key.slice(0, 2), 1, 1);
+        const o = cellElements[key].style.opacity || "1", r = e.color || "#00f0ff";
+        dolu.push([+key.slice(3), +key.slice(0, 2), r, +o]); imza += key + r + o;
       });
-      c.globalAlpha = 1;
+      if (imza === isikImza) return; // renkler değişmediyse yeniden çizme
+      isikImza = imza;
+      const k = isikKucuk.getContext("2d", { willReadFrequently: true });
+      k.clearRect(0, 0, 60, 24);
+      dolu.forEach(([x, y, r, o]) => { k.globalAlpha = o; k.fillStyle = r; k.fillRect(x, y, 1, 1); });
+      k.globalAlpha = 1;
+      const W = 240, H = 96, kaynak = k.getImageData(0, 0, 60, 24).data;
+      let a = new Float32Array(W * H * 4), b = new Float32Array(W * H * 4);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const s = ((y >> 2) * 60 + (x >> 2)) * 4, d = (y * W + x) * 4, al = kaynak[s + 3] / 255;
+        a[d] = kaynak[s] * al; a[d + 1] = kaynak[s + 1] * al; a[d + 2] = kaynak[s + 2] * al; a[d + 3] = al;
+      }
+      const kutu = (n, m, adim, atla) => { // tek yönde 5'lik kutu bulanıklığı
+        for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) {
+          let t = 0;
+          for (let q = Math.max(0, i - 2); q <= Math.min(n - 1, i + 2); q++) t += a[(j * atla + q * adim) * 4 + c];
+          b[(j * atla + i * adim) * 4 + c] = t / 5;
+        }
+        [a, b] = [b, a];
+      };
+      for (let t = 0; t < 3; t++) { kutu(W, H, 1, W); kutu(H, W, W, 1); }
+      const c = document.getElementById("camIsik").getContext("2d"), cikti = c.createImageData(W, H);
+      for (let d = 0; d < a.length; d += 4) {
+        const al = a[d + 3]; if (al < .004) continue;
+        const r = a[d] / al, g = a[d + 1] / al, m = a[d + 2] / al, gri = .213 * r + .715 * g + .072 * m;
+        cikti.data[d] = gri + (r - gri) * 1.5; cikti.data[d + 1] = gri + (g - gri) * 1.5; cikti.data[d + 2] = gri + (m - gri) * 1.5; // canlı renk
+        cikti.data[d + 3] = al * 158;
+      }
+      c.putImageData(cikti, 0, 0);
     }
 
     function escapeHtml(str) {

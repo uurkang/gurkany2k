@@ -26,7 +26,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 `cubuns: {id: {sp, xp, born, nick, care:{f,h,c,e,t}, poops, poopT, sleepUntil, cxDay, cx, lastPlay, lastWash}}`, `activeCubun`, `activePet` ("tür:evrim", başkaları avatarın yanında görür), `eggs`, `cubunMigrated`, `cubunHatched`, `cubunCare`, `cubunMaxStage`. Cubun'da `hp` (null = tam can). Macera: `macera: {zone, x, y, dir, flags:{metProf, starter, t_*, usta1..usta5, q1, boss}, kat (kule: yenilen kat sayısı, 7 = şampiyon), championAt, wins, caught}`, `items: {top1, top2, top3, iksir}`. Eski `pets` alanı silinmedi (dönüşüm kaydı).
 
 ## Kararlar
-- Para birimi **rulo** 🧻. Kutu başı 40 rulo. Sağdaki sayaç `myRulo()`.
+- Para birimi **rulo** 🧻. Kutu başı 40 rulo. Balık satış fiyatları (`FISHES` → `v`) 26 Aralık 2026'da 2 katına çıkarıldı; hazine sandığı 40–100 rulo, aynı kaldı. Sağdaki sayaç `myRulo()`.
 - Cubun: elementler Su>Ateş>Bitki>Su, Elektrik>Hava>Toprak>Elektrik, Kozmik nötr. Evrim Lv10 ve Lv25 (efsanevi/mitik: Lv15 ve Lv30). Seviye başına gereken XP artar: toplam = 2.7×(L−1)². Bakım XP'si günde en fazla 35 ve sadece Lv20'ye kadar; ötesi savaşla. Bakımsızlık öldürmez, sadece formu/gücü düşürür. Sadece yanındaki Cubun'un ihtiyaçları azalır.
 - Mitikler sadece Altın Yumurta (ve ileride boss) — doğada yakalanmaz.
 - Çizim stili: ilk evrim sevimli, son evrim büyük/sivri/ürkütücü (Digimon gibi uçuk). Hayvandan esinli yaratıklar, düz hayvan değil. Pokémon tasarımlarını kopyalama.

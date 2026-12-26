@@ -1,11 +1,12 @@
 // =========================================================================
 // PINBALL "SİFON" — window.Pinball.{init,mount,show,hide}. Fizik motoru DOM'suz (node ile denge testi yapılır).
-// Rekor: users.pinball {best, oyun}. Oyun sonunda skora göre en çok ODUL_MAX rulo.
+// Rekor: users.pinball {best, oyun}. Oyun sonunda skora göre en çok 1476 rulo (oduler).
 // =========================================================================
 (function () {
   "use strict";
-  const W = 420, H = 760, R = 8, G = 720, ODUL_MAX = 60, TAU = Math.PI * 2;
-  const oduler = (s) => Math.min(ODUL_MAX, Math.floor(Math.sqrt(s / 1500) + s / 60000));
+  const W = 420, H = 760, R = 8, G = 720, TAU = Math.PI * 2;
+  // 1 milyonda 424 rulo; sonrasında katlanarak artar, 20 milyonda durur (tavan 1476)
+  const oduler = (s) => s < 1e6 ? Math.floor(10 * (Math.sqrt(s / 1500) + s / 60000)) : Math.round(424 * (1476 / 424) ** ((Math.min(s, 2e7) / 1e6 - 1) / 19));
 
   // ------------------------------------------------------------ masa
   // duvar: x1,y1,x2,y2,yarıçap,sekme,tür
@@ -252,7 +253,7 @@
         <div id="pbKapak" style="position:absolute;inset:4px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(5,8,22,.78);padding:16px;font-family:'Space Mono',monospace"></div>
         <button type="button" id="pbDur" class="win-btn" aria-label="Duraklat" style="position:absolute;right:12px;top:10.5%;width:34px;height:30px;font-weight:700">II</button></div>
       <div class="space-y-3 text-black text-xs" style="flex:1 1 240px;max-width:420px"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Rekorlar</div><div id="pbTablo" class="space-y-1"></div></div>
-        <div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul style="list-style:disc;padding-left:18px;line-height:1.6"><li><b>Telefon:</b> sol yarı sol kol, sağ yarı sağ kol. Fırlatmak için basılı tut, bırak.</li><li><b>Bilgisayar:</b> ← ve → kollar, boşluk fırlatma.</li><li>Soldaki <b>P-I-S-S</b> hedefleri: 20 saniye 2 kat puan.</li><li>Sağdaki <b>klozete</b> 3 kez gir: üç top birden, klozet jackpot olur.</li><li>Üstteki 3 ışığı yak: çarpan artar. Kolla ışıkların yerini kaydırabilirsin.</li><li>Oyun sonunda skoruna göre en çok ${ODUL_MAX} rulo kazanırsın.</li></ul></div></div></div>`;
+        <div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul style="list-style:disc;padding-left:18px;line-height:1.6"><li><b>Telefon:</b> sol yarı sol kol, sağ yarı sağ kol. Fırlatmak için basılı tut, bırak.</li><li><b>Bilgisayar:</b> ← ve → kollar, boşluk fırlatma.</li><li>Soldaki <b>P-I-S-S</b> hedefleri: 20 saniye 2 kat puan.</li><li>Sağdaki <b>klozete</b> 3 kez gir: üç top birden, klozet jackpot olur.</li><li>Üstteki 3 ışığı yak: çarpan artar. Kolla ışıkların yerini kaydırabilirsin.</li><li>Oyun sonunda skoruna göre rulo kazanırsın: 1 milyon ${oduler(1e6)}, 10 milyon ${oduler(1e7)}, 20 milyon ve üstü ${oduler(2e7).toLocaleString("tr-TR")} rulo.</li></ul></div></div></div>`;
     cv = $("pbCanvas"); c = cv.getContext("2d"); cv.addEventListener("pointerdown", e => isaret(e, 1)); for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => isaret(e, 0)); cv.addEventListener("contextmenu", e => e.preventDefault());
     $("pbDur").addEventListener("click", () => { if (g && !g.bitti) { dur = !dur; kapak(); } }); $("pbKapak").addEventListener("click", e => { const b = e.target.closest("[data-pb]"); if (!b) return; if (b.dataset.pb === "devam") { dur = false; kapak(); } else basla(); });
     document.addEventListener("keydown", e => tus(e, 1)); document.addEventListener("keyup", e => tus(e, 0)); new ResizeObserver(boyut).observe(cv); document.addEventListener("visibilitychange", () => { if (document.hidden && gorunur && g && !g.bitti) { dur = true; g.bas = [0, 0]; kapak(); } });

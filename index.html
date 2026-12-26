@@ -1157,6 +1157,11 @@
             </div>
           </div>
 
+          <div>
+            <div class="font-pixel text-[10px] text-[#000080] border-b-2 border-gray-500 pb-1 mb-2">ÜYE OLDUĞU TABLOLAR</div>
+            <div id="profileTablolar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
           <div id="profileTitlePicker" class="hidden"></div>
 
           <div>
@@ -1453,7 +1458,7 @@
       </div>
       <div class="p-4 text-xs space-y-3">
         <p id="promptMessage" class="leading-relaxed"></p>
-        <input id="promptInput" type="password" placeholder="Şifreyi girin..." class="hidden w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+        <input id="promptInput" type="text" autocomplete="off" placeholder="" class="hidden w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
         <div class="flex justify-end gap-2">
           <button id="promptCancelBtn" class="hidden win-btn px-3 py-1 text-xs font-bold">İptal</button>
           <button id="promptConfirmBtn" class="win-btn-primary px-4 py-1 text-xs cursor-pointer">TAMAM</button>
@@ -1482,7 +1487,7 @@
   <script src="blackjack.js?v=2"></script>
   <script src="rulet.js?v=3"></script>
   <script src="pinball.js?v=1"></script>
-  <script src="tablolar.js?v=4"></script>
+  <script src="tablolar.js?v=5"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2469,11 +2474,12 @@
     const promptConfirmBtn = document.getElementById("promptConfirmBtn");
     const closePromptBtn = document.getElementById("closePromptBtn");
 
-    function showSystemDialog({ title = "SİSTEM MESAJI", message = "", isPrompt = false, placeholder = "", confirm = false }) {
+    function showSystemDialog({ title = "SİSTEM MESAJI", message = "", isPrompt = false, placeholder = "", value = "", confirm = false }) {
       return new Promise((resolve) => {
         promptTitle.textContent = title;
         promptMessage.textContent = message;
-        promptInput.value = "";
+        promptInput.type = "text";
+        promptInput.value = value;
         promptInput.placeholder = placeholder;
 
         if (isPrompt) {
@@ -2707,6 +2713,7 @@
       document.getElementById("gameTitleDisplay").textContent = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
       document.getElementById("gameSubtitleDisplay").textContent = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
       document.title = siteSettings.title;
+      Tablolar.ciz(); // Ana Tablo'nun adı değişmiş olabilir
 
       if (Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0) {
         const wasPlaying = isPlaying;
@@ -2731,7 +2738,7 @@
       spTitleDisplay: "spTitle", spSubtitleDisplay: "spSubtitle", gameTitleDisplay: "gameTitle", gameSubtitleDisplay: "gameSubtitle"
     };
     const TXT_DYNAMIC_ROOTS = ["#gridContainer", "#minuteHeaderRow", "#chronologicalNotesList", "#colorStatsContainer", "#playersGrid",
-      "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileStats",
+      "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
       "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip"].join(",");
@@ -3195,6 +3202,8 @@
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
         cells: cellElements, adminUid: ADMIN_UID, isAdmin: () => isAdmin,
+        get anaAd() { return siteSettings.anaAd; },
+        anaAdYaz: (ad) => setDoc(doc(db, "settings", "general"), { anaAd: ad }, { merge: true }),
         dialog: showSystemDialog, playSfx, escapeHtml, avatarHeadUrl, ownerOf: ownerOfEntry,
         refresh: refreshAllCells, setMain: setMainMinutes,
         openLogin: (msg) => openAccountModal("login", msg),
@@ -7064,6 +7073,10 @@
         stat("BOING REKOR", u.boingBest || 0, "#007aff") +
         stat("SP İZLENEN", Array.isArray(u.spWatched) ? u.spWatched.length : 0, "#34c759") +
         stat("ÜYE", joined, "#141010");
+
+      document.getElementById("profileTablolar").innerHTML = Tablolar.tablolari(uid, kutuSayisi > 0)
+        .map(t => `<span class="win-inset bg-white px-2 py-1 text-[11px] font-bold break-words" title="${t.kurucu ? "Kurucusu" : "Üyesi"}">${t.kurucu ? "👑 " : ""}${escapeHtml(t.ad)}</span>`).join("")
+        || `<span class="text-[11px] text-gray-600">Henüz bir tabloya üye değil.</span>`;
 
       document.getElementById("profileBadgeCount").textContent = `${earned.size} / ${BADGES.length} · %${status.pct}`;
       document.getElementById("profileBadgeProgress").innerHTML = progressBar(status.pct, "linear-gradient(90deg,#00f0ff,#ff00aa,#aaff00)");

@@ -32,6 +32,7 @@
   const izinYok = (e) => e && e.code === "permission-denied";
   const giris = () => !!(api.user && api.profile);
   const adOf = (u) => api.users[u]?.name || "?";
+  const anaAd = () => api.anaAd || "Ana Tablo"; // yönetici değiştirebilir (settings/general.anaAd)
   const kodUret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => HARF[b % HARF.length]).join("");
   const kodYaz = (k) => k.slice(0, 4) + "-" + k.slice(4);
 
@@ -227,7 +228,7 @@
     const id = s.data().board;
     if (id === "ana") {
       if (anaDurum !== "acik") {
-        try { await api.fs.setDoc(D("mainMembers", uid), { kod }); } catch (e) { throw new Error("Ana Tablo'ya katılamadın, tekrar dene."); }
+        try { await api.fs.setDoc(D("mainMembers", uid), { kod }); } catch (e) { throw new Error(`${anaAd()} tablosuna katılamadın, tekrar dene.`); }
         await anaGiris(sira);
       }
       return null;
@@ -279,6 +280,35 @@
     } catch (e) { console.warn(e); api.playSfx("error"); api.dialog({ title: "SİLİNEMEDİ", message: "Bağlantı sorunu oldu. Tekrar denersen kaldığı yerden siler." }); }
   }
 
+  // ---------- Profilde üyelikler: herkes kendi listesini kendi hesabına yazar (users.tablolar: ["ana", tabloId...]) ----------
+  let profilT = 0;
+  function profilYaz() {
+    clearTimeout(profilT);
+    profilT = setTimeout(async () => {
+      const u = uid, n = sira;
+      if (!u || !uyelikHazir || listeDurum !== "hazir" || !api.profile || (anaDurum !== "acik" && anaDurum !== "kapali")) return;
+      try {
+        // Kurucunun çıkardığı kişi tabloya hâlâ üye görünmesin
+        const adaylar = Object.keys(uyelik).filter(id => uyelik[id] && liste[id]);
+        const uye = await Promise.all(adaylar.map(async id => id === u || (await api.fs.getDoc(D("boards", id, "members", u))).exists()));
+        if (n !== sira) return;
+        const yeni = [...(anaDurum === "acik" ? ["ana"] : []), ...adaylar.filter((_, i) => uye[i]).sort()];
+        const eski = api.users[u]?.tablolar;
+        if (Array.isArray(eski) && eski.join() === yeni.join()) return;
+        await api.fs.updateDoc(D("users", u), { tablolar: yeni });
+      } catch (e) {}
+    }, 1500);
+  }
+  // Henüz listesini yazmamış (yeni sürümle girmemiş) kişide bilinenler: kurduğu tablo ve Ana Tablo'da kutusu varsa Ana Tablo
+  function tablolari(u, anaKutusuVar) {
+    const l = api.users[u]?.tablolar, ids = new Set(Array.isArray(l) ? l : []);
+    if (u === api.adminUid || anaKutusuVar) ids.add("ana");
+    if (liste[u]) ids.add(u); else ids.delete(u);
+    return [...ids].filter(id => id === "ana" || liste[id])
+      .map(id => ({ ad: id === "ana" ? anaAd() : liste[id].name, kurucu: id === "ana" ? u === api.adminUid : id === u, ana: id === "ana" }))
+      .sort((a, b) => b.ana - a.ana || b.kurucu - a.kurucu || a.ad.localeCompare(b.ad, "tr"));
+  }
+
   // ---------- Çizim: Kapsül sekmesindeki tablo çubuğu ----------
   const btn = (attr, yazi, ek = "", stil = "") => `<button type="button" ${attr} class="win-btn px-2.5 py-1.5 text-xs font-bold ${ek}" style="${stil}">${yazi}</button>`;
   const secili = "background:#000080;color:#fff;";
@@ -305,8 +335,12 @@
     } catch (e) { api.playSfx("error"); api.dialog({ title: "HENÜZ DEĞİL", message: izinYok(e) ? "Davet kodu, veritabanı izinleri yayınlanınca çalışacak." : "Bağlantı sorunu, tekrar dene." }); }
   }
 
+  let profilIz = "";
   function ciz() {
     if (!api) return;
+    // Üyelik değişince profildeki listeyi güncelle
+    const iz = [uid, uyelikHazir, listeDurum, anaDurum, !!api.profile, Object.keys(uyelik).filter(id => uyelik[id] && liste[id]).sort()].join("|");
+    if (iz !== profilIz) { profilIz = iz; profilYaz(); }
     // Ana Tablo'ya giremeyen üye, son baktığı kendi tablosunda açılır
     if (!ilkSecim && uyelikHazir && listeDurum === "hazir" && anaDurum !== "yukleniyor") {
       ilkSecim = true;
@@ -322,7 +356,7 @@
     bar.innerHTML = `
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-xs font-bold mr-1">TABLO:</span>
-        ${btn('data-tb-sec=""', "Ana Tablo", "", aktif ? "" : secili)}
+        ${btn('data-tb-sec=""', esc(anaAd()), "max-w-full truncate", aktif ? "" : secili)}
         ${secenekler().map(id => btn(`data-tb-sec="${esc(id)}"`, (id === uid ? "👑 " : uyelik[id] ? "" : "👀 ") + esc(liste[id].name), "max-w-full truncate", aktif === id ? secili : "")).join("")}
         ${Object.keys(liste).length > secenekler().length ? btn("data-tb-sunucu", "Tüm tablolar") : ""}
         ${btn("data-tb-sunucu", "+ Tablo kur / katıl", "", "background:#aaff00;color:#000;")}
@@ -336,7 +370,7 @@
         ${sure() && !izle ? `<div class="mt-1.5 font-bold text-[#000080]">⏱ Süre kuralı: her kutu, kendi saatinden sonraki ${sure() === 60 ? "1 saat" : sure() + " dakika"} içinde kilitlenebilir. Şu an açık olanlar yeşil çerçeveli. ${btn("data-tb-git", "Açık kutuya git")}</div>` : ""}
       </div>` : ""}
       ${!aktif && api.isAdmin() ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black flex flex-wrap items-center gap-1.5">
-        ${anaKod ? `<span>👑 Ana Tablo davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Ana Tablo'ya davet kodu")}</div>` : ""}
+        ${anaKod ? `<span>👑 Davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Davet kodu")}${btn("data-tb-anaad", "✎ Tablo adını değiştir")}</div>` : ""}
       ${v ? `<div class="mt-2 bg-[#ffffcc] border border-gray-600 p-2 text-xs text-black flex flex-wrap items-center justify-between gap-2">
         <div class="flex-1" style="min-width:200px;"><b>🔒 Notlar üyelere özel.</b> Kimin hangi dakikayı doldurduğunu görebilirsin, notları okumak için bu tablonun üyesi olman gerekir.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap") : btn("data-tb-sunucu", "Kodla katıl")}</div>` : ""}`;
@@ -453,9 +487,10 @@
         <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(ad)}</div><div class="text-xs text-gray-700 truncate">Kurucu: ${esc(adOf(kurucu))}</div></div>
         ${btn(`data-tb-gir="${ana ? "" : esc(id)}"`, gir ? "Gir" : "👀 Renklere bak", "shrink-0")}
         ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}
+        ${api.isAdmin() && ana ? btn('data-tb-anaad title="Adını değiştir" aria-label="Adını değiştir"', "✎") : ""}
       </div>`;
     const uyar = (ad, k) => !q || ad.toLocaleLowerCase("tr").includes(q) || adOf(k).toLocaleLowerCase("tr").includes(q);
-    const ana = uyar("Ana Tablo", yonetici) ? kart("", "Ana Tablo", yonetici, anaDurum === "acik", true) : "";
+    const ana = uyar(anaAd(), yonetici) ? kart("", anaAd(), yonetici, anaDurum === "acik", true) : "";
     $("tbListe").innerHTML = (ana + hepsi.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id, !!uyelik[id])).join("")) || `<div class="text-xs text-gray-700">Aramana uyan tablo yok.</div>`;
   }
 
@@ -575,7 +610,7 @@
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya]"); if (!b) return;
+      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
       if ("tbSec" in d) sec(d.tbSec || null);
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
@@ -587,6 +622,13 @@
       else if ("tbAnayeni" in d) anaKodAc(true);
       else if ("tbAnakopya" in d) { try { await navigator.clipboard.writeText(kodYaz(anaKod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Elle seç"; } }
       else if ("tbGit" in d) api.cells[dkYaz(simdiDk())].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      else if ("tbAnaad" in d && api.isAdmin()) {
+        const ad = await api.dialog({ title: "TABLO ADI", message: `"${anaAd()}" tablosunun yeni adı (en fazla 24 harf):`, isPrompt: true, value: anaAd() });
+        if (ad === null) return;
+        const y = (ad || "").trim().replace(/\s+/g, " ").slice(0, 24);
+        if (y.length < 2) { api.dialog({ title: "DEĞİŞMEDİ", message: "Ad en az 2 harf olmalı." }); return; }
+        try { await api.anaAdYaz(y); api.playSfx("lock"); } catch (err) { api.playSfx("error"); api.dialog({ title: "OLMADI", message: "Ad kaydedilemedi, tekrar dene." }); }
+      }
       else if ("tbAd" in d && api.isAdmin()) {
         const ad = await api.dialog({ title: "ADI DEĞİŞTİR", message: `"${liste[d.tbAd]?.name}" tablosunun yeni adı:`, isPrompt: true, placeholder: "Yeni ad" });
         const y = (ad || "").trim().slice(0, 24); if (y.length < 2) return;
@@ -597,7 +639,7 @@
   }
 
   window.Tablolar = {
-    init, onUser, ciz, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
+    init, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? ["boards", aktif, "minutes", key] : ["minutes", key],

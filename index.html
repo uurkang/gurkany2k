@@ -1484,6 +1484,7 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=1"></script>
   <script src="noel.js?v=5"></script>
+  <script src="hediye.js?v=1"></script>
   <script src="blackjack.js?v=2"></script>
   <script src="rulet.js?v=3"></script>
   <script src="pinball.js?v=3"></script>
@@ -3192,6 +3193,7 @@
       window.CubunMacera?.init(cubunApi);
       window.CubunArena?.init(cubunApi);
       window.Noel?.init(cubunApi);
+      window.Hediye?.init(cubunApi);
       const oyunApi = {
         db, fs: { doc, runTransaction, updateDoc, increment }, postActivity: (t, txt) => postActivity(t, txt), escapeHtml, avatarOf, drawAvatar,
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; }, get ses() { return sfxEnabled; },
@@ -8435,6 +8437,7 @@
       window.CubunMacera?.onProfileChanged();
       window.CubunArena?.onProfileChanged();
       window.Noel?.onProfileChanged();
+      window.Hediye?.onProfileChanged();
       window.Blackjack?.onProfileChanged(); window.Rulet?.onProfileChanged(); window.Pinball?.onProfileChanged();
       syncWatchedFromProfile();
       applyRuloAdjustment();

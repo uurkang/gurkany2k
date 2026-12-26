@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
 
   <style>
+    .misafir [data-sans] { display: none !important; } /* şans oyunları: sadece giriş yapanlara */
     :root {
       --y2k-silver: #c0c0c0;
       --y2k-silver-light: #dfdfdf;
@@ -382,7 +383,7 @@
                 <span id="playerModeLabel" class="text-[10px] font-vt text-[#00f0ff] uppercase tracking-wider">DURDURULDU</span>
               </div>
               <div id="playerTrackTitle" class="font-vt text-lg text-white truncate">
-                01. Hit The Floor (Chiptune Loop)
+                01. Sifon FM
               </div>
             </div>
           </div>
@@ -724,9 +725,9 @@
     <!-- SEKME 3: BOING! ZIPLAMA OYUNU (CHIBI KARAKTER)            -->
     <!-- ========================================================= -->
     <section id="tab-games" class="tab-section hidden px-3 pt-3 sm:px-4 sm:pt-4">
-      <div id="gamePicker" class="flex flex-wrap gap-2">
-        <button type="button" data-game="blackjack" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🃏</span> Blackjack <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
-        <button type="button" data-game="rulet" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎡</span> Rulet <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+      <div id="gamePicker" class="misafir flex flex-wrap gap-2">
+        <button type="button" data-game="blackjack" data-sans class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🃏</span> Blackjack <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
+        <button type="button" data-game="rulet" data-sans class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎡</span> Rulet <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="pinball" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🚽</span> Pinball <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="caglar" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">⚔️</span> Çağlar Boyu Savaş <span class="px-1 bg-[#ff00aa] text-white text-[9px]">YENİ</span></button>
         <button type="button" data-game="fishing" class="game-pick win-btn px-3 py-2 text-xs font-bold flex items-center gap-1.5"><span class="text-base">🎣</span> Balık Tutma</button>
@@ -1548,11 +1549,11 @@
      * GitHub'a yüklerken müzik dosyaları index.html ile aynı klasörde olduğunda doğrudan çalar.
      */
     const BUILT_IN_TRACKS = [
-      { title: "01. Hit The Floor", src: "hit_the_floor_loop.MP3", synthPreset: "chiptune" },
-      { title: "02. End Of The Road", src: "song_end_of_the_road.ogg", synthPreset: "synthwave" },
-      { title: "03. Red Mist", src: "song_redmist.ogg", synthPreset: "vinyl" },
-      { title: "04. Snow", src: "song_snow.ogg", synthPreset: "lofi" }
+      { title: "01. Sifon FM", src: "sifon_fm.mp3", synthPreset: "chiptune" }
     ];
+    // Eski şarkılar 26 Aralık 2026'da kaldırıldı: bu andan önce yüklenenler ve eski kayıtlı liste çalınmaz.
+    const MUZIK_BASLANGIC = 1798313146000, MUZIK_SURUM = 2;
+    const muzikGecerli = (t) => (t.createdAt || 0) >= MUZIK_BASLANGIC;
 
     /**
      * SOUTH PARK VERİ SETİ (SEZON 1 - SEZON 26 / SON SEZON HARİÇ)
@@ -1988,6 +1989,21 @@
       customPlaylist: null
     };
 
+    // ŞANS OYUNLARI (blackjack, rulet): giriş yapmayana ne oyun ne de adı geçen yazı gösterilir
+    const SANS_OYUNLARI = ["blackjack", "rulet"];
+    const SANS_RE = /şans oyun|blackjack|rulet|krupiye|kumar|bahis|bahsi/;
+    const sansYazisi = (t) => { const x = String(t || ""); return SANS_RE.test(x.toLocaleLowerCase("tr")) || SANS_RE.test(x.toLowerCase()); };
+    const sansGizli = (t) => !currentUser && sansYazisi(t);
+    function sansGuncelle() {
+      document.getElementById("gamePicker").classList.toggle("misafir", !currentUser);
+      if (!currentUser && SANS_OYUNLARI.includes(currentGame)) {
+        if (document.getElementById("tab-games").classList.contains("hidden")) currentGame = "fishing"; else selectGame("fishing");
+      }
+      applySiteSettingsUI();
+      renderUpdatesBoard();
+      renderActivityTicker();
+    }
+
     let minutesData = {};
     let siteSettings = { ...DEFAULT_SETTINGS };
     let isAdmin = false;
@@ -2280,19 +2296,19 @@
     }
 
     function rebuildMergedPlaylist() {
-      const base = Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0
+      const base = siteSettings.muzikSurum === MUZIK_SURUM && Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0
         ? siteSettings.customPlaylist.map(t => ({ ...t }))
         : BUILT_IN_TRACKS.map(t => ({ ...t }));
 
       let localTracks = [];
       try {
         const rawLocal = localStorage.getItem("y2k_uploaded_tracks_v1");
-        if (rawLocal) localTracks = JSON.parse(rawLocal);
+        if (rawLocal) localTracks = JSON.parse(rawLocal).filter(muzikGecerli);
       } catch (e) {}
 
-      const mergedUploaded = [...cloudUploadedTracks];
+      const mergedUploaded = cloudUploadedTracks.filter(t => !base.some(b => b.id && b.id === t.id));
       localTracks.forEach(lt => {
-        if (!deletedIds.tracks.includes(lt.id) && !mergedUploaded.some(ct => ct.id === lt.id)) {
+        if (!deletedIds.tracks.includes(lt.id) && ![...base, ...mergedUploaded].some(ct => ct.id === lt.id)) {
           mergedUploaded.push(lt);
         }
       });
@@ -2412,6 +2428,7 @@
     // =========================================================================
     let currentGame = "fishing";
     function selectGame(g) {
+      if (!currentUser && SANS_OYUNLARI.includes(g)) g = "fishing";
       currentGame = g;
       document.querySelectorAll(".game-pick").forEach(b => { const on = b.dataset.game === g; b.style.background = on ? "#000080" : ""; b.style.color = on ? "#fff" : ""; });
       ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
@@ -2581,7 +2598,7 @@
           onSnapshot(collection(db, "tracks"), (snap) => {
             const list = [];
             snap.forEach(d => {
-              if (!deletedIds.tracks.includes(d.id)) {
+              if (!deletedIds.tracks.includes(d.id) && muzikGecerli(d.data())) {
                 list.push({ id: d.id, ...d.data() });
               }
             });
@@ -2708,26 +2725,19 @@
 
     function applySiteSettingsUI() {
       document.getElementById("windowHeaderTitle").textContent = siteSettings.winTitle || DEFAULT_SETTINGS.winTitle;
-      document.getElementById("siteTitleDisplay").textContent = siteSettings.title;
-      document.getElementById("siteSubtitleDisplay").textContent = siteSettings.subtitle;
-      document.getElementById("marqueeDisplay").textContent = siteSettings.marquee;
+      const duyuruGizli = sansGizli(`${siteSettings.title} ${siteSettings.subtitle}`); // başlık ve alt yazı birlikte değişir
+      const baslik = duyuruGizli ? DEFAULT_SETTINGS.title : siteSettings.title;
+      document.getElementById("siteTitleDisplay").textContent = baslik;
+      document.getElementById("siteSubtitleDisplay").textContent = duyuruGizli ? DEFAULT_SETTINGS.subtitle : siteSettings.subtitle;
+      document.getElementById("marqueeDisplay").textContent = sansGizli(siteSettings.marquee) ? DEFAULT_SETTINGS.marquee : siteSettings.marquee;
       document.getElementById("spTitleDisplay").textContent = siteSettings.spTitle || DEFAULT_SETTINGS.spTitle;
       document.getElementById("spSubtitleDisplay").textContent = siteSettings.spSubtitle || DEFAULT_SETTINGS.spSubtitle;
       document.getElementById("gameTitleDisplay").textContent = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
       document.getElementById("gameSubtitleDisplay").textContent = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
-      document.title = siteSettings.title;
+      document.title = baslik;
       Tablolar.ciz(); // Ana Tablo'nun adı değişmiş olabilir
 
-      if (Array.isArray(siteSettings.customPlaylist) && siteSettings.customPlaylist.length > 0) {
-        const wasPlaying = isPlaying;
-        const prevTitle = playlist[currentTrackIdx]?.title;
-        playlist = siteSettings.customPlaylist.map(t => ({ ...t }));
-        adminDraftPlaylist = siteSettings.customPlaylist.map(t => ({ ...t }));
-        const foundIdx = playlist.findIndex(t => t.title === prevTitle);
-        currentTrackIdx = foundIdx >= 0 ? foundIdx : 0;
-        if (!wasPlaying) updatePlayerUI();
-        if (isAdmin) renderAdminPlaylistEditor();
-      }
+      rebuildMergedPlaylist();
       applyTextOverrides();
     }
 
@@ -3229,6 +3239,7 @@
         if (unsubProfile) { unsubProfile(); unsubProfile = null; }
         setAdminState(!!user && user.uid === ADMIN_UID);
         Tablolar.onUser(user);
+        sansGuncelle();
         if (!user) {
           currentProfile = null;
           updateAccountButton();
@@ -4255,7 +4266,8 @@
         spSubtitle: newSpSubtitle,
         gameTitle: newGameTitle,
         gameSubtitle: newGameSubtitle,
-        customPlaylist: adminDraftPlaylist.length > 0 ? adminDraftPlaylist.map(t => ({ ...t })) : [...BUILT_IN_TRACKS]
+        customPlaylist: adminDraftPlaylist.length > 0 ? adminDraftPlaylist.map(t => ({ ...t })) : [...BUILT_IN_TRACKS],
+        muzikSurum: MUZIK_SURUM
       };
 
       await saveSettingsInDB(updated);
@@ -7351,7 +7363,8 @@
       const all = [
         ...cloudUpdates.map(u => ({ ...u, cloud: true })),
         ...BUILT_IN_UPDATES
-      ];
+      ].map(u => currentUser ? u : { ...u, body: (Array.isArray(u.body) ? u.body : String(u.body || "").split("\n")).filter(t => t && !sansYazisi(t)) })
+        .filter(u => !sansGizli(u.title) && u.body.length);
       list.innerHTML = all.map((u, i) => {
         const items = Array.isArray(u.body) ? u.body : String(u.body || "").split("\n").filter(Boolean);
         return `
@@ -7729,11 +7742,12 @@
       const line = document.getElementById("activityLine");
       const list = document.getElementById("activityList");
       if (!line) return;
-      if (!activityItems.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
-      const a = activityItems[activityIdx % activityItems.length];
+      const olaylar = activityItems.filter(a => !sansGizli(a.text));
+      if (!olaylar.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
+      const a = olaylar[activityIdx % olaylar.length];
       line.innerHTML = `<span class="mr-1">${ACT_ICON[a.type] || "📢"}</span>${activityLineHtml(a)}`;
       line.classList.remove("act-in"); void line.offsetWidth; line.classList.add("act-in");
-      list.innerHTML = activityItems.map(x => `<div class="px-2 py-1 border-b border-gray-700 text-[11px] leading-snug"><span class="mr-1">${ACT_ICON[x.type] || "📢"}</span>${activityLineHtml(x)}</div>`).join("");
+      list.innerHTML = olaylar.map(x => `<div class="px-2 py-1 border-b border-gray-700 text-[11px] leading-snug"><span class="mr-1">${ACT_ICON[x.type] || "📢"}</span>${activityLineHtml(x)}</div>`).join("");
     }
 
     function startActivityFeed() {

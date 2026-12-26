@@ -1369,13 +1369,24 @@
         </div>
 
         <div>
-          <div class="font-bold mb-1">BIRAKILAN NOT:</div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold">BIRAKILAN NOT:</span>
+            <button type="button" id="ownEditBtn" class="hidden win-btn px-2.5 py-1 text-xs font-bold">✏️ Notu düzenle</button>
+          </div>
           <div id="viewNote" class="win-inset p-3 text-xs sm:text-sm leading-relaxed min-h-[80px] whitespace-pre-wrap break-words bg-[#fdfdfd]"></div>
+          <form id="ownEditForm" class="hidden space-y-2">
+            <textarea id="ownEditNote" rows="5" maxlength="1000" aria-label="Notunu düzenle" class="w-full win-inset p-2 resize-y" style="font-size:16px;"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="ownEditCounter" class="font-bold text-gray-700">0 / 1000</span>
+              <span class="flex gap-1.5"><button type="button" id="ownEditCancel" class="win-btn px-3 py-2 text-xs font-bold">Vazgeç</button><button type="submit" id="ownEditSave" class="win-btn-primary px-4 py-2 text-xs font-bold cursor-pointer">KAYDET</button></span>
+            </div>
+            <p id="ownEditError" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
+          </form>
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-gray-700 pt-1">
           <span>Kilitlenme: <strong id="viewTimestamp">-</strong></span>
-          <span class="px-2 py-0.5 bg-black text-[#aaff00] font-bold">SALT OKUNUR</span>
+          <span id="viewLockTag" class="px-2 py-0.5 bg-black text-[#aaff00] font-bold">SALT OKUNUR</span>
         </div>
 
         <!-- EMOJİ TEPKİLERİ -->
@@ -3562,7 +3573,11 @@
         document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
         document.getElementById("viewHex").textContent = (entry.color || "#00f0ff").toUpperCase();
         document.getElementById("viewNote").textContent = entry.note || "";
-        document.getElementById("viewTimestamp").textContent = entry.createdAtText || "-";
+        document.getElementById("viewTimestamp").textContent = (entry.createdAtText || "-") + (entry.editedAt ? " (düzenlendi)" : "");
+        const benim = !!currentUser && entry.ownerUid === currentUser.uid;
+        document.getElementById("viewLockTag").textContent = benim ? "SENİN KUTUN" : "SALT OKUNUR";
+        ownEditMode(false);
+        document.getElementById("ownEditBtn").classList.toggle("hidden", !benim);
 
         const adminControls = document.getElementById("adminCellControls");
         Tablolar.kutuPenceresi(key);
@@ -3596,6 +3611,50 @@
     });
     document.getElementById("adminEditNote").addEventListener("input", (e) => {
       document.getElementById("adminEditCharCounter").textContent = `${e.target.value.length} / 1000`;
+    });
+
+    // Kutu sahibi kendi notunu düzenler (Ana Tablo ve özel tablolar). Yetkiyi Firestore kuralları da kontrol eder.
+    function ownEditMode(acik) {
+      document.getElementById("ownEditForm").classList.toggle("hidden", !acik);
+      document.getElementById("viewNote").classList.toggle("hidden", acik);
+      document.getElementById("ownEditBtn").classList.toggle("hidden", acik);
+      document.getElementById("ownEditError").textContent = "";
+    }
+    const ownEditCount = () => { document.getElementById("ownEditCounter").textContent = `${document.getElementById("ownEditNote").value.length} / 1000`; };
+    document.getElementById("ownEditBtn").addEventListener("click", () => {
+      const entry = gridVeri()[viewingMinuteKey];
+      if (!entry || !currentUser || entry.ownerUid !== currentUser.uid) return;
+      playSfx("click");
+      document.getElementById("ownEditNote").value = entry.note || "";
+      ownEditCount(); ownEditMode(true);
+      document.getElementById("ownEditNote").focus();
+    });
+    document.getElementById("ownEditNote").addEventListener("input", ownEditCount);
+    document.getElementById("ownEditCancel").addEventListener("click", () => { playSfx("click"); ownEditMode(false); });
+    document.getElementById("ownEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const key = viewingMinuteKey, entry = gridVeri()[key], hata = document.getElementById("ownEditError"), btn = document.getElementById("ownEditSave");
+      if (!entry || !currentUser || entry.ownerUid !== currentUser.uid) return;
+      const note = document.getElementById("ownEditNote").value.trim();
+      if (!note) { hata.textContent = "Not boş olamaz."; return; }
+      if (note === entry.note) { ownEditMode(false); return; }
+      const ozel = !!Tablolar.aktif, yol = Tablolar.kutuYolu(key);
+      btn.disabled = true; hata.textContent = "";
+      try {
+        await updateDoc(doc(db, ...yol), { note, editedAt: Date.now() });
+        playSfx("lock");
+        if (viewingMinuteKey === key && Tablolar.kutuYolu(key).join("/") === yol.join("/")) {
+          document.getElementById("viewNote").textContent = note;
+          document.getElementById("adminEditNote").value = note;
+          const ts = document.getElementById("viewTimestamp");
+          if (!ts.textContent.includes("(düzenlendi)")) ts.textContent += " (düzenlendi)";
+          ownEditMode(false);
+        }
+      } catch (err) {
+        console.warn("Not düzenlenemedi:", err);
+        playSfx("error");
+        hata.textContent = ozel && err.code === "permission-denied" ? "Bu tabloda düzenleme henüz açılmadı." : "Kaydedilemedi, tekrar dene.";
+      } finally { btn.disabled = false; }
     });
 
     document.getElementById("closeClaimModal").addEventListener("click", () => claimModal.classList.add("hidden"));

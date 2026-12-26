@@ -156,8 +156,12 @@ service cloud.firestore {
           && request.resource.data.note is string && request.resource.data.note.size() <= 1000
           && (sure() == 0 || gecenDk() <= sure() + 2);
         allow update: if isMember()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
-          && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid]);
+          && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+              && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid]))
+            // kutunun sahibi sadece kendi notunu düzenler
+            || (resource.data.ownerUid == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'editedAt'])
+              && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 1000));
         allow delete: if isOwner();
       }
     }

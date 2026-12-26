@@ -208,11 +208,9 @@
     /* ---- Ana menü: Win98 sekme şeridi ---- */
     .nav-strip {
       display: flex; align-items: flex-end; gap: 3px;
-      overflow-x: auto; scrollbar-width: none;
       padding: 6px 6px 0; background: #9e9e9e;
       border-bottom: 2px solid #ffffff;
     }
-    .nav-strip::-webkit-scrollbar { display: none; }
     .y2k-tab {
       position: relative; top: 2px;
       flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -228,7 +226,7 @@
       width: 22px; height: 22px; flex: none;
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 13px; line-height: 1;
-      background: #000080; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35);
+      background: #000080; color: #fff; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35);
     }
     .y2k-tab .tab-new {
       font-family: 'Press Start 2P', monospace; font-size: 7px; padding: 2px 3px;
@@ -241,9 +239,68 @@
       box-shadow: inset 0 3px 0 #ff00aa;
     }
     .y2k-tab.active-tab .tab-ico { background: linear-gradient(135deg, #ff00aa, #00f0ff); }
-    @media (max-width: 640px) {
-      .y2k-tab { flex: 0 0 auto; padding: 6px 10px 7px; font-size: 11px; }
-      .y2k-tab.active-tab { padding-top: 8px; padding-bottom: 8px; }
+    .menu-nokta { display: none; width: 9px; height: 9px; background: #ff00aa; border: 1px solid #000; }
+    #anaMenu:has(#updatesNewBadge:not(.hidden)) .menu-nokta { display: block; }
+
+    /* Başlıktaki küçük butonlar ve açılır pencereler */
+    .ust-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 32px; min-height: 30px; padding: 2px 8px; font-size: 12px; font-weight: 700; text-shadow: none; }
+    .ust-btn.hidden { display: none; }
+    #muzikBtn.caliyor { background: linear-gradient(90deg, #00f0ff, #ff00aa); }
+    .acilir { position: absolute; right: 6px; top: calc(100% + 4px); z-index: 45; width: min(400px, calc(100vw - 28px)); color: #111; text-shadow: none; }
+    .acilir-dar { width: 220px; display: flex; flex-direction: column; gap: 6px; }
+    .acilir.hidden { display: none; }
+    .acilir.win-window, .acilir > .win-window { box-shadow: 0 0 0 1px #000, 4px 4px 0 rgba(0,0,0,.45); }
+    #menuPanel .y2k-tab, #menuPanel .y2k-tab.active-tab {
+      top: 0; justify-content: flex-start; padding: 9px 10px; font-size: 13px; border-radius: 0;
+      border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; box-shadow: none;
+    }
+    #menuPanel .y2k-tab.active-tab { background: #000080; color: #fff; }
+    #menuPanel .sadece-dar { display: none; }
+    :is(.y2k-tab, .ust-btn, .win-btn, .win-btn-primary, .minute-cell):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
+
+    /* Telefon: menü altta sabit durur */
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+      .ust-btn { min-height: 38px; min-width: 38px; }
+      #anaMenu { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 42; padding: 0; }
+      #anaMenu .nav-strip { gap: 0; padding: 0 0 env(safe-area-inset-bottom); overflow: visible; background: #c0c0c0; border-width: 2px 0 0; border-color: #fff; box-shadow: 0 -2px 0 #000; }
+      #anaMenu .nav-strip .y2k-tab, #anaMenu .nav-strip .y2k-tab.active-tab {
+        top: 0; flex: 1 1 0; min-width: 0; min-height: 60px; flex-direction: column; gap: 4px; padding: 6px 2px;
+        font-size: 11px; border-radius: 0; border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff;
+      }
+      #anaMenu .nav-strip .y2k-tab .tab-ico { width: 26px; height: 26px; font-size: 15px; }
+      #anaMenu .nav-strip .sadece-genis { display: none; }
+      .menu-nokta { position: absolute; top: 6px; right: calc(50% - 20px); }
+      #menuPanel { top: auto; bottom: calc(100% + 6px); }
+      #menuPanel .y2k-tab { min-height: 46px; }
+      #menuPanel .sadece-dar { display: flex; }
+      /* tablo ilk ekrana sığsın: filtreler tablonun altına iner */
+      #noelBar { height: 58px !important; }
+      #noelBar span { top: 9px !important; }
+      #tabloIcerik { display: flex; flex-direction: column; }
+      #tabloIcerik > * { order: 2; }
+      #tabloIcerik > .cam-kasa { order: 0; }
+      #tabloFiltre { order: 1; }
+      .cam-kasa { padding: 7px; }
+      #siteSubtitleDisplay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      #achievementToasts { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    }
+
+    /* ---- Arcade ekranı: kasa, cam ve camın altından gelen ışık ---- */
+    .cam-kasa {
+      padding: 10px; border-radius: 16px; background: linear-gradient(180deg, #3a3d4a, #14161f 22%, #0c0d14 80%, #2a2c38);
+      border: 2px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.12), 0 1px 0 #fff;
+    }
+    .cam-ekran { position: relative; border-radius: 12px; overflow: hidden; background: #04060e; box-shadow: 0 0 0 2px #000; }
+    .cam-ic { position: relative; }
+    .cam-isik { position: absolute; left: 48px; top: 0; width: calc(100% - 48px); height: 100%; pointer-events: none; z-index: 22; filter: blur(9px) saturate(1.5); mix-blend-mode: screen; opacity: .62; }
+    .cam-on {
+      position: absolute; inset: 0; pointer-events: none; z-index: 30; border-radius: inherit;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.05) 17%, transparent 17.3%, transparent 24%, rgba(255,255,255,.055) 24.3%, rgba(255,255,255,.02) 31%, transparent 31.3%),
+        radial-gradient(120% 60% at 50% -22%, rgba(190,225,255,.22), transparent 62%),
+        radial-gradient(130% 125% at 50% 50%, transparent 66%, rgba(0,0,0,.5) 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 2px 3px rgba(255,255,255,.28), inset 0 0 34px rgba(0,0,0,.75);
     }
 
     /* ---- Unvan etiketleri ---- */
@@ -329,48 +386,25 @@
     <!-- Yılbaşı şeridi: noel.js çizer, 8 Ocak 2027'de kendiliğinden kalkar -->
     <button id="noelBar" type="button" style="display:none" title="Noel reyonuna git"></button>
     <!-- Üst Windows 2000 / Y2K Başlık Çubuğu -->
-    <header class="win-titlebar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+    <header class="win-titlebar relative z-40 px-2.5 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <span class="inline-block w-4 h-4 bg-[#00f0ff] border border-white shadow-inner flex items-center justify-center text-[10px] text-black font-bold">★</span>
-        <span id="windowHeaderTitle" class="font-pixel text-[10px] sm:text-xs tracking-wider">TIME_CAPSULE_1440.EXE</span>
+        <span id="windowHeaderTitle" class="font-pixel text-[10px] sm:text-xs tracking-wider truncate">TIME_CAPSULE_1440.EXE</span>
         <span id="adminBadge" class="hidden px-1.5 py-0.5 bg-[#aaff00] text-black font-pixel text-[9px] border border-black">ADMIN AKTİF</span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="toggleSfxBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="Arayüz Ses Efektlerini Aç/Kapat">
-          SFX: AÇIK
-        </button>
-        <button id="toggleCrtBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold" title="CRT Ekran Çizgilerini Aç/Kapat">
-          CRT: AÇIK
-        </button>
-        <button id="ruloChip" class="hidden win-btn px-2 py-0.5 text-[11px] font-bold bg-white text-black" title="Rulo bakiyen — mağazaya git">🧻 <span id="ruloChipVal">0</span></button>
-        <button id="accountBtn" class="win-btn px-2 py-0.5 text-[11px] font-bold bg-[#aaff00] text-black flex items-center gap-1.5" title="Hesap">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="ruloChip" class="hidden win-btn ust-btn bg-white text-black" title="Rulo bakiyen — mağazaya git">🧻 <span id="ruloChipVal">0</span></button>
+        <button id="accountBtn" class="win-btn ust-btn bg-[#aaff00] text-black" title="Hesap">
           <span id="accountBtnChip" class="hidden inline-block w-3 h-3 border border-black"></span>
-          <span id="accountBtnText">[GİRİŞ / KAYIT]</span>
+          <span id="accountBtnText" class="truncate max-w-[110px] sm:max-w-none">GİRİŞ YAP</span>
         </button>
-        <button id="adminToggleBtn" class="hidden win-btn px-2 py-0.5 text-[11px] font-bold bg-[#ff00aa] text-white">
-          [EDIT / YÖNETİCİ]
-        </button>
-        <div class="hidden sm:flex items-center gap-1 ml-1">
-          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">_</span>
-          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">□</span>
-          <span class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</span>
-        </div>
+        <button id="muzikBtn" type="button" data-ac="muzikPanel" aria-expanded="false" class="win-btn ust-btn" title="Müzik çalar" aria-label="Müzik çalar">♪</button>
+        <button type="button" data-ac="ayarPanel" aria-expanded="false" class="win-btn ust-btn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
       </div>
-    </header>
-
-    <!-- Kayan Yazı (Marquee) Alanı -->
-    <div class="p-2 pb-0">
-      <div class="marquee-wrap py-1 px-2 font-vt text-lg tracking-wide">
-        <div id="marqueeDisplay" class="marquee-content">
-          ★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★
-        </div>
-      </div>
-    </div>
-
-    <!-- Y2K WINAMP / MINI CD PLAYER BARI -->
-    <div class="px-2 pt-2">
-      <div class="win-window p-2 bg-[#b8b8b8] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2">
+      <!-- Açılır pencereler: müzik çalar ve ayarlar -->
+      <div id="muzikPanel" class="acilir hidden">
+      <div class="win-window p-2 bg-[#b8b8b8] flex flex-col items-stretch gap-2">
         <div class="win-inset-dark px-3 py-1.5 flex items-center justify-between gap-3 flex-1 min-w-0">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="shrink-0 text-center border-r border-gray-700 pr-2.5">
@@ -417,63 +451,67 @@
           <input id="audioUploadInput" type="file" accept="audio/*" multiple class="hidden" />
         </div>
       </div>
-    </div>
+      </div>
+      <div id="ayarPanel" class="acilir acilir-dar win-window p-2 hidden">
+        <button id="toggleSfxBtn" class="win-btn px-3 py-2 text-xs font-bold" title="Arayüz Ses Efektlerini Aç/Kapat">SFX: AÇIK</button>
+        <button id="toggleCrtBtn" class="win-btn px-3 py-2 text-xs font-bold" title="CRT Ekran Çizgilerini Aç/Kapat">CRT: AÇIK</button>
+        <button id="adminToggleBtn" class="hidden win-btn px-3 py-2 text-xs font-bold bg-[#ff00aa] text-white">[EDIT / YÖNETİCİ]</button>
+      </div>
+    </header>
 
-    <!-- Y2K ANA NAVİGASYON SEKMELERİ -->
-    <nav class="px-2 pt-2 sticky top-0 z-30">
+
+    <!-- ANA MENÜ: bilgisayarda üstte sekme şeridi, telefonda altta sabit -->
+    <nav id="anaMenu" class="px-2 pt-2 sticky top-0 z-30" aria-label="Ana menü">
       <div class="nav-strip border-2 border-gray-600 border-b-0">
         <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
-        <button data-tab="servers" class="y2k-tab" title="Piss Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span><span class="tab-new">YENİ</span></button>
-        <button data-tab="southpark" class="y2k-tab" title="South Park Rastgele Bölüm Çarkı"><span class="tab-ico">📺</span><span>SP Çarkı</span></button>
         <button data-tab="games" class="y2k-tab" title="Oyunlar"><span class="tab-ico">🎮</span><span>Oyunlar</span></button>
-        <button data-tab="cubun" class="y2k-tab" title="Cubun: yumurta, bakım, evrim"><span class="tab-ico">🥚</span><span>Cubun</span><span class="tab-new">YENİ</span></button>
+        <button data-tab="cubun" class="y2k-tab" title="Cubun: yumurta, bakım, evrim"><span class="tab-ico">🥚</span><span>Cubun</span></button>
         <button data-tab="shop" class="y2k-tab" title="Rulo Mağazası"><span class="tab-ico">🧻</span><span>Mağaza</span></button>
+        <button data-tab="players" class="y2k-tab sadece-genis" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
+        <button id="menuBtn" type="button" data-ac="menuPanel" aria-expanded="false" class="y2k-tab" title="Diğer sayfalar"><span class="tab-ico">☰</span><span>Menü</span><span class="menu-nokta" aria-hidden="true"></span></button>
+      </div>
+      <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
+        <button data-tab="players" class="y2k-tab sadece-dar" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
+        <button data-tab="servers" class="y2k-tab" title="Piss Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
-        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
       </div>
-      <div id="activityBar" class="relative cursor-pointer bg-[#0b1030] text-white border-2 border-t-0 border-gray-600 px-2 py-1 text-[11px] flex items-center gap-2" title="Son olayların hepsini gör">
+    </nav>
+    <div class="px-2 pt-2 md:pt-0">
+      <div id="activityBar" class="relative cursor-pointer bg-[#0b1030] text-white border-2 border-gray-600 px-2 py-1 text-[11px] flex items-center gap-2" title="Son olayların hepsini gör">
         <span class="font-pixel text-[9px] text-[#aaff00] shrink-0">📢 SON OLAYLAR</span>
         <div id="activityLine" class="truncate flex-1 min-w-0"></div>
         <span class="shrink-0 opacity-70">▾</span>
         <div id="activityList" class="hidden absolute left-0 right-0 top-full bg-[#0b1030] border-2 border-gray-600 max-h-[50vh] overflow-y-auto z-40 shadow-lg"></div>
       </div>
-    </nav>
+    </div>
 
     <!-- ========================================================= -->
     <!-- SEKME 1: 1440 DAKİKA ZAMAN KAPSÜLÜ                        -->
     <!-- ========================================================= -->
     <section id="tab-capsule" class="tab-section p-3 sm:p-4">
-      <div class="win-inset-dark p-4 text-white relative overflow-hidden">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div class="inline-block px-2 py-0.5 mb-2 text-[10px] font-pixel bg-[#00f0ff] text-black">
-              Y2K DIGITAL ARCHIVE // 00:00 - 23:59
+      <div class="win-inset-dark p-3 sm:p-4 text-white">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+          <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-5 shrink-0">
+            <div id="buyukSaat" class="font-pixel text-[30px] sm:text-[42px] leading-none text-[#00f0ff] drop-shadow-[3px_3px_0px_#ff00aa]" role="timer" aria-label="Şu anki saat">00:00</div>
+            <div id="simdiKutu" class="min-w-0">
+              <div id="simdiDurum" class="text-xs sm:text-sm font-bold mb-1.5"></div>
+              <button id="simdiBtn" type="button" class="win-btn-primary px-3 py-2 text-xs sm:text-sm cursor-pointer"></button>
             </div>
-            <h1 id="siteTitleDisplay" class="font-pixel text-base sm:text-xl md:text-2xl text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa] leading-relaxed">
+          </div>
+          <div class="min-w-0 flex-1 lg:border-l lg:border-gray-600 lg:pl-6">
+            <h1 id="siteTitleDisplay" class="font-pixel text-xs sm:text-sm text-[#00f0ff] leading-relaxed">
               1440 DAKİKA // ZAMAN KAPSÜLÜ
             </h1>
-            <p id="siteSubtitleDisplay" class="text-xs sm:text-sm text-gray-300 mt-2 max-w-2xl">
+            <p id="siteSubtitleDisplay" class="text-xs sm:text-sm text-gray-300 mt-1 max-w-2xl">
               Günün 1440 dakikasından birini seç, rengini belirle ve kalıcı notunu bırak. Doldurulan her dakika sonsuza dek kilitlenir!
             </p>
           </div>
-
-          <div id="tabloStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
-            <div class="win-window p-2 text-center text-black min-w-[92px]">
-              <div class="text-[10px] font-bold text-gray-700">TOPLAM</div>
-              <div class="font-vt text-2xl font-bold text-[#000080]">1440</div>
-            </div>
-            <div class="win-window p-2 text-center text-black min-w-[92px]">
-              <div class="text-[10px] font-bold text-gray-700">DOLU KUTU</div>
-              <div id="statFilled" class="font-vt text-2xl font-bold text-[#ff00aa]">0</div>
-            </div>
-            <div class="win-window p-2 text-center text-black min-w-[92px]">
-              <div class="text-[10px] font-bold text-gray-700">BOŞ KUTU</div>
-              <div id="statEmpty" class="font-vt text-2xl font-bold text-emerald-700">1440</div>
-            </div>
-            <div class="win-window p-2 text-center text-black min-w-[92px]">
-              <div class="text-[10px] font-bold text-gray-700">DOLULUK</div>
-              <div id="statPercent" class="font-vt text-2xl font-bold text-black">%0.0</div>
+          <div id="tabloStats" class="shrink-0 text-xs text-gray-300">
+            <div class="flex lg:flex-col lg:items-end gap-x-4 gap-y-0.5">
+              <div><b id="statFilled" class="font-vt text-xl leading-none text-[#ff5cc8]">0</b> <span>dolu</span></div>
+              <div><b id="statEmpty" class="font-vt text-xl leading-none text-[#aaff00]">1440</b> <span>boş</span></div>
+              <div><b id="statPercent" class="font-vt text-xl leading-none text-white">%0.0</b> <span>doluluk</span></div>
             </div>
           </div>
         </div>
@@ -577,7 +615,7 @@
       <div id="tabloKilit" class="mt-3" style="display:none"></div>
       <div id="tabloIcerik">
       <!-- Kontrol & Filtre Çubuğu -->
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500">
+      <div id="tabloFiltre" class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-bold mr-1">GÖRÜNÜM:</span>
           <button data-filter="all" class="filter-btn win-btn active px-2.5 py-1 text-xs font-bold">Tümü (1440)</button>
@@ -590,6 +628,26 @@
           <input id="jumpTimeInput" type="text" placeholder="Örn: 14:23" maxlength="5" class="win-inset px-2 py-1 text-xs w-24 font-mono focus:outline-none" />
           <button id="jumpTimeBtn" class="win-btn px-2.5 py-1 text-xs font-bold">BUL</button>
         </div>
+      </div>
+
+      <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
+      <!-- Arcade camı: .cam-isik kutuların renklerini bulanık yansıtır, .cam-on cam yansımasıdır; ikisi de tıklamayı engellemez -->
+      <div class="mt-3 cam-kasa">
+      <div class="cam-ekran">
+      <div class="cam-ic p-3 sm:p-4 overflow-x-auto">
+        <div class="min-w-[860px]">
+          <div class="flex items-center mb-1">
+            <div class="w-12 shrink-0 text-[10px] font-vt text-[#00f0ff] text-right pr-2">SAAT\DK</div>
+            <div id="minuteHeaderRow" class="grid gap-[2px] flex-1" style="grid-template-columns: repeat(60, minmax(0, 1fr));"></div>
+          </div>
+          <div class="relative">
+            <div id="gridContainer" class="space-y-[2px]"></div>
+            <canvas id="camIsik" class="cam-isik" width="60" height="24" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="cam-on" aria-hidden="true"></div>
+      </div>
       </div>
 
       <!-- CANLI RENK İSTATİSTİKLERİ PANELİ -->
@@ -605,17 +663,6 @@
         </div>
         <div id="colorStatsContainer" class="flex flex-wrap items-center gap-2 text-xs">
           <span class="text-gray-600 italic text-[11px]">Henüz doldurulmuş kutu yok. İlk kutuyu boyadığında renk sayacı burada görünecek!</span>
-        </div>
-      </div>
-
-      <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
-      <div class="mt-3 win-inset-dark p-2 sm:p-3 overflow-x-auto">
-        <div class="min-w-[860px]">
-          <div class="flex items-center mb-1">
-            <div class="w-12 shrink-0 text-[10px] font-vt text-[#00f0ff] text-right pr-2">SAAT\DK</div>
-            <div id="minuteHeaderRow" class="grid gap-[2px] flex-1" style="grid-template-columns: repeat(60, minmax(0, 1fr));"></div>
-          </div>
-          <div id="gridContainer" class="space-y-[2px]"></div>
         </div>
       </div>
 
@@ -1210,14 +1257,20 @@
       </div>
     </div>
 
+    <!-- Kayan Yazı (Marquee) Alanı -->
+    <div class="p-2">
+      <div class="marquee-wrap py-1 px-2 font-vt text-lg tracking-wide">
+        <div id="marqueeDisplay" class="marquee-content">
+          ★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★
+        </div>
+      </div>
+    </div>
+
     <!-- Alt Durum Çubuğu (Status Bar) -->
     <footer class="border-t-2 border-white bg-[#c0c0c0] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
       <div class="flex items-center gap-2">
         <span id="dbStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 border border-black"></span>
         <span id="dbStatusText" class="font-bold">MOD: YEREL KALICI DEPOLAMA AKTİF</span>
-      </div>
-      <div class="font-mono text-gray-700">
-        Şu Anki Saat: <span id="liveClock" class="font-bold text-black">00:00:00</span>
       </div>
     </footer>
   </main>
@@ -1491,7 +1544,7 @@
   <script src="blackjack.js?v=2"></script>
   <script src="rulet.js?v=3"></script>
   <script src="pinball.js?v=3"></script>
-  <script src="tablolar.js?v=5"></script>
+  <script src="tablolar.js?v=6"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2454,15 +2507,15 @@
     }
     document.getElementById("cubunModes").addEventListener("click", (e) => { const b = e.target.closest("[data-cmode]"); if (b) { playSfx("click"); setCubunMode(b.dataset.cmode); } });
     setCubunMode("bakim");
-    const tabButtons = document.querySelectorAll(".y2k-tab");
+    const tabButtons = document.querySelectorAll(".y2k-tab[data-tab]"); // Menü butonu sekme değildir
     const tabSections = document.querySelectorAll(".tab-section");
 
     tabButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         playSfx("click");
         const target = btn.dataset.tab;
-        tabButtons.forEach(b => b.classList.remove("active-tab"));
-        btn.classList.add("active-tab");
+        tabButtons.forEach(b => b.classList.toggle("active-tab", b.dataset.tab === target)); // aynı sekme hem şeritte hem menüde olabilir
+        document.getElementById("menuBtn").classList.toggle("active-tab", ["servers", "suggest", "updates"].includes(target));
 
         tabSections.forEach(sec => {
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
@@ -3038,6 +3091,7 @@
         }
       });
 
+      camIsikCiz(veri);
       const emptyCount = 1440 - filledCount;
       const pct = ((filledCount / 1440) * 100).toFixed(1);
       document.getElementById("statFilled").textContent = filledCount;
@@ -3048,6 +3102,19 @@
       renderChronologicalNotes();
       Tablolar.sureBoya();
       if (typeof scheduleSocialRefresh === "function") scheduleSocialRefresh();
+    }
+
+    // Arcade camı: dolu kutuların renkleri 60x24'lük bir tuvale basılır, CSS bunu bulanıklaştırıp kutuların üstüne yansıtır
+    function camIsikCiz(veri) {
+      const c = document.getElementById("camIsik").getContext("2d");
+      c.clearRect(0, 0, 60, 24);
+      Object.keys(cellElements).forEach(key => {
+        const e = veri[key]; if (!e) return;
+        c.globalAlpha = Number(cellElements[key].style.opacity || 1);
+        c.fillStyle = e.color || "#00f0ff";
+        c.fillRect(+key.slice(3), +key.slice(0, 2), 1, 1);
+      });
+      c.globalAlpha = 1;
     }
 
     function escapeHtml(str) {
@@ -3263,7 +3330,7 @@
         text.textContent = currentProfile.name.toUpperCase();
       } else {
         chip.classList.add("hidden");
-        text.textContent = "[GİRİŞ / KAYIT]";
+        text.textContent = "GİRİŞ YAP";
       }
     }
 
@@ -8471,28 +8538,49 @@
     // =========================================================================
     // GENEL ARAYÜZ KONTROLLERİ & BAŞLATMA
     // =========================================================================
-    document.getElementById("toggleSfxBtn").addEventListener("click", (e) => {
-      sfxEnabled = !sfxEnabled;
-      e.target.textContent = sfxEnabled ? "SFX: AÇIK" : "SFX: KAPALI";
-      if (sfxEnabled) playSfx("click");
-    });
+    // Ses ve CRT tercihi bu cihazda hatırlanır
+    const tercih = { al: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+    function sfxAyarla(acik) { sfxEnabled = acik; document.getElementById("toggleSfxBtn").textContent = acik ? "SFX: AÇIK" : "SFX: KAPALI"; tercih.yaz("ayarSfx", acik ? "1" : "0"); }
+    function crtAyarla(acik) { document.getElementById("crtOverlay").classList.toggle("hidden", !acik); document.getElementById("toggleCrtBtn").textContent = acik ? "CRT: AÇIK" : "CRT: KAPALI"; tercih.yaz("ayarCrt", acik ? "1" : "0"); }
+    if (tercih.al("ayarSfx") === "0") sfxAyarla(false);
+    if (tercih.al("ayarCrt") === "0") crtAyarla(false);
+    document.getElementById("toggleSfxBtn").addEventListener("click", () => { sfxAyarla(!sfxEnabled); playSfx("click"); });
+    document.getElementById("toggleCrtBtn").addEventListener("click", () => { playSfx("click"); crtAyarla(document.getElementById("crtOverlay").classList.contains("hidden")); });
 
-    document.getElementById("toggleCrtBtn").addEventListener("click", (e) => {
-      playSfx("click");
-      const crt = document.getElementById("crtOverlay");
-      const hidden = crt.classList.toggle("hidden");
-      e.target.textContent = hidden ? "CRT: KAPALI" : "CRT: AÇIK";
-    });
-
+    // Üstteki saat + "şu anki dakika" butonu
+    function yaz(id, t) { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; }
     function startLiveClock() {
-      const el = document.getElementById("liveClock");
+      const simdi = () => { const n = new Date(); return `${pad2(n.getHours())}:${pad2(n.getMinutes())}`; };
       const update = () => {
-        const now = new Date();
-        el.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+        const key = simdi(), e = gridVeri()[key];
+        yaz("buyukSaat", key);
+        document.getElementById("simdiKutu").style.display = document.getElementById("tabloIcerik").style.display === "none" ? "none" : "";
+        const benim = e && currentUser && e.ownerUid === currentUser.uid;
+        yaz("simdiDurum", !e ? "Bu dakika hâlâ boş" : benim ? "Bu dakika senin" : `Bu dakika ${e.author || "başkası"} tarafından alındı`);
+        yaz("simdiBtn", !e ? "BU DAKİKAYI KAP" : Tablolar.vitrin ? "KUTUYA BAK" : "NOTU OKU");
       };
       update();
       setInterval(update, 1000);
+      document.getElementById("simdiBtn").addEventListener("click", () => { update(); handleCellClick(simdi()); });
     }
+
+    // Açılır pencereler (müzik, ayarlar, menü): aynı anda biri açık, dışarı tıklayınca ya da Esc ile kapanır
+    const acilirBtnler = document.querySelectorAll("[data-ac]");
+    function acilirAyarla(id) {
+      acilirBtnler.forEach(b => {
+        const ac = b.dataset.ac === id;
+        document.getElementById(b.dataset.ac).classList.toggle("hidden", !ac);
+        b.setAttribute("aria-expanded", ac);
+      });
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ac]");
+      if (b) { playSfx("click"); acilirAyarla(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.ac); return; }
+      if (!e.target.closest(".acilir") || e.target.closest("#menuPanel [data-tab], #adminToggleBtn")) acilirAyarla(null);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") acilirAyarla(null); });
+    new MutationObserver(() => document.getElementById("muzikBtn").classList.toggle("caliyor", !/OYNAT/.test(playPauseBtn.textContent)))
+      .observe(document.getElementById("playPauseBtn"), { childList: true, characterData: true, subtree: true });
 
     // Başlangıç Kurulumu
     tagEditableTexts();

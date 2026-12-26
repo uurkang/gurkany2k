@@ -372,7 +372,7 @@
       ${!aktif && api.isAdmin() ? `<div class="mt-2 pt-2 border-t border-gray-500 text-xs text-black flex flex-wrap items-center gap-1.5">
         ${anaKod ? `<span>👑 Davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Davet kodu")}${btn("data-tb-anaad", "✎ Tablo adını değiştir")}</div>` : ""}
       ${v ? `<div class="mt-2 bg-[#ffffcc] border border-gray-600 p-2 text-xs text-black flex flex-wrap items-center justify-between gap-2">
-        <div class="flex-1" style="min-width:200px;"><b>🔒 Notlar üyelere özel.</b> Kimin hangi dakikayı doldurduğunu görebilirsin, notları okumak için bu tablonun üyesi olman gerekir.</div>
+        <div class="flex-1" style="min-width:170px;"><b>🔒 Notlar üyelere özel.</b> Okumak için bu tabloya üye ol.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap") : btn("data-tb-sunucu", "Kodla katıl")}</div>` : ""}`;
     const kapali = !aktif && anaDurum !== "acik" && !v;
     $("tabloNotlar").style.display = v || izle ? "none" : "";

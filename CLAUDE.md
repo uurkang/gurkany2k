@@ -18,6 +18,9 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - `blackjack.js` — Oyunlar → Blackjack. Rulo ile bahis (5-200 pul, üst üste sınırsız, tek sınır bakiye), 4 deste, krupiye yumuşak 17'de çeker, kasa avantajı ~%0,35 (node simülasyonuyla ölçüldü). Bahis transaction ile düşer, her çekilen kart `localStorage bjMasa:{uid}`'ye yazılır (yenileyip kaçılmasın). İstatistik `users.bj {el, net, bj}`.
 - `rulet.js` — Oyunlar → Rulet. Tek sıfır, kasa payı %2,7. Tek sınır: bir elde en çok 14 farklı sayı (`SAYI_ADET`); pul miktarı sınırsız (Gürkan'ın kararı). Krupiye her elde rastgele bir kullanıcının avatarı. Sonuç `localStorage ruletEl:{uid}`'ye yazılır, yarım kalırsa sonra ödenir. İstatistik `users.rulet {el, net}`. Ortak ses/zemin/pul `window.OyunOrtak` (blackjack.js).
 - **Şans oyunları (blackjack, rulet) giriş yapmayana gösterilmez** (Gürkan'ın kararı, 26 Aralık 2026): `SANS_OYUNLARI`, `sansGuncelle()`; adı geçen başlık, güncelleme ve son olay satırları da gizlenir (`SANS_RE`). Yeni şans oyunu eklenirse listeye ve butonuna `data-sans` ekle.
+- **Arayüz düzeni (27 Aralık 2026, Gürkan'ın kararları):** kutu tablosunun ve notlar (log) bölümünün tasarımına dokunma, kutular kare kalır. Tablo "arcade ekranı" içinde: `.cam-kasa` > `.cam-ekran` > `.cam-ic`; `#camIsik` 60x24 tuval kutu renklerini bulanık yansıtır (`camIsikCiz`), `.cam-on` cam yansıması. Üstte canlı saat + "bu dakikayı kap" (`startLiveClock`).
+- Ana menü `#anaMenu`: bilgisayarda üstte sekme, telefonda (≤767px) altta sabit 5 buton; Sunucular/Öneriler/Güncellemeler (telefonda Oyuncular da) `#menuPanel` içinde. Müzik, ses/CRT ve yönetici butonu başlıktaki `data-ac` açılır pencerelerinde. Yeni açılır pencere: butona `data-ac="id"`, pencereye `.acilir hidden`.
+- SP Çarkı şimdilik kaldırıldı (sekme butonu yok, kodu `#tab-southpark` duruyor).
 - Müzik: eski şarkılar kaldırıldı, tek parça `sifon_fm.mp3` (Claude'un kodla bestelediği özgün, geçici müzik). `MUZIK_BASLANGIC`'tan önce yüklenenler ve eski `customPlaylist` yok sayılır.
 - `pinball.js` — Oyunlar → Pinball. Fizik motoru DOM'suz, `require` ile bot testi yapılabilir. Ödül (`oduler`): 100 bin 98, 500 bin 265, 1 milyon 318, 5 milyon 413, 10 milyon 574, 15 milyon 797, tavan 20 milyonda 1107 rulo (Gürkan onayladı, 26 Aralık 2026), rekor `users.pinball {best, oyun}`.
 - `firestore.rules` — tabloların güvenlik kuralları. Gizliliği asıl bu sağlar; canlı kuralların tam kopyasıdır (26 Aralık 2026). Push ile yayınlanmaz, Firebase konsoluna elle yapıştırılır; değiştirince önce konsoldakiyle karşılaştır.
@@ -34,6 +37,9 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - Cubun: elementler Su>Ateş>Bitki>Su, Elektrik>Hava>Toprak>Elektrik, Kozmik nötr. Evrim Lv10 ve Lv25 (efsanevi/mitik: Lv15 ve Lv30). Seviye başına gereken XP artar: toplam = 2.7×(L−1)². Bakım XP'si günde en fazla 35 ve sadece Lv20'ye kadar; ötesi savaşla. Bakımsızlık öldürmez, sadece formu/gücü düşürür. Sadece yanındaki Cubun'un ihtiyaçları azalır.
 - Mitikler sadece Altın Yumurta (ve ileride boss) — doğada yakalanmaz.
 - Çizim stili: ilk evrim sevimli, son evrim büyük/sivri/ürkütücü (Digimon gibi uçuk). Hayvandan esinli yaratıklar, düz hayvan değil. Pokémon tasarımlarını kopyalama.
+
+## Yapılacaklar (Gürkan istedi, henüz yapılmadı)
+- **Renkler tabloya özel olsun:** hesap açarken renk seçimi kalksın. Kullanıcı rengini bir tablo kurarken ya da bir tabloya davetle katılırken seçsin; aynı renk aynı tabloda tek kişide olsun, başka tabloda serbest. Etkilenenler: `users.color`, `colorOwners`, `profileForm`, `haritalar`, `boards/{id}/members`, `firestore.rules`, Ana Tablo'daki eski renkler (korunmalı).
 
 ## Yol haritası (Cubun)
 1. ✅ Faz 1: sekme, 20 tür, yumurta, bakım, evrim, eski petlerin dönüşümü, rozetler.

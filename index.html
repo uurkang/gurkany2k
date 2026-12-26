@@ -1165,7 +1165,13 @@
               <span id="profileBadgeCount" class="font-bold text-[11px]"></span>
             </div>
             <div id="profileBadgeProgress" class="mb-2"></div>
-            <div id="profileBadges" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+            <style>
+              /* Kapalıyken sadece ilk sıra: telefonda 4, geniş ekranda 6 (grid sütunlarıyla aynı) */
+              #profileBadges.kapali > :nth-child(n+5) { display: none; }
+              @media (min-width: 640px) { #profileBadges.kapali > :nth-child(-n+6) { display: flex; } }
+            </style>
+            <div id="profileBadges" class="kapali grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+            <button id="profileBadgesToggle" type="button" class="win-btn w-full mt-1.5 px-2 py-1.5 text-[11px] font-bold" aria-expanded="false" aria-controls="profileBadges"></button>
             <div id="profileBadgeDetail" class="hidden mt-2 win-inset p-2 bg-white"></div>
           </div>
         </div>
@@ -7006,7 +7012,18 @@
     let avatarDraft = null;
     let avatarEditorGroup = "yuz";
 
+    // Rozetler: önce tek sıra, düğmeyle hepsi
+    function rozetleriAc(acik) {
+      document.getElementById("profileBadges").classList.toggle("kapali", !acik);
+      const btn = document.getElementById("profileBadgesToggle");
+      btn.setAttribute("aria-expanded", String(acik));
+      btn.textContent = acik ? "ROZETLERİ KAPAT ▲" : `TÜM ROZETLERİ GÖSTER (${BADGES.length}) ▼`;
+    }
+    document.getElementById("profileBadgesToggle").addEventListener("click", () => {
+      playSfx("click"); rozetleriAc(document.getElementById("profileBadges").classList.contains("kapali"));
+    });
     function openProfileModal(uid) {
+      rozetleriAc(false);
       if (!usersById[uid]) return;
       profileViewingUid = uid;
       document.getElementById("profileViewPane").classList.remove("hidden");
@@ -7897,6 +7914,9 @@
       { id: "kraliyet", name: "Kraliyet Köpekbalığı", r: "efsanevi", v: 660, shape: "shark", b: "#ffcc00", l: "#fff2a8", t: "#d49b00" },
       { id: "aybaligi", name: "Ay Balığı", r: "efsanevi", v: 720, shape: "puffer", b: "#c9b6ff", l: "#f4f4ff", t: "#7b5cff" }
     ];
+    // Koleksiyon ve kova sırası: sıradan → nadir → epik → efsanevi, kendi içinde ucuzdan pahalıya
+    const FISH_SIRA = Object.keys(FISH_RARITY);
+    FISHES.sort((a, b) => FISH_SIRA.indexOf(a.r) - FISH_SIRA.indexOf(b.r) || a.v - b.v);
     const FISH_BY_ID = Object.fromEntries(FISHES.map(f => [f.id, f]));
     const TREASURE_ITEMS = ["balikciSapka", "dalgicMaske", "altinOlta", "denizYildizi", "korsanSapka"];
 
@@ -8129,7 +8149,7 @@
       // balık ikonu
       const fy = F.fishY;
       const wig = Math.sin(F.t / 2) * (F.fish.r === "efsanevi" ? 2 : 1);
-      drawFishSprite(fctx, F.fish.shape ? { ...FISHES[1], b: F.fish.b, l: F.fish.l, t: F.fish.t } : F.fish, b.x + 2 + wig, fy - 5, 1, true);
+      drawFishSprite(fctx, F.fish.shape ? { ...FISH_BY_ID.hamsi, b: F.fish.b, l: F.fish.l, t: F.fish.t } : F.fish, b.x + 2 + wig, fy - 5, 1, true);
       // ilerleme
       px(b.x + b.w + 3, b.y, 7, b.h, "#141010");
       const ph = b.h * F.progress;
@@ -8298,7 +8318,7 @@
     function renderFishPanel() {
       const bag = currentProfile?.fishBag || {};
       const dex = currentProfile?.fishDex || {};
-      const items = Object.entries(bag).filter(([id, n]) => n > 0 && FISH_BY_ID[id]);
+      const items = Object.entries(bag).filter(([id, n]) => n > 0 && FISH_BY_ID[id]).sort((a, b) => FISHES.indexOf(FISH_BY_ID[a[0]]) - FISHES.indexOf(FISH_BY_ID[b[0]]));
       const total = items.reduce((a, [id, n]) => a + FISH_BY_ID[id].v * n, 0);
       document.getElementById("fishBag").innerHTML = items.length ? items.map(([id, n]) => {
         const f = FISH_BY_ID[id];

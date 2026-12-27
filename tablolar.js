@@ -650,8 +650,15 @@
     setInterval(() => { const m = simdiDk(); if (m !== sonDk) { sonDk = m; if (sure()) sureBoya(); } }, 2000);
   }
 
+  // TV'nin kanal düğmesi: sıradaki tabloya geçer
+  function sonraki() {
+    const k = [null, ...secenekler()], i = (k.indexOf(aktif || null) + 1) % k.length;
+    if (k.length > 1) { barAcik = ""; sec(k[i]); }
+    return { no: i + 1, ad: k[i] ? liste[k[i]].name : anaAd(), tek: k.length < 2 };
+  }
+
   window.Tablolar = {
-    init, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
+    init, sonraki, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? ["boards", aktif, "minutes", key] : ["minutes", key],

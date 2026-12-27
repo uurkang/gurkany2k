@@ -276,7 +276,6 @@
       #menuPanel .sadece-dar { display: flex; }
       #noelBar { height: 58px !important; }
       #noelBar span { top: 9px !important; }
-      .cam-kasa { padding: 7px; }
       #siteSubtitleDisplay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       #achievementToasts { bottom: calc(76px + env(safe-area-inset-bottom)); }
     }
@@ -338,9 +337,35 @@
     #avatarOptions [data-av-key]:not(.win-btn) { width: 32px; height: 32px; } #avatarOptions .av-scroll > div > div:first-child { font-size: 13px; margin-bottom: 6px; } #avatarOptions .av-scroll .flex-wrap { gap: 6px; }
 
     /* ---- Arcade ekranı: kasa, cam ve camın altından gelen ışık ---- */
+    /* Tüplü TV: kasa (tv.js) */
     .cam-kasa {
-      padding: 10px; border-radius: 16px; background: linear-gradient(180deg, #3a3d4a, #14161f 22%, #0c0d14 80%, #2a2c38);
-      border: 2px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.12), 0 1px 0 #fff;
+      --k: 30px; --c: 96px; position: relative; isolation: isolate; padding: var(--k) var(--k) var(--c); border-radius: 30px 30px 22px 22px / 26px 26px 30px 30px;
+      background: linear-gradient(180deg, #55575f 0, #3b3d44 9px, #2b2d33 32px, #212328 62%, #17181c 100%);
+      box-shadow: inset 0 2px 1px #8b8e98, inset 3px 0 3px -1px #5d6069, inset -3px 0 4px #0c0d0f, inset 0 -5px 7px #08090a, 0 0 0 2px #000, 0 10px 14px -4px rgba(0,0,0,.55);
+    }
+    .cam-kasa::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pl); opacity: .35; z-index: -1; }
+    #tvKazi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #tvCam { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .tv-acik #tvCam { display: block; }
+    .tv-acik .cam-ekran { border-radius: 26px; box-shadow: 0 1px 0 #6a6d76, 0 -1px 0 #0b0c0e, 0 0 0 3px #1a1b1f, 0 0 0 4px #43464e; }
+    .tv-acik .cam-ic { padding: 0; overflow-y: hidden; scrollbar-width: none; } .tv-acik .cam-ic::-webkit-scrollbar { display: none; }
+    .tv-acik .cam-tuval { opacity: 0; min-width: 920px; padding: 36px 42px 42px 46px; }
+    .tv-acik .minute-cell { pointer-events: none; }
+    .tv-acik .cam-on, .tv-acik .cam-isik { display: none; }
+    #tvOsd { position: absolute; right: 9%; top: 11%; max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; padding: 3px 10px 4px; background: rgba(0,0,0,.82); font: 400 30px/1.1 'VT323', monospace; color: #aaff00; text-shadow: 0 0 8px rgba(170,255,0,.6); }
+    .tv-panel { position: absolute; left: var(--k); right: var(--k); bottom: 9px; height: calc(var(--c) - 20px); display: flex; align-items: center; gap: 16px; border-top: 1px solid #0b0c0e; box-shadow: 0 -1px 0 #4a4d55; padding-top: 6px; color: #b9bdc9; }
+    .tv-izgara { flex: 0 1 260px; height: 34px; background: repeating-linear-gradient(90deg, #08090a 0 3px, #3c3f46 3px 4px, #25272c 4px 9px); border-radius: 3px; box-shadow: inset 0 2px 3px #000, 0 1px 0 #4d5058; }
+    .tv-marka { margin: 0 auto; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-shadow: 0 -1px 0 #000; }
+    .tv-dugme { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; min-width: 46px; height: 64px; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; color: inherit; } .tv-dugme:hover { color: #fff; }
+    .tv-dugme:focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
+    .tv-dugme i { display: block; position: relative; }
+    .tv-tus i { width: 34px; height: 16px; margin-bottom: 11px; border-radius: 3px; background: linear-gradient(#5b5e67, #2a2c31); box-shadow: 0 0 0 1px #08090a, 0 2px 2px #000; } .tv-tus:active i { transform: translateY(1px); box-shadow: 0 0 0 1px #08090a; }
+    #tvGuc i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #aaff00; box-shadow: 0 0 0 1px #0b0c0e, 0 0 8px #aaff00; } .tv-kapali #tvGuc i::after { background: #d6002f; box-shadow: 0 0 0 1px #0b0c0e, 0 0 6px #d6002f; }
+    .tv-yuvar i { width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(from 20deg, #3d4047, #777b86, #2b2d33, #4d5059, #1c1d21, #3d4047); box-shadow: 0 0 0 2px #101114, 0 0 0 3px #4a4d55, 0 4px 6px #000; }
+    .tv-yuvar i::after { content: ""; position: absolute; left: 50%; top: 4px; width: 3px; height: 12px; margin-left: -1.5px; background: #e8e9ee; border-radius: 2px; transform-origin: 50% 16px; transform: rotate(var(--r, -40deg)); transition: transform .18s; }
+    @media (max-width: 767px) {
+      .cam-kasa { --k: 14px; --c: 90px; border-radius: 22px 22px 18px 18px; } .tv-acik .cam-ekran { border-radius: 20px; } .tv-acik .cam-tuval { min-width: 992px; padding: 30px 28px 32px 17px; }
+      .tv-panel { gap: 6px; } .tv-izgara { display: none; } .tv-marka { margin: 0 auto 0 4px; font-size: 12px; } .tv-dugme { min-width: 48px; } #tvOsd { font-size: 24px; }
     }
     .cam-ekran { position: relative; border-radius: 12px; overflow: hidden; background: #04060e; box-shadow: 0 0 0 2px #000; }
     .cam-ic { position: relative; contain: content; overscroll-behavior-x: contain; }
@@ -687,11 +712,11 @@
       <div id="tabloKilit" class="mt-3" style="display:none"></div>
       <div id="tabloIcerik">
       <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
-      <!-- Arcade camı: .cam-isik kutuların renklerini bulanık yansıtır, .cam-on cam yansımasıdır; ikisi de tıklamayı engellemez -->
+      <!-- Tüplü TV (tv.js): #tvCam bükülen cam. .cam-isik ve .cam-on sadece WebGL olmayan cihazda görünen düz hal içindir -->
       <div class="mt-3 cam-kasa">
       <div class="cam-ekran">
       <div class="cam-ic p-3 sm:p-4 overflow-x-auto">
-        <div class="min-w-[860px]">
+        <div class="cam-tuval min-w-[860px]">
           <div class="flex items-center mb-1">
             <div class="w-12 shrink-0 text-[10px] font-vt text-[#00f0ff] text-right pr-2">SAAT\DK</div>
             <div id="minuteHeaderRow" class="grid gap-[2px] flex-1" style="grid-template-columns: repeat(60, minmax(0, 1fr));"></div>
@@ -703,6 +728,17 @@
         </div>
       </div>
       <div class="cam-on" aria-hidden="true"></div>
+      <canvas id="tvCam" aria-hidden="true"></canvas>
+      <div id="tvOsd" role="status" hidden></div>
+      </div>
+      <svg id="tvKazi" aria-hidden="true"></svg>
+      <div class="tv-panel">
+        <div class="tv-izgara" aria-hidden="true"></div>
+        <div class="tv-marka" aria-hidden="true">PISSPOST</div>
+        <button type="button" id="tvGuc" class="tv-dugme tv-tus" aria-pressed="true" title="Ekranı aç / kapat"><i></i>Güç</button>
+        <button type="button" id="tvMod" class="tv-dugme tv-tus" title="Renkli, siyah beyaz, yeşil ekran"><i></i>Görüntü</button>
+        <button type="button" id="tvKanal" class="tv-dugme tv-yuvar" title="Sonraki tablo"><i></i>Kanal</button>
+        <button type="button" id="tvSes" class="tv-dugme tv-yuvar" title="Sifon FM sesi"><i></i>Ses</button>
       </div>
       </div>
 
@@ -1554,7 +1590,8 @@
   <script src="blackjack.js?v=3"></script>
   <script src="rulet.js?v=4"></script>
   <script src="pinball.js?v=4"></script>
-  <script src="tablolar.js?v=8"></script>
+  <script src="tv.js?v=1"></script>
+  <script src="tablolar.js?v=9"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2820,7 +2857,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst"].join(",");
+      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -3122,6 +3159,7 @@
     const isikKucuk = document.createElement("canvas"); isikKucuk.width = 60; isikKucuk.height = 24;
     let isikImza = "";
     function camIsikCiz(veri) {
+      if (window.Tv?.calisiyor) return; // cam ışığını TV çizer
       let imza = ""; const dolu = [];
       Object.keys(cellElements).forEach(key => {
         const e = veri[key]; if (!e) return;
@@ -8633,6 +8671,20 @@
     initStorage();
     refreshAllCells();
     startLiveClock();
+    // Tüplü TV: Ses düğmesi Sifon FM'i kademe kademe açar (iPhone siteden ses seviyesi değiştirmeye izin vermez, orada aç/kapa olur)
+    const SES_AYAR = (() => { const a = new Audio(); a.volume = .5; return Math.abs(a.volume - .5) < .01; })(), SES_EN = SES_AYAR ? 4 : 1;
+    const sesKademe = () => ({ en: SES_EN, kademe: !isPlaying ? 0 : SES_AYAR ? Math.max(1, Math.round(htmlAudio.volume * SES_EN)) : 1 });
+    window.Tv?.init({
+      cells: cellElements, playSfx, goster: showTooltip, gizle: hideTooltip, duz: () => { isikImza = ""; refreshAllCells(); }, kanal: () => Tablolar.sonraki(), ses: sesKademe,
+      sesDegis() {
+        const k = (sesKademe().kademe + 1) % (SES_EN + 1);
+        if (!k) pauseTrack();
+        else { if (SES_AYAR) { htmlAudio.volume = k / SES_EN; document.getElementById("volumeSlider").value = k / SES_EN; } if (!isPlaying) playCurrentTrack(); }
+        return sesKademe();
+      }
+    });
+    new MutationObserver(() => window.Tv?.sesYaz()).observe(playPauseBtn, { childList: true });
+    document.getElementById("volumeSlider").addEventListener("input", () => window.Tv?.sesYaz());
   </script>
 </body>
 </html>

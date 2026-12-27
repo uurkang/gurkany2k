@@ -156,21 +156,20 @@ def cin_y(t,e): uzun_y(t,e,YES); R(t,{49:(29+e,36+e),52:(29+e,36+e)},KIR); t.ekl
 def cin_u(t,e): uzun_u(t,e,YES); R(t,{49:(8,14),52:(8,14)},KIR)
 # ---- kaban: diz altı düz kesim, tek sıra 3 düğme, çentikli yaka, eğik cepler. Rengi avatar.kabanRenk. V yakada kişinin kendi üstü görünür
 KBN=kp('0a0a12 1c1c28 343446 5c5c74','05050c')
-def kab_g(t,e):
-    p=KBN; S,h=egik(ala({46:(12,29),54:(10,32),64:(8,34),74:(7,35),84:(7,35)}),79,2,-2,1.2)
-    V={(x,y) for y in range(22,40) for x in range(0,50) if 17+(y-26)*.27<=x<=27+e-(y-26)*.42}
-    R(t,S|{q for q in govde_s(e,52) if q not in V},p); kirisik(t,p)      # tek parça: belde dikiş yok
-    t.ekle(cz((13,56,11,78),(29,54,32,77)),p,1); t.ekle(cz((14,58,13,77),(27,58,29,77)),p,2); t.ekle(cz((16,56,15,76),(24,56,25,76)),p,4); t.ekle([q for q in S if h[q[0]]-q[1]==2],p,1); t.ekle([q for q in S if h[q[0]]-q[1]==3 and q[0]<30],p,4)
-    on=[(20 if y<62 else 19,y) for y in range(40,h[19])]; t.koy(on,p.r[0]); t.ekle([(x+1,y) for x,y in on],p,4)     # ön kapanış
-    # çentikli yaka: üst yaka + aşağı inen devrik
-    R(t,cok((15,29),(18,28),(20,34),(21,41),(18,39),(13,33)),p); R(t,cok((27+e,28),(30,29),(29,34),(22,41),(21,40),(25,33)),p)
-    t.ekle(cz((16,31,19,38),(27,31,23,38)),p,4); t.ekle(cz((14,33,18,38),(28,34,23,40)),p,5)
-    R(t,cok((16,24),(18,24),(18,29),(14,30),(14,27)),p); R(t,cok((26+e,24),(29,25),(31,28),(30,31),(26,29)),p); t.ekle(cz((16,26,15,28),(28,26,29,28)),p,5); t.koy([(13,31),(14,31),(30,32),(29,32)],p.r[0])
-    for y in (44,53,62): t.boya({(22,y),(23,y),(22,y+1),(23,y+1),(24,y),(24,y+1),(22,y+2),(23,y+2),(24,y+2)},p); t.koy([(23,y+1)],K('8a8ea2')); t.koy([(22,y),(23,y)],K('d8dce8')); t.koy([(24,y+1),(23,y+2)],K('20202a'))
-    for c in (((12,54),(15,53),(17,62),(14,63)),((30,53),(33,54),(30,64),(27,63))): Q=R(t,cok(*c),p); t.ekle([q for q in Q if not t.k[q]],p,4)
+def kab_g(t,e):                                          # karakter sola dönük: sol kenar gövdeye yapışık ve dik iner (Gürkan), kumaş sağa/arkaya düşer; ön kapanış solda
+    p=KBN; S,h=egik(ala({44:(13,29),50:(12,30),58:(12,31),68:(11,33),84:(11,34)}),79,1,-2,.8)
+    V={(x,y) for y in range(22,39) for x in range(0,50) if 17+(y-26)*.12<=x<=26+e-(y-26)*.55}
+    R(t,S|{q for q in govde_s(e,50) if q not in V},p); kirisik(t,p)      # tek parça: belde dikiş yok
+    t.ekle(cz((28,54,31,77)),p,1); t.ekle(cz((26,57,28,77)),p,2); t.ekle(cz((22,56,23,76)),p,4); t.ekle(cz((14,56,13,76)),p,4); t.ekle([q for q in S if h[q[0]]-q[1]==2],p,1); t.ekle([q for q in S if h[q[0]]-q[1]==3 and q[0]<29],p,4)
+    on=[(18 if y<60 else 17,y) for y in range(39,h[17])]; t.koy(on,p.r[0]); t.ekle([(x+1,y) for x,y in on],p,4)     # ön kapanış
+    R(t,cok((15,29),(17,28),(18,34),(19,40),(16,37),(13,32)),p); R(t,cok((26+e,28),(30,29),(28,34),(20,40),(19,39),(23,33)),p)
+    t.ekle(cz((15,31,17,37),(27,31,21,38)),p,4); t.ekle(cz((14,32,16,36),(28,33,21,39)),p,5)
+    R(t,cok((16,24),(18,24),(17,29),(14,30),(14,27)),p); R(t,cok((26+e,24),(29,25),(31,28),(30,31),(25,29)),p); t.ekle(cz((16,26,15,28),(28,26,29,28)),p,5); t.koy([(13,31),(14,31),(30,32),(29,32)],p.r[0])
+    for y in (43,52,61): t.boya({(20,y),(21,y),(20,y+1),(21,y+1),(22,y),(22,y+1),(20,y+2),(21,y+2),(22,y+2)},p); t.koy([(21,y+1)],K('8a8ea2')); t.koy([(20,y),(21,y)],K('d8dce8')); t.koy([(22,y+1),(21,y+2)],K('20202a'))
+    Q=R(t,cok((26,54),(28,55),(26,63),(24,62)),p); t.ekle([q for q in Q if not t.k[q]],p,4)
 def kab_y(t,e):
     p=KBN; S=uzun_y(t,e,p,99); t.ekle([(x,50) for x in range(28,39)],p,1); t.koy([(35+e,47),(35+e,49)],K('b8bccb')); t.koy([(35+e,48)],p.r[0])
-def kab_u(t,e): uzun_u(t,e,KBN,99)
+def kab_u(t,e): S=uzun_u(t,e,KBN,99); t.ekle(S,KBN,1); t.ekle([q for q in S if q[0]<12],KBN,2)
 kl=lambda p:dict(uzak=lambda t,e:uzun_u(t,e,p),yakin=lambda t,e:uzun_y(t,e,p))
 KOS={'bornoz':{**kl(HAV),'govde':bor_g},'pijama':dict(uzak=pij_u,govde=pij_g,yakin=pij_y,alt=pij_a),'yagmurluk':{**kl(SAR),'govde':yag_g,'yaka':yag_k},'derict':dict(uzak=lambda t,e:uzun_u(t,e,GEC),govde=der_g,yakin=der_y),'hawaii':dict(uzak=haw_u,govde=haw_g,yakin=haw_y),
 'asciOnluk':{'yaka':asc_g},'kaban':dict(uzak=kab_u,govde=kab_g,yakin=kab_y),'ruloPelerin':dict(arka=rul_a,el=rul_y),'tesisatciTulum':dict(uzak=tes_u,govde=tes_g,yakin=tes_y,alt=tes_a),'kahramanTunik':dict(uzak=kah_u,govde=kah_g,yakin=kah_y),'hayaletTulum':dict(uzak=lambda t,e:uzun_u(t,e,BEJ),govde=hay_g,yakin=hay_y,alt=hay_a),

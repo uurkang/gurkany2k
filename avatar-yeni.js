@@ -138,7 +138,7 @@
       const kabanAlti = s.body === "kaban" && ad.startsWith("top:"); if (kabanAlti && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz
       const [x0, y0, tablo, sat] = d; kat++;
       sat.split("|").forEach((str, j) => {
-        const y = y0 + j; if (kabanAlti && k === "govde" && y > 44) return; if (k === "alt" && (ETEK.has(ad) ? y <= (ORTER[s.body] ? ORTER[s.body] + (ad !== "bottom:uzunetek" ? 5 : 0) : -99) : y > paca)) return;
+        const y = y0 + j; if (kabanAlti && k === "govde" && y > 44) return; if (k === "alt" && s.body === "kaban" && y < 75) return; if (k === "alt" && (ETEK.has(ad) ? y <= (ORTER[s.body] ? ORTER[s.body] + (ad !== "bottom:uzunetek" ? 5 : 0) : -99) : y > paca)) return;
         const sac = k === "sac" || k === "sacarka";
         for (let i = 0; i < str.length; i++) {
           const no = V.sira[str[i]]; if (no === undefined) continue;

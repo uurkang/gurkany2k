@@ -335,7 +335,7 @@ service cloud.firestore {
 
     // --- ÖNERİLER (124 karakter, kişi başı bir oy) ---
     match /suggestions/{id} {
-      allow read: if true;
+      allow read: if isAdmin(); // herkes yazar, sadece yönetici okur
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string

@@ -2076,5 +2076,9 @@ window.DIL_EN = {
   "Mavi Işın Kılıcı": "Blue Light Sword",
   "Yeşil Işın Kılıcı": "Green Light Sword",
   "Mor Işın Kılıcı": "Purple Light Sword",
-  "Kırmızı Işın Kılıcı": "Red Light Sword"
+  "Kırmızı Işın Kılıcı": "Red Light Sword",
+  "Siteye ne eklensin? Fikrini yaz, sadece site yöneticisi okur.": "What should we add? Write your idea, only the site admin reads it.",
+  "Önerin gitti, teşekkürler!": "Your idea was sent, thank you!",
+  "Gelen öneriler": "Suggestions received",
+  "Henüz öneri yok.": "No suggestions yet."
 };

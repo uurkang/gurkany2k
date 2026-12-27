@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=5"></script>
+  <script src="dil.js?v=6"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -1310,14 +1310,18 @@
       <div class="win-inset-dark p-4 text-white mb-4">
         <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">ONERI_KUTUSU.TXT</div>
         <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">ÖNERİLER</h2>
-        <p class="text-xs text-gray-300 mt-1">Siteye ne eklensin? Fikrini yaz, başkalarınınkine oy ver. En çok beğenilen en üstte.</p>
+        <p class="text-xs text-gray-300 mt-1">Siteye ne eklensin? Fikrini yaz, sadece site yöneticisi okur.</p>
       </div>
       <form id="sugForm" class="win-window p-3 mb-4 space-y-2">
         <textarea id="sugInput" rows="2" maxlength="124" placeholder="Fikrin ne? (en fazla 124 karakter)" class="w-full win-inset p-2 text-xs sm:text-sm resize-none focus:outline-none"></textarea>
         <div class="flex items-center justify-between"><span id="sugCounter" class="text-[11px] text-gray-600">0 / 124</span><button type="submit" class="win-btn-primary px-4 py-1.5 text-xs font-bold">GÖNDER</button></div>
       </form>
-      <div class="flex items-center justify-between mb-2"><span class="font-pixel text-[10px] text-[#000080]">EN ÇOK BEĞENİLENLER</span><span id="sugCount" class="text-[11px] text-gray-600"></span></div>
-      <div id="sugList" class="space-y-2"></div>
+      <p id="sugSonuc" role="status" class="hidden win-window p-3 mb-4 text-sm font-bold"></p>
+      <!-- Gelen öneriler: sadece yönetici görür (kural da okumaya izin vermez) -->
+      <div id="sugAdmin" class="hidden">
+        <div class="flex items-center justify-between mb-2"><span class="font-bold text-sm text-[#000080]">Gelen öneriler</span><span id="sugCount" class="text-xs text-gray-700"></span></div>
+        <div id="sugList" class="space-y-2"></div>
+      </div>
     </section>
 
     <section id="tab-servers" class="tab-section hidden p-3 sm:p-4"></section>
@@ -3436,6 +3440,7 @@
         currentUser = user;
         if (unsubProfile) { unsubProfile(); unsubProfile = null; }
         setAdminState(!!user && user.uid === ADMIN_UID);
+        if (!isAdmin || !document.getElementById("tab-suggest").classList.contains("hidden")) startSuggestions();
         Tablolar.onUser(user); window.Sosyal?.onUser(user);
         sansGuncelle();
         if (!user) {
@@ -7971,59 +7976,35 @@
     });
 
     // =========================================================================
-    // ÖNERİLER (124 karakter, herkes görür, kişi başı bir oy)
+    // ÖNERİLER (124 karakter; herkes yazar, sadece yönetici okur. Gürkan, 28 Aralık 2026)
     // =========================================================================
     let suggestions = [];
-    let suggestionsStarted = false;
+    let suggestionsStarted = null; // yöneticinin dinleyicisi (kapatma fonksiyonu)
     const SUG_MAX = 124;
 
-    function startSuggestions() {
+    function startSuggestions() { // yönetici değilse dinleme yok; yönetici çıkış yapınca liste bellekten de silinir
+      if (!isAdmin) { suggestionsStarted?.(); suggestionsStarted = null; suggestions = []; renderSuggestions(); return; }
       if (suggestionsStarted || !isFirebaseReady || !db) return;
-      suggestionsStarted = true;
-      onSnapshot(query(collection(db, "suggestions"), orderBy("createdAt", "desc"), limit(150)), (snap) => {
+      suggestionsStarted = onSnapshot(query(collection(db, "suggestions"), orderBy("createdAt", "desc"), limit(150)), (snap) => {
         const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
         suggestions = arr;
         renderSuggestions();
-      }, (err) => console.warn("suggestions izin uyarısı:", err.code));
+      }, (err) => { suggestionsStarted = null; console.warn("suggestions izin uyarısı:", err.code); });
     }
-
-    function sugScore(s) { const v = Object.values(s.votes || {}); return { up: v.filter(x => x === 1).length, down: v.filter(x => x === -1).length }; }
 
     function renderSuggestions() {
       const list = document.getElementById("sugList");
       if (!list) return;
-      const me = currentUser?.uid;
-      const sorted = [...suggestions].sort((a, b) => {
-        const A = sugScore(a), B = sugScore(b);
-        return (B.up - B.down) - (A.up - A.down) || b.createdAt - a.createdAt;
-      });
+      document.getElementById("sugAdmin").classList.toggle("hidden", !isAdmin);
+      if (!isAdmin) { list.innerHTML = ""; return; }
       document.getElementById("sugCount").textContent = `${suggestions.length} öneri`;
-      list.innerHTML = sorted.map((s, i) => {
-        const { up, down } = sugScore(s);
-        const mine = me ? (s.votes || {})[me] : 0;
-        const canDel = me && (me === s.uid || isAdmin);
-        return `<div class="win-window p-2.5 flex gap-2.5 items-start" ${i === 0 && up - down > 0 ? `style="outline:3px solid #ffcc00;outline-offset:-3px"` : ""}>
-          <div class="flex flex-col items-center gap-1 shrink-0">
-            <button type="button" data-sug-vote="${s.id}" data-v="1" class="win-btn w-12 py-1 text-[11px] font-bold" ${mine === 1 ? `style="background:#34c759;color:#fff"` : ""} title="Beğen">👍 ${up}</button>
-            <button type="button" data-sug-vote="${s.id}" data-v="-1" class="win-btn w-12 py-1 text-[11px] font-bold" ${mine === -1 ? `style="background:#ff3b30;color:#fff"` : ""} title="Beğenme">👎 ${down}</button>
-          </div>
+      list.innerHTML = [...suggestions].sort((a, b) => b.createdAt - a.createdAt).map(s => `<div class="win-window p-3 flex gap-3 items-start">
           <div class="min-w-0 flex-1">
-            <div data-ham class="text-xs sm:text-sm break-words">${escapeHtml(s.text)}</div>
-            <div class="text-[10px] text-gray-600 mt-1"><span class="font-bold" style="color:${okunurRenk(s.color)}">${escapeHtml(guncelAd(s.uid, s.name))}</span> · ${timeAgo(s.createdAt)} · <strong>${up - down > 0 ? "+" : ""}${up - down}</strong> puan
-              ${canDel ? `<button type="button" data-sug-del="${s.id}" class="ml-1 underline text-[#d6244d]">sil</button>` : ""}</div>
+            <div data-ham class="text-sm break-words">${escapeHtml(s.text)}</div>
+            <div class="text-xs text-gray-700 mt-1"><span data-ham class="font-bold" style="color:${okunurRenk(s.color)}">${escapeHtml(guncelAd(s.uid, s.name))}</span> · ${timeAgo(s.createdAt)}</div>
           </div>
-        </div>`;
-      }).join("") || `<div class="text-xs text-gray-600 p-3">Henüz öneri yok. İlk fikri sen yaz!</div>`;
-    }
-
-    async function voteSuggestion(id, v) {
-      if (!currentUser) { openAccountModal("login", "Oy vermek için giriş yap."); return; }
-      const s = suggestions.find(x => x.id === id); if (!s) return;
-      const cur = (s.votes || {})[currentUser.uid];
-      const votes = { ...(s.votes || {}) };
-      if (cur === v) delete votes[currentUser.uid]; else votes[currentUser.uid] = v;
-      try { await updateDoc(doc(db, "suggestions", id), { votes }); playSfx("click"); }
-      catch (e) { playSfx("error"); }
+          <button type="button" data-sug-del="${s.id}" class="win-btn px-3 text-xs font-bold shrink-0" style="min-height:38px">Sil</button>
+        </div>`).join("") || `<div class="text-sm p-3">Henüz öneri yok.</div>`;
     }
 
     document.getElementById("sugInput").addEventListener("input", (e) => {
@@ -8039,11 +8020,10 @@
         await addDoc(collection(db, "suggestions"), { uid: currentUser.uid, name: currentProfile.name, color: currentProfile.color || "#000080", text, votes: {}, createdAt: Date.now() });
         inp.value = ""; document.getElementById("sugCounter").textContent = `0 / ${SUG_MAX}`;
         playSfx("lock");
+        const sn = document.getElementById("sugSonuc"); sn.textContent = "Önerin gitti, teşekkürler!"; sn.classList.remove("hidden");
       } catch (err) { playSfx("error"); showSystemDialog({ title: "GÖNDERİLEMEDİ", message: "Öneri kaydedilemedi, tekrar dene." }); }
     });
     document.getElementById("sugList").addEventListener("click", async (e) => {
-      const vb = e.target.closest("[data-sug-vote]");
-      if (vb) { voteSuggestion(vb.dataset.sugVote, Number(vb.dataset.v)); return; }
       const db_ = e.target.closest("[data-sug-del]");
       if (db_) {
         try { await deleteDoc(doc(db, "suggestions", db_.dataset.sugDel)); playSfx("click"); } catch (err) { playSfx("error"); }

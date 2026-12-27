@@ -107,4 +107,14 @@ def h_mohikan(t):
     S=set()
     for a,b,c in (((10,0),(14,9),(18,5)),((12,-7),(15,7),(20,4)),((17,-12),(17,6),(23,3)),((23,-14),(20,5),(26,4)),((29,-12),(23,5),(29,6)),((35,-7),(25,5),(31,9)),((38,0),(27,7),(31,13)),((38,8),(28,10),(31,17)),((36,16),(29,13),(30,20))): S|=cok(a,b,c)
     sacla(t,S,[(13,-3,16,4),(18,-8,19,2),(23,-10,23,1),(28,-8,27,2),(33,-4,29,5),(35,2,31,8)],[(21,-3,21,4),(26,-3,25,4),(31,-1,28,5),(16,1,17,5),(32,8,30,11)],tepe=(22,12),bant=False)
-SACLAR={'kazinmis':(h_kazinmis,),'kisa':(h_kisa,),'yanayatik':(h_yanayatik,),'ortadan':(h_ortadan,),'diken':(h_diken,),'wolfcut':(h_wolfcut,),'mullet':(h_mullet,),'kakul':(h_kakul,),'uzun':(h_uzun,ark_uzun),'dalgali':(h_dalgali,ark_dalgali),'atkuyrugu':(h_at,ark_at),'ikiorgu':(h_orgu,ark_orgu),'topuz':(h_topuz,),'cifttopuz':(h_cifttopuz,),'afro':(h_afro,ark_afro),'mohikan':(h_mohikan,)}
+def ense(t,dis,x0,alt):                                # yüzün ve boynun arkasında kalan saç: koyu, tel tel, uçları kırık
+    S=butun(kes(dis,L(x0,alt))); t.boya(S,SP,0,duz=True); t.ekle(S,SP,1)
+    t.ekle([q for q in S if TEL[q[0]%20]>0],SP,2); t.ekle([q for q in S if TEL[q[0]%20]<0 or q[1]<23 and 19<=q[0]<=26],SP,0)
+def ark_wolf(t): ense(t,{8:(12,32),20:(11,33),32:(11,33)},11,'24 27 29 28 30 29 31 30 29 31 30 31 30 31 29 31 30 28 30 29 31 28 26')
+def ark_kakul(t): ense(t,{8:(12,32),24:(11,33)},11,'23 23 24 23 24 24 23 24 24 23 24 24 24 23 24 24 23 24 24 24 23 24 23')
+def ark_orta(t): ense(t,{8:(12,32),24:(12,32)},12,'18 20 21 22 21 23 22 23 22 23 23 22 23 22 23 22 23 22 21 20 18')
+def ark_mullet(t): ense(t,{8:(13,31),20:(14,33),34:(13,34)},13,'18 22 25 28 27 30 29 31 30 32 31 30 32 31 33 32 33 32 33 31 32 30')
+def ark_orgu2(t): ense(t,{8:(12,32),24:(12,32)},12,'20 22 23 23 24 23 24 23 24 24 23 24 24 23 24 23 24 23 23 22 20'); ark_orgu(t)
+def ark_cift(t): ense(t,{8:(13,31),24:(13,31)},13,'20 21 22 21 23 22 23 22 23 23 22 23 22 23 22 23 22 21 20')
+def ark_afro2(t): ark_afro(t); ense(t,{8:(10,34),27:(10,34)},10,'25 26 26 27 26 27 27 26 27 27 26 27 27 26 27 27 26 27 27 26 27 26 27 26 25')
+SACLAR={'kazinmis':(h_kazinmis,),'kisa':(h_kisa,),'yanayatik':(h_yanayatik,),'ortadan':(h_ortadan,ark_orta),'diken':(h_diken,),'wolfcut':(h_wolfcut,ark_wolf),'mullet':(h_mullet,ark_mullet),'kakul':(h_kakul,ark_kakul),'uzun':(h_uzun,ark_uzun),'dalgali':(h_dalgali,ark_dalgali),'atkuyrugu':(h_at,ark_at),'ikiorgu':(h_orgu,ark_orgu2),'topuz':(h_topuz,),'cifttopuz':(h_cifttopuz,ark_cift),'afro':(h_afro,ark_afro2),'mohikan':(h_mohikan,)}

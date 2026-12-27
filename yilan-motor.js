@@ -7,14 +7,14 @@
   const dolu = (g, x, y) => g.h.some(p => p[0] === x && p[1] === y) || [g.yem, g.altin, g.ek].some(p => p && p.x === x && p.y === y);
   function bos(g) { const l = []; for (let y = 0; y < BOY; y++) for (let x = 0; x < EN; x++) if (!dolu(g, x, y)) l.push([x, y]); return l.length ? l[Math.floor(g.rast() * l.length)] : null; }
   const koy = (g, ek) => { const b = bos(g); return b ? { x: b[0], y: b[1], ...ek } : null; };
-  function yeni(rast = Math.random) { const g = { rast, h: [[5, 8], [4, 8], [3, 8], [2, 8]], ek: null, altin: null, yem: null, yon: "sag", sira: [], buyu: 0, skor: 0, yenen: 0, f: 0, sabun: 0, bekle: 0, bitti: 0, sure: 0, olay: [], son: [1, 8] }; g.yem = koy(g, {}); return g; }
+  function yeni(rast = Math.random) { const g = { rast, h: [[5, 8], [4, 8], [3, 8], [2, 8]], ek: null, altin: null, yem: null, yon: "sag", sira: [], buyu: 0, skor: 0, yenen: 0, f: 0, sabun: 0, bekle: 0, bitti: 0, yedi: 0, sure: 0, olay: [], son: [1, 8] }; g.yem = koy(g, {}); return g; }
   function don(g, y) { const s = g.sira.length ? g.sira[g.sira.length - 1] : g.yon, a = YON[s], b = YON[y]; if (g.sira.length > 1 || (a[0] === b[0]) || (a[1] === b[1])) return; g.sira.push(y); } // geri dönüş ve aynı yön sayılmaz
   const olur = (g, [x, y]) => x < 0 || y < 0 || x >= EN || y >= BOY || g.h.some((p, i) => (i < g.h.length - 1 || g.buyu > 0) && p[0] === x && p[1] === y);
   const sonraki = (g, y) => [g.h[0][0] + YON[y][0], g.h[0][1] + YON[y][1]];
   function adim(g) {
     if (g.sira.length) g.yon = g.sira.shift(); const n = sonraki(g, g.yon);
     g.h.unshift(n); g.son = g.h[g.h.length - 1]; if (g.buyu > 0) g.buyu--; else g.h.pop();
-    const de = (p) => p && p.x === n[0] && p.y === n[1], s = seviye(g);
+    const de = (p) => p && p.x === n[0] && p.y === n[1], s = seviye(g); for (const k of ["yem", "altin", "ek"]) if (de(g[k])) g.yedi++; // yenen her şey (kaka, altın, sabun, makas) 5 rulo
     if (de(g.yem)) { g.yenen++; g.buyu++; g.skor += 10 * s; g.olay.push(["yem", n[0], n[1], 10 * s]); g.yem = koy(g, {}); if (seviye(g) > s) g.olay.push(["seviye", seviye(g)]);
       if (g.yenen % 5 === 0 && !g.altin) g.altin = koy(g, { t: 7, T: 7 }); if (g.yenen % 8 === 0 && !g.ek) g.ek = koy(g, { tur: g.h.length > 16 && g.rast() < .6 ? "makas" : "sabun", t: 9, T: 9 }); }
     if (de(g.altin)) { const p = Math.round(50 * s * (.5 + .5 * g.altin.t / g.altin.T) / 5) * 5; g.skor += p; g.buyu += 2; g.olay.push(["altin", n[0], n[1], p]); g.altin = null; }

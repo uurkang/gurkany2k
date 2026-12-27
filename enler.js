@@ -8,7 +8,6 @@
     { id: "rozet", ad: "En çok rozet toplayan", birim: (n) => `${tl(n)} rozet`, renk: "#00f0ff", deger: (u) => api.rozetSay(u) },
     { id: "zipla", ad: "En yükseğe zıplayan", alt: "Lağımdan Uzaya", birim: (n) => `${tl(n)} puan`, renk: "#ff9a3c", deger: (u) => boing[u] || 0 },
     { id: "pinball", ad: "Pinball rekoru", alt: "Klozet Pinball", birim: (n) => `${tl(n)} puan`, renk: "#aaff00", deger: (u) => api.users[u].pinball?.best || 0 },
-    { id: "tugla", ad: "Fayans rekoru", alt: "Fayans Kıran", birim: (n) => `${tl(n)} puan`, renk: "#ff6b7f", deger: (u) => api.users[u].tugla?.best || 0 },
     { id: "yilan", ad: "Yılan rekoru", alt: "Kâğıt Yılan", birim: (n) => `${tl(n)} puan`, renk: "#ffffff", deger: (u) => api.users[u].yilan?.best || 0 },
     { id: "balik", ad: "En çok balık tutan", alt: "Rezervuar", birim: (n) => `${tl(n)} balık`, renk: "#4fd18b", deger: (u) => api.users[u].fishCaught || 0 },
     { id: "tepki", ad: "Notları en çok tepki alan", birim: (n) => `${tl(n)} tepki`, renk: "#ffd23c", deger: (u) => api.anaSayi(u).t || 0 },

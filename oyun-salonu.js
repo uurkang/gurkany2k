@@ -8,7 +8,7 @@
     { id: "fishing", ad: "Rezervuar", tur: "Olta at, balık ve hazine çıkar", rekor: u => u.fishCaught && `${tl(u.fishCaught)} balık tuttun` },
     { id: "cubun", ad: "Cubun", tur: "Yumurta çatlat, büyüt, savaştır", rekor: u => { const n = Object.keys(u.cubuns || {}).length; return n && `${tl(n)} Cubun'un var`; } },
     { id: "pinball", ad: "Klozet Pinball", tur: "Topu düşürme, rekor kır", rekor: u => u.pinball?.best && `Rekorun ${tl(u.pinball.best)}` },
-    { id: "tugla", ad: "Fayans Kıran", tur: "20 bölüm, fayansları kır, pulları topla", rekor: u => u.tugla?.best && `Rekorun ${tl(u.tugla.best)}` },
+    { id: "tugla", ad: "Fayans Kıran", tur: "20 bölüm, fayansları kır, pulları topla", rekor: u => u.tugla?.bitirdi ? "20 bölümü de bitirdin" : u.tugla?.bolum > 1 && `${u.tugla.bolum}. bölümdesin` },
     { id: "yilan", ad: "Kâğıt Yılan", tur: "Ye, uza, kendine çarpma", rekor: u => u.yilan?.best && `Rekorun ${tl(u.yilan.best)}` },
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }

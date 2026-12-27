@@ -1,4 +1,4 @@
-// FAYANS KIRAN — 20 bölümlük tuğla kırma. Kurallar tugla-motor.js'te, masa masa-oyun.js'te. window.Tugla. Kayıt: users.tugla {best, bolum (açılan son bölüm), oyun}. Rulo vermez.
+// FAYANS KIRAN — 20 bölümlük tuğla kırma. Kurallar tugla-motor.js'te, masa masa-oyun.js'te. window.Tugla. Kayıt: users.tugla {best, bolum (açılan son bölüm), oyun, bitirdi}. Skor tablosu YOK (Gürkan). Rulo: bölümü ilk geçişte ODUL_ILK, tekrarında ODUL_TEKRAR; 20 bölümü bitirene "Fayans Ustası" rozeti (index.html BADGES).
 (function () {
   "use strict";
   const M = window.TuglaMotor, O = window.OyunOrtak, { W, H, R, RY, RH, BW, BH } = M, TAU = Math.PI * 2, tl = window.MasaOyun.tl;
@@ -6,6 +6,7 @@
     [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]], [[.24, .05, .2], [.55, .3, .04], [.45, .08, .2], [.95, .62, .15], [.09, .03, .13]],
     [[.05, .14, .36], [.05, .4, .5], [.1, .28, .62], [.2, .8, .9], [.03, .05, .16]], [[.2, .08, .38], [.6, .1, .4], [.38, .14, .62], [1, .4, .7], [.07, .03, .16]], [[.24, .14, .03], [.7, .3, .05], [.5, .34, .08], [1, .8, .3], [.08, .05, .03]]
   ];
+  const ODUL_ILK = (n) => 40 + n * 10, ODUL_TEKRAR = (n) => 5 + n; // toplam ilk geçiş 2900 rulo
   const PULR = ["#2fb35a", "#e0263f", "#3a8dff", "#b04bff", "#c98a12"];
   const RENK = { a: ["#ff6b7f", "#e0263f", "#8d1026"], b: ["#7db8ff", "#2f7be8", "#174a9e"], c: ["#7fe0a0", "#22a556", "#0e6432"], d: ["#ffc069", "#f08a1c", "#9c5206"], e: ["#d59bff", "#9a45ea", "#5b1c9c"], f: ["#ffffff", "#e9e4d6", "#a9a290"], "2": ["#565a70", "#2a2c3c", "#101119"], "3": ["#8a2f52", "#521530", "#220611"], "#": ["#d3dae6", "#8f9bb0", "#4d5668"], "*": ["#ffd84a", "#2b2b38", "#0e0e16"], $: ["#fff3b0", "#f0bb2a", "#9a6a00"] };
   const GR = { genis: "#2fb35a", coklu: "#3a8dff", ates: "#ff7a1c", lazer: "#e0263f", miknatis: "#b04bff", yavas: "#17a2b8", kalkan: "#4a62e0", ikikat: "#d99a00", can: "#ff4d9d", dar: "#3a1016", hizli: "#3a1016" };
@@ -86,16 +87,17 @@
       else if (o === "kalkan") { e.dalga(x, y, "#6eaaff"); O.nota(500, .2, .07, "triangle"); }
       else if (o === "guc") { const G = M.GUC[x]; e.yaz(G.ad, g.r.x, RY - 26, 18, y ? "#ff8f9c" : "#ffe07a", 1.2); e.konfeti(g.r.x, RY, 14, [GR[x], "#fff"], 220); if (y) { O.nota(190, .25, .07, "sawtooth"); O.nota(130, .3, .07, "sawtooth", .1); } else { e.cosku = Math.min(1, e.cosku + .35); O.S.pul(); [523, 659, 784].forEach((f, i) => O.nota(f, .12, .05, "triangle", i * .06)); } }
       else if (o === "can") { e.titre(10); O.S.kaybet(); e.yaz(`${g.can} can kaldı`, W / 2, 400, 20, "#fff", 1.4); }
-      else if (o === "temiz") { e.cosku = 1.4; e.parla = 1; for (let i = 0; i < 4; i++) e.konfeti(60 + i * 95, 230, 26, ["#ffe07a", "#fff", "#e0263f", "#3a8dff", "#2fb35a"], 420); O.S.kazan(); e.yaz("Bölüm temiz!", W / 2, 230, 34, "#ffe07a", 2); e.yaz(`+${tl(x)} bonus`, W / 2, 268, 20, "#fff", 2); masa.ara({ bolum: Math.min(20, g.bolum + 1) }); }
+      else if (o === "temiz") { e.cosku = 1.4; e.parla = 1; for (let i = 0; i < 4; i++) e.konfeti(60 + i * 95, 230, 26, ["#ffe07a", "#fff", "#e0263f", "#3a8dff", "#2fb35a"], 420); O.S.kazan(); e.yaz("Bölüm temiz!", W / 2, 230, 34, "#ffe07a", 2); e.yaz(`+${tl(x)} bonus`, W / 2, 268, 20, "#fff", 2); const k = masa.kayit(), ilk = g.bolum < 20 ? g.bolum >= (k.bolum || 1) : !k.bitirdi, r = ilk ? ODUL_ILK(g.bolum) : ODUL_TEKRAR(g.bolum);
+        if (masa.girisli()) { g.rulo = (g.rulo || 0) + r; e.yaz(`+${r} 🧻 rulo`, W / 2, 302, 20, "#7dffb5", 2); } masa.ara(g.bolum < 20 ? { bolum: g.bolum + 1 } : { bitirdi: 1 }, r); }
       else if (o === "bolum") bolumGir(e);
       else if (o === "bitti") { e.titre(14); O.S.kaybet(); masa.bitti(g.skor, { bolum: g.bolum }, `${g.bolum}. bölümde kaldın`); }
-      else if (o === "kazandi") { e.cosku = 1.5; O.S.bj(); masa.bitti(g.skor, { bolum: 20, bitirdi: 1 }, "20 bölümün hepsini bitirdin!"); }
+      else if (o === "kazandi") { e.cosku = 1.5; O.S.bj(); masa.bitti(g.skor, { bolum: 20 }, "20 bölümün hepsini bitirdin!"); }
     }
   }
   function bolumGir(e) { g.giris = 1.1; e.yaz(`Bölüm ${g.bolum}`, W / 2, 330, 32, "#ffe07a", 1.7); e.yaz(M.BOLUM[g.bolum - 1].ad, W / 2, 364, 17, "#fff", 1.7); }
   const acik = (k) => Math.max(1, Math.min(20, k.bolum || 1));
   const masa = window.MasaOyun.yap({
-    id: "tugla", alan: "tugla", ad: "Fayans Kıran", W, H, enCok: 520, duyur: 3000, duyuru: (s) => `Fayans Kıran'da yeni rekor kırdı: ${s} puan!`, pedYazi: "Raketi buradan da kaydırabilirsin", ustler: [["skor", "Skor"], ["bolum", "Bölüm"], ["can", "Can"]],
+    id: "tugla", alan: "tugla", ad: "Fayans Kıran", W, H, enCok: 520, tablosuz: true, pedYazi: "Raketi buradan da kaydırabilirsin", ustler: [["skor", "Skor"], ["bolum", "Bölüm"], ["can", "Can"]],
     palet: () => PALET[Math.floor(((g?.bolum || 1) - 1) / 4)], canli: () => !!g && !g.bitti, ciz, olaylar,
     ust: (yaz) => { yaz("skor", tl(g?.skor || 0)); yaz("bolum", `${g?.bolum || acik(masa.kayit())}/20`); yaz("can", String(Math.max(0, g?.can ?? 3))); },
     guncelle(dt) { if (g.giris > 0) g.giris -= dt; if (tusSol || tusSag) g.r.hedef = Math.max(0, Math.min(W, g.r.hedef + (tusSag - tusSol) * 470 * dt)); M.guncelle(g, dt); },
@@ -107,8 +109,7 @@
     },
     tus(k, a, tekrar) { if (k === "ArrowLeft" || k === "KeyA") { tusSol = a; return 1; } if (k === "ArrowRight" || k === "KeyD") { tusSag = a; return 1; } if (k === "Space" || k === "ArrowUp" || k === "KeyW") { if (a && !tekrar) M.birak(g); return 1; } },
     kapak(k, s) { const n = acik(k); return `${s ? "" : `<h3>Bölüm seç</h3>`}<div class="mo-pullar">${M.BOLUM.map((b, i) => `<button type="button" class="mo-pul" data-mo="basla" data-x="${i + 1}" style="--r:${PULR[Math.floor(i / 4)]}" aria-label="${i + 1}. bölüm" ${i < n ? "" : "disabled"}>${i + 1}</button>`).join("")}</div><button type="button" class="mo-b" data-mo="basla" data-x="${s && g ? g.bolum : n}">${s && g.bitti === 1 ? `${g.bolum}. bölümü tekrar oyna` : n > 1 ? `${n}. bölümü oyna` : "Oyna"}</button>`; },
-    satirEk: (k) => k.bitirdi ? `<span title="20 bölümü de bitirdi">👑</span>` : `<span>${acik(k)}. bölüm</span>`,
-    nasil: `<ul><li><b>Telefon:</b> parmağını kaydır, topu fırlatmak için dokun.</li><li><b>Bilgisayar:</b> fare ya da ← →. Fırlatmak için tıkla ya da boşluğa bas.</li><li>Raketin ucuna gelen top yana, ortasına gelen dik gider.</li><li>Top rakete değmeden art arda kırdıkça puan 5 katına kadar çıkar.</li><li>Elmas işaretli fayanslar 2 ya da 3 vuruş ister. Demirler kırılmaz, yanındaki bomba söker.</li><li>Açtığın her bölümden başlayabilirsin. En çok puan baştan başlayınca toplanır.</li></ul>`,
+    nasil: `<ul><li><b>Telefon:</b> parmağını kaydır, topu fırlatmak için dokun.</li><li><b>Bilgisayar:</b> fare ya da ← →. Fırlatmak için tıkla ya da boşluğa bas.</li><li>Raketin ucuna gelen top yana, ortasına gelen dik gider.</li><li>Top rakete değmeden art arda kırdıkça puan 5 katına kadar çıkar.</li><li>Elmas işaretli fayanslar 2 ya da 3 vuruş ister. Demirler kırılmaz, yanındaki bomba söker.</li><li>Açtığın her bölümden başlayabilirsin.</li><li>Bir bölümü ilk geçişinde ${ODUL_ILK(1)} ile ${ODUL_ILK(20)} arası <b>rulo</b> alırsın, bölüm ilerledikçe artar. Tekrar geçince küçük bir ödül var.</li><li>20 bölümü de bitirene epik <b>Fayans Ustası</b> rozeti.</li></ul>`,
     yanEk: `<div class="win-window p-3"><div class="font-bold text-sm mb-1">Düşen pullar</div><div class="mo-guc">${Object.keys(M.GUC).map(k => `<div><canvas width="60" height="60" data-guc="${k}" aria-hidden="true"></canvas><span${M.GUC[k].k ? ' style="color:#b00020"' : ""}>${M.GUC[k].ad}</span></div>`).join("")}</div><p style="margin-top:8px">Kırmızı kenarlı pullardan kaç.</p></div>`,
     kuruldu(root) { root.querySelectorAll("[data-guc]").forEach(k => { const x = k.getContext("2d"); x.scale(2, 2); x.translate(15, 14.5); pulCiz(x, k.dataset.guc, 13); }); }
   });

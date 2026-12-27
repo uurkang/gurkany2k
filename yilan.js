@@ -1,7 +1,7 @@
-// KÂĞIT YILAN — açılan bir tuvalet kâğıdı şeridi. Kurallar yilan-motor.js'te, masa masa-oyun.js'te. window.Yilan. Kayıt: users.yilan {best, boy, oyun}. Rulo vermez.
+// KÂĞIT YILAN — açılan bir tuvalet kâğıdı şeridi. Kurallar yilan-motor.js'te, masa masa-oyun.js'te. window.Yilan. Kayıt: users.yilan {best, boy, oyun}. Yenen her şey 5 rulo (Gürkan, 28 Aralık 2026), oyun bitince toplu yazılır.
 (function () {
   "use strict";
-  const M = window.YilanMotor, O = window.OyunOrtak, B = 28, W = M.EN * B, H = M.BOY * B, TAU = Math.PI * 2, tl = window.MasaOyun.tl;
+  const M = window.YilanMotor, O = window.OyunOrtak, B = 28, W = M.EN * B, H = M.BOY * B, RULO = 5, TAU = Math.PI * 2, tl = window.MasaOyun.tl;
   const PALET = [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]];
   const KAKA = ["....kk.....", "...kbbk....", "...kbbbk...", "..kbbabbk..", "..kbbbbbk..", ".kbbbbbbbk.", ".kbwkbwkbk.", "kbbkkbkkbbk", "kbbbbbbbbbk", "kbbbkkkbbbk", ".kkkkkkkkk."];
   const SAB = ["......oo...", ".....oo.o..", "...........", ".kkkkkkkkk.", "kppppppppqk", "kpwwppppqqk", "kppppppppqk", "kpppppppqqk", "kqqqqqqqqqk", ".kkkkkkkkk.", "..........."], MAK = ["s.........s", "ss.......ss", ".ss.....ss.", "..ss...ss..", "...ss.ss...", "....sks....", "...rr.rr...", ".rrr...rrr.", "r..r...r..r", "r..r...r..r", ".rr.....rr."];
@@ -48,23 +48,23 @@
       else if (o === "makas") { k.forEach(q => e.konfeti(...orta(q), 7, ["#fff", "#d6dcea"], 170)); e.yaz("Kısaldın!", a[0], a[1] - 12, 18, "#fff", 1); O.hisir(3600, .08, .4); O.nota(1200, .08, .05, "square"); }
       else if (o === "sabun") { e.konfeti(...a, 14, ["#ff9ad0", "#d8f6ff", "#fff"], 180); e.yaz("Yavaşladın", a[0], a[1] - 12, 18, "#d8f6ff", 1); O.nota(700, .25, .05); O.nota(500, .3, .05, "sine", .1); }
       else if (o === "seviye") { e.yaz(`Seviye ${x}`, W / 2, H / 2 - 40, 28, "#ffe07a", 1.2); e.cosku = Math.min(1, e.cosku + .5); [523, 659, 784].forEach((f, i) => O.nota(f, .12, .05, "triangle", i * .07)); }
-      else if (o === "bitti") { e.titre(13); g.h.forEach((q, i) => i % 2 || e.konfeti(...orta(q), 4, ["#fff", "#d6dcea", "#ffe07a"], 230)); O.S.kaybet(); masa.bitti(g.skor, { boy: g.h.length }, "Şerit koptu"); }
-      else if (o === "kazandi") { e.cosku = 1.5; O.S.bj(); masa.bitti(g.skor, { boy: g.h.length }, "Bütün banyoyu kapladın!"); }
+      else if (o === "bitti") { e.titre(13); g.h.forEach((q, i) => i % 2 || e.konfeti(...orta(q), 4, ["#fff", "#d6dcea", "#ffe07a"], 230)); O.S.kaybet(); masa.bitti(g.skor, { boy: g.h.length }, "Şerit koptu", g.yedi * RULO); }
+      else if (o === "kazandi") { e.cosku = 1.5; O.S.bj(); masa.bitti(g.skor, { boy: g.h.length }, "Bütün banyoyu kapladın!", g.yedi * RULO); }
     }
   }
   const TUS = { ArrowLeft: "sol", KeyA: "sol", ArrowRight: "sag", KeyD: "sag", ArrowUp: "yukari", KeyW: "yukari", ArrowDown: "asagi", KeyS: "asagi" };
   const masa = window.MasaOyun.yap({
-    id: "yilan", alan: "yilan", ad: "Kâğıt Yılan", W, H, enCok: 560, duyur: 500, duyuru: (s) => `Kâğıt Yılan'da yeni rekor kırdı: ${s} puan!`, pedYazi: "Buradan da kaydırabilirsin", ustler: [["skor", "Skor"], ["boy", "Boy"], ["seviye", "Seviye"]],
+    id: "yilan", alan: "yilan", ad: "Kâğıt Yılan", W, H, enCok: 560, duyur: 500, duyuru: (s) => `Kâğıt Yılan'da yeni rekor kırdı: ${s} puan!`, pedYazi: "Buradan da kaydırabilirsin", ustler: [["skor", "Skor"], ["boy", "Boy"], ["rulo", "Rulo"]],
     palet: () => PALET, canli: () => !!g && !g.bitti, ciz, olaylar, guncelle: (dt) => { if (g.hazir > 0) g.hazir -= dt; else M.guncelle(g, dt); },
-    ust: (yaz) => { yaz("skor", tl(g?.skor || 0)); yaz("boy", String(g?.h.length || 4)); yaz("seviye", String(g ? M.seviye(g) : 1)); },
+    ust: (yaz) => { yaz("skor", tl(g?.skor || 0)); yaz("boy", String(g?.h.length || 4)); yaz("rulo", "+" + tl((g?.yedi || 0) * RULO)); },
     basla() { g = M.yeni(); g.hazir = .7; parmak = null; masa.e.yaz("Hazır ol", W / 2, H / 2 - 40, 28, "#ffe07a", .9); }, vazgec() { g.bitti = 1; g.olay = [["bitti"]]; }, birak() { parmak = null; },
     isaret(tur, x, y, ev) { // parmağı kaldırmadan arka arkaya dönülebilir
       if (tur === "bas") parmak = { id: ev.pointerId, x, y }; else if (tur === "birak") parmak = null; else if (parmak?.id === ev.pointerId) { const a = x - parmak.x, b = y - parmak.y; if (Math.max(Math.abs(a), Math.abs(b)) < 24) return; M.don(g, Math.abs(a) > Math.abs(b) ? a < 0 ? "sol" : "sag" : b < 0 ? "yukari" : "asagi"); parmak.x = x; parmak.y = y; }
     },
     tus(k, a) { if (!TUS[k]) return; if (a) M.don(g, TUS[k]); return 1; },
-    kapak: (k, s) => `${s ? "" : `<h3>Kâğıt Yılan</h3><p>Ye, uza, duvara ve kendine çarpma.</p>`}<button type="button" class="mo-b" data-mo="basla">${s ? "Tekrar oyna" : "Oyna"}</button>`,
+    kapak: (k, s) => `${s ? "" : `<h3>Kâğıt Yılan</h3><p>Ye, uza, duvara ve kendine çarpma. Yediğin her şey ${RULO} rulo.</p>`}<button type="button" class="mo-b" data-mo="basla">${s ? "Tekrar oyna" : "Oyna"}</button>`,
     satirEk: (k) => k.boy ? `<span>boy ${k.boy}</span>` : "",
-    nasil: `<ul><li><b>Telefon:</b> gitmek istediğin yöne kaydır, parmağını kaldırmadan da dönebilirsin.</li><li><b>Bilgisayar:</b> ok tuşları ya da W A S D. P duraklatır.</li><li>Her 6 kakada seviye ve yem başına puan artar, hız yükselir.</li><li><b>Altın kaka</b> birkaç saniye durur. Ne kadar çabuk yersen o kadar çok puan.</li><li><b>Sabun</b> seni 8 saniye yavaşlatır, <b>makas</b> şeridini kısaltır.</li></ul>`
+    nasil: `<ul><li>Yediğin her şey <b>${RULO} rulo</b> kazandırır, oyun bitince hesabına geçer.</li><li><b>Telefon:</b> gitmek istediğin yöne kaydır, parmağını kaldırmadan da dönebilirsin.</li><li><b>Bilgisayar:</b> ok tuşları ya da W A S D. P duraklatır.</li><li>Her 6 kakada seviye ve yem başına puan artar, hız yükselir.</li><li><b>Altın kaka</b> birkaç saniye durur. Ne kadar çabuk yersen o kadar çok puan.</li><li><b>Sabun</b> seni 8 saniye yavaşlatır, <b>makas</b> şeridini kısaltır.</li></ul>`
   });
   window.Yilan = { ...masa.api, _t: { get g() { return g; }, M } };
 })();

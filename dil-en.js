@@ -2234,5 +2234,20 @@ window.DIL_EN = {
   "Seviye {}": "Level {}",
   "Hazır ol": "Get ready",
   "Şerit koptu": "The strip tore",
-  "Bütün banyoyu kapladın!": "You covered the whole bathroom!"
+  "Bütün banyoyu kapladın!": "You covered the whole bathroom!",
+  "+{} 🧻 rulo kazandın": "+{} 🧻 rolls earned",
+  "Giriş yapmış olsaydın {} rulo kazanırdın.": "Logged in, you would have earned {} rolls.",
+  "Rulo kazanmak istersen giriş yap.": "Log in if you want to earn rolls.",
+  "Ye, uza, duvara ve kendine çarpma. Yediğin her şey {} rulo.": "Eat, grow, don't hit the walls or yourself. Everything you eat is {} rolls.",
+  "Yediğin her şey": "Everything you eat earns",
+  "kazandırır, oyun bitince hesabına geçer.": "and lands in your account when the game ends.",
+  "Açtığın her bölümden başlayabilirsin.": "You can start from any level you unlocked.",
+  "Bir bölümü ilk geçişinde {} ile {} arası": "The first time you clear a level you get {} to {}",
+  "alırsın, bölüm ilerledikçe artar. Tekrar geçince küçük bir ödül var.": "more on later levels. Clearing it again gives a small reward.",
+  "20 bölümü de bitirene epik": "Finish all 20 levels for the epic",
+  "Fayans Ustası": "Tile Master",
+  "rozeti.": "badge.",
+  "Fayans Kıran'da 20 bölümün hepsini bitir.": "Finish all 20 levels in Tile Breaker.",
+  "20 bölümü de bitirdin": "You finished all 20 levels",
+  "{}. bölümdesin": "You're on level {}"
 };

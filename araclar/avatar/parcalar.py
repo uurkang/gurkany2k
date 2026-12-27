@@ -118,6 +118,17 @@ def halka2(t):
 def deniz2(t):
     t.koy(cz((29,18,29,19),(26,20,32,20),(27,21,31,21),(28,22,30,22),(27,23,28,23),(30,23,31,23)),K('ff3c9c')); t.koy([(29,19),(28,20),(29,20)],K('ffb8dc')); t.koy([(32,20),(31,21),(30,22),(31,23),(27,23)],K('a01460'))
 parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(deniz2))
+# --- mağaza eşyaları 1 (esyalar.py)
+import esyalar as ES
+for _a,(_f,_y) in ES.EL.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_y)
+for _a,_f in ES.KUPE.items(): parca('ear',_a,kupe=kup(_f))
+for _a,_f in ES.BOYUN.items(): parca('neck',_a,boyunluk=kup(_f))
+parca('face','noelSakal',yuzust=kup(ES.sakal))
+for _a,_f in ES.AYAK.items(): parca('feet',_a,{'ten':ACIK},ayak=(lambda g:lambda t,e:(g(t,e),None)[1])(_f))
+import sapkalar as SK
+for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(_f))
+import kostumler as KS
+for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- beden katmanları (her avatarda)
 def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,55),ACIK); t.ekle(ala(B['uzak'],None,55),ACIK,2)
 def ten_yakin(t,e):

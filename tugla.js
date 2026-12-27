@@ -101,7 +101,7 @@
     palet: () => PALET[Math.floor(((g?.bolum || 1) - 1) / 4)], canli: () => !!g && !g.bitti, ciz, olaylar,
     ust: (yaz) => { yaz("skor", tl(g?.skor || 0)); yaz("bolum", `${g?.bolum || acik(masa.kayit())}/20`); yaz("can", String(Math.max(0, g?.can ?? 3))); },
     guncelle(dt) { if (g.giris > 0) g.giris -= dt; if (tusSol || tusSag) g.r.hedef = Math.max(0, Math.min(W, g.r.hedef + (tusSag - tusSol) * 470 * dt)); M.guncelle(g, dt); },
-    basla(x) { g = M.yeni(Math.max(1, Math.min(acik(masa.kayit()), +x || 1))); parmak = null; tusSol = tusSag = 0; bolumGir(masa.e); },
+    basla(x) { g = M.yeni(Math.max(1, Math.min(acik(masa.kayit()), +x || 1))); g.hizK = matchMedia("(hover: hover) and (pointer: fine)").matches ? 1.15 : 1; /* bilgisayarda top %15 hızlı (Gürkan) */ parmak = null; tusSol = tusSag = 0; bolumGir(masa.e); },
     vazgec() { g.bitti = 1; g.olay = [["bitti"]]; }, birak() { tusSol = tusSag = 0; parmak = null; },
     isaret(tur, x, y, ev) { // fare: raket imleci izler; parmak: kaydırdığın kadar gider, dokunup bırakmak topu fırlatır
       if (ev.pointerType === "mouse") { g.r.hedef = x; if (tur === "bas") M.birak(g); return; }

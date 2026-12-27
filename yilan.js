@@ -59,7 +59,7 @@
     ust: (yaz) => { yaz("skor", tl(g?.skor || 0)); yaz("boy", String(g?.h.length || 4)); yaz("rulo", "+" + tl((g?.yedi || 0) * RULO)); },
     basla() { g = M.yeni(); g.hazir = .7; parmak = null; masa.e.yaz("Hazır ol", W / 2, H / 2 - 40, 28, "#ffe07a", .9); }, vazgec() { g.bitti = 1; g.olay = [["bitti"]]; }, birak() { parmak = null; },
     isaret(tur, x, y, ev) { // parmağı kaldırmadan arka arkaya dönülebilir
-      if (tur === "bas") parmak = { id: ev.pointerId, x, y }; else if (tur === "birak") parmak = null; else if (parmak?.id === ev.pointerId) { const a = x - parmak.x, b = y - parmak.y; if (Math.max(Math.abs(a), Math.abs(b)) < 24) return; M.don(g, Math.abs(a) > Math.abs(b) ? a < 0 ? "sol" : "sag" : b < 0 ? "yukari" : "asagi"); parmak.x = x; parmak.y = y; }
+      if (tur === "bas") parmak = { id: ev.pointerId, x, y }; else if (tur === "birak") parmak = null; else if (parmak?.id === ev.pointerId) { const a = x - parmak.x, b = y - parmak.y; if (Math.max(Math.abs(a), Math.abs(b)) < 11) return; M.don(g, Math.abs(a) > Math.abs(b) ? a < 0 ? "sol" : "sag" : b < 0 ? "yukari" : "asagi"); parmak.x = x; parmak.y = y; }
     },
     tus(k, a) { if (!TUS[k]) return; if (a) M.don(g, TUS[k]); return 1; },
     kapak: (k, s) => `${s ? "" : `<h3>Kâğıt Yılan</h3><p>Ye, uza, duvara ve kendine çarpma. Yediğin her şey ${RULO} rulo.</p>`}<button type="button" class="mo-b" data-mo="basla">${s ? "Tekrar oyna" : "Oyna"}</button>`,

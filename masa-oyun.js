@@ -2,7 +2,7 @@
 // MasaOyun.yap(ayar) → {init, mount, show, hide, onProfileChanged}. blackjack.js'teki OyunOrtak'ı kullanır.
 (function () {
   "use strict";
-  const O = window.OyunOrtak, tl = (n) => Math.round(n).toLocaleString("tr-TR"), TAU = Math.PI * 2;
+  const O = window.OyunOrtak, tl = (n) => Math.round(n).toLocaleString("tr-TR"), TAU = Math.PI * 2, DOKUNMA = matchMedia("(pointer: coarse)").matches;
   const CSS = `.mo-sahne{position:relative;overflow:hidden;overflow:clip;border:3px solid #10131f;border-radius:10px;background:#0c2b2e;color:#fff;font-family:'Space Mono',monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mo-zemin{position:absolute;inset:0;width:100%;height:100%}
   .mo-ic{position:relative;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:9px}.mo-ust{display:flex;gap:6px;width:var(--en);max-width:100%;font-size:12px}.mo-ust>div,.mo-dur{background:rgba(12,16,30,.86);border:2px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 9px;min-width:0}.mo-ust>div:first-child{flex:1}.mo-ust b{display:block;font-size:18px;line-height:1.2;color:#ffe07a;font-variant-numeric:tabular-nums;white-space:nowrap}
   .mo-dur{flex:none;width:46px;color:#fff;font:700 15px 'Space Mono',monospace;cursor:pointer}.mo-cerceve{position:relative;box-sizing:border-box;width:var(--en);max-width:100%;padding:9px;border-radius:14px;box-shadow:0 0 0 2px #2a1208,0 8px 0 rgba(0,0,0,.35)}
@@ -19,12 +19,12 @@
     const e = { par: [], yazi: [], halka: [], sars: 0, cosku: 0, parla: 0, sakin: false }, q = (s) => root.querySelector(s);
     const profil = () => api?.user && api?.profile, yerel = () => { try { return JSON.parse(localStorage.getItem("masa:" + A.alan)) || {}; } catch (x) { return {}; } };
     const kayit = () => profil() ? profil()[A.alan] || {} : yerel();
-    e.konfeti = (x, y, n, renk, v = 260) => { if (e.sakin) return; for (let i = 0; i < n && e.par.length < 260; i++) { const a = Math.random() * TAU, h = v * (.25 + Math.random() * .75); e.par.push({ x, y, vx: Math.cos(a) * h, vy: Math.sin(a) * h - v * .25, a: Math.random() * 6, va: (Math.random() - .5) * 14, o: .35 + Math.random() * .5, b: 3 + Math.random() * 4.5, c: renk[i % renk.length] }); } };
+    e.konfeti = (x, y, n, renk, v = 260) => { if (e.sakin) return; for (let i = 0; i < n && e.par.length < (DOKUNMA ? 110 : 260); i++) { const a = Math.random() * TAU, h = v * (.25 + Math.random() * .75); e.par.push({ x, y, vx: Math.cos(a) * h, vy: Math.sin(a) * h - v * .25, a: Math.random() * 6, va: (Math.random() - .5) * 14, o: .35 + Math.random() * .5, b: 3 + Math.random() * 4.5, c: renk[i % renk.length] }); } };
     e.yaz = (t, x, y, b = 15, f = "#fff", o = .75) => { e.yazi.push({ t, x, y, b, f, o, m: o }); if (e.yazi.length > 14) e.yazi.shift(); };
     e.dalga = (x, y, f, r = 8) => { if (!e.sakin) e.halka.push({ x, y, r, c: f, o: .4 }); };
     e.titre = (n) => { e.sars = Math.max(e.sars, n); };
 
-    function boyut() { if (!cv) return; const w = cv.clientWidth; if (!w) return; const o = Math.min(2.4, w * Math.min(2, devicePixelRatio || 1) / A.W) * [1, .75, .55][hafif]; if (Math.abs(o - olcek) > .01 || cv.width !== Math.round(A.W * o)) { olcek = o; cv.width = Math.round(A.W * o); cv.height = Math.round(A.H * o); A.olcekDegisti?.(o); } }
+    function boyut() { if (!cv) return; const w = cv.clientWidth; if (!w) return; const o = Math.min(2.4, w * Math.min(DOKUNMA ? 1.5 : 2, devicePixelRatio || 1) / A.W) * [1, .75, .55][hafif]; if (Math.abs(o - olcek) > .01 || cv.width !== Math.round(A.W * o)) { olcek = o; cv.width = Math.round(A.W * o); cv.height = Math.round(A.H * o); A.olcekDegisti?.(o); } }
     function kare(now) {
       raf = requestAnimationFrame(kare); const ms = now - son, dt = Math.min(.05, ms / 1000 || 0); son = now; const s = q(".mo-sahne"); if (!s.clientWidth) return;
       const oynuyor = A.canli() && !dur; if (oynuyor && ms < 200) { ort += (ms - ort) * .05; agir = ort > 22 ? agir + ms : 0; if (agir > 1500 && hafif < 2) { hafif++; agir = 0; ort = 16; boyut(); } } // yavaş cihazda çözünürlük düşer
@@ -66,7 +66,7 @@
         <div class="mo-yan">${A.tablosuz ? "" : `<div class="win-window p-3"><div class="font-bold text-sm mb-1">Skor tablosu</div><div class="mo-tablo space-y-1"></div></div>`}<div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div>${A.nasil}</div>${A.yanEk || ""}</div>`;
       cv = q(".mo-tuval"); c = cv.getContext("2d"); zemin = O.zeminYap(q(".mo-zemin"), A.palet()); A.kuruldu?.(root);
       const isaret = (ev, tur, ped) => { if (!A.canli() || dur) return; ev.preventDefault(); const r = cv.getBoundingClientRect(); A.isaret(tur, (ev.clientX - r.left) / r.width * A.W, (ev.clientY - r.top) / r.height * A.H, ev, ped); };
-      for (const [k, ped] of [[cv, false], [q(".mo-ped"), true]]) { k.addEventListener("pointerdown", ev => { try { k.setPointerCapture(ev.pointerId); } catch (x) { } isaret(ev, "bas", ped); }); k.addEventListener("pointermove", ev => isaret(ev, "gez", ped)); for (const t of ["pointerup", "pointercancel"]) k.addEventListener(t, ev => isaret(ev, "birak", ped)); k.addEventListener("contextmenu", ev => ev.preventDefault()); }
+      for (const [k, ped] of [[cv, false], [q(".mo-ped"), true]]) { k.addEventListener("pointerdown", ev => { try { k.setPointerCapture(ev.pointerId); } catch (x) { } isaret(ev, "bas", ped); }); k.addEventListener("pointermove", ev => isaret(ev, "gez", ped)); for (const t of ["pointerup", "pointercancel"]) k.addEventListener(t, ev => isaret(ev, "birak", ped)); k.addEventListener("contextmenu", ev => ev.preventDefault()); k.addEventListener("touchstart", ev => { if (A.canli() && !dur) ev.preventDefault(); }, { passive: false }); } // touchstart: iPhone basılı tutunca büyüteç ve kopyala menüsü açmasın
       q(".mo-dur").addEventListener("click", duraklat);
       q(".mo-kapak").addEventListener("click", ev => { const b = ev.target.closest("[data-mo]"); if (!b || b.disabled) return; const a = b.dataset.mo; if (a === "devam") { dur = false; kapak(); O.sesAc(); cv.focus({ preventScroll: true }); } else if (a === "cik") { dur = false; A.vazgec(); } else basla(b.dataset.x); });
       const tus = (ev, a) => { if (!gorunur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (a && !ev.repeat && (ev.code === "KeyP" || ev.code === "Escape") && A.canli()) { if (dur) { dur = false; kapak(); } else duraklat(); return; } if (!A.canli() || dur) return; if (A.tus(ev.code, a, ev.repeat)) ev.preventDefault(); };

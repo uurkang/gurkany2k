@@ -2249,5 +2249,6 @@ window.DIL_EN = {
   "rozeti.": "badge.",
   "Fayans Kıran'da 20 bölümün hepsini bitir.": "Finish all 20 levels in Tile Breaker.",
   "20 bölümü de bitirdin": "You finished all 20 levels",
-  "{}. bölümdesin": "You're on level {}"
+  "{}. bölümdesin": "You're on level {}",
+  "Kutu rozetleri herkese açık tablodan da kazanılır, orada en fazla epik.": "Box badges can be earned on the public board too, up to epic there."
 };

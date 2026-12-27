@@ -76,7 +76,17 @@ void main(){
     const r = ic.getBoundingClientRect(), sat = $("gridContainer").children, g0 = sat[0].lastElementChild.getBoundingClientRect(), g1 = sat[23].lastElementChild.getBoundingClientRect();
     const h = ic.clientHeight, en = ic.scrollWidth, sol = g0.left - r.left + ic.scrollLeft, ust = g0.top - r.top;
     S = { w, h, en, sol, ust, ax: (g0.width + 2) / 60, ay: (g1.top - g0.top) / 23, by: g0.height, dar: w < 700 };
-    const d = Math.min(2, devicePixelRatio || 1); cam.width = Math.round(w * d); cam.height = Math.round(h * d);
+    camBoy();
+  }
+  // Telefon/tablet: yana kaydırırken cam daha az pikselle çizilir, durunca netleşir (kaydırma kasmasın)
+  const DOKUNMA = matchMedia("(pointer: coarse)").matches; let kayiyor = 0;
+  function camBoy() {
+    const d = Math.min(kayiyor ? 1 : 2, devicePixelRatio || 1), w = Math.round(S.w * d), h = Math.round(S.h * d);
+    if (cam.width !== w || cam.height !== h) { cam.width = w; cam.height = h; }
+  }
+  function kaydi() {
+    if (DOKUNMA && S) { if (!kayiyor) { kayiyor = 1; camBoy(); } clearTimeout(kaydi.t); kaydi.t = setTimeout(() => { kayiyor = 0; if (S) { camBoy(); ciz(); } }, 160); }
+    ciz();
   }
 
   function resim() {
@@ -190,7 +200,7 @@ void main(){
     new ResizeObserver(() => { kaziCiz(); yenile(); }).observe(kasa);
     document.fonts?.load("16px VT323").then(yenile).catch(() => {});
 
-    ic.addEventListener("scroll", ciz, { passive: true });
+    ic.addEventListener("scroll", kaydi, { passive: true });
     // Kutular doğrudan dokunma almaz (.tv-acik): önce camın bükmesi hesaplanır, sonra doğru kutuya basılır
     let bas = null, surukledi = false;
     ic.addEventListener("click", (e) => {

@@ -1,5 +1,6 @@
 // OYUN CAMI — Lağımdan Uzaya (turuncu) ve Rezervuar (yeşil) oyunlarının retro kasası ve bükülen camı.
 // Oyunun kendi tuvali yerinde durur (dokunma, fare, klavye onda), görünmez olur; üstteki WebGL tuvali onun resmini TV gibi bükerek gösterir.
+// TELEFON VE TABLETTE CAM YOK (28 Aralık 2026): her karede oyunun resmini ekran kartına yeniden yüklemek kastırıyordu; yerine CSS cam görüntüsü (.oc-duz), bükme olmaz.
 // WebGL yoksa .oc-acik eklenmez, oyun düz görünür. Oyun ekranda değilken çizim döngüsü durur.
 (() => {
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -35,6 +36,7 @@ void main(){
 }`;
   function tak(id, bolum, renk) {
     const kaynak = document.getElementById(id), ekran = kaynak?.closest(".oc-ekran"); if (!ekran) return;
+    if (matchMedia("(pointer: coarse)").matches) { ekran.classList.add("oc-duz"); return; }
     const cam = document.createElement("canvas"); cam.className = "oc-cam"; cam.setAttribute("aria-hidden", "true");
     const gl = cam.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!gl) return;
     const kucuk = document.createElement("canvas"); kucuk.width = 24; kucuk.height = 24; const kc = kucuk.getContext("2d");

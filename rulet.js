@@ -37,9 +37,10 @@
   const sec = (a) => a[O.rast(a.length)];
 
   // ------------------------------------------------------------ çark
+  const DOKUNMA = matchMedia("(pointer: coarse)").matches; // telefon/tablet: çark daha küçük resimle, boştayken saniyede 30 kare
   const R = 150, EGIM = .58, CX = 200, CY = 216;
   function carkYap() { // üstten görünüş, bir kez çizilir
-    const Q = 3, k = document.createElement("canvas"); k.width = k.height = R * 2 * Q; const x = k.getContext("2d"); x.scale(Q, Q); x.translate(R, R);
+    const Q = DOKUNMA ? 1.8 : 3, k = document.createElement("canvas"); k.width = k.height = R * 2 * Q; const x = k.getContext("2d"); x.scale(Q, Q); x.translate(R, R);
     const halka = (r, f) => { x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fillStyle = f; x.fill(); }; const D = TAU / 37;
     halka(119, "#e8c25a");
     SIRA.forEach((n, i) => { const a = i * D - D / 2, q = { yesil: ["#16a34a", "#0c6b30"], kirmizi: ["#e0263f", "#97122a"], siyah: ["#23232f", "#0f0f17"] }[renk(n)]; for (const [r, f] of [[116, q[0]], [92, q[1]]]) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, r, a, a + D); x.closePath(); x.fillStyle = f; x.fill(); } });
@@ -81,13 +82,13 @@
   }
   function konfeti(n) { if (sakin) return; const r = ["#ffe07a", "#e0263f", "#fff", "#16a34a", "#3a8dff"]; for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), v = 90 + Math.random() * 330; parca.push({ x: CX, y: 200, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, va: (Math.random() - .5) * 14, o: .9 + Math.random() * 1.1, b: 4 + Math.random() * 6, c: r[i % 5] }); } }
   function kare(now) {
-    raf = requestAnimationFrame(kare); const dt = Math.min(.05, (now - son) / 1000 || 0); son = now; const s = $("rlSahne"); if (!s.clientWidth) return;
+    raf = requestAnimationFrame(kare); if (DOKUNMA && !donus && !parca.length && krT >= 1 && now - son < 30) return; const dt = Math.min(.05, (now - son) / 1000 || 0); son = now; const s = $("rlSahne"); if (!s.clientWidth) return;
     zemin?.(s.clientWidth, s.clientHeight, sakin ? 8 : now / 1000, cosku); cosku = Math.max(0, cosku - dt * .22);
     aci = (aci + hiz * dt) % TAU; hiz += ((donus ? 1.5 : .22) - hiz) * Math.min(1, dt * 1.4);
     if (donus) { const o = donus.t / donus.T; donus.t += dt * (donus.hizli ? 3.5 : 1); const u = Math.min(1, donus.t / donus.T), a = donus.pa - donus.D * Math.pow(1 - u, 2.3);
       const cep = Math.floor(a / (TAU / 37)); if (u > .56 ? cep !== donus.cep : Math.floor(a / TAU * 8) !== donus.tur) { if (u > .56) { O.nota(1500 + Math.random() * 700, .035, .045 * (1.2 - u), "square"); O.hisir(3400, .025, .16 * (1.2 - u)); } else O.hisir(700 + 900 * (1 - u), .09, .09); } donus.cep = cep; donus.tur = Math.floor(a / TAU * 8);
       if (o < 1 && u >= 1) { topYer = donus.pa; const d = donus; donus = null; sonuc(d); } }
-    ciz(now, dt); const b = $("rlBakiye"); if (b) b.textContent = tl(bakiye() - (mesgul ? 0 : toplam()));
+    ciz(now, dt); const b = $("rlBakiye"); if (b) { const y = tl(bakiye() - (mesgul ? 0 : toplam())); if (b.textContent !== y) b.textContent = y; }
   }
 
   // ------------------------------------------------------------ bahis masası
@@ -173,7 +174,7 @@
     });
     new ResizeObserver(() => { boyut(); masaCiz(); }).observe(root);
   }
-  function boyut() { const w = cv.clientWidth; if (!w) return; const o = w * Math.min(2, devicePixelRatio || 1) / 400; if (Math.abs(o - olcek) > .01 || cv.width < 10 || cv.width !== Math.round(400 * o)) { olcek = o; cv.width = Math.round(400 * o); cv.height = Math.round(330 * o); } }
+  function boyut() { const w = cv.clientWidth; if (!w) return; const o = w * Math.min(DOKUNMA ? 1.5 : 2, devicePixelRatio || 1) / 400; if (Math.abs(o - olcek) > .01 || cv.width < 10 || cv.width !== Math.round(400 * o)) { olcek = o; cv.width = Math.round(400 * o); cv.height = Math.round(330 * o); } }
   function kur() {
     masaUid = uid() || null; masa = {}; sirali = []; sonMasa = null; buyuk = null; mesgul = false; donus = null; pulCiz(); altCiz(); gecmisCiz();
     if (!uid() || !api.profile) return; let k = null; try { k = JSON.parse(localStorage.getItem(anahtar())); } catch (e) { }

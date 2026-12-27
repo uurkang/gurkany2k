@@ -134,6 +134,7 @@
 
   // arka plan: dönen boya girdabı (WebGL, olmazsa düz renk)
   let zemin = null, ex = null, son = 0;
+  const DOKUNMA = matchMedia("(pointer: coarse)").matches; // telefon/tablet: zemin çeyrek boyda ve saniyede ~15 kare (yavaş dönen bulanık desen, fark edilmez)
   function zeminYap(c, ilk) { // renkler: sakin A, coşkulu A, sakin B, coşkulu B, koyu (çizerken 5. değerle değiştirilebilir)
     try {
       const gl = c.getContext("webgl", { antialias: false }); if (!gl) return null;
@@ -149,7 +150,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const l = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
       const R = gl.getUniformLocation(p, "r"), T = gl.getUniformLocation(p, "t"), K = gl.getUniformLocation(p, "c"), Q = gl.getUniformLocation(p, "P"); let sonra = 0; gl.uniform3fv(Q, ilk.flat());
-      return (W, H, t, k, pal) => { if (t - sonra < .03 && t > sonra) return; sonra = t; const w = W >> 1, h = H >> 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } if (pal) gl.uniform3fv(Q, pal.flat()); gl.uniform2f(R, w, h); gl.uniform1f(T, t); gl.uniform1f(K, Math.min(1, k)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      return (W, H, t, k, pal) => { if (t - sonra < (DOKUNMA ? .066 : .03) && t > sonra) return; sonra = t; const w = W >> (DOKUNMA ? 2 : 1), h = H >> (DOKUNMA ? 2 : 1); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } if (pal) gl.uniform3fv(Q, pal.flat()); gl.uniform2f(R, w, h); gl.uniform1f(T, t); gl.uniform1f(K, Math.min(1, k)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     } catch (e) { return null; }
   }
   function zeminKur() { ex = root.querySelector(".efekt").getContext("2d"); zemin = zeminYap(root.querySelector(".zemin"), [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]]); }

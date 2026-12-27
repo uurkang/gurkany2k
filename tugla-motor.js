@@ -32,7 +32,7 @@
     dar: { ad: "Dar raket", a: 9, s: 10, k: 1 }, hizli: { ad: "Hızlı top", a: 9, s: 8, k: 1 }
   };
   const PUAN = { "2": 20, "3": 30, "*": 20, "$": 50 };
-  const hizi = (g) => (236 + g.bolum * 9) * (1 + Math.min(.2, g.sure / 100 * .2)) * (g.etki.yavas > 0 ? .7 : 1) * (g.etki.hizli > 0 ? 1.25 : 1);
+  const hizi = (g) => (g.hizK || 1) * (236 + g.bolum * 9) * (1 + Math.min(.2, g.sure / 100 * .2)) * (g.etki.yavas > 0 ? .7 : 1) * (g.etki.hizli > 0 ? 1.25 : 1);
   const raketEn = (g) => (EN - g.bolum * .9) * (g.etki.genis > 0 ? 1.5 : 1) * (g.etki.dar > 0 ? .68 : 1);
 
   function bolumKur(g, n) {

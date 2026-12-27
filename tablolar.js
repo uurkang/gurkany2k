@@ -115,9 +115,25 @@
       const ilk = acikVar === null; acikVar = true;
       if (ilk) varsayilan();
       if (herkese()) api.refresh();
-      ciz();
-    }, () => { acikBirak = null; if (acikVar === null) acikVar = false; });
+      ciz(); surum++; if (ilk || !disZaman) disTopla(); else api.sayiDegisti?.();
+    }, () => { acikBirak = null; if (acikVar === null) { acikVar = false; disTopla(); } });
   }
+  // ---- Ana Tablo dışındaki kutular: özel tabloların bütün sezonları + herkese açık tablonun BÜTÜN haftaları (sıfırlansa da profilde sayı düşmez) ----
+  // Biten haftalar değişmez: bir kez okunur, bu cihazda saklanır. acikHaftalar() rozetler için hafta hafta {dakika: uid} verir.
+  const ILK_HAFTA = 2973; let gecmis = {}, dis = {}, disZaman = 0, disHazir = false, surum = 0;
+  async function disTopla() {
+    if (Date.now() - disZaman < 300000) return; disZaman = Date.now();
+    const say = {}, is = [], bu = +haftaNo().slice(1);
+    for (const id in liste) for (let n = 0; n <= sezonNo(id); n++) is.push(api.fs.getDoc(D("haritalar", n ? `${id}~${n}` : id)).then(s => { if (s.exists()) Object.values(s.data().k || {}).forEach(u => { say[u] = (say[u] || 0) + 1; }); }));
+    if (acikVar) for (let h = ILK_HAFTA; h < bu; h++) {
+      if (gecmis[h]) continue; const a = "acikGecmis:" + h; try { gecmis[h] = JSON.parse(localStorage.getItem(a)); } catch (e) {} if (gecmis[h]) continue;
+      is.push(api.fs.getDoc(D("acik", "h" + h)).then(s => { const m = {}; if (s.exists()) for (const [k, v] of Object.entries(s.data().k || {})) m[k] = v.u; gecmis[h] = m; if (!s.metadata?.fromCache) try { localStorage.setItem(a, JSON.stringify(m)); } catch (e) {} }));
+    }
+    try { await Promise.all(is); dis = say; disHazir = true; surum++; api.sayiDegisti?.(); } catch (e) { console.warn("Sayım:", e?.code || e); disZaman = Date.now() - 270000; }
+  }
+  const buHafta = () => Object.fromEntries(Object.entries(acikVeri).map(([k, v]) => [k, v.u]));
+  const acikHaftalar = () => [...Object.keys(gecmis).map(h => gecmis[h] || {}), buHafta()];
+  const disKutu = (u) => (dis[u] || 0) + acikHaftalar().reduce((t, m) => t + Object.values(m).filter(x => x === u).length, 0);
   // Üye olduğu tablosu olmayan herkes (ve giriş yapmayanlar) herkese açık tabloyu görür
   const yeniMi = () => !benimkiler().length && anaDurum !== "acik" && anaDurum !== "yukleniyor" && (!uid || uyelikHazir);
   function varsayilan() { if (acikVar && !aktif && yeniMi()) sec(ACIK, true); }
@@ -164,6 +180,9 @@
         if (d.exists()) tx.update(ref, { ["k." + key]: deger, son: key }); else tx.set(ref, { k: { [key]: deger }, son: key });
         tx.set(kr, { n: (k.exists() ? k.data().n : 0) + 1, t: api.fs.serverTimestamp() });
       });
+      // Gün rozetleri için (acik belgesinde tarih yok): bugün kaçıncı kutu, kaç farklı gün, hafta sonu mu
+      const g = api.profile?.acikGun || {}, d = new Date(), gun = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, n = g.son === gun ? (g.n || 0) + 1 : 1;
+      api.fs.updateDoc(D("users", u), { acikGun: { son: gun, n, en: Math.max(g.en || 0, n), say: (g.say || 0) + (g.son === gun ? 0 : 1), hs: !!g.hs || d.getDay() % 6 === 0 } }).catch(() => {});
       api.playSfx("lock"); return true;
     } catch (e) {
       api.playSfx("error");
@@ -954,6 +973,7 @@
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     acikKutu, get herkese() { return herkese(); }, get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? [...kutular(aktif, acikSezon), key] : ["minutes", key],
+    disKutu, disTopla, acikHaftalar, get disHazir() { return disHazir; }, get surum() { return surum; },
     get arsiv() { return arsiv; }, get sezon() { return acikSezon; }, sezonNo, sec, uyeOl, get liste() { return liste; }, uyeMi: (id) => !!uyelik[id],
     adi: (id) => !id || id === "ana" ? anaAd() : id === ACIK ? ACIK_AD : liste[id]?.name || "",
     uyeleri: (id) => Object.keys(api.users).filter(u => u === id || (Array.isArray(api.users[u].tablolar) && api.users[u].tablolar.includes(id))),

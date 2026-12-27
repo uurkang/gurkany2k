@@ -134,22 +134,22 @@
 
   // arka plan: dönen boya girdabı (WebGL, olmazsa düz renk)
   let zemin = null, ex = null, son = 0;
-  function zeminYap(c, [a1, a2, b1, b2, c0]) { // renkler: sakin A, coşkulu A, sakin B, coşkulu B, koyu
+  function zeminYap(c, ilk) { // renkler: sakin A, coşkulu A, sakin B, coşkulu B, koyu (çizerken 5. değerle değiştirilebilir)
     try {
       const gl = c.getContext("webgl", { antialias: false }); if (!gl) return null;
-      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram(), v = (x) => `vec3(${x.map(n => n.toFixed(2)).join(",")})`;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
       gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
-      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;uniform vec2 r;uniform float t,c;
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;uniform vec2 r;uniform float t,c;uniform vec3 P[5];
         void main(){vec2 u=(floor(gl_FragCoord.xy/2.)*2.-.5*r)/min(r.x,r.y);float d=length(u);float a=atan(u.y,u.x)+2.2/(d+.55)-t*.09;vec2 q=vec2(cos(a),sin(a))*d*3.2;
         for(int i=0;i<4;i++){float f=float(i);q+=vec2(sin(q.y*1.3+t*.23+f),cos(q.x*1.1-t*.19+f*1.7))*.62;}
         float m=.5+.5*sin(q.x+q.y*.8),n=.5+.5*cos(q.x*.7-q.y);m=floor(m*7.)/7.;
-        vec3 A=mix(${v(a1)},${v(a2)},c),B=mix(${v(b1)},${v(b2)},c);
-        vec3 k=mix(mix(${v(c0)},A,n),B,m*.6);k*=1.-.32*min(d,1.6);gl_FragColor=vec4(k,1.);}`));
+        vec3 A=mix(P[0],P[1],c),B=mix(P[2],P[3],c);
+        vec3 k=mix(mix(P[4],A,n),B,m*.6);k*=1.-.32*min(d,1.6);gl_FragColor=vec4(k,1.);}`));
       gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const l = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-      const R = gl.getUniformLocation(p, "r"), T = gl.getUniformLocation(p, "t"), K = gl.getUniformLocation(p, "c"); let sonra = 0;
-      return (W, H, t, k) => { if (t - sonra < .03 && t > sonra) return; sonra = t; const w = W >> 1, h = H >> 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(R, w, h); gl.uniform1f(T, t); gl.uniform1f(K, Math.min(1, k)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      const R = gl.getUniformLocation(p, "r"), T = gl.getUniformLocation(p, "t"), K = gl.getUniformLocation(p, "c"), Q = gl.getUniformLocation(p, "P"); let sonra = 0; gl.uniform3fv(Q, ilk.flat());
+      return (W, H, t, k, pal) => { if (t - sonra < .03 && t > sonra) return; sonra = t; const w = W >> 1, h = H >> 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); } if (pal) gl.uniform3fv(Q, pal.flat()); gl.uniform2f(R, w, h); gl.uniform1f(T, t); gl.uniform1f(K, Math.min(1, k)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     } catch (e) { return null; }
   }
   function zeminKur() { ex = root.querySelector(".efekt").getContext("2d"); zemin = zeminYap(root.querySelector(".zemin"), [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]]); }

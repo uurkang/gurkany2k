@@ -61,8 +61,12 @@ def uyk(t,e):
 parca('eyes','uykulu',{'goz':GOZ,'ten':ACIK},yuz=uyk)
 def kirp(t,e):
     t.koy([(15,14),(16,14),(17,14)],kr); t.koy([(15,15),(15,16),(15,17)],K('f4f4fa')); t.koy([(16,15),(16,17)],GOZ[2]); t.koy([(17,15)],GOZ[3]); t.koy([(17,16)],GOZ[2]); t.koy([(16,16)],kr); t.koy([(17,17)],GOZ[1]); t.koy([(21,16),(22,15),(23,16),(24,15)],kr)
+def normal(t,e):
+    for x in (16,21): t.koy([(x,15),(x+1,15),(x,16),(x,17)],kr); t.koy([(x+1,16)],GOZ[1]); t.koy([(x+1,17)],GOZ[3])
+parca('eyes','normal',{'goz':GOZ},yuz=normal)
+parca('lashes','var',yuz=lambda t,e:t.koy([(16,14),(17,14),(15,14),(21,14),(22,14),(23,14)],kr))
 parca('eyes','kirp',{'goz':GOZ},yuz=kirp)
-parca('brows','normal',{'kas':KAS},yuz=lambda t,e:t.koy(cz((15,12,17,12),(21,12,23,12)),KAS[2]))
+parca('brows','normal',{'kas':KAS},yuz=lambda t,e:t.koy(cz((15,12,17,12),(21,12,23,12)),KAS[1]))
 parca('brows','catik',{'kas':KAS},yuz=lambda t,e:t.koy([(15,11),(16,12),(17,13),(16,11),(17,12),(21,13),(22,12),(23,11),(21,12),(22,11)],KAS[1]))
 AG=K('7c2c30')
 parca('mouth','duz',{'ten':ACIK},yuz=lambda t,e:(t.koy(cz((17,20,20,20)),AG),t.koy([(18,21),(19,21)],ACIK.r[2])))
@@ -83,7 +87,9 @@ def maske(t,e):
 parca('face','dalgicMaske',sacust=maske)
 # --- saç
 sv={'sac':BSA}
-parca('hair','kel'); parca('hair','wolfcut',sv,sac=lambda t,e:sac_y(t)); parca('hair','dalgali',sv,sac=lambda t,e:sac_b(t)); parca('hair','uzun',sv,sac=lambda t,e:sac_s(t)); parca('hair','yanayatik',sv,sac=lambda t,e:sac_c(t,BSA))
+parca('hair','kel')
+import saclar
+for _a,_f in saclar.SACLAR.items(): parca('hair',_a,sv,sac=(lambda f:lambda t,e:f(t))(_f[0]),**({'sacarka':(lambda f:lambda t,e:f(t))(_f[1])} if len(_f)>1 else {}))
 # --- şapka
 parca('head','noelSapka',sapka=lambda t,e:noelsapka(t))
 parca('head','cinSapka',{'ten':ACIK},sapka=lambda t,e:(cinkulak(t,ACIK),cinsapka(t)))

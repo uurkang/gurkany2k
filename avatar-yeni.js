@@ -55,7 +55,7 @@
   const YUVA = ["ten:beden", "shoeStyle", "bottom", "feet", "top", "body", "acc", "neck", "hand", "makeup", "eyes", "brows", "mouth", "facial", "glasses", "hair", "face", "head", "ear"];
   const USTU_ACIK = new Set(["gecePelerin", "elfPelerin", "kralPelerin", "ruloPelerin"]); // altındaki üst görünür
   const UZUN = new Set(["kardanAdam"]);           // bacakları kapatan kostüm
-  const PACA = { cinAyakkabi: 82, sandalet: 89, bot: 75, noelBot: 75, topuklu: 83 }; // pantolon bu satırda biter
+  const PACA = { cinAyakkabi: 82, sandalet: 89, bot: 75, noelBot: 75, topuklu: 83, kanvas: 83 }; // pantolon bu satırda biter
 
   const ETEK = new Set(["bottom:sort", "bottom:etek", "bottom:pileli", "bottom:uzunetek", "manken:alt"]); // paçası kesilmez
   const KES = { noelSapka: 8, cinSapka: 7, sapka: 8, bere: 8 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
@@ -193,6 +193,12 @@
       d.append(h, iz);
     };
     bolum("Onayladığın altı karakter", ORNEK);
+    const son = { ...T, skin: "#f9d0b9", eyes: "normal", mouth: "gulumseme", hair: "yanayatik", hairColor: "#a0522d", top: "tisort", topColor: "#ffffff" };
+    bolum("Son düzeltmeler", [
+      ["Kanvas ayakkabı, yana yatık saç", "erkek", { ...son, bottom: "kot", bottomColor: "#3b5ba5", shoeStyle: "kanvas", shoes: "#ff3b30" }],
+      ["Pileli etek, kanvas ayakkabı", "kadin", { ...son, hair: "kakul", lashes: "var", bottom: "pileli", bottomColor: "#000080", shoeStyle: "kanvas", shoes: "#2b2b33" }],
+      ["Spor ayakkabı, tuvalet kağıdı", "erkek", { ...son, bottom: "pantolon", bottomColor: "#a2845e", shoeStyle: "spor", shoes: "#007aff", acc: "kagit" }]
+    ]);
     if (oyuncular.length) bolum("Oyuncuların şu anki kıyafetleri", oyuncular.map(o => [o.ad, KADIN.has(o.ad) ? "kadin" : "erkek", o.av]));
     const odak = document.activeElement, kapat = () => { d.remove(); document.removeEventListener("keydown", tus); odak?.focus?.(); };
     const tus = e => { if (e.key === "Escape") kapat(); };

@@ -60,9 +60,16 @@ def kulaklik(t):
     R(t,{9:(10,12),10:(9,12),17:(9,12),18:(10,12)},FUS); t.koy(cz((19,20,16,21),(20,19,24,18)),K('16161f')); t.koy([(16,21),(15,21)],K('3a3a4a'))
 def kupe(t): t.koy([(27,18),(27,19),(26,20),(27,20),(28,20),(27,21)],K('f8c830')); t.koy([(27,18),(26,20)],K('fff0a0')); t.koy([(27,21),(28,20)],K('b07810'))
 def atki2(t): atki(t,KIR,ALT,'serit',21,46)
-def kagit(t):
-    R(t,{70:(34,40),86:(34,40)},BEY); t.koy([(x,78) for x in range(35,40,2)],BEY.r[1]); t.ekle([(39,y) for y in range(71,86)],BEY,1); t.ekle([(35,y) for y in range(71,86)],BEY,5); t.koy([(35,85),(37,85),(39,85)],BEY[0])
-    G=R(t,{57:(31,38),58:(28,40),60:(27,41),71:(27,41),73:(28,40),74:(31,38)},BEY); t.ekle([q for q in G if q[0]>=38],BEY,1); t.ekle([q for q in G if q[0] in(36,37)],BEY,2); t.ekle([(x,y) for x,y in G if y>=72],BEY,1)
-    F=R(t,{58:(28,32),59:(27,34),61:(26,35),70:(26,35),72:(27,34),73:(28,32)},BEY); t.ekle(F,BEY,3); t.koy([q for q in ala({61:(29,32),62:(28,33),69:(28,33),70:(29,32)})-ala({62:(29,32),63:(29,32),68:(29,32),69:(29,32)})],BEY.r[1])
-    R(t,{63:(29,32),64:(29,32),67:(29,32),68:(29,32)},KAR); t.koy(ala({64:(30,31),67:(30,31)}),K('3a2410')); t.koy([(30,67),(31,67)],KAR.r[1])
+def kagit(t):                                            # yatık silindir rulo, solda yuvarlak yüzü, ucundan sarkan kağıt
+    el=lambda cx:{(x,y) for x in range(24,44) for y in range(56,76) if ((x-cx)/2.9)**2+((y-65)/5.2)**2<=1}
+    G=set()
+    for i in range(0,17): G|=el(29.5+i*.5)
+    K_={(x,y) for x in range(33,40) for y in range(67,80-(x%4==0))}; R(t,K_,BEY); t.ekle(K_,BEY,4); t.ekle([(38,y) for y in range(67,80)],BEY,2); t.koy([(x,74) for x in range(34,39,2)],BEY.r[1])
+    R(t,G,BEY)
+    for x,y in G:
+        if not t.k[x,y]: t.c[x,y]=BEY.r[4 if y<62 else 5 if y<65 else 4 if y<67 else 3 if y<69 else 2]
+    F=el(29.5); R(t,F,BEY)
+    for q in F: 
+        if not t.k[q]: t.c[q]=BEY.r[3]
+    t.koy(ala({63:(29,30),64:(28,31),66:(28,31),67:(29,30)}),KAR.r[2]); t.koy(ala({64:(29,30),66:(29,30)}),K('3a2410'))
 BAS={'sapka':sapka,'bere':bere,'bandana':bandana,'toka':toka,'cicek':cicek,'tac':lambda t:kay(t,tac,2),'kedi':lambda t:kay(t,kedi,2),'tavsan':lambda t:kay(t,tavsan,2)}

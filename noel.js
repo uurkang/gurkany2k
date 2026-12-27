@@ -212,7 +212,7 @@
             ${h.rulo ? `<div style="font-size:28px;font-weight:700;line-height:1.4;">🧻 +4.000</div>` : ""}
             ${h.sapka ? `<canvas width="128" height="248" style="image-rendering:pixelated;display:block;margin:auto;"></canvas>` : ""}
           </div>
-          <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı Avatarı düzenle > Saç > Başlık bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
+          <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı Dolabım > Saç > Başlık bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
           <p data-hata role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
           ${h.sapka ? `<button type="button" data-giy class="win-btn-primary text-xs font-bold cursor-pointer" style="width:100%;padding:12px;margin-bottom:6px;">ŞAPKAYI TAK</button>` : ""}
           <button type="button" data-kapat class="${h.sapka ? "win-btn" : "win-btn-primary"} text-xs font-bold cursor-pointer" style="width:100%;padding:11px;">${h.sapka ? "SONRA" : "TAMAM"}</button>

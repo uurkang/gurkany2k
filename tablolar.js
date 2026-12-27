@@ -173,7 +173,7 @@
   function listeBaslat() {
     if (listeBirak) return;
     listeBirak = api.fs.onSnapshot(api.fs.query(C("boards"), api.fs.limit(300)), (s) => {
-      liste = {}; s.forEach(d => { liste[d.id] = d.data(); }); listeDurum = "hazir";
+      liste = {}; s.forEach(d => { liste[d.id] = d.data(); }); window.Dil?.adEkle(Object.values(liste).map(t => t.name)); listeDurum = "hazir";
       if (aktif && !liste[aktif] && !s.metadata?.fromCache) { sec(null); api.dialog({ title: "TABLO KAPANDI", message: "Bu tablo kurucusu tarafından silindi." }); }
       ciz(); sureBoya();
     }, (e) => { listeBirak = null; listeDurum = izinYok(e) ? "kurulum" : "hata"; ciz(); });
@@ -247,6 +247,7 @@
 
   // ---------- Kurma / katılma / ayrılma ----------
   async function kur(ad, s) {
+    window.Dil?.adEkle([ad]);
     if (!await renkIste(uid, ad)) throw new Error(RENK_YOK);
     const b = api.fs.writeBatch(api.db), kod = kodUret();
     b.set(D("boards", uid), { name: ad, ownerUid: uid, createdAt: Date.now(), sure: s });
@@ -458,44 +459,60 @@
   }
 
   // ---------- Çizim: Sunucular sekmesi ----------
-  let arama = "", yeniSure = 0;
+  // Üstte iki büyük düğme (kur / kodla katıl; formu dokununca açılır), altında üye olunan tablolar, en altta diğerleri.
+  let arama = "", yeniSure = 0, acikForm = "", kodum = null, kodumIcin = null;
+  const DAVET = (kod) => `https://www.pisspost.com/?davet=${kodYaz(kod)}`;
+  async function kopyala(b, yazi) {
+    const eski = b.textContent;
+    try { await navigator.clipboard.writeText(yazi); b.textContent = "Kopyalandı"; } catch { b.textContent = "Kopyalanamadı, elle seç"; }
+    setTimeout(() => { b.textContent = eski; }, 1800);
+  }
+  async function davetPaylas(b, kod, ad) {
+    const en = window.Dil?.dil === "en", metin = en ? `Join my board "${ad}" on Piss Post! Code: ${kodYaz(kod)}` : `Piss Post'ta "${ad}" tabloma katıl! Kod: ${kodYaz(kod)}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text: metin, url: DAVET(kod) }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    await kopyala(b, metin + "\n" + DAVET(kod));
+  }
   function iskelet() {
-    $("tab-servers").innerHTML = `
-      <div class="win-inset-dark p-4 text-white mb-4">
-        <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#aaff00] text-black">PISSPOST_SERVERS.EXE</div>
-        <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">PISS POST SUNUCULARI</h2>
-        <p class="text-xs text-gray-300 mt-1">Kendi tablonu kur, kodunu arkadaşlarına at. Başkalarının tablosunda renklere ve kimin hangi dakikayı doldurduğuna bakabilirsin, notları yalnızca üyeleri okur.</p>
-      </div>
+    $("tab-servers").innerHTML = `<div class="sn">
+      <h2 class="sn-baslik">Tablolar</h2>
+      <p class="sn-alt">Bir tablo kur, arkadaşlarını çağır, 1440 dakikayı birlikte doldurun.</p>
       <div id="tbNot"></div>
-      <div id="tbFormlar" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-black">
-        <form id="tbKatilForm" class="win-window p-3 space-y-2">
-          <div class="font-bold text-sm">Kodla katıl</div>
-          <label for="tbKod" class="block text-xs">Sana gönderilen davet kodu</label>
-          <input id="tbKod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" class="w-full win-inset p-2 font-bold focus:outline-none" style="font-size:16px;text-transform:uppercase;letter-spacing:.1em;" />
-          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 text-xs font-bold cursor-pointer">TABLOYA GİR</button>
-          <p id="tbKatilHata" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
-        </form>
-        <div class="win-window p-3"><div id="tbBenim" style="display:none;"></div>
-        <form id="tbKurForm" class="space-y-2">
-          <div class="font-bold text-sm">Kendi tablonu kur</div>
-          <label for="tbAd" class="block text-xs">Tablonun adı (herkes görür)</label>
-          <input id="tbAd" maxlength="24" autocomplete="off" placeholder="Örn: Ofis Tuvaleti" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;" />
-          <div class="text-xs">Kutular ne zaman kilitlenebilsin?</div>
-          <div id="tbSure" class="flex flex-wrap gap-1.5"></div>
-          <p id="tbSureAcik" class="text-xs text-gray-700"></p>
-          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 text-xs font-bold cursor-pointer">TABLOYU KUR</button>
-          <p id="tbKurHata" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
-        </form></div>
-      </div>
-      <div class="win-window p-3 text-black">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="font-bold text-sm">Bütün tablolar <span id="tbSayi" class="text-gray-700"></span></div>
-          <input id="tbAra" type="search" aria-label="Tablo ya da kurucu ara" placeholder="Tablo ya da kurucu ara" class="win-inset px-2 py-1.5 focus:outline-none" style="font-size:16px;max-width:100%;" />
+      <div id="tbFormlar">
+        <div class="sn-secim">
+          <button type="button" data-form="kur" aria-expanded="false" class="sn-buyuk sn-kur"><b>+ Tablo kur</b><span>Ücretsiz, sadece bir ad ver</span></button>
+          <button type="button" data-form="katil" aria-expanded="false" class="sn-buyuk"><b>Kodla katıl</b><span>Arkadaşının gönderdiği kodu yaz</span></button>
         </div>
-        <div id="tbListe" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-      </div>`;
+        <form id="tbKurForm" class="sn-form hidden">
+          <label for="tbAd">Tablonun adı ne olsun?</label>
+          <div class="sn-satir"><input id="tbAd" maxlength="24" autocomplete="off" placeholder="Örn: Ofis Tuvaleti" /><button type="submit" class="sn-ana">Kur</button></div>
+          <details><summary>Süre kuralı ekle (isteğe bağlı)</summary>
+            <p>Kutular ne zaman kilitlenebilsin?</p><div id="tbSure" class="sn-sure"></div><p id="tbSureAcik"></p></details>
+          <p id="tbKurHata" role="alert" class="sn-hata"></p>
+        </form>
+        <form id="tbKatilForm" class="sn-form hidden">
+          <label for="tbKod">Davet kodu</label>
+          <div class="sn-satir"><input id="tbKod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700;" /><button type="submit" class="sn-ana">Katıl</button></div>
+          <p id="tbKatilHata" role="alert" class="sn-hata"></p>
+        </form>
+      </div>
+      <h3 class="sn-ara-baslik">Tablolarım</h3>
+      <div id="tbBenim" class="sn-liste"></div>
+      <div id="tbDigerAlan">
+        <div class="sn-ust"><h3 class="sn-ara-baslik">Diğer tablolar</h3><input id="tbAra" type="search" aria-label="Tablo ya da kurucu ara" placeholder="Ara" /></div>
+        <p class="sn-alt">Renklere herkes bakabilir, notları sadece üyeler okur.</p>
+        <div id="tbListe" class="sn-liste sn-iki"></div>
+      </div></div>`;
     $("tbAra").addEventListener("input", (e) => { arama = e.target.value; listeCiz(); });
     $("tbSure").addEventListener("click", (e) => { const b = e.target.closest("[data-sure]"); if (b) { api.playSfx("click"); yeniSure = +b.dataset.sure; sureCiz(); } });
+    $("tab-servers").addEventListener("click", (e) => {
+      const f = e.target.closest("[data-form]"), k = e.target.closest("[data-sn-davet]");
+      if (f) {
+        api.playSfx("click");
+        if (!giris()) return api.openLogin("Tablo kurmak ya da katılmak için giriş yap.");
+        if (f.dataset.form === "kur" && liste[uid]) return panelAc("davet");
+        formAc(acikForm === f.dataset.form ? "" : f.dataset.form);
+      } else if (k && kodum) { api.playSfx("click"); davetPaylas(k, kodum, liste[uid].name); }
+    });
     sureCiz();
     const kilitle = async (form, hataId, is) => {
       const b = form.querySelector("[type=submit]"), h = $(hataId); h.textContent = "";
@@ -505,51 +522,74 @@
       finally { b.disabled = false; }
     };
     $("tbKatilForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKatilHata", async () => {
-      const id = await katil($("tbKod").value); $("tbKod").value = ""; api.playSfx("lock"); sec(id); api.goCapsule();
+      const id = await katil($("tbKod").value); $("tbKod").value = ""; formAc(""); api.playSfx("lock"); sec(id); api.goCapsule();
     }); });
     $("tbKurForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKurHata", async () => {
       const ad = $("tbAd").value.trim().replace(/\s+/g, " ");
       if (ad.length < 2) throw new Error("Tablona en az 2 harflik bir ad ver.");
       if (liste[uid]) throw new Error("Zaten bir tablon var.");
-      await kur(ad, yeniSure); $("tbAd").value = ""; api.playSfx("lock"); sec(uid); api.goCapsule(); panelAc();
+      await kur(ad, yeniSure); $("tbAd").value = ""; formAc(""); api.playSfx("lock"); sec(uid); api.goCapsule(); panelAc("davet");
     }); });
+    // Davet bağlantısı: ?davet=ABCD-EFGH kodu yazılmış halde açar
+    const d = new URLSearchParams(location.search).get("davet");
+    if (d) {
+      const u = new URL(location.href); u.searchParams.delete("davet"); history.replaceState(null, "", u);
+      $("tbKod").value = d.slice(0, 12).toUpperCase(); formAc("katil", true); setTimeout(() => document.querySelector('[data-tab="servers"]')?.click(), 0);
+    }
+  }
+  function formAc(ad, odaksiz) {
+    acikForm = ad;
+    for (const [k, id] of [["kur", "tbKurForm"], ["katil", "tbKatilForm"]]) { $(id).classList.toggle("hidden", k !== ad); document.querySelector(`[data-form="${k}"]`).setAttribute("aria-expanded", k === ad); }
+    if (ad && !odaksiz) $(ad === "kur" ? "tbAd" : "tbKod").focus();
   }
   function sureCiz() {
-    $("tbSure").innerHTML = SURELER.map(s => btn(`data-sure="${s.v}" aria-pressed="${s.v === yeniSure}"`, s.ad, "", s.v === yeniSure ? secili : "")).join("");
+    $("tbSure").innerHTML = SURELER.map(s => `<button type="button" data-sure="${s.v}" aria-pressed="${s.v === yeniSure}">${s.ad}</button>`).join("");
     $("tbSureAcik").textContent = SURELER.find(s => s.v === yeniSure).acik;
+  }
+  function kodumuAl() { // kendi tablomun davet kodu kartta görünsün
+    if (!uid || !liste[uid] || kodumIcin === uid) return;
+    const u = kodumIcin = uid; kodum = null;
+    api.fs.getDoc(D("boards", u, "ozel", "kod")).then(k => { if (uid === u) { kodum = k.exists() ? k.data().kod || "" : ""; sunucuCiz(); } }).catch(() => { kodumIcin = null; });
   }
   function sunucuCiz() {
     if (!$("tbListe")) return;
     const kapali = listeDurum === "kurulum";
     $("tbFormlar").style.display = kapali ? "none" : "";
-    $("tbNot").innerHTML = kapali || listeDurum === "hata" ? `<div class="win-window p-3 mb-4 text-xs font-bold text-black">${kapali ? "Tablo kurma çok yakında açılıyor, son ayarlar yapılıyor." : "Tablolara ulaşılamadı, sayfayı yenileyip tekrar dene."}</div>` : "";
-    const benim = !!(uid && liste[uid]);
-    $("tbKurForm").style.display = benim ? "none" : "";
-    $("tbBenim").style.display = benim ? "" : "none";
-    $("tbBenim").innerHTML = !benim ? "" : `<div class="font-bold text-sm mb-1">Senin tablon</div><div class="text-sm mb-2 break-words">👑 ${esc(liste[uid].name)}</div><div class="flex flex-wrap gap-1.5">${btn(`data-tb-gir="${esc(uid)}"`, "Aç")}${btn("data-tb-panel", "Yönet ve kod al", "", "background:#ffe600;color:#000;")}</div>`;
+    $("tbNot").innerHTML = kapali || listeDurum === "hata" ? `<div class="sn-kart mb-4 font-bold">${kapali ? "Tablo kurma çok yakında açılıyor, son ayarlar yapılıyor." : "Tablolara ulaşılamadı, sayfayı yenileyip tekrar dene."}</div>` : "";
+    const benim = !!(uid && liste[uid]); if (kodumIcin && kodumIcin !== uid) { kodumIcin = null; kodum = null; }
+    kodumuAl();
+    const kb = document.querySelector('[data-form="kur"]'), yaz = benim ? ["Arkadaş çağır", "Tablonun davet kodunu paylaş"] : ["+ Tablo kur", "Ücretsiz, sadece bir ad ver"];
+    if (kb.dataset.hal !== yaz[0]) { kb.dataset.hal = yaz[0]; kb.innerHTML = `<b>${yaz[0]}</b><span>${yaz[1]}</span>`; }
+    if (benim && acikForm === "kur") formAc("");
     listeCiz();
   }
+  function kart(id, ad, kurucu, tur) { // tur: benim | uye | diger
+    const ana = !id, u = api.users[kurucu], suan = (aktif || "") === id;
+    return `<div class="sn-kart ${tur === "benim" ? "sn-benim" : ""}">
+      <div class="sn-kisi">${u ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" style="background:${esc(u.color || "#ccc")};" />` : `<span class="sn-bos" aria-hidden="true">🧻</span>`}
+        <div class="min-w-0 flex-1"><b>${esc(ad)}</b><span>${tur === "benim" ? "👑 Senin tablon" : "Kurucu: " + esc(adOf(kurucu))}</span></div>
+        ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}${api.isAdmin() && ana ? btn('data-tb-anaad title="Adını değiştir" aria-label="Adını değiştir"', "✎") : ""}</div>
+      ${tur === "benim" && kodum ? `<div class="sn-kod"><span>Davet kodu</span><b data-ham>${esc(kodYaz(kodum))}</b><button type="button" data-sn-davet class="sn-dugme sn-yesil">Daveti paylaş</button></div>` : ""}
+      <div class="sn-is"><button type="button" data-tb-gir="${esc(id)}" class="sn-dugme ${tur === "diger" ? "" : "sn-koyu"}">${tur === "diger" ? "Renklere bak" : suan ? "Şu an açık" : "Aç"}</button>${tur === "benim" ? `<button type="button" data-tb-panel class="sn-dugme">Yönet</button>` : ""}</div>
+    </div>`;
+  }
   function listeCiz() {
-    const q = arama.trim().toLocaleLowerCase("tr"), yonetici = api.adminUid;
-    const hepsi = Object.entries(liste).sort((a, b) => (b[0] === uid) - (a[0] === uid) || !!uyelik[b[0]] - !!uyelik[a[0]] || (b[1].createdAt || 0) - (a[1].createdAt || 0));
-    $("tbSayi").textContent = `(${hepsi.length + 1})`;
-    const kart = (id, ad, kurucu, gir, ana) => `
-      <div class="win-inset p-2 flex items-center gap-2">
-        ${api.users[kurucu] ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" class="yuz" style="background:${esc(api.users[kurucu].color || "#ccc")};" />` : ""}
-        <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(ad)}</div><div class="text-xs text-gray-700 truncate">Kurucu: ${esc(adOf(kurucu))}</div></div>
-        ${btn(`data-tb-gir="${ana ? "" : esc(id)}"`, gir ? "Gir" : "👀 Renklere bak", "shrink-0")}
-        ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}
-        ${api.isAdmin() && ana ? btn('data-tb-anaad title="Adını değiştir" aria-label="Adını değiştir"', "✎") : ""}
-      </div>`;
+    const q = arama.trim().toLocaleLowerCase("tr"), yonetici = api.adminUid, anaUye = anaDurum === "acik";
+    const hepsi = Object.entries(liste).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+    const uye = hepsi.filter(([id]) => id !== uid && uyelik[id]), diger = hepsi.filter(([id]) => id !== uid && !uyelik[id]);
     const uyar = (ad, k) => !q || ad.toLocaleLowerCase("tr").includes(q) || adOf(k).toLocaleLowerCase("tr").includes(q);
-    const ana = uyar(anaAd(), yonetici) ? kart("", anaAd(), yonetici, anaDurum === "acik", true) : "";
-    $("tbListe").innerHTML = (ana + hepsi.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id, !!uyelik[id])).join("")) || `<div class="text-xs text-gray-700">Aramana uyan tablo yok.</div>`;
+    const benimki = (uid && liste[uid] ? kart(uid, liste[uid].name, uid, "benim") : "") + (anaUye ? kart("", anaAd(), yonetici, "uye") : "") + uye.map(([id, t]) => kart(id, t.name, id, "uye")).join("");
+    $("tbBenim").innerHTML = benimki || `<p class="sn-yok">${giris() ? "Henüz bir tablon yok. Yukarıdan kur ya da bir kodla katıl." : "Tablolarını görmek için giriş yap."}</p>`;
+    const d = (!anaUye && uyar(anaAd(), yonetici) ? kart("", anaAd(), yonetici, "diger") : "") + diger.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id, "diger")).join("");
+    const adet = diger.length + (anaUye ? 0 : 1);
+    $("tbDigerAlan").classList.toggle("hidden", !adet); $("tbAra").classList.toggle("hidden", adet < 7 && !q);
+    $("tbListe").innerHTML = d || `<p class="sn-yok">Aramana uyan tablo yok.</p>`;
   }
 
   // ---------- Kurucu paneli ----------
   let panel = null;
   function panelKapat() { panel?.remove(); panel = null; }
-  async function panelAc() {
+  async function panelAc(sekme = "davet") {
     if (!uid || !liste[uid]) return;
     panelKapat();
     const t = liste[uid], w = panel = document.createElement("div");
@@ -557,30 +597,37 @@
     w.style.cssText = "position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
     w.innerHTML = `<div class="win-window text-black" style="margin:auto;width:100%;max-width:460px;">
       <div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">TABLO YÖNETİMİ</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-7 h-6 text-xs font-bold">×</button></div>
-      <div class="p-3 space-y-3 text-xs">
-        <div class="bg-[#ffffcc] border border-gray-600 p-2">
-          <div class="font-bold mb-1">Davet kodu</div><div data-kod class="font-bold" style="font-size:24px;letter-spacing:.08em;">...</div>
-          <p class="mb-2">Bu kodu alan herkes tablona girebilir.</p><div data-kodbtn class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <form data-ayar class="space-y-2">
-          <div><label for="tbpAd" class="block font-bold mb-1">Tablo adı</label><input id="tbpAd" maxlength="24" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;" /></div>
-          <div><label for="tbpSure" class="block font-bold mb-1">Kutu kilitleme süresi</label><select id="tbpSure" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;">${SURELER.map(s => `<option value="${s.v}">${s.ad}</option>`).join("")}</select><p data-sureacik class="mt-1 text-gray-700"></p></div>
-          <div><label for="tbpMesaj" class="block font-bold mb-1">Üyelere duyuru (boş olabilir)</label><textarea id="tbpMesaj" rows="2" maxlength="200" class="w-full win-inset p-2 focus:outline-none" style="font-size:16px;"></textarea></div>
-          <button type="submit" class="win-btn-primary w-full px-4 py-2.5 font-bold cursor-pointer">KAYDET</button><p data-ayarnot role="status" class="font-bold"></p>
-        </form>
-        <div><div class="font-bold mb-1">Üyeler</div><div data-uyeler class="win-inset p-2 space-y-1" style="max-height:220px;overflow-y:auto;">Yükleniyor...</div></div>
-        <p class="text-gray-700">Uygunsuz bir notu silmek için tabloda o kutuya dokun, "Kutuyu sil" düğmesi sadece sende çıkar.</p>
-        ${btn("data-sil", "Tabloyu tamamen sil", "", "background:#b00020;color:#fff;")}
+      <div class="sn sn-panel p-3">
+        <h2 class="sn-baslik" data-ham data-baslik></h2>
+        <div class="sn-sekme" role="tablist">${[["davet", "Davet"], ["uyeler", "Üyeler"], ["ayar", "Ayarlar"]].map(([k, y]) => `<button type="button" role="tab" data-sekme="${k}">${y}</button>`).join("")}</div>
+        <section data-sayfa="davet">
+          <p>Bu kodu alan herkes tablona girebilir.</p>
+          <div data-kod data-ham class="sn-buyukkod">...</div><div data-kodbtn class="sn-kolon"></div>
+        </section>
+        <section data-sayfa="uyeler"><div data-uyeler class="sn-uyeler">Yükleniyor...</div></section>
+        <section data-sayfa="ayar">
+          <form data-ayar class="sn-form">
+            <label for="tbpAd">Tablo adı</label><input id="tbpAd" maxlength="24" />
+            <label for="tbpSure">Kutu kilitleme süresi</label><select id="tbpSure">${SURELER.map(s => `<option value="${s.v}">${s.ad}</option>`).join("")}</select><p data-sureacik></p>
+            <label for="tbpMesaj">Üyelere duyuru (boş olabilir)</label><textarea id="tbpMesaj" rows="2" maxlength="200"></textarea>
+            <button type="submit" class="sn-ana">Kaydet</button><p data-ayarnot role="status" class="font-bold"></p>
+          </form>
+          <p>Uygunsuz bir notu silmek için tabloda o kutuya dokun, "Kutuyu sil" düğmesi sadece sende çıkar.</p>
+          <button type="button" data-sil class="sn-sil">Tabloyu tamamen sil</button>
+        </section>
       </div></div>`;
     document.body.append(w);
     const q = (s) => w.querySelector(s);
+    const sekmeAc = (k) => { w.querySelectorAll("[data-sekme]").forEach(b => b.setAttribute("aria-selected", b.dataset.sekme === k)); w.querySelectorAll("[data-sayfa]").forEach(x => x.classList.toggle("hidden", x.dataset.sayfa !== k)); };
+    sekmeAc(sekme); q("[data-baslik]").textContent = t.name;
     q("#tbpAd").value = t.name; q("#tbpSure").value = String(t.sure || 0); 
     const acikla = () => { q("[data-sureacik]").textContent = SURELER.find(s => s.v === +q("#tbpSure").value).acik; };
     acikla(); q("#tbpSure").addEventListener("change", acikla);
     let kod = "";
     const kodCiz = () => {
-      q("[data-kod]").textContent = kod ? kodYaz(kod) : "Davetler kapalı";
-      q("[data-kodbtn]").innerHTML = kod ? btn("data-kopya", "Kodu kopyala", "", "background:#aaff00;color:#000;") + btn("data-yeni", "Kodu yenile") + btn("data-kapa", "Davetleri kapat") : btn("data-yeni", "Davetleri aç");
+      const d = (a, y, c = "") => `<button type="button" ${a} class="sn-dugme ${c}">${y}</button>`;
+      q("[data-kod]").textContent = kod ? kodYaz(kod) : window.ceviri("Davetler kapalı"); kodum = kod; kodumIcin = uid; sunucuCiz();
+      q("[data-kodbtn]").innerHTML = kod ? d("data-paylas", "Daveti paylaş", "sn-yesil") + d("data-kopya", "Kodu kopyala") + `<div class="sn-is">${d("data-yeni", "Kodu yenile")}${d("data-kapa", "Davetleri kapat")}</div>` : d("data-yeni", "Davetleri aç", "sn-yesil");
     };
     const kodAyar = async (yeni) => {
       const b = api.fs.writeBatch(api.db);
@@ -603,10 +650,9 @@
       api.playSfx("click");
       if ("kapat" in b.dataset) return panelKapat();
       if ("sil" in b.dataset) { panelKapat(); return sil(); }
-      if ("kopya" in b.dataset) {
-        try { await navigator.clipboard.writeText(kodYaz(kod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Kopyalanamadı, elle seç"; }
-        return;
-      }
+      if (b.dataset.sekme) return sekmeAc(b.dataset.sekme);
+      if ("kopya" in b.dataset) return kopyala(b, kodYaz(kod));
+      if ("paylas" in b.dataset) return davetPaylas(b, kod, t.name);
       b.disabled = true;
       try {
         if ("yeni" in b.dataset) await kodAyar(kodUret());
@@ -627,7 +673,7 @@
         const b = api.fs.writeBatch(api.db);
         b.update(D("boards", uid), { name: ad, sure: s });
         b.set(D("boards", uid, "ozel", "mesaj"), { text: q("#tbpMesaj").value.trim() });
-        await b.commit(); api.playSfx("lock"); n.textContent = "Kaydedildi.";
+        await b.commit(); api.playSfx("lock"); n.textContent = "Kaydedildi."; q("[data-baslik]").textContent = ad;
       } catch (err) { hata(err); }
     });
     try {

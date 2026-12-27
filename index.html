@@ -5,6 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="dil.js?v=1"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -418,6 +419,60 @@
     /* Notlardaki yüzler */
     .yuz { flex: none; width: 62px; height: 62px; border: 1px solid #4b5563; display: flex; align-items: center; justify-content: center; image-rendering: pixelated; }
 
+    /* ---- Tablolar sayfası (tablolar.js iskelet/kart/panelAc): sade, iki büyük düğme + kartlar ---- */
+    .sn { max-width: 860px; margin: 0 auto; color: #111; font-size: 14px; line-height: 1.45; }
+    .sn .hidden { display: none !important; }
+    .sn-baslik { font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; } .sn-alt { margin: 4px 0 16px; color: #333; } .sn-ara-baslik { font-size: 17px; font-weight: 700; margin: 26px 0 8px; }
+    .sn-secim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .sn-buyuk { padding: 18px 16px; text-align: left; border-radius: 8px; border: 2px solid #111; background: #fff; cursor: pointer; } .sn-buyuk b { display: block; font-size: 18px; line-height: 1.2; } .sn-buyuk span { display: block; margin-top: 4px; font-size: 13px; color: #333; }
+    .sn-kur { background: #aaff00; } .sn-buyuk:hover { background: #eef6ff; } .sn-kur:hover { background: #c6ff52; } .sn-buyuk[aria-expanded=true] { box-shadow: 0 0 0 3px #000080; }
+    .sn-form { margin-top: 12px; padding: 16px; border-radius: 8px; border: 2px solid #111; background: #fff; } .sn-form label { display: block; margin-bottom: 6px; font-weight: 700; }
+    .sn :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 8px 12px; font-size: 16px; border: 2px solid #555; border-radius: 6px; background: #fff; color: #111; }
+    .sn-satir { display: flex; gap: 8px; } .sn-satir input { flex: 1; min-width: 0; }
+    .sn-ana { min-height: 48px; padding: 0 22px; font-size: 15px; font-weight: 700; border-radius: 6px; background: #000080; color: #fff; cursor: pointer; } .sn-ana:hover { background: #1420b0; } .sn-ana:disabled { opacity: .5; }
+    .sn-form summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #000080; font-weight: 700; } .sn-hata { color: #b00020; font-weight: 700; } .sn-hata:not(:empty) { margin-top: 8px; }
+    .sn-sure { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .sn-sure button { min-height: 44px; padding: 0 14px; border: 2px solid #555; border-radius: 6px; background: #fff; font-weight: 700; cursor: pointer; } .sn-sure [aria-pressed=true] { background: #000080; border-color: #000080; color: #fff; }
+    .sn-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .sn-yok { grid-column: 1 / -1; color: #333; }
+    .sn-kart { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 8px; border: 2px solid #777; background: #f4f4f4; } .sn-benim { grid-column: 1 / -1; border-color: #111; background: #fff; }
+    .sn-kisi { display: flex; align-items: center; gap: 12px; } .sn-kisi :is(img, .sn-bos) { flex: none; width: 48px; height: 48px; border-radius: 6px; image-rendering: pixelated; object-fit: cover; } .sn-bos { display: flex; align-items: center; justify-content: center; font-size: 26px; background: #dcdcdc; }
+    .sn-kisi b { display: block; font-size: 16px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sn-kisi div > span { display: block; font-size: 13px; color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sn-kod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 8px 8px 14px; border-radius: 6px; background: #ececec; } .sn-kod b { flex: 1; font-size: 20px; letter-spacing: .06em; white-space: nowrap; }
+    .sn-is { display: flex; gap: 8px; margin-top: auto; } .sn-dugme { flex: 1; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; border-radius: 6px; border: 2px solid #111; background: #fff; color: #111; cursor: pointer; } .sn-dugme:hover { background: #e6eeff; }
+    .sn-koyu { background: #000080; border-color: #000080; color: #fff; } .sn-koyu:hover { background: #1420b0; } .sn-yesil { background: #aaff00; } .sn-yesil:hover { background: #c6ff52; } .sn-kod .sn-dugme { flex: 0 1 auto; }
+    .sn-ust { display: flex; align-items: end; justify-content: space-between; gap: 12px; } .sn-ust input { max-width: 240px; min-height: 44px; }
+    .sn :is(button, summary, input, select, textarea):focus-visible { outline: 3px solid #ff00aa; outline-offset: 2px; }
+    .sn-sekme { display: flex; gap: 4px; margin: 12px 0 16px; border-bottom: 2px solid #111; } .sn-sekme button { flex: 1; min-height: 44px; font-weight: 700; border-radius: 6px 6px 0 0; cursor: pointer; } .sn-sekme [aria-selected=true] { background: #000080; color: #fff; }
+    .sn-buyukkod { margin: 12px 0; padding: 16px; text-align: center; font-size: 30px; font-weight: 700; letter-spacing: .06em; border-radius: 8px; background: #fff; border: 2px dashed #555; } .sn-kolon { display: flex; flex-direction: column; gap: 8px; } .sn-kolon > .sn-dugme { flex: none; min-height: 48px; } .sn-kolon .sn-is { margin-top: 0; }
+    .sn-uyeler { max-height: 320px; overflow-y: auto; display: grid; gap: 8px; } .sn-uyeler .win-btn { min-height: 40px; }
+    .sn-panel .sn-form { margin: 0 0 14px; padding: 0; border: 0; background: none; } .sn-panel .sn-form :is(input, select, textarea) { margin-bottom: 12px; } .sn-panel .sn-form .sn-ana { width: 100%; }
+    .sn-sil { margin-top: 14px; min-height: 44px; width: 100%; border-radius: 6px; border: 2px solid #b00020; color: #b00020; background: #fff; font-weight: 700; cursor: pointer; } .sn-sil:hover { background: #b00020; color: #fff; }
+    @media (max-width: 640px) { .sn-liste { grid-template-columns: 1fr; } .sn-secim { gap: 8px; } .sn-buyuk { padding: 14px 12px; } .sn-buyuk b { font-size: 16px; } .sn-kod .sn-dugme { flex: 1 1 100%; } }
+
+    /* ---- Oyun kasaları (oyun-cam.js): turuncu = Lağımdan Uzaya, yeşil = Rezervuar ---- */
+    .oc { --k1: #f08a3c; --k2: #dd6a20; --k3: #a8470f; --kk: #5a2206; --lcd: #f8dca6; --lcdy: #5c2409; }
+    .oc-yesil { --k1: #7fb87a; --k2: #579a57; --k3: #2f6b39; --kk: #14361b; --lcd: #d6ebb8; --lcdy: #17421f; }
+    .oc-kasa { position: relative; width: 100%; padding: 16px; border-radius: 26px 26px 20px 20px; color: #fff;
+      background: linear-gradient(180deg, var(--k1) 0, var(--k2) 46px, var(--k2) 60%, var(--k3) 100%);
+      box-shadow: inset 0 2px 1px rgba(255,255,255,.55), inset 3px 0 3px -1px rgba(255,255,255,.25), inset -3px 0 4px rgba(0,0,0,.25), inset 0 -5px 7px rgba(0,0,0,.35), 0 0 0 2px var(--kk), 0 10px 14px -4px rgba(0,0,0,.5); }
+    .oc-kasa.oc-dar { max-width: 470px; margin: 0 auto; }
+    .oc-lcd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin-bottom: 12px; padding: 7px 14px; border-radius: 8px; background: var(--lcd); color: var(--lcdy); font: 400 22px/1.15 'VT323', monospace; box-shadow: inset 0 2px 5px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.4); }
+    .oc-lcd strong { font-weight: 400; font-size: 26px; } .oc-lcd small { flex-basis: 100%; font-size: 18px; opacity: .85; }
+    .oc-ekran { position: relative; overflow: hidden; border-radius: 22px; background: var(--kk); box-shadow: 0 0 0 3px var(--kk), 0 0 0 4px rgba(255,255,255,.28); }
+    .oc-cam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; display: none; }
+    .oc-acik .oc-cam { display: block; } .oc-acik > canvas:not(.oc-cam) { opacity: 0; }
+    .oc-panel { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+    .oc-izgara { flex: 1; height: 26px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--kk) 0 3px, transparent 3px 9px); opacity: .55; }
+    .oc-marka { font-size: 14px; font-weight: 700; letter-spacing: .03em; text-shadow: 0 1px 0 var(--kk); }
+    .oc-tus { min-height: 54px; flex: 1; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--kk); cursor: pointer; background: linear-gradient(#fff6df, #f3dcae 60%, #d9b777); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px var(--kk), 0 5px 0 var(--kk); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .oc-tus:active { transform: translateY(4px); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px var(--kk), 0 1px 0 var(--kk); }
+    .oc-tus:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .oc .win-titlebar { background: linear-gradient(90deg, var(--k3), var(--k2)); text-shadow: 0 1px 0 var(--kk); } .oc .win-titlebar .text-\[\#aaff00\] { color: #fff; }
+    .oc .win-window { box-shadow: 0 0 0 1px #000; }
+    .oc .win-btn-primary { color: #fff; text-shadow: 0 1px 0 var(--kk); background: linear-gradient(var(--k1), var(--k2) 50%, var(--k3)); }
+    .oc-nasil summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 700; color: #111; } .oc-nasil summary::before { content: "▸"; margin-right: 8px; } .oc-nasil[open] summary::before { content: "▾"; }
+    .oc-nasil p { font-size: 13px; line-height: 1.5; color: #222; padding: 0 0 8px; }
+    @media (max-width: 640px) { .oc-kasa { padding: 11px; border-radius: 20px 20px 16px 16px; } .oc-lcd { margin-bottom: 9px; padding: 5px 10px; gap: 0 8px; font-size: 18px; } .oc-lcd strong { font-size: 21px; } .oc-lcd small { font-size: 16px; } .oc-ekran { border-radius: 17px; } }
+
     /* ---- Arcade ekranı: kasa, cam ve camın altından gelen ışık ---- */
     /* Tüplü TV: kasa (tv.js) */
     .cam-kasa {
@@ -597,6 +652,8 @@
           <img id="accountBtnYuz" alt="" class="hidden" /><span id="accountBtnText">GİRİŞ YAP</span>
         </button>
         <button id="muzikBtn" type="button" data-ac="muzikPanel" aria-expanded="false" class="win-btn ust-btn" title="Müzik çalar" aria-label="Müzik çalar">♪</button>
+        <button id="dilBtn" type="button" data-ham class="win-btn ust-btn" title="English" aria-label="Switch to English" lang="en">EN</button>
+        <script>if (Dil.dil === "en") { const b = document.getElementById("dilBtn"); b.textContent = "TR"; b.title = "Türkçe"; b.lang = "tr"; b.setAttribute("aria-label", "Siteyi Türkçe aç"); }</script>
         <button type="button" data-ac="ayarPanel" aria-expanded="false" class="win-btn ust-btn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
       </div>
       <!-- Açılır pencereler: müzik çalar ve ayarlar -->
@@ -664,7 +721,7 @@
       </div>
       <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
         <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
-        <button data-tab="servers" class="y2k-tab" title="Piss Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span></button>
+        <button data-tab="servers" class="y2k-tab" title="Tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Tablolar</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
       </div>
@@ -964,29 +1021,18 @@
     </section>
 
     <section id="tab-jumper" class="tab-section hidden p-3 sm:p-4">
-      <div class="win-inset-dark px-3 py-2 text-white mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0 flex-1" style="flex-basis:220px">
-          <h2 id="gameTitleDisplay" class="hidden"></h2>
-          <p id="gameSubtitleDisplay" class="text-xs text-gray-300">
-            Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta yeni bir dünya: Yeraltı → Okyanus → Yeryüzü → Gökyüzü → Uzay!
-          </p>
-        </div>
-        <div class="win-window px-3 py-1.5 text-black text-center">
-          <div class="text-[10px] font-bold">AKTİF DÜNYA</div>
-          <div id="gameZoneBadge" class="font-pixel text-[10px] text-[#000080] mt-0.5">KAT 0-49: YERALTI MAĞARASI</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-6 flex flex-col items-center">
-          <div class="win-window p-2 w-full max-w-[420px]">
-            <div class="bg-black text-[#aaff00] px-3 py-1.5 mb-2 flex items-center justify-between font-vt text-xl border border-gray-600">
-              <span>KAT: <strong id="gameFloorDisplay" class="text-white">0</strong></span>
-              <span>SKOR: <strong id="gameScoreDisplay" class="text-[#00f0ff]">0</strong></span>
-              <span>REKOR: <strong id="gameBestDisplay" class="text-[#ff00aa]">0</strong></span>
+      <div class="hidden"><h2 id="gameTitleDisplay"></h2><p id="gameSubtitleDisplay"></p></div>
+      <div class="oc oc-turuncu grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 min-w-0">
+          <div class="oc-kasa oc-dar">
+            <div class="oc-lcd">
+              <span>KAT: <strong id="gameFloorDisplay">0</strong></span>
+              <span>SKOR: <strong id="gameScoreDisplay">0</strong></span>
+              <span>REKOR: <strong id="gameBestDisplay">0</strong></span>
+              <small id="gameZoneBadge">KAT 0-49: YERALTI MAĞARASI</small>
             </div>
 
-            <div class="relative w-full aspect-[3/4] bg-[#F5C32C] border-2 border-black overflow-hidden select-none">
+            <div class="oc-ekran w-full aspect-[3/4] select-none">
               <canvas id="jumperCanvas" width="390" height="520" class="w-full h-full block"></canvas>
 
               <div id="milestoneBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 win-window px-3 py-1.5 text-center pointer-events-none">
@@ -994,7 +1040,7 @@
                 <div id="milestoneTitle" class="font-bold text-xs text-black mt-0.5">50. KAT // OKYANUS DİBİ</div>
               </div>
 
-              <div id="gameOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 text-center z-10">
+              <div id="gameOverlay" class="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center z-10">
                 <div class="win-window p-4 w-full max-w-[300px] text-black space-y-3">
                   <div id="gameOverlayTitle" class="font-pixel text-xs text-[#000080]">HAZIR MISIN?</div>
                   <p id="gameOverlayMsg" class="text-xs text-gray-800">
@@ -1011,9 +1057,9 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              <button id="touchLeftBtn" class="win-btn py-2.5 font-pixel text-xs">◀ SOL</button>
-              <button id="touchRightBtn" class="win-btn py-2.5 font-pixel text-xs">SAĞ ▶</button>
+            <div class="oc-panel">
+              <button id="touchLeftBtn" type="button" class="oc-tus">◀ SOL</button>
+              <button id="touchRightBtn" type="button" class="oc-tus">SAĞ ▶</button>
             </div>
           </div>
         </div>
@@ -1094,13 +1140,15 @@
     <!-- SEKME 4: OYUNCULAR & ROZETLER                             -->
     <!-- ========================================================= -->
     <section id="tab-fishing" class="tab-section hidden p-3 sm:p-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 win-window p-2">
-          <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🎣 REZERVUAR</span><span class="opacity-80">BOŞLUK / DOKUN</span></div>
-          <canvas id="fishCanvas" width="1280" height="880" class="w-full block select-none" style="aspect-ratio:256/176; touch-action:none; cursor:pointer"></canvas>
-          <div class="text-[10px] sm:text-[11px] text-gray-700 mt-2 leading-snug">
-            <strong>Nasıl oynanır:</strong> Basılı tut, güç dolunca bırak → olta atılır. Şamandıra batınca <strong>hemen tıkla</strong>. Sonra sağdaki çubukta basılı tutunca yeşil alan yükselir, bırakınca düşer: balığı yeşilin içinde tut. Bazen bir <strong>hazine sandığı</strong> belirir, onu da yeşilin içine alırsan içinden rulo ya da mağazada olmayan eşyalar çıkar.
+      <div class="oc oc-yesil grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 min-w-0">
+          <div class="oc-kasa">
+            <div class="oc-ekran"><canvas id="fishCanvas" width="1280" height="880" class="w-full block select-none" style="aspect-ratio:256/176; touch-action:none; cursor:pointer"></canvas></div>
+            <div class="oc-panel"><div class="oc-izgara" aria-hidden="true"></div><div class="oc-marka">BOŞLUK / DOKUN</div><div class="oc-izgara" aria-hidden="true"></div></div>
           </div>
+          <details class="oc-nasil mt-2"><summary>Nasıl oynanır</summary>
+            <p>Basılı tut, güç dolunca bırak → olta atılır. Şamandıra batınca <strong>hemen tıkla</strong>. Sonra sağdaki çubukta basılı tutunca yeşil alan yükselir, bırakınca düşer: balığı yeşilin içinde tut. Bazen bir <strong>hazine sandığı</strong> belirir, onu da yeşilin içine alırsan içinden rulo ya da mağazada olmayan eşyalar çıkar.</p>
+          </details>
         </div>
         <div class="lg:col-span-4 space-y-3">
           <div class="win-window p-3">
@@ -1540,7 +1588,7 @@
             <span class="font-bold">BIRAKILAN NOT:</span>
             <button type="button" id="ownEditBtn" class="hidden win-btn px-2.5 py-1 text-xs font-bold">✏️ Notu düzenle</button>
           </div>
-          <div id="viewNote" class="win-inset p-3 text-xs sm:text-sm leading-relaxed min-h-[80px] whitespace-pre-wrap break-words bg-[#fdfdfd]"></div>
+          <div id="viewNote" data-ham class="win-inset p-3 text-xs sm:text-sm leading-relaxed min-h-[80px] whitespace-pre-wrap break-words bg-[#fdfdfd]"></div>
           <form id="ownEditForm" class="hidden space-y-2">
             <textarea id="ownEditNote" rows="5" maxlength="1000" aria-label="Notunu düzenle" class="w-full win-inset p-2 resize-y" style="font-size:16px;"></textarea>
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1637,8 +1685,8 @@
   <script src="cubun-data.js?v=7"></script>
   <script src="cubun.js?v=14"></script>
   <script src="cubun-chibi.js?v=8"></script>
-  <script src="cubun-savas.js?v=13"></script>
-  <script src="cubun-macera.js?v=8"></script>
+  <script src="cubun-savas.js?v=14"></script>
+  <script src="cubun-macera.js?v=9"></script>
   <script src="cubun-arena.js?v=12"></script>
   <script src="caglar-motor.js?v=1"></script>
   <script src="caglar-cizim.js?v=1"></script>
@@ -1646,13 +1694,14 @@
   <script src="noel.js?v=8"></script>
   <script src="hediye.js?v=4"></script>
   <script src="rulo-konsol.js?v=1"></script>
-  <script src="oyun-salonu.js?v=2"></script>
+  <script src="oyun-salonu.js?v=3"></script>
+  <script src="oyun-cam.js?v=1"></script>
   <script src="blackjack.js?v=3"></script>
-  <script src="rulet.js?v=5"></script>
+  <script src="rulet.js?v=6"></script>
   <script src="pinball.js?v=4"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=12"></script>
+  <script src="tablolar.js?v=14"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2476,6 +2525,7 @@
     let currentGame = null; // null = oyun salonu (kapaklar)
     function selectGame(g) {
       if (!currentUser && SANS_OYUNLARI.includes(g)) g = null;
+      if (window.OyunSalonu?.BAKIM.has(g)) { g = null; showSystemDialog({ title: "BAKIMDA", message: "Bu oyun şu an bakımda. Yakında bambaşka bir halde geri dönecek!" }); }
       currentGame = g;
       document.getElementById("gamePicker").classList.toggle("hidden", !!g);
       window.OyunSalonu?.ust(g); if (!g) window.OyunSalonu?.ciz();
@@ -2814,8 +2864,8 @@
         if (el.closest(TXT_DYNAMIC_ROOTS) || el.closest("svg")) return;
         const tag = el.tagName;
         if ((tag === "INPUT" || tag === "TEXTAREA") && el.placeholder) {
-          el.dataset.ph = "p_" + hashStr(el.placeholder.trim()).toString(36);
-          el.dataset.origPh = el.placeholder;
+          el.dataset.ph = "p_" + hashStr(Dil.asilOz(el, "placeholder").trim()).toString(36);
+          el.dataset.origPh = Dil.asilOz(el, "placeholder");
           return;
         }
         if (["SCRIPT", "STYLE", "CANVAS", "SELECT", "OPTION", "INPUT", "TEXTAREA", "IMG", "AUDIO"].includes(tag)) return;
@@ -2823,7 +2873,7 @@
         if (el.id) return; // id'li öğeler genelde kod tarafından doldurulur
         if (el.parentElement && el.parentElement.closest("[data-txt]")) return;
         if ([...el.children].some(c => !TXT_INLINE.has(c.tagName))) return;
-        const text = el.textContent.trim();
+        const text = Dil.asil(el).trim();
         if (!text || !/[\p{L}\p{N}]/u.test(text)) return;
         el.dataset.txt = "t_" + hashStr(text).toString(36);
         el.dataset.origHtml = el.innerHTML;
@@ -3191,7 +3241,7 @@
         ttStatus.textContent = "DOLU";
         ttStatus.style.backgroundColor = entry.color || "#00f0ff";
         ttStatus.style.color = "#000";
-        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${Tablolar.vitrin ? "Not gizli" : escapeHtml(entry.note || "")}`;
+        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${Tablolar.vitrin ? "Not gizli" : `<span data-ham>${escapeHtml(entry.note || "")}</span>`}`;
       } else {
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
@@ -3291,7 +3341,7 @@
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
-        usersById = map; updateAccountButton();
+        usersById = map; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
         refreshAllCells();
         Tablolar.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
@@ -3679,7 +3729,7 @@
           document.getElementById("viewNote").textContent = note;
           document.getElementById("adminEditNote").value = note;
           const ts = document.getElementById("viewTimestamp");
-          if (!ts.textContent.includes("(düzenlendi)")) ts.textContent += " (düzenlendi)";
+          if (!Dil.asil(ts).includes("(düzenlendi)")) ts.textContent += " (düzenlendi)";
           ownEditMode(false);
         }
       } catch (err) {
@@ -3983,11 +4033,11 @@
                 <span class="px-1.5 py-0.5 bg-black text-[#aaff00] font-pixel text-[9px] border border-gray-600">${escapeHtml(minuteKey)}</span>
                 <span class="text-xs font-bold text-white">${escapeHtml(author)}</span>
                 ${ownerUid && usersById[ownerUid] ? userTagsHtml(ownerUid, true) : ""}
-                ${ownerUid && usersById[ownerUid] && usersById[ownerUid].motto ? `<span class="text-[10px] italic text-gray-400 truncate hidden sm:inline">“${escapeHtml(usersById[ownerUid].motto)}”</span>` : (colorName !== author ? `<span class="text-[11px] text-[#00f0ff]">${escapeHtml(colorName)}</span>` : "")}
+                ${ownerUid && usersById[ownerUid] && usersById[ownerUid].motto ? `<span data-ham class="text-[10px] italic text-gray-400 truncate hidden sm:inline">“${escapeHtml(usersById[ownerUid].motto)}”</span>` : (colorName !== author ? `<span class="text-[11px] text-[#00f0ff]">${escapeHtml(colorName)}</span>` : "")}
               </div>
               <div class="text-[10px] font-mono text-gray-400">${escapeHtml(dateText)}</div>
             </div>
-            <div class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.note || "")}</div>
+            <div data-ham class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.note || "")}</div>
             ${reactionSummaryHtml(item)}
             </div>
           </div>
@@ -6949,7 +6999,7 @@
               <span class="dj-cam"><canvas data-avatar-uid="${escapeHtml(uid)}" width="128" height="156" class="block" style="image-rendering:pixelated"></canvas><i class="vhs dur" aria-hidden="true"></i></span>
               <span class="oy-ad">${escapeHtml(u.name)}</span>
               <span class="oy-etk">${userTagsHtml(uid, true)}</span>
-              ${u.motto ? `<span class="oy-mot">${escapeHtml(u.motto)}</span>` : ""}
+              ${u.motto ? `<span data-ham class="oy-mot">${escapeHtml(u.motto)}</span>` : ""}
               <span class="oy-say"><span><b>${count}</b> kutu</span><span><b>${st.earned.size}</b> rozet</span></span>
               ${progressBar(st.pct, "linear-gradient(90deg,#00f0ff,#ff00aa)")}
             </button>`;
@@ -7027,6 +7077,7 @@
       document.getElementById("profileNameDisplay").textContent = u.name;
       document.getElementById("profileTags").innerHTML = userTagsHtml(uid);
       const motto = document.getElementById("profileMottoDisplay");
+      motto.toggleAttribute("data-ham", !!u.motto);
       motto.textContent = u.motto ? `“${u.motto}”` : isMe ? "Henüz motton yok, Dolabım'dan ekle." : "";
       motto.classList.toggle("hidden", !motto.textContent);
       document.getElementById("profileOwnActions").classList.toggle("hidden", !isMe);
@@ -7852,7 +7903,7 @@
             <button type="button" data-sug-vote="${s.id}" data-v="-1" class="win-btn w-12 py-1 text-[11px] font-bold" ${mine === -1 ? `style="background:#ff3b30;color:#fff"` : ""} title="Beğenme">👎 ${down}</button>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs sm:text-sm break-words">${escapeHtml(s.text)}</div>
+            <div data-ham class="text-xs sm:text-sm break-words">${escapeHtml(s.text)}</div>
             <div class="text-[10px] text-gray-600 mt-1"><span class="font-bold" style="color:${okunurRenk(s.color)}">${escapeHtml(s.name || "?")}</span> · ${timeAgo(s.createdAt)} · <strong>${up - down > 0 ? "+" : ""}${up - down}</strong> puan
               ${canDel ? `<button type="button" data-sug-del="${s.id}" class="ml-1 underline text-[#d6244d]">sil</button>` : ""}</div>
           </div>

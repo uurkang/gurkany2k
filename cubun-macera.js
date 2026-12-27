@@ -330,6 +330,7 @@
   // ---------------------------------------------------------------- diyalog
   function dlgEl() { return document.getElementById("maceraDlg"); }
   function talkBox(who, text, choices) {
+    text = window.ceviri(text); // harf harf yazıldığı için baştan çevrilir
     return new Promise((res) => {
       const box = dlgEl(); if (!box) return res(0);
       const npc = typeof who === "string" ? NPCS[who] : who;
@@ -337,7 +338,7 @@
       box.innerHTML = `<div class="flex gap-2 items-start">
           ${npc && npc.av ? `<canvas id="dlgFace" width="32" height="26" class="shrink-0 border-2 border-black bg-[#c9e8ff]" style="image-rendering:pixelated;width:56px;height:46px"></canvas>` : ""}
           <div class="flex-1 min-w-0"><div class="font-pixel text-[10px] text-[#ff00aa] mb-1">${npc ? npc.name : ""}</div>
-          <div id="dlgText" class="text-[13px] sm:text-[15px] font-bold leading-snug min-h-[40px]"></div>
+          <div id="dlgText" data-ham class="text-[13px] sm:text-[15px] font-bold leading-snug min-h-[40px]"></div>
           <div id="dlgChoices" class="flex flex-wrap gap-1.5 mt-2"></div></div>
           <div id="dlgNext" class="self-end text-[#00f0ff] animate-pulse text-sm">▼</div></div>`;
       if (npc && npc.av) { const cv = document.getElementById("dlgFace"); const sp = chibiCanvas(npc.av, "down", npc.name); if (sp) cv.getContext("2d").drawImage(sp, 0, 0, 16, 13, 0, 0, 32, 26); }

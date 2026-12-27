@@ -1,9 +1,13 @@
 # gurkany2k (Piss Post) — çalışma notları
 
 Arkadaş grubu için eğlence sitesi. Cloudflare Pages'te yayında: https://www.pisspost.com (proje: `pisspost`) — `main`'e push = canlıya çıkış. Eski https://uurkang.github.io/gurkany2k/ adresi index.html başındaki script ile yeni adrese yönlenir; GitHub Pages'i kapatma.
-Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türkçe**. Kısa açıklama sever.
+Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türkçe** (İngilizce çevirisi var, aşağıda "Dil"). Kısa açıklama sever.
 
 ## Yapı
+- **Dil** (27 Aralık 2026): site Türkçe yazılır. `dil.js` (head'de) İngilizce seçiliyse ekrandaki yazıları `dil-en.js` sözlüğünden çevirir (DOM, `title`/`placeholder`/`aria-label`, tuval yazısı, sayı/tarih biçimi). **Yeni ya da değişen her Türkçe yazı için `dil-en.js`'e satır ekle** (`{}` = değişen kısım, sıra değişirse `{1} {2}`) ve ikisinin `?v=`'sini artır (`dil-en.js`'inki `dil.js` içinde). Kullanıcının yazdığı metne (not, motto, öneri) `data-ham` koy, yoksa çevrilmeye çalışılır. Harf harf yazılan metin baştan `window.ceviri()` ile çevrilir. Seçim `localStorage.dil`, düğme `#dilBtn`, `?lang=en` zorlar; ilk gelişte tarayıcı Türkçe değil VE saat dilimi Türkiye değilse İngilizce açılır. Firestore'a hep Türkçe yaz.
+- **Oyun kasaları** (`oyun-cam.js`, `.oc-*`): Lağımdan Uzaya turuncu, Rezervuar yeşil retro kasa (siyah değil, Gürkan'ın kararı), ekran TV gibi bükülen cam (WebGL). Oyunun tuvali görünmez ama yerinde, dokunma onda.
+- **Cubun bakımda** (27 Aralık 2026, Gürkan başka bir şeye çevirecek): `oyun-salonu.js` `BAKIM` kümesi; kapakta "BAKIMDA" yazar, tıklayınca açılmaz. Kayıtlar duruyor.
+- **Tablolar sayfası** (`#tab-servers`, `.sn-*`): iki büyük düğme (Tablo kur / Kodla katıl), altında "Tablolarım", en altta diğerleri. Süre kuralı gizli ayrıntı. Yönetim penceresi 3 sekme: Davet, Üyeler, Ayarlar. `?davet=ABCD-EFGH` bağlantısı kodu yazılmış açar.
 - `index.html` — sitenin neredeyse tamamı (~8.4k satır): Tailwind CDN, Firebase (Firestore + Auth) modül script'i, sekmeler, avatar, rozetler, mağaza, BOING!, balık tutma.
 - `cubun-data.js` — Cubun türleri (20 tür × 3 evrim): isim, element, nadirlik, temel stat, piksel çizimler. Çizim formatı: satır string'leri, harf = palet rengi, `.` boş; siyah kontur otomatik eklenir.
 - `cubun.js` — Cubun sistemi (yumurta, bakım, XP/evrim, koleksiyon, Cubundex, bakım odası canvas'ı). `window.Cubun.init(api)` ile index.html'den Firebase + yardımcıları alır.

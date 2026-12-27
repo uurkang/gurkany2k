@@ -94,7 +94,7 @@
         <div id="svMineBox" class="absolute right-[3%] bottom-[6%] w-[46%] bg-[#fff8e6] border-2 border-black px-2 py-1 text-black shadow-[2px_2px_0_#000]"></div>
       </div>
       <div class="bg-[#0b1030] border-2 border-black mt-1 p-2 text-white">
-        <div id="svMsg" class="min-h-[44px] text-[13px] sm:text-[15px] leading-snug font-bold cursor-pointer"></div>
+        <div id="svMsg" data-ham class="min-h-[44px] text-[13px] sm:text-[15px] leading-snug font-bold cursor-pointer"></div>
         <div id="svMenu" class="grid grid-cols-2 gap-1.5 mt-2"></div>
       </div>`;
   }
@@ -115,6 +115,7 @@
     if (mb) mb.innerHTML = S.mine ? boxHtml(S.mine, true) : "";
   }
   function say(text, wait = 1100) {
+    text = window.ceviri(text); // harf harf yazıldığı için baştan çevrilir
     return new Promise((res) => {
       const el = document.getElementById("svMsg"); if (!el) return res();
       document.getElementById("svMenu").innerHTML = "";

@@ -210,7 +210,7 @@
           <p id="noelBaslik" class="text-sm font-bold mb-2">${h.sapka && h.rulo ? "Noel şapkası ve 4.000 rulo senin!" : h.rulo ? "Yılbaşı hediyen: 4.000 rulo!" : "Kırmızı Noel şapkası artık senin!"}</p>
           <div style="background:#14235f;color:#fff;border:2px solid #000;padding:12px;margin-bottom:10px;">
             ${h.rulo ? `<div style="font-size:28px;font-weight:700;line-height:1.4;">🧻 +4.000</div>` : ""}
-            ${h.sapka ? `<canvas width="128" height="216" style="image-rendering:pixelated;display:block;margin:auto;"></canvas>` : ""}
+            ${h.sapka ? `<canvas width="128" height="248" style="image-rendering:pixelated;display:block;margin:auto;"></canvas>` : ""}
           </div>
           <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı avatar düzenleyicideki Eşyalarım bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
           <p data-hata role="alert" class="text-xs font-bold" style="color:#b00020;"></p>

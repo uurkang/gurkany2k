@@ -1,9 +1,9 @@
 /* Yeni piksel avatar (yan duran, 100 piksel). Parçaların çizimi avatar-parca.js'te (araclar/avatar/cikar.py üretir),
-   burada sadece üst üste dizilir, renklendirilir ve gölgeleri düşürülür. Şimdilik SADECE yönetici önizlemesinde. */
+   burada sadece üst üste dizilir, renklendirilir ve gölgeleri düşürülür. Sitede drawAvatar / itemThumb (index.html) bunu kullanır; dosya yüklenmezse eski çizim devreye girer. */
 (() => {
   "use strict";
-  // Tuval ölçüsü: x -5..54, y -19..104
-  const X0 = 5, Y0 = 19, W = 60, H = 124;
+  // Tuval ölçüsü: x -5..58, y -19..104
+  const X0 = 5, Y0 = 19, W = 64, H = 124;
   const kutu = (x, y) => (y + Y0) * W + x + X0;
 
   // ---------- renk ----------
@@ -63,6 +63,32 @@
   const ORTER = { bornoz: 72, yagmurluk: 66, kahramanTunik: 66 }; // uzun üst: etek bu satıra kadar gizlenir, yandan taşmaz
   const KES = { noelSapka: 8, cinSapka: 7, sapka: 8, bere: 8, sarik: 8, bone: 8, kovboy: 6, silindir: 7, asciSapka: 8, ruloSapka: 5, tesisatciSapka: 7, kahramanSapka: 7, soganKask: 21, kareKafa: 21, uzayKask: 24, hasirSapka: 6, buyucuSapka: 6, dedektif: 8, balikciSapka: 8, korsanSapka: 6, samurayKask: 7, agacSapka: 7 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
 
+  // Balık etli beden: aynı çizimlere satır satır sütun eklenir (kontur 1 piksel kalır), her kıyafete kendiliğinden oturur.
+  // Sert eşyalar (kılıç, kahve...) esnemez, elle birlikte 3 piksel sağa kayar; baş, saç, şapka ve kolyeler hiç değişmez.
+  const SERT = { elarka: 3, sac: 0, sacarka: 0, sacust: 0, yuz: 0, yuzust: 0, sapka: 0, kupe: 0, tenkafa: 0, boyunluk: 0 };
+  const ETLI = [0, 1].map(e => {
+    const G = { 33: [0, 1], 34: [0, 1], 35: [0, 1], 36: [1, 1], 37: [1, 1], 38: [1, 2], 39: [1, 2], 40: [1, 2], 41: [1, 3], 42: [2, 3], 43: [2, 3] }, tablo = [];
+    for (let y = -Y0; y < H - Y0; y++) {
+      const l = [], g = [], iki = (a, b) => { l.push(...a); g.push(...b); };
+      if (y >= 28 && y <= 54) g.push(y < 51 ? 32 + e : 31 + e);
+      if (y >= 39 && y <= 50) l.push((y < 42 ? 12 : 11) - e);
+      if (G[y]) iki((y > 39 ? [16, 17] : [14]).slice(0, G[y][0]), [25, 26, 24].slice(0, G[y][1]));
+      else if (y >= 44 && y <= 49) iki([14, 14], [23, 24, 22]);
+      else if (y >= 50 && y <= 56) iki([14, 15], [21, 22, 22]);
+      else if (y >= 57 && y <= 63) iki([14, 16], y < 61 ? [24, 26, 25] : [25, 26]);
+      else if (y >= 64 && y <= 67) iki([18, 18], [26, 28]);
+      else if (y === 68) iki([14, 16], [26, 28]);
+      else if (y >= 69 && y <= 73) iki(y < 71 ? [14, 16] : [14], y < 73 ? [32, 32] : [28, 30]);
+      else if (y >= 74 && y <= 80) iki([14], [28]);
+      else if (y >= 81 && y <= 85) iki([14], [29]);
+      const say = (d, x) => d.filter(v => v === x).length, sat = {}; let k = 0;
+      for (let x = 20; x < W; x++) { const n = say(g, x); sat[x] = [x + k, x + k + n]; k += n; }
+      k = 0; for (let x = 19; x >= -X0; x--) { const n = say(l, x); sat[x] = [x - k - n, x - k]; k += n; }
+      tablo[y + Y0] = sat;
+    }
+    return tablo;
+  });
+
   // Avatar kaydı -> çizilecek parça adları + henüz çizilmemiş olanlar
   function parcalar(av) {
     const s = av.shop || {}, l = ["ten:beden"], eksik = [], ek = (yuva, ad) => {
@@ -89,9 +115,10 @@
     return { l, eksik };
   }
 
-  function ciz(av, govde) {
+  // tek: sadece bu parçayı çiz ("yuva:ad"), mağaza resmi için
+  function ciz(av, govde = av.govde, etli = av.kilo === "etli", tek = null) {
     if (!hazirla()) return null;
-    const e = govde === "kadin" ? 0 : 1, { l, eksik } = parcalar(av), n = W * H;
+    const e = govde === "kadin" ? 0 : 1, { l, eksik } = tek ? { l: varMi(tek) ? [tek] : [], eksik: [] } : parcalar(av), n = W * H;
     const renk = new Array(n), pal = new Array(n), z = new Int32Array(n), kn = new Uint8Array(n), det = new Uint8Array(n);
     const P = {
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
@@ -104,7 +131,8 @@
     // uzun etek çizmenin üstüne iner
     const sira = l.includes("bottom:uzunetek") ? SIRA.flatMap(k => k === "alt" ? ["ayakust", "alt"] : k === "ayakust" ? [] : [k]) : SIRA;
     sira.forEach(k => l.forEach(ad => {
-      const v = V.parca[ad][k]; if (!v) return;
+      const v = V.parca[ad][k]; if (!v || (tek && k === "el" && ad.startsWith("hand"))) return;
+      const kay = etli ? (k in SERT ? SERT[k] : null) : 0;
       const d = v[e] || v[0]; if (!d) return;
       const [x0, y0, tablo, sat] = d; kat++;
       sat.split("|").forEach((str, j) => {
@@ -113,14 +141,17 @@
         for (let i = 0; i < str.length; i++) {
           const no = V.sira[str[i]]; if (no === undefined) continue;
           const xx = x0 + i; if (sac && y < kesik(xx)) continue;
-          const t = tablo[no], q = kutu(x0 + i, y);
-          if (x0 + i < -X0 || x0 + i >= W - X0 || q < 0 || q >= n) continue;
+          const t = tablo[no], ar = kay === null ? ETLI[e][y + Y0]?.[xx] : null, son = ar ? ar[1] : xx + (kay || 0);
+          for (let hx = ar ? ar[0] : son; hx <= son; hx++) {
+          const q = kutu(hx, y);
+          if (hx < -X0 || hx >= W - X0 || q < 0 || q >= n) continue;
           if (t[1] !== -1) { pal[q] = typeof t[1] === "string" ? P[t[1]] : sabit[t[1]]; z[q] = kat * 64 + t[2]; }
           const r = t[0];
           renk[q] = typeof r === "string" ? oku(r) : (typeof r[0] === "string" ? P[r[0]] : sabit[r[0]]).r[r[1]];
           kn[q] = t[3]; det[q] = t[4];
           if (sac && !t[3] && kes > -99 && (y === kesik(xx) || y < kesik(xx - 1) || y < kesik(xx + 1))) { renk[q] = pal[q].r[6]; kn[q] = 1; }
           if (k === "alt" && y === paca && !ETEK.has(ad) && !t[3]) { renk[q] = pal[q].r[6]; kn[q] = 1; det[q] = 0; }
+          }
         }
       });
     }));
@@ -143,73 +174,31 @@
     return { c, eksik };
   }
 
-  // Tuvale 1:1 basar; büyütmeyi CSS (image-rendering: pixelated) ya da drawImage yapar
-  function tuval(av, govde, golge = true) {
-    const r = ciz(av, govde); if (!r) return null;
+  const boya = (c) => {
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"), im = g.createImageData(W, H);
-    const nokta = (q, a, o) => { im.data[q * 4] = a[0]; im.data[q * 4 + 1] = a[1]; im.data[q * 4 + 2] = a[2]; im.data[q * 4 + 3] = o; };
-    if (golge) [[18, 28, 97], [18, 28, 98], [1, 42, 99], [3, 40, 100], [10, 32, 101]].forEach(([a, b, y]) => { for (let x = a; x < b; x++) nokta(kutu(x, y), [0, 0, 0], 80); });
-    r.c.forEach((v, q) => { if (v) nokta(q, v, 255); });
+    c.forEach((v, q) => { if (v) { im.data[q * 4] = v[0]; im.data[q * 4 + 1] = v[1]; im.data[q * 4 + 2] = v[2]; im.data[q * 4 + 3] = 255; } });
     g.putImageData(im, 0, 0);
-    cv.eksik = r.eksik; return cv;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    c.forEach((v, q) => { if (v) { const x = q % W, y = (q - x) / W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+    return { cv, x0, y0, x1, y1 };
+  };
+  const resimler = new Map();
+  const sakla = (k, f) => { if (resimler.has(k)) return resimler.get(k); const v = f(); resimler.set(k, v); if (resimler.size > 300) resimler.delete(resimler.keys().next().value); return v; };
+  // 1:1 çizilmiş avatar: { cv, x0..y1 } (dolu kısmın sınırları)
+  const resim = (av) => sakla(JSON.stringify(av), () => { const r = ciz(av); return r && boya(r.c); });
+  const esya = (yuva, ad) => sakla("#" + yuva + ad, () => { const r = ciz({}, "erkek", false, yuva + ":" + ad); return r && r.c.some(Boolean) ? boya(r.c) : null; });
+
+  // Avatarı (x, y) köşeli, 64k x 124k'lık kutuya basar. Gövde ortalanır; asa, olta gibi yana taşan eşya kutuya sığacak kadar kaydırılır.
+  function bas(ctx, av, x, y, k, { golge = false, ayna = false, sabit = false } = {}) {
+    const r = resim(av); if (!r) return false;
+    const kay = sabit ? 5 : Math.max(-r.x0, Math.min(5, W - 1 - r.x1));
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); ctx.scale(k, k);
+    if (ayna) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.translate(kay, 0);
+    if (golge) { ctx.fillStyle = "rgba(0,0,0,.32)"; [[18, 28, 97], [18, 28, 98], [1, 42, 99], [3, 40, 100], [10, 32, 101]].forEach(([a, b, s]) => ctx.fillRect(a + X0, s + Y0, b - a, 1)); }
+    ctx.drawImage(r.cv, 0, 0); ctx.restore(); return true;
   }
 
-  // ---------- örnekler ----------
-  const T = { eyes: "uykulu", brows: "normal", mouth: "duz", makeup: "yok", facial: "yok", glasses: "yok", acc: "yok", head: "yok", bottom: "esofman", bottomColor: "#2b2b33", top: "takim", topColor: "#682639", shoeStyle: "bot", shoes: "#2b2b33", hair: "wolfcut", hairColor: "#f4f4f4", eyeColor: "#4a2e1d" };
-  const ORNEK = [
-    ["Yeis", "erkek", { ...T, skin: "#ffe5d2", shop: { head: "cinSapka", face: "geyikBurnu", body: "yilbasiKazak", neck: "yilbasiAtki", hand: "hediyeCuvali", feet: "cinAyakkabi" } }],
-    ["uur", "erkek", { ...T, skin: "#5c3317", hairColor: "#9e9e9e", eyes: "kirp", eyeColor: "#2a7fff", mouth: "gulumseme", makeup: "allik", topColor: "#af52de", shop: { head: "geyikBoynuz", body: "kardanAdam", neck: "karAtki", hand: "kristalKilic" } }],
-    ["BAYRULF", "erkek", { ...T, skin: "#ffe5d2", hair: "dalgali", eyeColor: "#8a4fff", mouth: "sirit", top: "bluz", bottom: "pantolon", bottomColor: "#682639", acc: "kolye", shop: { head: "noelSapka", body: "gecePelerin", hand: "buyucuAsa" } }],
-    ["nemo", "erkek", { ...T, skin: "#e0a47e", hair: "kel", hairColor: "#141010", shop: { head: "noelSapka", face: "neonGozluk", body: "yilbasiKazak", neck: "karAtki", hand: "altinYuzuk", feet: "noelBot" } }],
-    ["schwarskopf", "kadin", { ...T, skin: "#ffe5d2", hair: "uzun", eyeColor: "#a8773a", brows: "catik", mouth: "dil", makeup: "cil", bottom: "pantolon", shop: { head: "cinSapka", ear: "halkaKupe", body: "yilbasiKazak", neck: "yilbasiAtki", feet: "cinAyakkabi" } }],
-    ["Carrym", "erkek", { ...T, skin: "#e0a47e", hair: "yanayatik", hairColor: "#ff9500", bottom: "pantolon", shoeStyle: "sandalet", shoes: "#af52de", acc: "canta", shop: { head: "noelSapka", face: "dalgicMaske", ear: "denizYildizi", hand: "altinOlta" } }]
-  ];
-  const KADIN = new Set(["schwarskopf", "evlul", "tembelizor"]); // düzenleme ekranına beden seçimi gelene kadar
-
-  // ---------- yönetici önizlemesi ----------
-  function onizle(oyuncular, etiket) {
-    if (!hazirla()) return;
-    document.getElementById("avOnizle")?.remove();
-    const d = document.createElement("div"); d.id = "avOnizle"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Yeni avatar önizlemesi");
-    d.innerHTML = `<style>
-      #avOnizle{position:fixed;inset:0;z-index:9999;background:#0b1024;color:#dfe8ff;overflow-y:auto;padding:16px 12px 40px;font-size:14px}
-      #avOnizle header{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto 8px}
-      #avOnizle h2{font-size:18px;font-weight:700}#avOnizle h3{max-width:1100px;margin:24px auto 8px;font-weight:700;color:#7fe9ff}
-      #avOnizle p{max-width:1100px;margin:0 auto;color:#a9b6dc}
-      #avOnizle .iz{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-      #avOnizle .kart{background:#7db8e1;border:2px solid #000;display:flex;flex-direction:column;align-items:center}
-      #avOnizle canvas{width:120px;height:248px;image-rendering:pixelated;margin:8px 0}
-      @media(min-width:640px){#avOnizle .iz{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#avOnizle canvas{width:180px;height:372px}}
-      #avOnizle .ad{align-self:stretch;background:#10183a;padding:6px 8px;text-align:center;flex:1}
-      #avOnizle .ad b{display:block}#avOnizle .ad small{display:block;font-size:12px;color:#ffcf6b;overflow-wrap:anywhere}#avOnizle .ad small.tam{color:#8dff9a}
-      </style><header><h2>Yeni avatar önizlemesi</h2><button type="button" class="win-btn px-3 py-2 text-xs font-bold text-black">Kapat</button></header>
-      <p>Bunu sadece sen görüyorsun. Site hâlâ eski avatarları kullanıyor.</p>`;
-    const bolum = (baslik, liste) => {
-      const h = document.createElement("h3"); h.textContent = baslik; const iz = document.createElement("div"); iz.className = "iz";
-      liste.forEach(([ad, govde, av]) => {
-        const cv = tuval(av, govde), k = document.createElement("div"); k.className = "kart";
-        const a = document.createElement("div"), b = document.createElement("b"), m = document.createElement("small"); a.className = "ad";
-        b.textContent = ad; const ek = cv.eksik.map(etiket); m.textContent = ek.length ? "Çizilecek: " + ek.join(", ") : "Hepsi hazır"; m.className = ek.length ? "" : "tam";
-        a.append(b, m); k.append(cv, a); iz.append(k);
-      });
-      d.append(h, iz);
-    };
-    bolum("Onayladığın altı karakter", ORNEK);
-    // mağaza eşyaları: her biri sade bir karakterde
-    const sade = { ...T, eyes: "normal", mouth: "gulumseme", top: "tisort", bottom: "kot", bottomColor: "#3b5ba5", shoeStyle: "kanvas", shoes: "#2b2b33" };
-    const magaza = Object.keys(V.parca).filter(k => /^(body|head|hand|face|ear|neck|feet):/.test(k) && !OZEL.has(k.split(":")[1]));
-    [["Kostümler", ["body"]], ["Mağaza şapkaları", ["head"]], ["El eşyaları, takılar, ayakkabılar", ["hand", "neck", "ear", "face", "feet"]]].forEach(([b, yer]) =>
-      bolum(b, magaza.filter(k => yer.includes(k.split(":")[0])).map((k, i) => {
-        const [y, id] = k.split(":"), kd = i % 2;
-        return [etiket(k), kd ? "kadin" : "erkek", { ...sade, skin: ["#f9d0b9", "#a8693b", "#ffe5d2", "#e0a47e"][i % 4], hair: kd ? "kakul" : "yanayatik", lashes: kd ? "var" : "yok", hairColor: ["#a0522d", "#141010", "#c9a86a"][i % 3], topColor: ["#ffffff", "#8a93a8", "#3b5ba5"][i % 3], shop: { [y]: id } }];
-      })));
-    if (oyuncular.length) bolum("Oyuncuların şu anki kıyafetleri", oyuncular.map(o => [o.ad, KADIN.has(o.ad) ? "kadin" : "erkek", o.av]));
-    const odak = document.activeElement, kapat = () => { d.remove(); document.removeEventListener("keydown", tus); odak?.focus?.(); };
-    const tus = e => { if (e.key === "Escape") kapat(); };
-    document.addEventListener("keydown", tus); d.querySelector("button").onclick = kapat;
-    document.body.append(d); d.querySelector("button").focus();
-  }
-
-  window.AvatarYeni = { ciz, tuval, parcalar: av => hazirla() && parcalar(av), ORNEK, KADIN, onizle, W, H, X0, Y0 };
+  window.AvatarYeni = { hazir: hazirla, ciz, resim, esya, bas, W, H, X0, Y0 };
 })();

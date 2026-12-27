@@ -535,7 +535,7 @@
     $("tbSayi").textContent = `(${hepsi.length + 1})`;
     const kart = (id, ad, kurucu, gir, ana) => `
       <div class="win-inset p-2 flex items-center gap-2">
-        ${api.users[kurucu] ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" class="w-9 h-8 shrink-0 object-contain border border-gray-600" style="image-rendering:pixelated;background:${esc(api.users[kurucu].color || "#ccc")};" />` : ""}
+        ${api.users[kurucu] ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" class="yuz" style="background:${esc(api.users[kurucu].color || "#ccc")};" />` : ""}
         <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(ad)}</div><div class="text-xs text-gray-700 truncate">Kurucu: ${esc(adOf(kurucu))}</div></div>
         ${btn(`data-tb-gir="${ana ? "" : esc(id)}"`, gir ? "Gir" : "👀 Renklere bak", "shrink-0")}
         ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}

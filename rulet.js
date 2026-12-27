@@ -29,8 +29,8 @@
   // ------------------------------------------------------------ krupiye
   function krupiyeSec() {
     const hepsi = Object.keys(api?.users || {}).filter(u => api.users[u]?.name), l = hepsi.filter(u => u !== kr?.uid && (u !== uid() || hepsi.length < 3)); if (!l.length && kr) return;
-    const u = l.length ? l[O.rast(l.length)] : null, k = document.createElement("canvas"); k.width = 32 * 6; k.height = 58 * 6;
-    if (u) try { api.drawAvatar(k.getContext("2d"), api.avatarOf(u), 0, 12, 6, false); } catch (e) { console.warn(e); }
+    const u = l.length ? l[O.rast(l.length)] : null, k = document.createElement("canvas"); k.width = 32 * 6; k.height = 62 * 6;
+    if (u) try { api.drawAvatar(k.getContext("2d"), api.avatarOf(u), 0, 0, 6, false); } catch (e) { console.warn(e); }
     eskiKr = kr; kr = { uid: u, ad: u ? api.users[u].name : "Krupiye", renk: (u && api.users[u].color) || "#ffcf3a", k }; krT = 0;
   }
   const de = (t, s = 2.6) => { balon = { t, s }; };
@@ -57,8 +57,8 @@
     // tepe ışığı
     let g = c.createRadialGradient(CX, -20, 10, CX, 60, 210); g.addColorStop(0, "rgba(255,226,150,.5)"); g.addColorStop(1, "rgba(255,226,150,0)"); c.fillStyle = g; c.fillRect(0, 0, 400, 260);
     // krupiye(ler): eskisi sola çıkar, yenisi sağdan girer
-    krT = Math.min(1, krT + dt * 1.5); ziplama = Math.max(0, ziplama - dt * 2.2); const e = 1 - Math.pow(1 - krT, 3), H = 190, B = H * 32 / 58;
-    const adam = (k, x) => { if (!k || x < -120 || x > 520) return; const yuru = krT < 1 ? Math.abs(Math.sin(krT * 16)) * 5 : 0, sal = sakin ? 0 : Math.sin(t * 1.9) * 1.6, z = Math.sin(ziplama * Math.PI) * 13; c.imageSmoothingEnabled = false; c.drawImage(k.k, x - B / 2, -4 + sal - yuru - z, B, H); c.imageSmoothingEnabled = true; };
+    krT = Math.min(1, krT + dt * 1.5); ziplama = Math.max(0, ziplama - dt * 2.2); const e = 1 - Math.pow(1 - krT, 3), H = 290, B = H * 32 / 62;
+    const adam = (k, x) => { if (!k || x < -120 || x > 520) return; const yuru = krT < 1 ? Math.abs(Math.sin(krT * 16)) * 5 : 0, sal = sakin ? 0 : Math.sin(t * 1.9) * 1.6, z = Math.sin(ziplama * Math.PI) * 13; c.imageSmoothingEnabled = false; c.drawImage(k.k, x - B / 2, -14 + sal - yuru - z, B, H); c.imageSmoothingEnabled = true; };
     if (krT < 1) adam(eskiKr, CX - e * 300); adam(kr, CX + (1 - e) * 300);
     // masa kenarı ve çark gövdesi
     c.fillStyle = "#3b1a0c"; c.beginPath(); c.ellipse(CX, 290, 330, 158, 0, 0, TAU); c.fill(); c.fillStyle = "#6b3416"; c.beginPath(); c.ellipse(CX, 296, 330, 158, 0, 0, TAU); c.fill(); c.fillStyle = "#0d5c43"; c.beginPath(); c.ellipse(CX, 304, 318, 150, 0, 0, TAU); c.fill();

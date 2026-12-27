@@ -216,9 +216,15 @@ service cloud.firestore {
         && ((request.resource.data.tur == 'arkadas' && !arkadasMi(uid, ben()))
           || (request.resource.data.tur == 'davet' && arkadasMi(uid, ben()) && exists(/databases/$(database)/documents/boards/$(ben())))
           || (request.resource.data.tur == 'kabul' && existsAfter(/databases/$(database)/documents/arkadas/$(uid)/k/$(ben())))
+          || (request.resource.data.tur in ['seri', 'sira'] && arkadasMi(uid, ben()))
           || (request.resource.data.tur == 'katildi' && existsAfter(/databases/$(database)/documents/boards/$(uid)/members/$(ben()))));
-      allow update: if signedIn() && ben() == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu']) && request.resource.data.okundu == true;
+      allow update: if signedIn() && ((ben() == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu']) && request.resource.data.okundu == true)
+        // "sıra sende" ertesi gün tazelenir (okundu düşer, yeniden görünür)
+        || (id == 'sira~' + ben() && request.resource.data.keys().hasOnly(['tur', 'kim', 'at'])
+          && request.resource.data.tur == 'sira' && request.resource.data.kim == ben() && request.resource.data.at == request.time
+          && request.time > resource.data.at + duration.value(6, 'h')
+          && arkadasMi(uid, ben()) && !exists(/databases/$(database)/documents/engel/$(uid)/k/$(ben()))));
       allow delete: if signedIn() && (ben() == uid || resource.data.kim == ben());
     }
     // arkadas/{uid}/k/{diger}: iki taraf da yazılır; kanıt = alıcının kutusundaki istek
@@ -228,6 +234,27 @@ service cloud.firestore {
         && ((request.auth.uid == uid && exists(/databases/$(database)/documents/bildirim/$(uid)/k/$('arkadas~' + diger)))
           || (request.auth.uid == diger && exists(/databases/$(database)/documents/bildirim/$(diger)/k/$('arkadas~' + uid))));
       allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == diger);
+    }
+    // İkili seri: gün numarası Türkiye saatiyle. Herkes sadece kendi gününü işler; ikisi de tamamsa seri 1 uzar, dün eksikse 1'den başlar.
+    match /seri/{id} {
+      function bugun() { return int((request.time.toMillis() + 10800000) / 86400000); }
+      function y() { return request.resource.data; }
+      function digeri() { return resource.data.uye[0] == request.auth.uid ? resource.data.uye[1] : resource.data.uye[0]; }
+      function ikisiTamam() { return resource.data.g.get(digeri(), 0) == bugun(); }
+      allow read: if signedIn() && request.auth.uid in resource.data.uye;
+      allow create: if signedIn() && y().keys().hasOnly(['uye', 'g', 'n', 'gun', 'en', 'at'])
+        && y().uye.size() == 2 && y().uye[0] < y().uye[1] && request.auth.uid in y().uye
+        && id == y().uye[0] + '~' + y().uye[1] && arkadasMi(y().uye[0], y().uye[1])
+        && y().g == {} && y().n == 0 && y().gun == 0 && y().en == 0 && y().at == request.time;
+      allow update: if signedIn() && request.auth.uid in resource.data.uye
+        && y().diff(resource.data).affectedKeys().hasOnly(['g', 'n', 'gun', 'en'])
+        && y().g.diff(resource.data.g).affectedKeys().hasOnly([request.auth.uid])
+        && y().g[request.auth.uid] == bugun() && resource.data.g.get(request.auth.uid, 0) < bugun()
+        && (ikisiTamam()
+          ? (y().gun == bugun() && y().n == (resource.data.gun == bugun() - 1 ? resource.data.n + 1 : 1)
+              && y().en == (y().n > resource.data.en ? y().n : resource.data.en))
+          : (y().gun == resource.data.gun && y().n == resource.data.n && y().en == resource.data.en));
+      allow delete: if signedIn() && request.auth.uid in resource.data.uye;
     }
     match /engel/{uid}/k/{diger} {
       allow read, delete: if signedIn() && request.auth.uid == uid;

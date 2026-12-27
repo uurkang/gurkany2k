@@ -1,7 +1,7 @@
 // Bildirim kutusu, arkadaşlar, site içi tablo daveti, engelleme ve not şikâyeti. index.html window.Sosyal.init(api) ile bağlar (tablolar.js ile aynı api).
 //
 // Veri (hepsinin kuralı firestore.rules'ta; kurallar yayınlanmamışsa var_ = false kalır ve bölüm gizlenir):
-//   bildirim/{alan}/k/{tur~gonderen} {tur, kim, at, okundu?}   tur: arkadas (istek) | kabul | davet (kim = tablonun kurucusu) | katildi (kim = katılan üye)
+//   bildirim/{alan}/k/{tur~gonderen} {tur, kim, at, okundu?}   tur: arkadas (istek) | kabul | davet (kim = tablonun kurucusu) | katildi (kim = katılan üye) | seri (başlattı) | sira (kutusunu doldurdu, seni bekliyor; seri.js)
 //   arkadas/{uid}/k/{diger} {at}   iki tarafa da yazılır   ·   engel/{uid}/k/{diger} {at}
 //   sikayet/{eden~tablo~sezon~dakika} {kim, tablo, sezon, dakika, sahip, not, sebep, at}   sadece yönetici okur
 (() => {
@@ -37,7 +37,7 @@
         else l.forEach(([id]) => kuyruk.push(id));
         rozet(); ciz(); sonraki();
       }, hata),
-      api.fs.onSnapshot(C("arkadas", uid, "k"), (s) => { if (uid !== ben) return; ark = new Set(); s.forEach(x => ark.add(x.id)); arkHazir = true; ark.forEach(x => gonderilen.delete(x)); ciz(); yenile(); }, () => {}),
+      api.fs.onSnapshot(C("arkadas", uid, "k"), (s) => { if (uid !== ben) return; ark = new Set(); s.forEach(x => ark.add(x.id)); arkHazir = true; ark.forEach(x => gonderilen.delete(x)); ciz(); yenile(); window.Seri?.ciz(); }, () => {}),
       api.fs.onSnapshot(C("engel", uid, "k"), (s) => { if (uid !== ben) return; engel = new Set(); s.forEach(x => engel.add(x.id)); rozet(); ciz(); api.refresh(); }, () => {})
     ];
     if (api.isAdmin()) birak.push(api.fs.onSnapshot(api.fs.query(C("sikayet"), api.fs.limit(100)), (s) => { if (uid !== ben) return; sikayet = {}; s.forEach(x => { sikayet[x.id] = x.data(); }); rozet(); ciz(); }, () => {}));
@@ -66,7 +66,7 @@
   }
   async function cikar(u, sormadan) {
     if (!sormadan && !await api.dialog({ title: "ARKADAŞLIKTAN ÇIKAR", confirm: true, message: `${ad(u)} arkadaş listenden çıksın mı? Ona haber gitmez.` })) return;
-    const b = api.fs.writeBatch(api.db); b.delete(D("arkadas", uid, "k", u)); b.delete(D("arkadas", u, "k", uid)); await b.commit();
+    const b = api.fs.writeBatch(api.db); b.delete(D("arkadas", uid, "k", u)); b.delete(D("arkadas", u, "k", uid)); await b.commit(); window.Seri?.ayir(u);
   }
   async function engelle(u) {
     if (!uid) return api.openLogin("Engellemek için giriş yap.");
@@ -93,10 +93,12 @@
   function yazi(b) {
     const k = `<b data-ham>${esc(ad(b.kim))}</b>`, t = (x) => `<b data-ham>${esc(Tablolar.adi(x) || "?")}</b>`;
     return b.tur === "arkadas" ? `${k} <span>seninle arkadaş olmak istiyor.</span>` : b.tur === "kabul" ? `${k} <span>arkadaşlık isteğini kabul etti.</span>`
+      : b.tur === "seri" ? `${k} <span>seninle ikili seri başlattı. Her gün birer kutu doldurun.</span>` : b.tur === "sira" ? `${k} <span>bugünkü kutusunu doldurdu, seri için sıra sende.</span>`
       : b.tur === "davet" ? `${k} <span>seni tablosuna çağırıyor:</span> ${t(b.kim)}` : `${k} <span>tablona katıldı.</span>`;
   }
   const dugmeler = (id, b) => b.tur === "arkadas" ? d(`data-so="kabul" data-id="${esc(id)}"`, "Kabul et", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet")
-    : b.tur === "davet" ? (Tablolar.uyeMi(b.kim) ? d(`data-so="sil" data-id="${esc(id)}"`, "Zaten üyesin, sil") : d(`data-so="katil" data-id="${esc(id)}"`, "Katıl", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet")) : "";
+    : b.tur === "davet" ? (Tablolar.uyeMi(b.kim) ? d(`data-so="sil" data-id="${esc(id)}"`, "Zaten üyesin, sil") : d(`data-so="katil" data-id="${esc(id)}"`, "Katıl", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet"))
+    : b.tur === "seri" || b.tur === "sira" ? d(`data-so="seriler" data-id="${esc(id)}"`, "Seriye bak", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Sil") : "";
 
   // ---------- Ekrana düşen bildirim ----------
   function toastKapat() { clearTimeout(zaman); ekrandaki?.remove(); ekrandaki = null; }
@@ -115,10 +117,10 @@
     if (!uid) return api.openLogin(); kapat(); toastKapat(); kuyruk = []; sekme = s; ara = "";
     const w = pencere = document.createElement("div"); w.className = "so-pencere"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Bildirimler ve arkadaşlar");
     w.innerHTML = `<div class="win-window text-black so-kutu"><div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">POSTA KUTUSU</span><button type="button" data-so="kapat" aria-label="Kapat" class="win-btn w-8 h-8 text-sm font-bold">×</button></div>
-      <div class="sn sn-panel p-3"><div class="sn-sekme" role="tablist" style="margin-top:0"><button type="button" role="tab" data-so-sekme="bildirim">Bildirimlerim</button><button type="button" role="tab" data-so-sekme="arkadas">Arkadaşlarım</button></div>
+      <div class="sn sn-panel p-3"><div class="sn-sekme" role="tablist" style="margin-top:0"><button type="button" role="tab" data-so-sekme="bildirim">Bildirimlerim</button><button type="button" role="tab" data-so-sekme="arkadas">Arkadaşlarım</button><button type="button" role="tab" data-so-sekme="seri">Serilerim</button></div>
       <section data-so-sayfa="bildirim"></section>
       <section data-so-sayfa="arkadas"><label for="soAra" class="font-bold">Arkadaş ekle</label><input id="soAra" type="search" autocomplete="off" placeholder="Oyuncu adı yaz" style="margin-top:6px" /><div data-so-bul class="so-liste"></div>
-        <h3 class="sn-ara-baslik" style="margin-top:18px">Arkadaşların</h3><div data-so-ark class="so-liste"></div><div data-so-engel></div></section></div></div>`;
+        <h3 class="sn-ara-baslik" style="margin-top:18px">Arkadaşların</h3><div data-so-ark class="so-liste"></div><div data-so-engel></div></section><section data-so-sayfa="seri"></section></div></div>`;
     document.body.append(w);
     w.addEventListener("click", (e) => { if (e.target === w) kapatOku(); const b = e.target.closest("[data-so-sekme]"); if (b) { api.playSfx("click"); sekme = b.dataset.soSekme; ciz(); } });
     w.addEventListener("keydown", (e) => { if (e.key === "Escape") kapatOku(); });
@@ -155,8 +157,9 @@
     q("[data-so-ark]").innerHTML = a.map(u => satir(u, "", (benim ? davetDugme(u) : "") + d(`data-so="cikar" data-u="${esc(u)}"`, "Çıkar", "so-kucuk"))).join("") || `<p>Henüz arkadaşın yok. Yukarıdan adını yazarak ekle ya da birinin profilinde "Arkadaş ekle"ye dokun.</p>`;
     const e = [...engel].filter(u => api.users[u]);
     q("[data-so-engel]").innerHTML = e.length ? `<h3 class="sn-ara-baslik" style="margin-top:18px">Engellediklerin</h3><div class="so-liste">${e.map(u => satir(u, "", d(`data-so="engelAc" data-u="${esc(u)}"`, "Engeli kaldır", "so-kucuk"))).join("")}</div>` : "";
-    bulCiz();
+    bulCiz(); seriYenile();
   }
+  const seriYenile = () => { pencere?.querySelector('[data-so-sekme="seri"]')?.classList.toggle("hidden", !window.Seri?.acik()); if (pencere && sekme === "seri") window.Seri?.pencereCiz(pencere.querySelector('[data-so-sayfa="seri"]')); };
 
   // ---------- Tablo daveti: kurma formundaki seçim + yönetim penceresi ----------
   const davetli = new Set(); // bu oturumda çağrılanlar
@@ -182,7 +185,7 @@
     sonProfil = u; const k = $("profileSosyal"); if (!k) return;
     if (!u || u === uid || var_ === false) { k.innerHTML = ""; return; }
     k.innerHTML = engel.has(u) ? `<button type="button" class="win-btn" data-so="engelAc" data-u="${esc(u)}">Engeli kaldır</button>`
-      : `${ark.has(u) ? `<span class="dj-lcd pr-cip">Arkadaşsınız</span>` : gonderilen.has(u) && !bild["arkadas~" + u] ? `<span class="dj-lcd pr-cip">Arkadaşlık isteği gitti</span>` : `<button type="button" class="win-btn-primary cursor-pointer" data-so="istek" data-u="${esc(u)}">${bild["arkadas~" + u] ? "Arkadaşlık isteğini kabul et" : "Arkadaş ekle"}</button>`}
+      : `${ark.has(u) ? `<span class="dj-lcd pr-cip">Arkadaşsınız</span>${window.Seri?.profil(u) || ""}` : gonderilen.has(u) && !bild["arkadas~" + u] ? `<span class="dj-lcd pr-cip">Arkadaşlık isteği gitti</span>` : `<button type="button" class="win-btn-primary cursor-pointer" data-so="istek" data-u="${esc(u)}">${bild["arkadas~" + u] ? "Arkadaşlık isteğini kabul et" : "Arkadaş ekle"}</button>`}
         ${uid ? `<button type="button" class="win-btn" data-so="engelle" data-u="${esc(u)}">Engelle</button>` : ""}`;
   }
 
@@ -219,6 +222,7 @@
     if (i === "profil") { kapatOku(); return api.profilAc(u); }
     if (i === "arkadaslar") { document.querySelector("#tbPanel [data-kapat]")?.click(); return ac("arkadas"); }
     if (i === "ac") return ac(b.dataset.s);
+    if (i === "seriler") { api.fs.updateDoc(D("bildirim", uid, "k", id), { okundu: true }).catch(() => {}); return ac("seri"); }
     if (i === "sikayet") return sikayetEt();
     b.disabled = true;
     try {
@@ -234,5 +238,5 @@
     api = a; rozet();
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-so]"); if (b) { if (b.dataset.so !== "sikayet") api.playSfx("click"); islem(b); } });
   }
-  window.Sosyal = { init, onUser, ac, katildi, davetCiz, secimCiz, secilenler: () => [...secili], profilCiz, notCiz, engelli: (u) => !!u && engel.has(u), ciz: () => { rozet(); ciz(); sonraki(); } };
+  window.Sosyal = { init, onUser, ac, kapat: kapatOku, bildir, seriYenile, arkadaslar: () => [...ark].filter(u => api.users[u] && !engel.has(u)).sort((x, y) => ad(x).localeCompare(ad(y), "tr")), katildi, davetCiz, secimCiz, secilenler: () => [...secili], profilCiz, notCiz, engelli: (u) => !!u && engel.has(u), ciz: () => { rozet(); ciz(); sonraki(); } };
 })();

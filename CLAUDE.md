@@ -96,3 +96,12 @@ Age of War tarzı. Para = oyun içi altın, **rulo vermez**, Firestore'a yazmaz;
 - `caglar-piksel.js` çizim aracı (7 ton, noktalı geçiş, ışık sol üstten, koyu kontur), `caglar-asker.js` 24 asker, `caglar-cizim.js` 6 manzara (3 katman), üsler, kuleler, patlamalar. Çizimler bir kere üretilip saklanır.
 - `caglar.js` arayüz ve kamera: sürükle / küçük harita / ok tuşları, "Cepheye dön", kartlı asker ve kule düğmeleri. Düğmeler yeniden yaratılmaz, sadece değişen yazılır.
 - Dokunmatik cihazda tuval 1 kat (`olcek`), 2 kat yapma: hız yarıya iniyor.
+
+## Kül Krallığı (Oyunlar, kod adı `kul`, 28 Aralık 2026)
+Sıra tabanlı, eşya düşürmeli RPG. Gürkan'ın kararları: çok uzun sürsün, silahlar ciddi (komik değil), 5 class baştan, Cubun yaratıkları kullanılmaz, **avatardan SADECE yüz ve saç görünür, gerisi oyundaki eşyalar**, ilk kıyafet ortaçağ köylüsü, her hamleyi oyuncu seçer.
+- `kul-veri.js` içerik (DOM'suz): 5 class, 280 silah (18 aile, 7 element), 50 zırh, 30'ar başlık/pantolon/bot, 20'şer yüzük/kolye, 10 set, 28 efsanevi güç, 75 yaratık, 10 bölge. Adlar `"Türkçe/English"`. **Kimlikler sıradan üretilir: yeni eşya/yaratık satır SONUNA eklenir**, araya girilirse kayıtlar bozulur.
+- `kul-motor.js` kurallar (node'da `require` edilir). Silah class'ı belirler, ustalık class başına, 20'de iki uzmanlıktan biri. Eşya gücü oyuncu seviyesi + 3 ile sınırlı (`esyaStat`). `SERT` = zorluk eğrisi. Değişince `node araclar/kul/dene.js savasci 3` ile ölç: bot 3 zorluğu 40-50 saatte bitirir, sonrası sınırsız (Azap seviyeleri, Dipsiz Yarık). `KAYIT=x.json BOLGE=9` ilerlemiş deneme kaydı yazar.
+- `kul-yaratik.js` 75 yaratık (gövde tipleri + ayar satırı), `kul-cizim.js` eşya resimleri, `kahraman()` ve 10 manzara; ikisi de `caglar-piksel.js` ile çizer, sonuçlar saklanır.
+- `kul.js` ekranlar + savaş oynatıcısı (motor olay listesi döndürür, `oynat` sırayla gösterir). `kul-en.js` İngilizce arayüz (`Dil.ekle`).
+- Yoldaşlar: arkadaşların avatarı, yapay zekâ oynar (canlı parti yok). `users.kul {s: JSON metni, t, lv, c, y: Yarık katı, z, b, p, g}`; en sık 3 dakikada bir + çıkışta yazılır, asıl kayıt `localStorage kul:{uid}`. Hangisinde daha çok yaratık yenildiyse o geçerli.
+- **Rulo vermez** (Gürkan henüz karar vermedi). Rozet yok.

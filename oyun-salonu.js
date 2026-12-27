@@ -3,6 +3,7 @@
 (() => {
   const W = 120, H = 72;
   const OYUNLAR = [
+    { id: "kul", ad: "Kül Krallığı", tur: "Yaratık avla, eşya topla, class seç", rekor: u => u.kul?.lv && `${tl(u.kul.lv)}. seviyedesin` },
     { id: "caglar", ad: "Taht Savaşları", tur: "Asker sür, kule dik, çağ atla" },
     { id: "jumper", ad: "Lağımdan Uzaya", tur: "Zıpla, kat kat yüksel", rekor: u => u.boingBest && `Rekorun ${tl(u.boingBest)}` },
     { id: "fishing", ad: "Rezervuar", tur: "Olta at, balık ve hazine çıkar", rekor: u => u.fishCaught && `${tl(u.fishCaught)} balık tuttun` },
@@ -36,6 +37,15 @@
   const ASKER = ["..kkk...", ".kmmmk.y", ".kttk..y", ".kkkk.y.", "kmmmmky.", "kmmmmk..", ".kmmk...", ".k..k..."];
 
   const KAPAK = {
+    kul({ p, daire, cizgi, gok }) {
+      gok(0, 54, "#0c0a12", "#3a1a24", "#8a3420", "#e8752a"); daire(60, 26, 19, "#ff9a3c"); daire(60, 26, 16, "#17111a");
+      for (let x = 0; x < W; x++) { const h = Math.round(9 + 6 * Math.abs(Math.sin(x / 9)) + 4 * Math.sin(x / 4)); p(x, 54 - h, 1, h, "#2a1a22"); }
+      p(0, 53, W, 19, "#241a20"); p(0, 53, W, 1, "#6a4a48"); for (let i = 0; i < 40; i++) p((i * 37) % W, 56 + (i * 13) % 15, 3, 1, i % 4 ? "#33262c" : "#ff7a2e");
+      const y = window.KulYaratik && window.KulCizim; if (!y) return; const c = document.querySelector('[data-kapak="kul"]').getContext("2d"); c.imageSmoothingEnabled = true;
+      const koy = (r, x, y0, k, ters) => { if (!r) return; c.save(); c.translate(x, y0); c.scale(ters ? -k : k, k); c.drawImage(r.cv, -r.ox, -r.oy); c.restore(); };
+      koy(window.KulYaratik.ciz(55), 98, 66, .33); koy(window.KulYaratik.ciz(69), 72, 67, .33); koy(window.KulCizim.kahraman({ skin: "#f9d0b9", hair: "kisa", hairColor: "#3a2418", eyes: "normal", brows: "normal", mouth: "gulumseme", govde: "erkek" }, { zirh: "z70", pant: "p70", bot: "c71", silah: "k72" }), 27, 69, .52, 1);
+      for (let i = 0; i < 26; i++) p((i * 53) % W, (i * 31) % 60, 1, 1, i % 2 ? "#ffb03a" : "#ff6a2e");
+    },
     caglar({ p, daire, cizgi, gok, resim }) {
       gok(0, 50, "#3b1d5e", "#a52f63", "#f2704a", "#ffc85a"); daire(60, 40, 17, "#ffe08a"); daire(60, 40, 14, "#fff1b8");
       [[0, 34], [9, 30], [22, 36], [38, 41], [72, 41], [88, 35], [102, 29], [113, 34]].forEach(([x, y]) => p(x, y, 14, 60 - y, "#7a2a56"));

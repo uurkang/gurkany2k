@@ -377,7 +377,7 @@
     } catch (e) { api.playSfx("error"); api.dialog({ title: "HENÜZ DEĞİL", message: izinYok(e) ? "Davet kodu, veritabanı izinleri yayınlanınca çalışacak." : "Bağlantı sorunu, tekrar dene." }); }
   }
 
-  let profilIz = "", barAcik = ""; // barAcik: tablo başlığında açık bölüm ("sec" | "yonet" | "")
+  let profilIz = "", barAcik = "", barYeni = ""; // barAcik: tablo başlığında açık bölüm ("sec" | "yonet" | "")
   function ciz() {
     if (!api) return;
     // Üyelik değişince profildeki listeyi güncelle
@@ -408,11 +408,11 @@
         </button>
         ${yonet ? `<button type="button" data-tb-ac="yonet" class="tb-yonet" aria-expanded="${barAcik === "yonet"}">${kurucu ? "Yönet" : "Seçenekler"}</button>` : ""}
       </div>
-      ${barAcik === "sec" ? `<div id="tbSecim" class="tb-acilan">
+      ${barAcik === "sec" ? `<div id="tbSecim" class="tb-acilan ${barYeni}">
         <div class="tb-liste">${satir("", esc(anaAd()))}${secenekler().map(id => satir(id, esc(liste[id].name))).join("")}</div>
         <div class="tb-alt"><button type="button" data-tb-sunucu class="tb-kur">+ Tablo kur ya da katıl</button>${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tb-duz">Tüm tablolar</button>` : ""}</div>
       </div>` : ""}
-      ${barAcik === "yonet" ? `<div class="tb-acilan tb-isler">
+      ${barAcik === "yonet" ? `<div class="tb-acilan tb-isler ${barYeni}">
         <button type="button" data-tb-renk class="tb-satir"><b>Rengimi değiştir</b>${renk ? `<i class="tb-renk" style="background:${esc(renk)}"></i>` : "<span>Seçilmedi</span>"}</button>
         ${aktif ? (kurucu ? `<button type="button" data-tb-panel class="tb-satir"><b>Tablo ayarları</b><span>Ad, davet, üyeler</span></button>` : `<button type="button" data-tb-ayril class="tb-satir"><b>Tablodan ayrıl</b></button>`)
           : !kurucu ? "" : `${anaKod ? `<div class="tb-kod"><span>Davet kodu</span><b>${kodYaz(anaKod)}</b>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Yenile")}</div>` : `<button type="button" data-tb-anakod class="tb-satir"><b>Davet kodunu göster</b></button>`}
@@ -422,7 +422,7 @@
         ${mesaj ? `<div class="whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
         ${sure() && !izle ? `<div class="flex items-center justify-between gap-2 ${mesaj ? "mt-2" : ""}"><span>⏱ Kutular kendi saatinden sonraki <b>${sure() === 60 ? "1 saat" : sure() + " dakika"}</b> içinde kilitlenir. Açık olanlar yeşil çerçeveli.</span>${btn("data-tb-git", "Açık kutu", "shrink-0")}</div>` : ""}
       </div>` : ""}
-      ${v ? `<div class="tp-ek bg-[#ffffcc] flex items-center justify-between gap-2">
+      ${v ? `<div class="tp-ek flex items-center justify-between gap-2">
         <div class="flex-1 min-w-0"><b>🔒 Notlar üyelere özel.</b> Okumak için üye ol.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap", "shrink-0") : btn("data-tb-sunucu", "Kodla katıl", "shrink-0")}</div>` : ""}`;
     const kapali = !aktif && anaDurum !== "acik" && !v;
@@ -664,7 +664,7 @@
     document.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
-      if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; ciz(); $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
+      if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; barYeni = "yeni"; ciz(); barYeni = ""; $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
       if (["tbSec", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad"].some(x => x in d)) barAcik = "";
       if ("tbSec" in d) { const h = d.tbSec || null; if (h === (aktif || null)) ciz(); else sec(h); }
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }

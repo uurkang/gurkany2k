@@ -281,24 +281,46 @@
     }
 
     /* ---- Tablo paneli: seçici, görünüm, dakikaya git, renkler ---- */
-    .tp { background: #cfcfcf; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 0 0 0 1px #000; color: #111; font-size: 12px; }
-    .tp-satir { display: flex; align-items: center; gap: 8px; padding: 7px 8px; min-width: 0; }
-    #tabloAraclar .tp-satir, .tp-ek { border-top: 1px solid #8a8a8a; box-shadow: inset 0 1px 0 #ececec; }
-    .tp-ek { padding: 8px; }
-    /* 1. kademe: açık tablonun adı */
-    .tb-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 9px; }
-    .tb-ad { min-width: 0; text-align: left; cursor: pointer; padding: 2px 4px; margin: -2px -4px; }
-    .tb-isim { display: flex; align-items: center; gap: 8px; color: #000080; } .tb-isim b { min-width: 0; font-size: 21px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tb-isim i { flex: none; font-style: normal; font-size: 20px; line-height: 1; } .tb-ad:hover .tb-isim b { text-decoration: underline; text-underline-offset: 4px; }
-    .tb-ad small { display: block; font-size: 12px; color: #444; margin-top: 1px; }
-    .tb-yonet { flex: none; min-height: 36px; padding: 0 12px; font-weight: 700; color: #111; border: 1px solid #777; cursor: pointer; } .tb-yonet:hover { background: #e6e6e6; } .tb-yonet[aria-expanded=true] { background: #fff; border-color: #000; }
-    .tb-acilan { background: #fff; border-top: 1px solid #000; border-bottom: 1px solid #000; } .tb-liste { max-height: 290px; overflow-y: auto; }
-    .tb-satir { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 14px; text-align: left; font-size: 14px; cursor: pointer; border-top: 1px solid #ddd; }
-    .tb-satir:first-child { border-top: 0; } .tb-satir:hover { background: #eef0ff; } .tb-satir b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tb-satir span { flex: none; font-size: 12px; color: #555; }
-    .tb-satir.secili { background: #000080; color: #fff; } .tb-satir.secili span { color: #cfd3ff; }
-    .tb-alt { display: flex; gap: 8px; padding: 8px; border-top: 1px solid #ddd; background: #f2f2f2; } .tb-alt button { min-height: 40px; padding: 0 14px; font-weight: 700; cursor: pointer; border: 1px solid #000; }
-    .tb-kur { flex: 1; background: #aaff00; } .tb-kur:hover { background: #c6ff52; } .tb-duz { background: #fff; }
-    .tb-renk { flex: none; width: 34px; height: 20px; border: 1px solid #000; }
+    /* Disk oynatıcı: TV'nin üstünde durur. Ekranı = açık tablo, saati = dakikaya git, altından çıkan çekmece = tablo listesi / yönetim */
+    @font-face { font-family: 'DSEG7'; font-weight: 700; font-display: swap; src: url('fonts/DSEG7Classic-Bold.woff2') format('woff2'); }
+    .tp { --isik: #7df3ff; position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; align-items: center; gap: 0 18px; margin: 14px 10px 0; padding: 12px 18px 13px; border-radius: 9px 9px 7px 7px; color: #d5d8e0; font-size: 12px;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px), linear-gradient(#50535b 0, #363840 5px, #26282d 40%, #1a1b1f); box-shadow: inset 0 1px 0 #8b8e98, inset 0 -3px 4px #0a0b0c, 0 0 0 2px #000; }
+    .tp::before, .tp::after { content: ""; position: absolute; top: 100%; width: 54px; height: 9px; background: #0b0c0e; border-radius: 0 0 4px 4px; } .tp::before { left: 7%; } .tp::after { right: 7%; }
+    .tp + #tabloKilit { margin-top: 22px; } .tp ~ #tabloIcerik > .cam-kasa { margin-top: 9px; }
+    #tabloBar { display: contents; }
+    .dvd-yuva { order: 1; } .dvd-yuva i { display: block; height: 15px; border-radius: 3px; background: linear-gradient(#060708 0 45%, #2f3239 45% 52%, #17181c 52%); box-shadow: inset 0 0 0 1px #000, 0 1px 0 #595c65; }
+    .dvd-yuva span { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; font-weight: 700; color: #9da1ad; }
+    .tb-bas { order: 2; display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tb-ad, .dvd-saat { background: radial-gradient(rgba(125,243,255,.05) 1px, transparent 1.4px) 0 0 / 4px 4px, linear-gradient(#020d12, #05171e); box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #000, 0 1px 0 #6a6d76; border-radius: 6px; }
+    .tb-ad { flex: 1; min-width: 0; height: 60px; padding: 0 14px; text-align: left; cursor: pointer; font-family: 'VT323', monospace; } .tb-ad:hover { box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #2c7d8a, 0 1px 0 #6a6d76; }
+    .tb-isim { display: flex; align-items: center; gap: 10px; color: var(--isik); text-shadow: 0 0 9px rgba(125,243,255,.5); } .tb-isim b { min-width: 0; font-weight: 400; font-size: 31px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tb-isim i { flex: none; margin-left: auto; font-style: normal; font-size: 24px; line-height: 1; }
+    .tb-ad small { display: block; margin-top: 1px; font-size: 18px; line-height: 1; color: #6fb3bd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tb-yonet, .tp-git button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 5px; font-size: 13px; font-weight: 700; color: #eceef3; background: linear-gradient(#5b5e67, #33353c 55%, #2a2c31); box-shadow: inset 0 1px 0 #8b8e98, 0 0 0 1px #08090a, 0 2px 2px #000; cursor: pointer; }
+    .tb-yonet:hover, .tp-git button:hover { background: linear-gradient(#70737d, #44474f 55%, #383a41); } .tb-yonet:active, .tb-yonet[aria-expanded=true], .tp-git button:active { background: #1d1f23; box-shadow: inset 0 2px 4px #000, 0 0 0 1px #08090a; color: var(--isik); }
+    #tabloAraclar { order: 3; } .tp-git { display: flex; align-items: center; gap: 10px; } .tp-git label { font-size: 12px; font-weight: 700; color: #b9bdc9; line-height: 1.25; }
+    .dvd-saat { position: relative; display: block; width: 138px; height: 60px; } .dvd-saat::before, .dvd-saat input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 0 0 14px; display: flex; align-items: center; font: 700 29px/1 'DSEG7', monospace; }
+    .dvd-saat::before { content: "88:88"; color: rgba(125,243,255,.085); }
+    .dvd-saat input { background: none; border: 0; border-radius: 6px; color: #fff; text-shadow: 0 0 9px var(--isik); } .dvd-saat input::placeholder { color: var(--isik); opacity: 1; } .dvd-saat input.hata { color: #ff5c7a; text-shadow: 0 0 9px #ff5c7a; box-shadow: inset 0 0 0 2px #ff5c7a; }
+    /* Çekmece */
+    .tb-acilan { order: 4; grid-column: 1 / -1; margin: 12px 0 0; border-radius: 5px; overflow: hidden; background: #0d0f13; color: #e6e9f0; box-shadow: inset 0 5px 8px #000, inset 0 0 0 1px #000, 0 1px 0 #595c65; } .tb-acilan.yeni { animation: cekmece .2s ease-out; } @keyframes cekmece { from { opacity: 0; transform: translateY(-10px); } }
+    @media (prefers-reduced-motion: reduce) { .tb-acilan.yeni { animation: none; } }
+    .tb-liste { max-height: 290px; overflow-y: auto; }
+    .tb-satir { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 16px; text-align: left; font-size: 14px; cursor: pointer; border-top: 1px solid #262930; }
+    .tb-satir:first-child { border-top: 0; } .tb-satir:hover { background: #1c2027; } .tb-satir b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tb-satir span { flex: none; font-size: 12px; color: #a6abb8; }
+    .tb-satir.secili { background: #0c3a44; color: var(--isik); } .tb-satir.secili span { color: #a8dfe6; }
+    .tb-alt { display: flex; gap: 8px; padding: 9px; border-top: 1px solid #262930; } .tb-alt button { min-height: 42px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 4px; }
+    .tb-kur { flex: 1; background: #aaff00; color: #0b1000; } .tb-kur:hover { background: #c6ff52; } .tb-duz { background: #2c2f36; color: #eceef3; }
+    .tb-renk { flex: none; width: 34px; height: 20px; border: 1px solid #e6e9f0; }
+    .tb-kod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 16px; font-size: 14px; border-top: 1px solid #262930; } .tb-kod span { font-weight: 700; } .tb-kod b { margin-right: auto; font-size: 18px; letter-spacing: .06em; color: var(--isik); }
+    .tp-ek { order: 5; grid-column: 1 / -1; margin-top: 11px; padding: 9px 12px; border-radius: 5px; background: #1b1204; color: #ffd08a; line-height: 1.45; box-shadow: inset 0 2px 5px #000, inset 0 0 0 1px #000, 0 1px 0 #595c65; }
+    .tp :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
+    @media (min-width: 768px) { .tb-kur { flex: 0 0 auto; } }
+    @media (max-width: 1023px) { .tp { grid-template-columns: 120px minmax(0, 1fr) auto; gap: 0 12px; } .dvd-yuva span { display: none; } .dvd-yuva::after { content: "Dakikaya git"; display: block; margin-top: 7px; font-size: 12px; font-weight: 700; color: #b9bdc9; } .tp-git label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+    @media (max-width: 767px) {
+      .tp { grid-template-columns: minmax(0, 1fr) auto; gap: 9px 12px; margin: 12px 5px 0; padding: 10px 11px 11px; } .tb-bas { order: 1; grid-column: 1 / -1; gap: 9px; } .dvd-yuva { order: 2; } .tb-acilan, .tp-ek { margin-top: 0; }
+      .tb-ad { height: 54px; padding: 0 11px; } .tb-isim b { font-size: 28px; } .tb-yonet, .tp-git button { min-height: 44px; padding: 0 12px; } .dvd-saat { width: 116px; height: 46px; } .dvd-saat::before, .dvd-saat input { font-size: 24px; padding-left: 12px; } .tp::before, .tp::after { width: 34px; }
+    }
     /* Renk seçme penceresi (renk.js) */
     .rs { position: fixed; inset: 0; z-index: 60; display: flex; padding: 12px; overflow-y: auto; background: rgba(0,0,0,.75); color: #111; font-size: 14px; } .rs-kutu { margin: auto; width: 100%; max-width: 400px; }
     .rs-ust { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 5px 12px; } .rs-ic { padding: 14px; } .rs-ic p { margin: 0 0 12px; line-height: 1.45; }
@@ -308,15 +330,6 @@
     #rsUyari { min-height: 2.9em; margin: 0; font-weight: 700; font-size: 13px; color: #b00020; }
     .rs-alt { display: flex; gap: 8px; } .rs-alt button { min-height: 44px; padding: 0 14px; font-weight: 700; cursor: pointer; } .rs-alt [type=submit] { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; } .rs-alt [type=submit]:disabled { opacity: .45; cursor: not-allowed; } .rs-alt i { width: 20px; height: 20px; border: 2px solid #000; }
     .rs :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 2px; }
-    .tb-kod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 14px; font-size: 14px; } .tb-kod span { font-weight: 700; } .tb-kod b { margin-right: auto; font-size: 18px; letter-spacing: .06em; color: #000080; }
-    .tp-git { width: 100%; justify-content: flex-end; }
-    .tp-git { display: flex; align-items: center; min-width: 0; } .tp-git label { font-weight: 700; margin-right: auto; white-space: nowrap; }
-    .tp-git input { width: 72px; height: 34px; padding: 0 8px; font: 700 14px 'Space Mono', monospace; text-align: center; background: #fff; border: 1px solid #555; border-radius: 0; }
-    .tp-git input.hata { background: #ffd9e4; border-color: #d6004f; }
-    .tp-git button { height: 34px; padding: 0 12px; font-weight: 700; background: #e6e6e6; border: 1px solid #555; border-left: 0; cursor: pointer; } .tp-git button:hover { background: #fff; }
-    .tp :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
-    @media (min-width: 768px) { .tb-kur { flex: 0 0 auto; } }
-    @media (max-width: 767px) { .tp-satir { padding: 6px 8px 6px 10px; } .tp-git input { font-size: 16px; } .tp-git input, .tp-git button { height: 40px; } }
 
     /* ---- Profil penceresi ---- */
     .pr-kapat { width: 32px; height: 32px; font-size: 18px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -700,17 +713,17 @@
         </div>
       </div>
 
-      <!-- Tablo paneli: üst satır tablo seçici (tablolar.js çizer), alt satırlar görünüm, dakikaya git ve renk sayacı -->
+      <!-- Disk oynatıcı: tablo seçici (tablolar.js çizer) + saat / dakikaya git -->
       <div class="tp mt-3">
+        <div class="dvd-yuva" aria-hidden="true"><i></i><span>YEIS-1440 <b>DİSK OYNATICI</b></span></div>
         <div id="tabloBar"></div>
         <div id="tabloAraclar">
-          <div class="tp-satir tp-arac">
-            <form id="jumpForm" class="tp-git" novalidate>
-              <label for="jumpTimeInput">Dakikaya git</label>
-              <input id="jumpTimeInput" type="text" inputmode="numeric" placeholder="14:23" maxlength="5" autocomplete="off" />
-              <button id="jumpTimeBtn" type="submit">Git</button>
-            </form>
-          </div>
+          <!-- Boşken şu anki saati gösterir (startLiveClock), yazınca o dakikaya gider -->
+          <form id="jumpForm" class="tp-git" novalidate>
+            <label for="jumpTimeInput">Dakikaya<br>git</label>
+            <span class="dvd-saat"><input id="jumpTimeInput" type="text" inputmode="numeric" placeholder="00:00" maxlength="5" autocomplete="off" /></span>
+            <button id="jumpTimeBtn" type="submit">Git</button>
+          </form>
         </div>
       </div>
       <div id="tabloKilit" class="mt-3" style="display:none"></div>
@@ -1588,7 +1601,7 @@
   <script src="pinball.js?v=4"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=10"></script>
+  <script src="tablolar.js?v=11"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2856,7 +2869,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd", "#tvFiltreNot"].join(",");
+      "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd", "#tvFiltreNot", ".tp"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -3828,10 +3841,10 @@
     });
     document.getElementById("jumpForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const match = jumpInput.value.trim().match(/^(\d{1,2})[:.]?(\d{2})$/);
+      const match = (jumpInput.value.trim() || jumpInput.placeholder).match(/^(\d{1,2})[:.]?(\d{2})$/);
       const key = match ? `${pad2(Number(match[1]))}:${match[2]}` : "";
       if (!cellElements[key]) { jumpInput.classList.add("hata"); playSfx("error"); return; }
-      jumpInput.blur();
+      jumpInput.value = ""; jumpInput.blur(); // saat yeniden canlı saate döner
       const cell = cellElements[key];
       if (cell) {
         playSfx("click");
@@ -8542,6 +8555,7 @@
       const update = () => {
         const key = simdi(), e = gridVeri()[key];
         yaz("buyukSaat", key);
+        if (jumpInput.placeholder !== key) jumpInput.placeholder = key; // disk oynatıcının saati
         document.getElementById("simdiKutu").style.display = document.getElementById("tabloIcerik").style.display === "none" ? "none" : "";
         const benim = e && currentUser && e.ownerUid === currentUser.uid;
         yaz("simdiDurum", !e ? "Bu dakika hâlâ boş" : benim ? "Bu dakika senin" : `Bu dakika ${e.author || "başkası"} tarafından alındı`);

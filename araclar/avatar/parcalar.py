@@ -19,9 +19,8 @@ def pel_t(t,e): R(t,{27:(16,19),28:(16,20),30:(16,19)},ALT); R(t,{27:(23,26),28:
 parca('body','gecePelerin',arka=lambda t,e:pel(t),yaka=pel_g,boyunluk=pel_t)
 # --- üstler
 def bluz_g(t,e):
-    S=R(t,govde_s(e,54),BOR); t.ekle(cz((26,36,29,34),(25,42,28,40),(14,31,14,38),(15,46,18,47)),BOR,1); t.ekle(cz((17,30,16,40),(24,30,24,38)),BOR,4)
-    t.koy(cz((19,34,19,53)),BOR.r[0]); t.ekle(cz((20,34,20,53)),BOR,4); t.koy([(21,y) for y in (36,41,46)],K('f2f2f8')); t.koy([(22,y+1) for y in (36,41,46)],BOR.r[1]); t.ekle(cz((14,49,17,49),(24,48,28,48),(24,49,28,49)),BOR,1)
-    t.koy(cz((13,51,28,51)),K('5c4418')); t.koy(cz((13,52,28,52)),K('3c2c10')); t.koy([(20,51),(21,51),(20,52)],K('f8c830'))
+    S=R(t,govde_s(e,47),BOR); t.ekle(cz((26,36,29,34),(25,42,28,40),(14,31,14,38),(16,44,19,45)),BOR,1); t.ekle(cz((17,30,16,40),(24,30,24,38)),BOR,4)
+    t.koy(cz((19,34,19,46)),BOR.r[0]); t.ekle(cz((20,34,20,46)),BOR,4); t.koy([(21,y) for y in (36,41,46)],K('f2f2f8')); t.koy([(22,y+1) for y in (36,41,46)],BOR.r[1]); t.ekle(cz((24,45,28,44),(14,45,16,46)),BOR,1)
     R(t,{26:(15,19),28:(14,19),30:(16,18)},BEY); R(t,{26:(26,31),28:(24,30),30:(25,28)},BEY); R(t,{28:(18,24),31:(18,24),33:(19,23),35:(20,22)},BEY); t.ekle(cz((20,31,20,34),(22,31,22,33)),BEY,1)
 def kol_y(t,e): S=R(t,YK[e],BOR); kiv_kol(t,BOR,e); R(t,[q for q in S if q[1]>51],BEY); t.koy([(33,50)],K('f8c830'))
 parca('top','bluz',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=bluz_g,yakin=kol_y)
@@ -31,8 +30,6 @@ parca('top','takim',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=takim_g,yaki
 import ustler
 for _a,_k in ustler.UST_.items(): parca('top',_a,{'ust':BOR,'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- altlar (boy ayakkabıya göre: 89 uzun, çizmede üstünü çizme örter)
-parca('bottom','pantolon',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89))
-parca('bottom','esofman',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89,serit=True))
 import altlar
 for _a,_g in altlar.ALTLAR.items(): parca('bottom',_a,{'alt':SIY,'ten':ACIK},alt=(lambda g:lambda t,e:(g(t,e),None)[1])(_g),**({'bacak':ustler.ten_bacak} if _a in altlar.CIPLAK else {}))
 for _a,_g in altlar.AYAK_.items(): parca('shoeStyle',_a,{'ayak':BT,'ten':ACIK},ayak=(lambda g:lambda t,e:(g(t,e),None)[1])(_g))

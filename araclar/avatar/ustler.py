@@ -4,7 +4,7 @@ U=BOR; TB=ACIK
 def bdn(e): return ERK if e else KF
 def ten_kol_u(t,e,a=0): S=ala(bdn(e)['uzak'],None,a,54); t.boya(S,TB); t.ekle(S,TB,2); t.ekle([q for q in S if q[1]<40],TB,1)
 def ten_kol_y(t,e,a=0): t.boya(ala(bdn(e)['yakin'],None,a,54)|({(30,26),(31,26)} if not a else set()),TB); t.ekle(cz((32+e,38,32+e,48)),TB,4)
-def ten_govde(t,e,a=26,b=50): t.boya({q for q in ala(bdn(e)['govde'])|ala({26:(18,27)}) if a<=q[1]<=b},TB); t.koy([(x,28) for x in (17,18,23,24)],TB[1])
+def ten_govde(t,e,a=26,b=46): t.boya({q for q in ala(bdn(e)['govde'])|ala({26:(18,27)}) if a<=q[1]<=b},TB); t.koy([(x,28) for x in (17,18,23,24)],TB[1])
 def ten_bacak(t,e):
     for k in ('solb','sagb'): t.boya(ala(bdn(e)[k],None,0,89),TB)
     t.ekle(cz((14,69,17,69),(27,71,30,71)),TB,1); t.ekle(cz((13,60,13,66),(13,74,13,80),(26,62,27,67),(28,75,29,82)),TB,4)
@@ -17,12 +17,13 @@ def yaka_y(t,e,p,n=2): t.ekle([(x,27) for x in range(19,28)]+[(18,26),(19,26),(2
 def kirisik(t,p,bel=52):
     t.ekle(cz((26,34,29,32),(25,41,28,39),(15,33,15,38),(16,46,20,47),(23,48,27,46)),p,1); t.ekle(cz((25,35,28,33),(24,42,27,40),(14,40,16,43),(17,47,21,48)),p,2); t.ekle(cz((17,31,17,36),(18,30,18,34),(16,42,17,44)),p,4); t.ekle(cz((17,32,17,33)),p,5)
 # --- tişört
+def sokulu(t): t.ekle([(x,46) for x in range(10,32)],U,1); t.ekle([(x,45) for x in range(10,32,2)],U,1); t.ekle([(x,45) for x in range(11,32,4)]+[(x,44) for x in range(12,32,4)],U,2)   # içe sokulan kumaşın büzgüsü
 def tisort_g(t,e):
-    S=R(t,govde_s(e,52),U); kirisik(t,U); yaka_y(t,e,U,1); t.ekle([(x,50) for x in range(10,32)],U,2); t.ekle([(x,51) for x in range(10,32)],U,1)
+    S=R(t,govde_s(e,47),U); kirisik(t,U); sokulu(t); yaka_y(t,e,U,1)
     t.ekle(cz((22,33,27,33),(22,34,22,38),(27,34,27,37),(23,39,24,39),(25,39,26,38)),U,1); t.ekle(cz((23,34,26,34)),U,4)
 # --- çizgili tişört
 def serit(t,S,p,ofs=0): des(t,[q for q in S if (q[1]+ofs)%6 in(0,1)],BEY)
-def cizgili_g(t,e): S=R(t,govde_s(e,52),U); kirisik(t,U); serit(t,S,U); yaka_y(t,e,U,1); t.ekle([(x,51) for x in range(10,32)],U,1)
+def cizgili_g(t,e): S=R(t,govde_s(e,47),U); kirisik(t,U); serit(t,S,U); sokulu(t); yaka_y(t,e,U,1)
 def cizgili_u(t,e): serit(t,kisa_u(t,e),U)
 def cizgili_y(t,e): serit(t,kisa_y(t,e),U)
 # --- kapüşonlu
@@ -48,7 +49,7 @@ def kazak_k(t,e):
     S=R(t,{23:(19,26+e),24:(18,27+e),27:(18,28+e),28:(19,27+e)},U); t.ekle([q for q in S if q[0]%2],U,4); t.ekle([(x,24) for x in range(19,28)],U,2); t.ekle([(x,27) for x in range(19,28)],U,1)
 # --- ceket: açık, içinde beyaz tişört
 def ceket_g(t,e):
-    R(t,govde_s(e,51),BEY); t.ekle(cz((18,40,20,46),(20,30,19,36)),BEY,2); t.ekle([(x,27) for x in range(19,27)],BEY,1); G=govde_s(e,54)
+    R(t,govde_s(e,47),BEY); t.ekle(cz((18,40,20,46),(20,30,19,36)),BEY,2); t.ekle([(x,27) for x in range(19,27)],BEY,1); G=govde_s(e,54)
     a={q for q in G if q[0]<=16-(q[1]<31)+(q[1]>45)}; b={q for q in G if q[0]>=22+(q[1]<32)-(q[1]>45)}
     for S in (a,b): R(t,S,U,duz=True)
     t.ekle([q for q in a if q[0]>=14],U,2); t.ekle([q for q in b if q[0]>=27],U,2); t.ekle([q for q in b if q[0]>=29],U,1); t.ekle(cz((24,33,24,44),(25,33,25,40)),U,4); t.ekle(cz((14,32,14,40)),U,4); t.ekle(cz((25,42,28,40),(13,44,15,46)),U,1)
@@ -59,11 +60,11 @@ def ceket_g(t,e):
 # --- atlet / crop
 def ust_ten(t,e): ten_govde(t,e)
 def atlet_g(t,e):
-    ten_govde(t,e); G=govde_s(e,52); S={q for q in G if q[1]>=33 or (q[1]>=30 and 16<=q[0]<=28) or (17<=q[0]<=18+(q[1]>28) or 26<=q[0]<=27+(q[1]>28)) and q[1]>=26}
-    R(t,S,U); kirisik(t,U); t.ekle([(x,31) for x in range(18,28)],U,1); t.ekle([(x,32) for x in range(18,28)],U,4); t.ekle([(x,50) for x in range(10,32)],U,2); t.ekle([(x,51) for x in range(10,32)],U,1)
-    t.ekle([(x,y) for x in range(12,31,3) for y in range(36,49)],U,2)
+    ten_govde(t,e); G=govde_s(e,47); S={q for q in G if q[1]>=33 or (q[1]>=30 and 16<=q[0]<=28) or (17<=q[0]<=18+(q[1]>28) or 26<=q[0]<=27+(q[1]>28)) and q[1]>=26}
+    R(t,S,U); kirisik(t,U); t.ekle([(x,31) for x in range(18,28)],U,1); t.ekle([(x,32) for x in range(18,28)],U,4)
+    t.ekle([(x,y) for x in range(12,31,3) for y in range(36,45)],U,2); sokulu(t)
 def crop_g(t,e):
-    ten_govde(t,e); t.koy([(18,47)],TB[4]); t.koy([(18,48)],TB.r[2]); S=R(t,govde_s(e,42),U); t.ekle(cz((26,34,29,32),(15,33,15,38)),U,1); t.ekle(cz((17,31,17,36),(18,30,18,34)),U,4); yaka_y(t,e,U,1); t.ekle([(x,40) for x in range(12,30)],U,2); t.ekle([(x,41) for x in range(12,30)],U,1)
+    ten_govde(t,e); t.koy([(18,45)],TB[4]); S=R(t,govde_s(e,41),U); t.ekle(cz((26,34,29,32),(15,33,15,38)),U,1); t.ekle(cz((17,31,17,36),(18,30,18,34)),U,4); yaka_y(t,e,U,1); t.ekle([(x,39) for x in range(12,30)],U,2); t.ekle([(x,40) for x in range(12,30)],U,1)
     t.koy([(18,34),(19,33),(20,34),(21,33),(22,34),(18,35),(19,35),(20,35),(21,35),(22,35),(19,36),(20,36),(21,36),(20,37)],U.r[5]); t.koy([(22,35),(21,36),(20,37)],U.r[4])
 # --- elbiseler
 def etekli(t,e,alt,g,katman=0):

@@ -23,10 +23,10 @@
   const bellek = new Map();
   const anahtarla = (k, f) => { if (!bellek.has(k)) bellek.set(k, f()); return bellek.get(k); };
   // Herhangi bir kumaş/saç renginden gölge, ışık ve kontur üretir (açık renkte kontur soluk kalır)
-  const kumas = (hex, parlak = .24) => anahtarla("k" + hex + parlak, () => {
+  const kumas = (hex, parlak = .42) => anahtarla("k" + hex + parlak, () => {
     const c = oku(hex), L = isik(c), gece = [34, 26, 72];
     if (L > .82) return kur([110, 114, 138], kar(kar(c, gece, .22), [190, 196, 222], .25), c, [255, 255, 255]);
-    if (L < .22) return kur([5, 5, 11], kar(c, [6, 6, 14], .5), c, kar(c, [150, 150, 180], parlak));
+    if (L < .22) return kur([5, 5, 11], kar(c, [4, 4, 12], .55), kar(c, [90, 92, 120], .1), kar(c, [168, 172, 208], parlak));
     return kur(kar(c, [12, 6, 22], .8), kar(c, gece, .36), c, kar(c, [255, 255, 255], .3));
   });
   const TEN = { "#ffe5d2": "a0605c e0a090 fbe0d0 fff0e6 b8605c", "#f9d0b9": "9c4a46 e0846f fdceb0 ffe2cc c0504c", "#f2c1b0": "98484a d47e72 f4c0ac ffdccc b4524e", "#e0a47e": "7e3c28 bc764e e0a67e f0c29e 984a34", "#c68642": "6c3414 a4622a cc8a4a e4a868 84421c", "#a8693b": "562810 88502a b07042 c88a5a 6c341a", "#8d5524": "44200c 6e3e1a 925a2c ac743e 542a10", "#5c3317": "2a130c 4c2614 70401f 8a5630 3a1a0e" };
@@ -89,7 +89,7 @@
     const renk = new Array(n), pal = new Array(n), z = new Int32Array(n), kn = new Uint8Array(n), det = new Uint8Array(n);
     const P = {
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
-      sac: kumas(av.hairColor || "#3b2a20", .42), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null
+      sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null
     };
     P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;

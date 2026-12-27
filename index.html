@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=9"></script>
+  <script src="dil.js?v=10"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -1783,22 +1783,22 @@
   <script src="noel.js?v=8"></script>
   <script src="hediye.js?v=4"></script>
   <script src="rulo-konsol.js?v=1"></script>
-  <script src="oyun-salonu.js?v=5"></script>
+  <script src="oyun-salonu.js?v=6"></script>
   <script src="oyun-cam.js?v=1"></script>
   <script src="blackjack.js?v=5"></script>
   <script src="rulet.js?v=6"></script>
   <script src="pinball.js?v=5"></script>
-  <script src="masa-oyun.js?v=2"></script>
+  <script src="masa-oyun.js?v=3"></script>
   <script src="tugla-motor.js?v=2"></script>
-  <script src="tugla.js?v=2"></script>
-  <script src="yilan-motor.js?v=2"></script>
-  <script src="yilan.js?v=2"></script>
+  <script src="tugla.js?v=3"></script>
+  <script src="yilan-motor.js?v=3"></script>
+  <script src="yilan.js?v=3"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
   <script src="tablolar.js?v=18"></script>
   <script src="sosyal.js?v=2"></script>
   <script src="seri.js?v=1"></script>
-  <script src="enler.js?v=3"></script>
+  <script src="enler.js?v=4"></script>
   <script src="kart.js?v=1"></script>
   <script src="olcum.js?v=1"></script>
   <script type="module">
@@ -6787,6 +6787,7 @@
       agac: ["....KKKK....", "..KKGGGGKK..", ".KGGGLGGGGK.", "KGGLGGGGLGGK", "KGGGGGGGGGGK", ".KGGGLGGGGK.", "..KKGGGGKK..", "....KTTK....", "....KTTK....", "....KTTK....", "..KKKKKKKK..", "............"],
       bulut: ["............", "....KKKK....", "...KWWWWK...", ".KKWWWWWWKK.", "KWWWWWWWWWWK", "KWWWWWWWWWUK", "KWWWWWWWWUUK", ".KKKKKKKKKK.", "............", "..U...U...U.", ".U...U...U..", "............"],
       roket: [".....KK.....", "....KWWK....", "...KWWWWK...", "...KWCCWK...", "...KWCCWK...", "...KWWWWK...", "..KKWWWWKK..", ".KRKWWWWKRK.", ".KRKKKKKKRK.", "....KOOK....", "....KYYK....", ".....KK....."],
+      fayans: ["............", "RRRRKBBBKYYY", "RRRRKBBBKYYY", "KKKKKKKKKKKK", "BBKYYYYKRRRR", "BBKYYYYKRRRR", "KKKKKKKKKKKK", ".....WW.....", "....WWWW....", ".....WW.....", "............", "..MMMMMMMM.."],
       gezegen: ["..........W.", "....KKKK....", "..KKMMMMKK..", ".KMMMPMMMMK.", "KYYYYYYYYYYK", ".KMMMMMMMMK.", ".KMMMMPMMMK.", "..KKMMMMKK..", "....KKKK....", ".W..........", ".........W..", "............"],
       bot: ["............", "...KKKKK....", "...KTTTK....", "...KTTTK....", "...KTTTK....", "...KTTTKKKK.", "..KTTTTTTTTK", "..KTTTTTTTTK", "..KKKKKKKKKK", "............", ".Y.Y....Y.Y.", "............"],
       sandik: ["............", "..KKKKKKKK..", ".KTTTTTTTTK.", "KTTTTTTTTTTK", "KKKKKAAKKKKK", "KTTTKAAKTTTK", "KTTTTKKTTTTK", "KTTTTTTTTTTK", "KTTTTTTTTTTK", "KKKKKKKKKKKK", "............", "............"],
@@ -6850,6 +6851,7 @@
         crowded: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dh, dm]) => filledAt(h + dh, m + dm))),
         boingFloor: Math.max(u.boingBestFloor || 0, lbFloor),
         boingStomps: u.boingStomps || 0,
+        tugla: u.tugla?.bitirdi ? 20 : Math.max(0, Math.min(19, (u.tugla?.bolum || 1) - 1)),
         cubun: window.Cubun ? window.Cubun.badgeStats(u) : { hatched: 0, species: 0, maxStage: 0, care: 0, legendFinal: 0, caught: 0, usta: 0, wins: 0, pvpWins: 0 },
         sp: Array.isArray(u.spWatched) ? u.spWatched.length : 0,
         styled: !!(u.avatar && u.motto),
@@ -6913,6 +6915,7 @@
       // Profil ve South Park
       B("stilist", "Stilist", "yaygin", "palet", "Avatarını oluştur ve bir motto yaz.", 1, yesNo(c => c.styled)),
       // BOING!
+      B("fayansustasi", "Fayans Ustası", "epik", "fayans", "Fayans Kıran'da 20 bölümün hepsini bitir.", 20, c => c.tugla),
       B("dalgic", "Dalgıç", "nadir", "balik", "Lağımdan Uzaya'da 50. kata (Okyanus Dibi) ulaş.", 50, c => c.boingFloor),
       B("gunisigi", "Gün Işığı", "epik", "agac", "Lağımdan Uzaya'da 100. kata (Yeryüzü) ulaş.", 100, c => c.boingFloor),
       B("bulutgezgini", "Bulut Gezgini", "epik", "bulut", "Lağımdan Uzaya'da 150. kata (Gökyüzü) ulaş.", 150, c => c.boingFloor),

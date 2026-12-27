@@ -52,7 +52,7 @@ parca('acc','kolye',boyunluk=lambda t,e:t.koy([(21,32),(20,33),(21,33),(22,33),(
 # --- el (elarka: yumruğun arkasında kalan eşya, el: parmaklar)
 def elp(ad,ark,yon):
     parca('hand',ad,{'ten':ACIK},elarka=ark,**({'el':lambda t,e:yumruk(t,ACIK,yon)} if yon else {}))
-elp('hediyeCuvali',lambda t,e:cuval(t),None); elp('kristalKilic',lambda t,e:kilic(t),'yatay'); elp('buyucuAsa',lambda t,e:asa(t),'dik'); elp('altinYuzuk',lambda t,e:yuzuk(t),'yatay'); elp('altinOlta',lambda t,e:olta(t),'dik')
+elp('hediyeCuvali',lambda t,e:cuval(t),None); elp('kristalKilic',lambda t,e:kilic(t),'yatay'); elp('buyucuAsa',lambda t,e:asa(t),'dik'); elp('altinYuzuk',lambda t,e:yuzuk(t),'yatay'); elp('altinOlta',lambda t,e:olta(t),'yatay')
 def canta(t,e):
     sk=cz((15,27,29,53)); G=govde_s(e,54); t.koy([q for x,y in sk for q in((x,y),(x,y+1))],K('6c4420')); t.koy([(x,y+2) for x,y in sk],K('3c2410')); t.koy(sk[::4],K('b07c44')); cantag(t)
 parca('acc','canta',canta=canta)

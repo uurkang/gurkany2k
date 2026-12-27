@@ -107,6 +107,10 @@ for _a,_f in saclar.SACLAR.items(): parca('hair',_a,sv,sac=(lambda f:lambda t,e:
 parca('head','noelSapka',sapka=lambda t,e:noelsapka(t))
 parca('head','cinSapka',{'ten':ACIK},sapka=lambda t,e:(cinkulak(t,ACIK),cinsapka(t)))
 parca('head','geyikBoynuz',sapka=lambda t,e:boynuz(t))
+import basliklar as BB
+for _a,_g in BB.BAS.items(): parca('head',_a,{'baslik':BB.H},sapka=(lambda g:lambda t,e:(g(t),None)[1])(_g))
+parca('acc','kulaklik',kupe=lambda t,e:BB.kulaklik(t)); parca('acc','kupe',kupe=lambda t,e:BB.kupe(t)); parca('acc','atki',boyunluk=lambda t,e:BB.atki2(t))
+parca('acc','kagit',{'ten':ACIK},elarka=lambda t,e:BB.kagit(t),el=lambda t,e:yumruk(t,ACIK,'yatay'))
 # --- küpe
 def kup(f): return lambda t,e:f(t)
 def halka2(t):

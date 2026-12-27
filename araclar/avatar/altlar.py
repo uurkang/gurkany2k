@@ -79,6 +79,13 @@ def topuklu(t,e):                                        # sivri burun, ince top
         # bilek kayışı
         t.koy(g_(cz((12,87,17,87)),dx,dy),Y.r[3]); t.koy(g_(cz((12,88,17,88)),dx,dy),Y.r[1]); t.koy(g_([(13,87)],dx,dy),Y.r[5]); t.koy(g_([(15,87),(15,88)],dx,dy),K('f8d050')); t.koy(g_([(16,88)],dx,dy),K('a87010')); t.koy(g_([(17,89),(17,90)],dx,dy),Y.r[2])
     g_=lambda q,dx,dy:[(x+dx,y+dy) for x,y in q]
-    tek(0,0,2,0); tek(16,1,4,1)
+    tek(0,0,2,0); on_topuk(t)
+def on_topuk(t):                                         # sağ tek karşıdan (öne) bakar: oval açıklık, sivri burun, arkada ince topuk
+    for y in range(96,103): t.koy([(34,y)],Y.r[1]); t.koy([(35,y)],Y[0])
+    t.koy([(34,102),(35,102)],K('1a1420'))
+    R(t,{84:(28,33),90:(28,33),92:(28,34),96:(28,34)},TB); t.ekle(cz((29,85,29,95),(30,90,30,95)),TB,4); t.ekle(cz((32,91,32,95)),TB,2)
+    S={(x,y) for x,y in ala({92:(28,34),95:(27,35),97:(27,34),98:(27,34),99:(28,33),100:(28,32),101:(29,31),102:(29,30)}) if (x,y) not in ala({92:(29,33),94:(29,33),95:(30,32),96:(30,32)})}; R(t,S,Y)
+    t.ekle([(30,98),(29,98),(29,99),(29,100)],Y,5); t.ekle([(31,98),(30,99),(30,100)],Y,4); t.ekle([(33,97),(33,98),(32,99),(34,95),(34,96)],Y,1); t.koy([(30,97),(31,97),(32,97)],Y.r[3]); t.koy([(29,92),(33,92),(29,94),(30,96),(32,96)],TB[1])
+    t.koy(cz((28,88,33,88)),Y.r[3]); t.koy(cz((28,89,33,89)),Y.r[1]); t.koy([(29,88)],Y.r[5]); t.koy([(31,88),(31,89)],K('f8d050')); t.koy([(32,89)],K('a87010'))
 ALTLAR={'pantolon':pantolon,'esofman':esofman,'kot':kot,'tayt':tayt,'sort':sort_,'etek':etek,'pileli':pileli,'uzunetek':uzunetek}; AYAK_={'spor':spor_a,'topuklu':topuklu}
 CIPLAK={'sort','etek','pileli','uzunetek'}   # altında bacak teni çizilir

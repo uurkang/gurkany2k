@@ -58,7 +58,7 @@
   const PACA = { cinAyakkabi: 82, sandalet: 89, bot: 75, noelBot: 75, topuklu: 83 }; // pantolon bu satırda biter
 
   const ETEK = new Set(["bottom:sort", "bottom:etek", "bottom:pileli", "bottom:uzunetek", "manken:alt"]); // paçası kesilmez
-  const KES = { noelSapka: 8, cinSapka: 7 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
+  const KES = { noelSapka: 8, cinSapka: 7, sapka: 8, bere: 8 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
 
   // Avatar kaydı -> çizilecek parça adları + henüz çizilmemiş olanlar
   function parcalar(av) {
@@ -71,7 +71,7 @@
     if (!UZUN.has(s.body) && !elbise) ek("bottom", av.bottom);
     if (ustVar) ek("top", av.top);
     ek("body", s.body);
-    if (!((av.acc === "kolye" || av.acc === "atki") && s.neck) && !(av.acc === "kupe" && s.ear)) ek("acc", av.acc);
+    if (!((av.acc === "kolye" || av.acc === "atki") && s.neck) && !(av.acc === "kupe" && s.ear) && !(av.acc === "kagit" && s.hand)) ek("acc", av.acc);
     ek("neck", s.neck); ek("hand", s.hand);
     ek("makeup", av.makeup); ek("eyes", av.eyes); ek("lashes", av.lashes); ek("brows", av.brows); ek("facial", av.facial); ek("mouth", av.mouth);
     if (!s.face) ek("glasses", av.glasses);
@@ -96,7 +96,7 @@
     };
     P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;
-    const kes = KES[s.head] ?? -99, kesik = x => kes + Math.round(Math.max(10 - x, x - 32, 0) * .9); // şapkadan taşan saç yuvarlak iner
+    const kes = KES[s.head || av.head] ?? -99, kesik = x => kes + Math.round(Math.max(10 - x, x - 32, 0) * .9); // şapkadan taşan saç yuvarlak iner
     let kat = 0;
     // uzun etek çizmenin üstüne iner
     const sira = l.includes("bottom:uzunetek") ? SIRA.flatMap(k => k === "alt" ? ["ayakust", "alt"] : k === "ayakust" ? [] : [k]) : SIRA;

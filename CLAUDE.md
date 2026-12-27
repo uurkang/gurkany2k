@@ -89,6 +89,10 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 ## Test
 Firebase/Tailwind CDN'leri bu ortamdan erişilemeyebilir; Cubun'u sahte api ile test etmek için `cubun.js`'i bir harness sayfasında `Cubun.init(mockApi)` ile çalıştır. Modül sözdizimi: index.html'deki `<script type="module">` içeriğini `node --check` ile kontrol et.
 
-## Çağlar Boyu Savaş (Oyunlar → ⚔️)
-Age of War tarzı. `caglar-motor.js` (kurallar, yapay zeka; node'da `require` edilebilir → simülasyonla denge), `caglar-cizim.js` (kodla piksel çizimler), `caglar.js` (arayüz, döngü). Para = oyun içi altın, **rulo vermez**, Firestore'a yazmaz; kayıt `localStorage` (`caglarSave1`, `caglarStats1`).
-6 çağ × 4 asker (yakın/uzak/tank/özel), 3 kule katı, kuleler çağ atlayınca değişmez (sat %50, yenisini al), çağ gücü (80 sn), asker gücü yükseltmesi (5 kademe). Oyuncu tecrübeyle (`XP_NEED`), rakip zamanla (`DIFF.ageMin`) ya da oyuncu atlayınca `catchS` sn sonra çağ atlar. Hedef süre 30-45 dk.
+## Taht Savaşları (Oyunlar, kod adı `caglar`)
+Age of War tarzı. Para = oyun içi altın, **rulo vermez**, Firestore'a yazmaz; kayıt `localStorage` (`caglarSave1` v2, `caglarStats1`; v1 kayıtları `M.yukle` ile yeni alana taşınır).
+28 Aralık 2026'da yeniden çizildi (Gürkan): yüksek çözünürlük, uzun savaş alanı, yeni düğmeler.
+- `caglar-motor.js` kurallar + yapay zeka (node'da `require` edilebilir; değişince simülasyonla denge ölç). Alan `W = 1040` birim, 1 birim = 2 piksel. 6 çağ × 4 asker, 3 kule katı, çağ gücü (80 sn), asker gücü (5 kademe). Hedef süre 30-45 dk.
+- `caglar-piksel.js` çizim aracı (7 ton, noktalı geçiş, ışık sol üstten, koyu kontur), `caglar-asker.js` 24 asker, `caglar-cizim.js` 6 manzara (3 katman), üsler, kuleler, patlamalar. Çizimler bir kere üretilip saklanır.
+- `caglar.js` arayüz ve kamera: sürükle / küçük harita / ok tuşları, "Cepheye dön", kartlı asker ve kule düğmeleri. Düğmeler yeniden yaratılmaz, sadece değişen yazılır.
+- Dokunmatik cihazda tuval 1 kat (`olcek`), 2 kat yapma: hız yarıya iniyor.

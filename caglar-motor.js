@@ -3,8 +3,8 @@
 // node'da module.exports. Para (altın) sadece oyunun içinde, rulo vermez.
 // =========================================================================
 (function (root) {
-  const W = 560, H = 240, GY = 206;
-  const PBX = 62, EBX = W - 62;          // üslerin ön yüzü
+  const W = 1040, H = 240, GY = 206;     // 28 Aralık 2026: üsler arası ~2 katına çıktı (eski 560), hız ve menziller ona göre arttı
+  const PBX = 98, EBX = W - 98;          // üslerin ön yüzü
   const CAP = 14;                         // aynı anda sahadaki asker sınırı
   const QMAX = 5;                         // eğitim kuyruğu
   const COSTM = a => Math.pow(2.0, a);    // fiyat çarpanı
@@ -22,19 +22,19 @@
 
   // tür: 0 ucuz yakın dövüş · 1 uzaktan · 2 tank · 3 özel
   const BASE = [
-    { cost: 15, hp: 62, dmg: 11, rate: 1.0, range: 5, speed: 24, w: 13, train: 1.1 },
-    { cost: 25, hp: 40, dmg: 8, rate: 1.25, range: 92, speed: 22, w: 13, train: 1.5 },
-    { cost: 100, hp: 300, dmg: 22, rate: 1.5, range: 7, speed: 15, w: 31, train: 3.2 },
-    { cost: 220, hp: 430, dmg: 40, rate: 1.5, range: 9, speed: 17, w: 36, train: 4.6, splash: 26 },
+    { cost: 15, hp: 62, dmg: 11, rate: 1.0, range: 5, speed: 38, w: 15, train: 1.1 },
+    { cost: 25, hp: 40, dmg: 8, rate: 1.25, range: 106, speed: 35, w: 15, train: 1.5 },
+    { cost: 100, hp: 300, dmg: 22, rate: 1.5, range: 7, speed: 25, w: 42, train: 3.2 },
+    { cost: 220, hp: 430, dmg: 40, rate: 1.5, range: 9, speed: 28, w: 46, train: 4.6, splash: 26 },
   ];
   // çağa özel isim + farklılık
   const UNIT_INFO = [
     [{ n: "Sopalı" }, { n: "Sapancı", proj: "rock" }, { n: "Mamut" }, { n: "Dino Binici", splash: 30 }],
-    [{ n: "Hoplit" }, { n: "Okçu", proj: "arrow" }, { n: "Savaş Fili" }, { n: "Savaş Arabası", speed: 26 }],
-    [{ n: "Kılıççı" }, { n: "Arbaletçi", proj: "bolt" }, { n: "Atlı Şövalye", speed: 22 }, { n: "Ejderha", range: 55, proj: "fire", fly: 1, splash: 34 }],
-    [{ n: "Süngülü" }, { n: "Tüfekçi", proj: "bullet", range: 100 }, { n: "Zırhlı Süvari", speed: 22 }, { n: "Sahra Topu", range: 150, proj: "shell", splash: 34, speed: 12, hpM: 0.7 }],
-    [{ n: "Komando" }, { n: "Makineli", proj: "bullet", range: 100, rate: 0.5, dmgM: 0.42 }, { n: "Tank", range: 80, proj: "shell", splash: 18 }, { n: "Helikopter", range: 120, proj: "rocket", fly: 1, splash: 30, hpM: 0.8 }],
-    [{ n: "Plazma Kılıç" }, { n: "Lazer Asker", proj: "laser", range: 105 }, { n: "Mech", range: 70, proj: "laser" }, { n: "Uzay Gemisi", range: 130, proj: "beam", fly: 1, splash: 36, hpM: 0.85 }],
+    [{ n: "Hoplit" }, { n: "Okçu", proj: "arrow" }, { n: "Savaş Fili" }, { n: "Savaş Arabası", speed: 40, w: 62 }],
+    [{ n: "Kılıççı" }, { n: "Arbaletçi", proj: "bolt" }, { n: "Atlı Şövalye", speed: 36 }, { n: "Ejderha", range: 66, proj: "fire", fly: 1, splash: 34 }],
+    [{ n: "Süngülü" }, { n: "Tüfekçi", proj: "bullet", range: 116 }, { n: "Zırhlı Süvari", speed: 36 }, { n: "Sahra Topu", range: 172, proj: "shell", splash: 34, speed: 20, hpM: 0.7 }],
+    [{ n: "Komando" }, { n: "Makineli", proj: "bullet", range: 116, rate: 0.5, dmgM: 0.42 }, { n: "Tank", range: 92, proj: "shell", splash: 18 }, { n: "Helikopter", range: 138, proj: "rocket", fly: 1, splash: 30, hpM: 0.8 }],
+    [{ n: "Plazma Kılıç" }, { n: "Lazer Asker", proj: "laser", range: 121 }, { n: "Mech", range: 82, proj: "laser" }, { n: "Uzay Gemisi", range: 150, proj: "beam", fly: 1, splash: 36, hpM: 0.85 }],
   ];
   const UNITS = UNIT_INFO.map((row, a) => row.map((inf, t) => {
     const b = BASE[t];
@@ -44,7 +44,7 @@
       hp: Math.round(b.hp * POWM(a) * (inf.hpM || 1)),
       dmg: Math.round(b.dmg * POWM(a) * (inf.dmgM || 1) * 10) / 10,
       rate: inf.rate || b.rate, range: inf.range || b.range, speed: inf.speed || b.speed,
-      w: b.w, train: b.train, splash: inf.splash || b.splash || 0, proj: inf.proj || null, fly: inf.fly || 0,
+      w: inf.w || b.w, train: b.train, splash: inf.splash || b.splash || 0, proj: inf.proj || null, fly: inf.fly || 0,
     };
   }));
 
@@ -55,7 +55,7 @@
     { name: "Barut Topu", proj: "shell", dmg: 34, rate: 2.0, range: 230, splash: 28 },
     { name: "Roket Kulesi", proj: "rocket", dmg: 30, rate: 1.6, range: 240, splash: 30 },
     { name: "Lazer Kulesi", proj: "laser", dmg: 13, rate: 0.35, range: 250, splash: 0 },
-  ].map((t, a) => ({ ...t, age: a, cost: Math.round(110 * COSTM(a) * (a ? 1.2 : 1)), dmg: Math.round(t.dmg * POWM(a)) }));
+  ].map((t, a) => ({ ...t, range: Math.round(t.range * 1.2), age: a, cost: Math.round(110 * COSTM(a) * (a ? 1.2 : 1)), dmg: Math.round(t.dmg * POWM(a)) }));
   const SLOT_COST = [0, 400, 1600];
   const POWERS = ["Göktaşı Yağmuru", "Ok Yağmuru", "Ateş Yağmuru", "Top Ateşi", "Hava Saldırısı", "Yörünge Lazeri"];
   const POWER_CD = 80;
@@ -74,11 +74,16 @@
     return { age: 0, gold: 175, xp: 0, hp: baseHp(0), maxHp: baseHp(0), queue: [], qt: 0, slots: 1, turrets: [null, null, null], kills: 0, upg: 0, pcd: 45, aiT: 1, aiSave: null, hitT: 0, spent: 0 };
   }
   function newGame(diff) {
-    return { v: 1, t: 0, diff: DIFF[diff] ? diff : "normal", over: 0, sides: [mkSide(0), mkSide(1)], units: [], projs: [], fx: [], rain: [], nid: 1, events: [] };
+    return { v: 2, t: 0, diff: DIFF[diff] ? diff : "normal", over: 0, sides: [mkSide(0), mkSide(1)], units: [], projs: [], fx: [], rain: [], nid: 1, events: [] };
+  }
+  // Eski (kısa alan) kaydı yeni alana taşır; olmuyorsa null
+  function yukle(g) {
+    if (!g || !g.sides || g.over) return null; if (g.v === 1) { g.units.forEach(u => { u.x = PBX + (u.x - 62) / 436 * (EBX - PBX); }); g.projs = []; g.rain = []; g.fx = []; g.v = 2; }
+    return g.v === 2 ? g : null;
   }
   const def = u => UNITS[u.age][u.type];
   const dirOf = s => (s ? -1 : 1);
-  const unitH = d => (d.type >= 2 ? 34 : 23);
+  const unitH = d => (d.type >= 2 ? 44 : 29);
 
   // ------------------------------------------------------------ eylemler
   function canAfford(g, s, c) { return g.sides[s].gold >= c; }
@@ -92,6 +97,7 @@
     const S = g.sides[s]; if (!S.queue.length) return false;
     const q = S.queue.pop(); S.gold += UNITS[q.age][q.type].cost; if (!S.queue.length) S.qt = 0; return true;
   }
+  function cancelAt(g, s, i) { const S = g.sides[s], q = S.queue[i]; if (!q) return false; S.queue.splice(i, 1); S.gold += UNITS[q.age][q.type].cost; if (!i) S.qt = 0; return true; }
   function canAge(g, s) { const S = g.sides[s]; return S.age < 5 && S.xp >= XP_NEED[S.age]; }
   function ageUp(g, s) {
     const S = g.sides[s]; if (S.age >= 5) return false;
@@ -128,7 +134,7 @@
     }
     g.events.push({ k: "power", s }); return true;
   }
-  function turretPos(s, slot) { return { x: s ? W - 31 : 31, y: GY - 74 - slot * 22 }; }
+  function turretPos(s, slot) { return { x: s ? W - 48 : 48, y: GY - 84 - slot * 30 }; }
 
   // ------------------------------------------------------------ hasar
   function killUnit(g, u, bySide) {
@@ -198,7 +204,7 @@
       for (const e of alive) {
         if (e.dead || e.side === u.side) continue;
         const gap = (e.x - u.x) * dir - (d.w + def(e).w) / 2;
-        if (gap > -40 && gap < bd) { bd = gap; best = e; }
+        if (gap > -60 && gap < bd) { bd = gap; best = e; }
       }
       const bgap = ((u.side ? PBX : EBX) - u.x) * dir - d.w / 2;
       let target = "base", tgap = bgap;
@@ -231,7 +237,7 @@
         for (const e of alive) if (!e.dead && e.side !== s) { const dd = (e.x - front) * dir; if (dd < bd) { bd = dd; best = e; } }
         if (best && bd <= T.range) {
           const p = turretPos(s, i); t.cd = T.rate; t.aim = Math.atan2(GY - 12 - p.y, best.x - p.x);
-          shoot(g, s, T.proj, p.x + dir * 10, p.y - 4, best, T.dmg, T.splash);
+          shoot(g, s, T.proj, p.x + dir * 14, p.y - 6, best, T.dmg, T.splash);
         } else t.cd = 0.15;
       }
     }
@@ -243,7 +249,7 @@
         if (p.tgt === "base") damageAt(g, p.side, "base", p.dmg, 0, p.ex);
         else {
           const tg = alive.find(u => u.id === p.tgt);
-          const ok = tg && !tg.dead && Math.abs(tg.x - p.ex) < 26;
+          const ok = tg && !tg.dead && Math.abs(tg.x - p.ex) < 32;
           damageAt(g, p.side, ok ? tg : null, p.dmg, p.splash, p.ex);
           if (!p.splash) g.fx.push({ k: "spark", x: p.ex, y: p.ey, t: 0, c: p.kind });
         }
@@ -297,6 +303,6 @@
     for (const t of opts) { r -= w[t]; if (r <= 0) { train(g, 1, t); break; } }
   }
 
-  const api = { W, H, GY, PBX, EBX, CAP, QMAX, AGES, UNITS, TURRETS, SLOT_COST, XP_NEED, DIFF, COSTM, baseHp, newGame, update, train, cancelLast, canAge, ageUp, buySlot, buyUpg, upgCost, UPG_MAX, usePower, POWERS, POWER_CD, buyTurret, sellTurret, turretPos, def, unitH };
+  const api = { W, H, GY, PBX, EBX, CAP, QMAX, AGES, UNITS, TURRETS, SLOT_COST, XP_NEED, DIFF, COSTM, baseHp, newGame, yukle, update, train, cancelLast, cancelAt, canAge, ageUp, buySlot, buyUpg, upgCost, UPG_MAX, usePower, POWERS, POWER_CD, buyTurret, sellTurret, turretPos, def, unitH };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.CaglarMotor = api;
 })(typeof window !== "undefined" ? window : globalThis);

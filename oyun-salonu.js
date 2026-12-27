@@ -6,6 +6,7 @@
     { id: "caglar", ad: "Taht Savaşları", tur: "Asker sür, kule dik, çağ atla" },
     { id: "jumper", ad: "Lağımdan Uzaya", tur: "Zıpla, kat kat yüksel", rekor: u => u.boingBest && `Rekorun ${tl(u.boingBest)}` },
     { id: "fishing", ad: "Rezervuar", tur: "Olta at, balık ve hazine çıkar", rekor: u => u.fishCaught && `${tl(u.fishCaught)} balık tuttun` },
+    { id: "cubun", ad: "Cubun", tur: "Yumurta çatlat, büyüt, savaştır", rekor: u => { const n = Object.keys(u.cubuns || {}).length; return n && `${tl(n)} Cubun'un var`; } },
     { id: "pinball", ad: "Klozet Pinball", tur: "Topu düşürme, rekor kır", rekor: u => u.pinball?.best && `Rekorun ${tl(u.pinball.best)}` },
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
@@ -69,6 +70,21 @@
       // sıçrayan balık
       p(70, 26, 12, 7, "#1a1626"); p(71, 27, 10, 5, "#ff9a3c"); p(71, 30, 9, 2, "#ffd08a"); p(67, 24, 4, 4, "#1a1626"); p(67, 31, 4, 4, "#1a1626"); p(68, 25, 3, 3, "#ff9a3c"); p(68, 31, 3, 3, "#ff9a3c"); p(78, 28, 1, 2, "#111"); p(73, 25, 5, 2, "#ff7a1c");
       [[66, 40], [85, 39], [70, 37], [81, 36], [63, 43], [88, 43]].forEach(([x, y]) => p(x, y, 2, 3, "#c8f0ff")); p(64, 45, 26, 1, "#c8f0ff"); p(69, 47, 16, 1, "#7db8ff");
+    },
+    cubun({ p, daire, gok }) {
+      gok(0, 46, "#3fa9f5", "#8fdcff", "#e6fbff"); daire(101, 13, 8, "#fff3b0"); daire(101, 13, 6, "#ffe25a");
+      [[12, 10, 20], [52, 6, 16], [74, 17, 13]].forEach(([x, y, w]) => { p(x, y, w, 4, "#fff"); p(x + 3, y - 2, w - 7, 2, "#fff"); p(x + 1, y + 3, w - 2, 1, "#cbeaff"); });
+      for (let x = 0; x < W; x++) { const h = Math.round(9 + 5 * Math.sin(x / 15 + 1) + 2 * Math.sin(x / 6)); p(x, 46 - h, 1, h, "#4fae6a"); p(x, 46 - h, 1, 1, "#8fe08a"); }
+      p(0, 46, W, 26, "#6fc04a"); p(0, 46, W, 2, "#a5e36a"); for (let i = 0; i < 34; i++) p((i * 41) % W, 50 + (i * 17) % 21, 3, 1, i % 3 ? "#57a63a" : "#a5e36a");
+      [[6, 66], [47, 68], [113, 55], [70, 52]].forEach(([x, y], i) => { p(x - 1, y, 3, 1, i % 2 ? "#ff8ac4" : "#fff"); p(x, y - 1, 1, 3, i % 2 ? "#ff8ac4" : "#fff"); p(x, y, 1, 1, "#ffd23f"); });
+      // çatlayan benekli yumurta
+      const EN = [4, 7, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 13, 13, 12, 10, 8, 5], ex = 60, ey = 47; p(ex - 14, ey + 17, 29, 3, "#4a8f33");
+      EN.forEach((w, j) => { p(ex - w - 1, ey + j, w * 2 + 3, 1, "#1a1626"); p(ex - w, ey + j, w * 2 + 1, 1, "#fff6e0"); p(ex + Math.floor(w * .4), ey + j, Math.ceil(w * .6), 1, "#ecd9b4"); }); p(ex - 4, ey - 1, 9, 1, "#1a1626");
+      daire(ex - 6, ey + 7, 2, "#ff5cc8"); daire(ex + 5, ey + 12, 2, "#5ac8fa"); daire(ex + 4, ey + 4, 1, "#aaff00");
+      [[-2, 0], [-1, 1], [-2, 2], [-1, 3], [0, 4], [1, 5], [0, 6], [1, 7]].forEach(([x, y]) => p(ex + x, ey + y, 1, 1, "#1a1626"));
+      // iki yanında sitenin kendi Cubun çizimleri
+      const cub = (id, evre, cx, alt, s) => { const g = window.Cubun?.spritePixels?.(id, evre); if (!g) return; const en = g.w; p(cx - en * s / 2 + 2, alt - 1, en * s - 4, 3, "#4a8f33"); g.buf.forEach((l, y) => l.forEach((r, x) => r && p(cx - en * s / 2 + x * s, alt - (g.h - y) * s, s, s, r))); };
+      cub("kivilcik", 1, 24, 66, 2); cub("salyo", 1, 97, 68, 2);
     },
     pinball({ p, daire, cizgi, gok, resim }) {
       gok(0, 72, "#24104f", "#3c1670", "#160a38"); for (let i = 0; i < 26; i++) p((i * 47) % W, (i * 29) % 60, 1, 1, i % 3 ? "#7f5fd0" : "#fff");

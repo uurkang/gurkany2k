@@ -255,7 +255,6 @@
       border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; box-shadow: none;
     }
     #menuPanel .y2k-tab.active-tab { background: #000080; color: #fff; }
-    #menuPanel .sadece-dar { display: none; }
     :is(.y2k-tab, .ust-btn, .win-btn, .win-btn-primary, .minute-cell):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
 
     /* Telefon: menü altta sabit durur */
@@ -269,11 +268,9 @@
         font-size: 11px; border-radius: 0; border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff;
       }
       #anaMenu .nav-strip .y2k-tab .tab-ico { width: 26px; height: 26px; font-size: 15px; }
-      #anaMenu .nav-strip .sadece-genis { display: none; }
       .menu-nokta { position: absolute; top: 6px; right: calc(50% - 20px); }
       #menuPanel { top: auto; bottom: calc(100% + 6px); }
       #menuPanel .y2k-tab { min-height: 46px; }
-      #menuPanel .sadece-dar { display: flex; }
       #noelBar { height: 58px !important; }
       #noelBar span { top: 9px !important; }
       #siteSubtitleDisplay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -659,13 +656,11 @@
       <div class="nav-strip border-2 border-gray-600 border-b-0">
         <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
         <button data-tab="games" class="y2k-tab" title="Oyunlar"><span class="tab-ico">🎮</span><span>Oyunlar</span></button>
-        <button data-tab="cubun" class="y2k-tab" title="Cubun: yumurta, bakım, evrim"><span class="tab-ico">🥚</span><span>Cubun</span></button>
+        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="shop" class="y2k-tab" title="Rulo Mağazası"><span class="tab-ico">🧻</span><span>Mağaza</span></button>
-        <button data-tab="players" class="y2k-tab sadece-genis" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button id="menuBtn" type="button" data-ac="menuPanel" aria-expanded="false" class="y2k-tab" title="Diğer sayfalar"><span class="tab-ico">☰</span><span>Menü</span><span class="menu-nokta" aria-hidden="true"></span></button>
       </div>
       <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
-        <button data-tab="players" class="y2k-tab sadece-dar" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="servers" class="y2k-tab" title="Piss Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
@@ -1156,13 +1151,9 @@
     </section>
 
     <section id="tab-cubun" class="tab-section hidden p-3 sm:p-4">
-      <div class="win-inset-dark p-4 text-white mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ff00aa] text-white">CUBUN.EXE</div>
-          <h2 class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">CUBUN</h2>
-          <p class="text-xs text-gray-300 mt-1">Yumurta çatlat, Cubun'una bak, büyüt ve evrimleştir. Macera ve savaşlar yakında.</p>
-        </div>
-        <div class="text-[10px] text-gray-300 leading-snug">💧 Su &gt; 🔥 Ateş &gt; 🌿 Bitki &gt; 💧 Su<br>⚡ Elektrik &gt; 🌪️ Hava &gt; 🪨 Toprak &gt; ⚡ Elektrik</div>
+      <div class="win-inset-dark px-3 py-2.5 text-white mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <p class="text-sm leading-snug">Yumurta çatlat, Cubun'una bak ve evrimleştir. Sonra macerada ve arenada savaş.</p>
+        <div class="text-xs text-gray-300 leading-snug">💧 Su &gt; 🔥 Ateş &gt; 🌿 Bitki &gt; 💧 Su<br>⚡ Elektrik &gt; 🌪️ Hava &gt; 🪨 Toprak &gt; ⚡ Elektrik</div>
       </div>
       <div id="cubunModes" class="flex gap-2 mb-3">
         <button type="button" data-cmode="bakim" class="win-btn px-3 py-2 text-sm font-bold">🏠 Bakım</button>
@@ -1674,7 +1665,7 @@
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
-  <script src="cubun.js?v=13"></script>
+  <script src="cubun.js?v=14"></script>
   <script src="cubun-chibi.js?v=7"></script>
   <script src="cubun-savas.js?v=13"></script>
   <script src="cubun-macera.js?v=8"></script>
@@ -1684,7 +1675,7 @@
   <script src="caglar.js?v=2"></script>
   <script src="noel.js?v=7"></script>
   <script src="hediye.js?v=3"></script>
-  <script src="oyun-salonu.js?v=1"></script>
+  <script src="oyun-salonu.js?v=2"></script>
   <script src="blackjack.js?v=3"></script>
   <script src="rulet.js?v=5"></script>
   <script src="pinball.js?v=4"></script>
@@ -2633,8 +2624,10 @@
       currentGame = g;
       document.getElementById("gamePicker").classList.toggle("hidden", !!g);
       window.OyunSalonu?.ust(g); if (!g) window.OyunSalonu?.ciz();
-      ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
+      ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball", "cubun"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
       if (g !== "caglar") window.CaglarOyun?.hide();
+      if (g !== "cubun") window.CubunMacera?.hide();
+      else { window.Cubun?.show(); if (!document.getElementById("maceraPanel").classList.contains("hidden")) window.CubunMacera?.show(); return; }
       // kendi dosyasındaki oyunlar: ilk açılışta kurulur, sekmeden çıkınca durur
       for (const [id, o] of [["blackjack", window.Blackjack], ["rulet", window.Rulet], ["pinball", window.Pinball]]) {
         if (g !== id) o?.hide(); else if (o) { const k = document.getElementById(`${id}Root`); if (!k.firstChild) o.mount(k); o.show(); }
@@ -2672,16 +2665,14 @@
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
           sec.classList.toggle("hidden", !show);
         });
-        if (target === "games") selectGame(currentGame); else { window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); }
+        if (target === "games") selectGame(currentGame); else { window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); window.CubunMacera?.hide(); }
 
         if (target === "capsule") { if (gridKirli) refreshAllCells(); Tablolar.ciz(); }
         if (target === "servers") Tablolar.ciz();
-        window.Noel?.serit(target !== "games" && target !== "cubun");
+        window.Noel?.serit(target !== "games");
         if (target === "southpark") drawSpWheel();
         if (target === "players") renderPlayersTab();
         if (target === "shop") renderShop();
-        if (target === "cubun") { window.Cubun?.show(); if (!document.getElementById("maceraPanel").classList.contains("hidden")) window.CubunMacera?.show(); }
-        else window.CubunMacera?.hide();
         if (target === "suggest") { startSuggestions(); renderSuggestions(); }
         if (target === "updates") renderUpdatesBoard();
       });
@@ -7364,7 +7355,7 @@
       drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p); window.AvatarIsik?.(cv);
     }
     // Küçük resmin göstereceği bölge: [x, y, en, boy, büyütme] (karakter koordinatı)
-    const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], burun: [10, 7, 21, 16, 4], pelerin: [-1, 16, 46, 60, 2], kulaklik: [1, -8, 42, 38, 2], accKupe: [9, 5, 27, 25, 3], accBoyun: [1, 16, 42, 38, 2], accCanta: [1, 22, 42, 46, 2], accEl: [-3, 32, 48, 54, 2], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
+    const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], burun: [10, 7, 21, 16, 4], pelerin: [-1, 16, 46, 60, 2], kulaklik: [1, -19, 42, 44, 2], accKupe: [9, 5, 27, 25, 3], accBoyun: [1, 16, 42, 38, 2], accCanta: [1, 22, 42, 46, 2], accEl: [-3, 32, 48, 54, 2], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
     const avKirp = (key) => AV_KIRP[key] || AV_KIRP.yuz;
     // Alınan eşya düzenlemede hangi bölümde durur (kendi bölümü olmayanlar: pelerin, burun)
     const esyaYeri = (it) => ({ head: "head", body: "top", feet: "shoeStyle", hand: "accEl", neck: "accBoyun", ear: "accKupe", pelerin: "pelerin", burun: "burun" })[it.slot] || (it.id === "noelSakal" ? "facial" : "glasses");
@@ -7401,7 +7392,7 @@
       const it = SHOP_BY_ID[avatarDraft.shop?.body];
       return avatarEditorGroup === "kiyafet" && it && window.AvatarYeni?.altiKapatir(it.id) ? `<div class="text-xs leading-relaxed" style="color:#ffe07a">${escapeHtml(it.name)} altını da kapatıyor. Çıkarmak için ona tekrar dokun.</div>` : "";
     }
-    const avSecili = (key, v, esya) => esya ? avatarDraft.shop?.[SHOP_BY_ID[esya].slot] === esya : key in SANAL ? !ortenEsya(key) : avatarDraft[key] === v && !ortenEsya(key);
+    const avSecili = (key, v, esya) => esya ? avatarDraft.shop?.[SHOP_BY_ID[esya].slot] === esya : key in SANAL ? !ortenEsya(key) : avatarDraft[key] === v && !ortenEsya(key) && !(key === "head" && v === "yok" && avatarDraft.kulaklik === "var");
     const SANAL = { pelerin: "Pelerin", burun: "Burun" }; // sadece mağaza eşyasından oluşan bölümler
     function avIsaretle() {
       document.querySelectorAll("#avatarOptions [data-av-key]").forEach(b => { const on = avSecili(b.dataset.avKey, b.dataset.avVal, b.dataset.avShop); b.classList.toggle("secili", on); b.setAttribute("aria-pressed", on); });
@@ -7426,7 +7417,7 @@
       const sanal = (key) => ({ key, label: SANAL[key], type: "style", options: [["yok", "Yok"]] }), yeri = (k) => parts.findIndex(p => p.key === k);
       if (avatarEditorGroup === "kiyafet") parts.splice(yeri("topColor") + 1, 0, sanal("pelerin"));
       if (avatarEditorGroup === "yuz" && alinanlar("burun").length) parts.splice(yeri("mouth"), 0, sanal("burun"));
-      if (avatarEditorGroup === "sac") { const [k] = parts.splice(yeri("kulaklik"), 1); parts.splice(yeri("head") + 1, 0, k); }
+      if (avatarEditorGroup === "sac") parts.splice(yeri("kulaklik"), 1); // Başlık sırasında, şapkayla birlikte takılır
       wrap.innerHTML = `
         <div class="av-gr">
           ${AVATAR_GROUPS.map(([g, label]) => `<button type="button" data-av-group="${g}" class="av-tab ${g === avatarEditorGroup ? "av-tab-active" : ""}">${label}</button>`).join("")}
@@ -7438,7 +7429,7 @@
               <div class="${p.type === "color" || !AV_YENI ? "flex flex-wrap gap-1" : "av-gor"}">
                 ${p.type === "color"
                   ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" title="${c}" class="av-renk ${avatarDraft[p.key] === c ? "secili" : ""}" style="background:${c}"></button>`).join("")
-                  : p.options.map(([v, label]) => avDugme(p.key, v, label)).join("") + alinanlar(p.key).map(it => avDugme(p.key, "", it.name, it.id)).join("") + (p.key === "pelerin" && !alinanlar("pelerin").length ? `<div class="text-xs self-center" style="grid-column:span 2">Henüz pelerinin yok. Mağazada Kıyafet bölümünde var.</div>` : "")}
+                  : p.options.map(([v, label]) => avDugme(p.key, v, label)).join("") + (p.key === "head" ? avDugme("kulaklik", "var", "Kulaklık") : "") + alinanlar(p.key).map(it => avDugme(p.key, "", it.name, it.id)).join("") + (p.key === "pelerin" && !alinanlar("pelerin").length ? `<div class="text-xs self-center" style="grid-column:span 2">Henüz pelerinin yok. Mağazada Kıyafet bölümünde var.</div>` : "")}
               </div>
             </div>`).join("")}
           <div id="avNot">${avOrtuluNot()}</div>
@@ -7458,7 +7449,9 @@
         if (it) { if (shop[it.slot] === it.id) delete shop[it.slot]; else shop[it.slot] = it.id; }
         else if (btn.classList.contains("av-sec") || !AV_YENI) { // temel seçim, o bölümü örten eşyayı çıkarır (renkler çıkarmaz)
           const o = ortenEsya(key); if (o) delete shop[o.slot];
-          if (!(key in SANAL)) avatarDraft[key] = v;
+          if (key === "kulaklik") avatarDraft.kulaklik = once === "var" ? "yok" : "var";
+          else if (!(key in SANAL)) avatarDraft[key] = v;
+          if (key === "head" && v === "yok") avatarDraft.kulaklik = "yok"; // "Yok" kafadaki her şeyi çıkarır
         } else avatarDraft[key] = v;
         avatarDraft.shop = shop;
         if (!AV_YENI || (key === "top" && !it && elbise(once) !== elbise(v))) { renderAvatarEditor(); return; }

@@ -233,7 +233,7 @@
     if (gifted) {
       const s = SP[gifted];
       api.playSfx?.("win");
-      api.showSystemDialog?.({ title: "🎁 HEDİYE CUBUN!", message: `Sana bir Cubun hediye edildi: ${s.names[0]} (${ELEMENTS[s.el].emoji} ${s.el})! Cubun sekmesinden ona bakabilirsin.` });
+      api.showSystemDialog?.({ title: "🎁 HEDİYE CUBUN!", message: `Sana bir Cubun hediye edildi: ${s.names[0]} (${ELEMENTS[s.el].emoji} ${s.el})! Oyunlar'daki Cubun'dan ona bakabilirsin.` });
       api.postActivity?.("pet", `hediye Cubun'unu aldı: ${s.names[0]}!`);
     }
   }

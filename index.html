@@ -342,7 +342,10 @@
     .dj-lcd { border-radius: 7px; background: radial-gradient(rgba(125,243,255,.05) 1px, transparent 1.4px) 0 0 / 4px 4px, linear-gradient(#020d12, #05171e); box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #000, 0 1px 0 #6a6d76; }
     .dj-cam { position: relative; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 26px #000, inset 0 0 0 1px #000, 0 1px 0 #6a6d76, 0 0 0 3px #1a1b1f, 0 0 0 4px #43464e;
       background: linear-gradient(rgba(125,243,255,.1) 1px, transparent 1px) 0 0 / 100% 14px, linear-gradient(90deg, rgba(125,243,255,.1) 1px, transparent 1px) 50% 0 / 14px 100%, radial-gradient(circle at 50% 38%, #1f4a86, #0b1c46 58%, #050b20); }
-    .dj-cam::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.12), rgba(255,255,255,.03) 24%, transparent 25%); }
+    .dj-cam { isolation: isolate; }
+    .dj-cam::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 22px rgba(0,0,0,.6);
+      background: linear-gradient(115deg, rgba(255,255,255,.15), rgba(255,255,255,.035) 24%, transparent 25%), radial-gradient(120% 34% at 50% -8%, rgba(255,255,255,.17), transparent 70%), linear-gradient(0deg, rgba(190,235,255,.09), transparent 9%); }
+    .dj-cam > canvas.av-isik { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; image-rendering: auto; pointer-events: none; } .dj-cam > .av-arka { z-index: -1; } .dj-cam > .av-on { z-index: 1; }
     .dj-tus, #profileModal .win-btn, #profileModal .win-btn-primary, #badgeCatalog .win-btn { border: 0; border-radius: 5px; font-weight: 700; color: #eceef3; background: linear-gradient(#5b5e67, #33353c 55%, #2a2c31); box-shadow: inset 0 1px 0 #8b8e98, 0 0 0 1px #08090a, 0 2px 2px #000; cursor: pointer; text-shadow: none; }
     .dj-tus:hover, #profileModal .win-btn:hover { background: linear-gradient(#70737d, #44474f 55%, #383a41); }
     #profileModal .win-btn-primary { color: #04130c; background: linear-gradient(#d2ff6e, #aaff00 50%, #82c800); box-shadow: inset 0 1px 0 #f0ffc8, 0 0 0 1px #08090a, 0 2px 2px #000, 0 0 12px -2px rgba(170,255,0,.55); } #profileModal .win-btn-primary:hover { background: linear-gradient(#e2ff9c, #baff2c 50%, #93dc0a); }
@@ -527,17 +530,19 @@
     .shop-ad { font: 400 28px/.95 'VT323', monospace; color: #fff; overflow-wrap: anywhere; } .shop-buyuk { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 14px; }
     .dj .win-btn-primary { border: 0; border-radius: 5px; font-weight: 700; text-shadow: none; color: #04130c; background: linear-gradient(#d2ff6e, #aaff00 50%, #82c800); box-shadow: inset 0 1px 0 #f0ffc8, 0 0 0 1px #08090a, 0 2px 2px #000; } .dj .win-btn-primary:hover { background: linear-gradient(#e2ff9c, #baff2c 50%, #93dc0a); }
     #shopCats { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; } #shopCats button { min-height: 42px; padding: 0 14px; font-size: 13px; }
+    #shopKabin.bos .shop-kabin > div + div { display: none; }
     .sepet-bas { display: flex; gap: 8px; margin-top: 12px; } .sepet-bas button { min-height: 44px; font-size: 13px; } #shopSepetAc { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; } #shopCartCount { flex: 1; text-align: right; font: 400 20px/1 'VT323', monospace; color: #ffe07a; } #shopSepetAc i { font-style: normal; } #shopSepetAc[aria-expanded=true] i { transform: rotate(180deg); }
     #shopCart:not(.hidden) { margin-top: 10px; }
     @media (min-width: 1024px) { #shopKabin { max-height: calc(100vh - 68px); overflow-y: auto; } }
     @media (max-width: 1023px) { /* tek sütun: kabin küçülür ve üstte sabit kalır, altında vitrin kayar */
       #shopDuzen { display: flex; flex-direction: column; align-items: stretch; }
       #shopKabin { position: sticky; top: 4px; z-index: 20; padding: 10px; } #shopKabin > .dj-serit { display: none; }
-      .shop-kabin { flex-wrap: nowrap; } .shop-kabin .dj-cam { flex: 0 0 128px; padding: 4px 0; } #shopPreviewCanvas { width: 96px; height: 186px; } .shop-kabin > div + div { flex: 1 1 0; }
+      .shop-kabin { flex-wrap: nowrap; } .shop-kabin .dj-cam { flex: 0 0 160px; padding: 6px 0 4px; } #shopKabin.bos .dj-cam { flex: 1; } #shopPreviewCanvas { width: 128px; height: 248px; } .shop-kabin > div + div { flex: 1 1 0; }
       .shop-kabin .vhs b { font-size: 16px; right: 7px; top: 5px; }
       .shop-ad { font-size: 24px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #shopTryLabel { display: none; }
       .sepet-bas { margin-top: 9px; } #shopCart { max-height: 34vh; overflow-y: auto; }
     }
+    @media (max-width: 1023px) and (max-height: 620px) { #shopPreviewCanvas { width: 96px; height: 186px; } } /* kısa ekranda vitrine yer kalsın */
     @media (min-width: 768px) and (max-width: 1023px) { #shopKabin { top: 56px; } }
     @media (max-width: 767px) { #shopCats { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 13px; padding: 3px 12px; scrollbar-width: none; } #shopCats button { flex: none; } }
     #shopCats button.active-shop-cat { background: #14262b; color: #7df3ff; box-shadow: inset 0 2px 4px #000, 0 0 0 1px #08090a, 0 0 0 2px #7df3ff; }
@@ -1662,6 +1667,7 @@
 
   <script src="avatar-parca.js?v=14"></script>
   <script src="avatar-yeni.js?v=13"></script>
+  <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
   <script src="cubun.js?v=13"></script>
@@ -6688,6 +6694,7 @@
         const ctx = cv.getContext("2d"), av = avatarOf(cv.dataset.avatarUid);
         ctx.clearRect(0, 0, cv.width, cv.height);
         if (AV_YENI) drawAvatarKirp(ctx, av, -10, -17, 2); else drawAvatar(ctx, av, 32, 24, 2, false);
+        window.AvatarIsik?.(cv);
       });
     }
 
@@ -7250,7 +7257,7 @@
       const cv = document.getElementById("profileAvatarCanvas");
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-      drawAvatar(ctx, avatarOf(uid), 0, 0, 6);
+      drawAvatar(ctx, avatarOf(uid), 0, 0, 6); window.AvatarIsik?.(cv);
 
       const { n: kutuSayisi, t: received } = anaSayi(uid);
       document.getElementById("profileUye").textContent = u.createdAt ? `${new Date(u.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} tarihinden beri üye` : "";
@@ -7337,7 +7344,7 @@
     function duzenAvatarCiz() {
       const cv = document.getElementById("avatarEditorCanvas"), p = window.innerWidth < 700 ? 4 : 6; // telefonda 2, bilgisayarda 3 kat
       cv.width = AV_W * p; cv.height = AV_KH * p;
-      drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p);
+      drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p); window.AvatarIsik?.(cv);
     }
     // Küçük resmin göstereceği bölge: [x, y, en, boy, büyütme] (karakter koordinatı)
     const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
@@ -7739,7 +7746,7 @@
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
       Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
-      drawAvatar(ctx, av, 0, 0, 6, true);
+      drawAvatar(ctx, av, 0, 0, 6, true); window.AvatarIsik?.(cv);
       const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
       document.getElementById("shopTryLabel").textContent = tried.length ? "Üstünde denediğin: " + tried.join(", ") : "";
     }
@@ -7747,7 +7754,8 @@
     function renderShopDetail() {
       const box = document.getElementById("shopDetail");
       const it = SHOP_BY_ID[shopSelected];
-      if (!it) { box.innerHTML = `<div class="shop-ad">Bir eşya seç</div><p class="text-sm mt-2 leading-snug">Dokunduğun eşya üstünde görünür, beğenirsen buradan alırsın.</p>`; return; }
+      document.getElementById("shopKabin").classList.toggle("bos", !it); // seçim yokken ekran karaktere kalır
+      if (!it) { box.innerHTML = ""; return; }
       const owned = myOwned().has(it.id);
       const eq = myEquipped()[it.slot] === it.id;
       const price = itemPrice(it);
@@ -7926,7 +7934,7 @@
       if (!currentUser) return;
       openProfileModal(currentUser.uid); avatarEditorGroup = "esya"; document.getElementById("profileEditBtn").click();
     });
-    document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; renderShop(); });
+    document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; shopSelected = null; renderShop(); });
     document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());
     setInterval(() => { if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop(); }, 60000);
 

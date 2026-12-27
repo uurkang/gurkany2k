@@ -1,0 +1,130 @@
+# Parça kaydı: her parça = {katman: çizim fonksiyonu(t, e)}  (e: 0 kadın, 1 erkek)
+# Renk değişken paletler: ten, ust, alt, ayak, sac, goz, kas. Diğerleri sabit renk.
+from alti2 import *
+P={}
+def parca(yuva,ad,degisken=None,**katman): P[yuva+':'+ad]=(degisken or {},katman)
+UST=kp('34106c 5c24a4 8c48d8 b880f4','280c54'); ALTP=SIY; AYAK=BT; SACP=BSA; GOZ=pal('10204c 1c4ca0 2a7cf0 b8dcff'); KAS=pal('3c3c4c 70748a a4a8bc d0d4e0')
+# --- kostümler
+def kz(a): return lambda t,e:kazak(t,a,e)
+parca('body','yilbasiKazak',uzak=kz('uzak'),govde=kz('govde'),yakin=kz('yakin'))
+def kardan_g(t,e): g_uur(t,'govde',e)
+def kardan_n(t,e):
+    U=R(t,{28:(13,17),42:(12,17)},YES); des(t,[z for z in U if (z[1]//3)%2],KIR); t.koy([(12,43),(14,43),(16,43)],BEY.r[2])
+KW=pal('8490a8 bcc8dc f0f5fb ffffff')
+def kardan_u(t,e): uzak(t,KW,e); R(t,{52:(7,14),55:(7,14)},UST)
+def kardan_y(t,e): S=R(t,YK[e],KW); kiv_kol(t,KW,e); R(t,[q for q in S if q[1]>50],UST)
+parca('body','kardanAdam',{'ust':UST},uzak=kardan_u,govde=kardan_g,boyunluk=kardan_n,yakin=kardan_y)
+def pel_g(t,e): U=R(t,{q for q in ala({17:(12,33),20:(13,33),26:(13,32)}) if not 20<=q[0]<=25+e},PEL); t.ekle(U,PEL,3)
+def pel_t(t,e): R(t,{27:(16,19),28:(16,20),30:(16,19)},ALT); R(t,{27:(23,26),28:(22,26),30:(23,26)},ALT); R(t,{27:(19,23),30:(19,23)},ALT)
+parca('body','gecePelerin',arka=lambda t,e:pel(t),yaka=pel_g,boyunluk=pel_t)
+# --- üstler
+def bluz_g(t,e):
+    S=R(t,govde_s(e,54),BOR); t.ekle(cz((26,36,29,34),(25,42,28,40),(14,31,14,38),(15,46,18,47)),BOR,1); t.ekle(cz((17,30,16,40),(24,30,24,38)),BOR,4)
+    t.koy(cz((19,34,19,53)),BOR.r[0]); t.ekle(cz((20,34,20,53)),BOR,4); t.koy([(21,y) for y in (36,41,46)],K('f2f2f8')); t.koy([(22,y+1) for y in (36,41,46)],BOR.r[1]); t.ekle(cz((14,49,17,49),(24,48,28,48),(24,49,28,49)),BOR,1)
+    t.koy(cz((13,51,28,51)),K('5c4418')); t.koy(cz((13,52,28,52)),K('3c2c10')); t.koy([(20,51),(21,51),(20,52)],K('f8c830'))
+    R(t,{26:(15,19),28:(14,19),30:(16,18)},BEY); R(t,{26:(26,31),28:(24,30),30:(25,28)},BEY); R(t,{28:(18,24),31:(18,24),33:(19,23),35:(20,22)},BEY); t.ekle(cz((20,31,20,34),(22,31,22,33)),BEY,1)
+def kol_y(t,e): S=R(t,YK[e],BOR); kiv_kol(t,BOR,e); R(t,[q for q in S if q[1]>51],BEY); t.koy([(33,50)],K('f8c830'))
+parca('top','bluz',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=bluz_g,yakin=kol_y)
+def takim_g(t,e): g_car(t,'govde',e,aski=False)
+def kol_t(t,e): S=R(t,YK[e],BOR); kiv_kol(t,BOR,e); R(t,[q for q in S if q[1]>51],BEY); t.koy([(32,49),(34,49)],K('f8c830'))
+parca('top','takim',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=takim_g,yakin=kol_t)
+# --- altlar (boy ayakkabıya göre: 89 uzun, çizmede üstünü çizme örter)
+parca('bottom','pantolon',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89))
+parca('bottom','esofman',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89,serit=True))
+# --- ayakkabılar
+parca('shoeStyle','bot',{'ayak':BT},ayak=lambda t,e:bot2(t),ayakust=lambda t,e:cizme(t,False))
+def sand(t,e):
+    B=ERK if e else KF
+    for part in ('solb','sagb'): t.boya(ala(B[part],None,84),ACIK)
+    for s in ({98:(4,19),99:(3,19),100:(3,18),101:(4,13)},{99:(26,35),101:(26,35),102:(27,34)}): R(t,s,MOR)
+    for y0,(l,m) in ((93,(9,18)),(94,(8,18)),(95,(7,17))): t.koy(cz((l,y0,m,y0)),MOR.r[4 if y0==93 else 3 if y0==94 else 1])
+    for y0 in (93,94,95): t.koy(cz((27,y0,34,y0)),MOR.r[4 if y0==93 else 3 if y0==94 else 1])
+    t.koy([(5,97),(7,97),(9,97),(28,98),(30,98),(32,98)],ACIK[1])
+parca('shoeStyle','sandalet',{'ten':ACIK,'ayak':MOR},ayak=sand)
+parca('feet','cinAyakkabi',ayak=lambda t,e:cinayak(t,BEY))
+parca('feet','noelBot',ayak=lambda t,e:bot2(t),ayakust=lambda t,e:cizme(t,True))
+# --- boyun
+parca('neck','yilbasiAtki',boyunluk=lambda t,e:atki(t,YES,KIR,'serit',14,44))
+parca('neck','karAtki',boyunluk=lambda t,e:atki(t,MAV,None,'kar',22,43))
+parca('acc','kolye',boyunluk=lambda t,e:t.koy([(21,32),(20,33),(21,33),(22,33),(21,34)],K('ff2ca0')) or t.koy([(20,33)],K('ffb0e0')))
+# --- el (elarka: yumruğun arkasında kalan eşya, el: parmaklar)
+def elp(ad,ark,yon):
+    parca('hand',ad,{'ten':ACIK},elarka=ark,**({'el':lambda t,e:yumruk(t,ACIK,yon)} if yon else {}))
+elp('hediyeCuvali',lambda t,e:cuval(t),None); elp('kristalKilic',lambda t,e:kilic(t),'yatay'); elp('buyucuAsa',lambda t,e:asa(t),'dik'); elp('altinYuzuk',lambda t,e:yuzuk(t),'yatay'); elp('altinOlta',lambda t,e:olta(t),'dik')
+def canta(t,e):
+    sk=cz((15,27,29,53)); G=govde_s(e,54); t.koy([q for x,y in sk for q in((x,y),(x,y+1))],K('6c4420')); t.koy([(x,y+2) for x,y in sk],K('3c2410')); t.koy(sk[::4],K('b07c44')); cantag(t)
+parca('acc','canta',canta=canta)
+# --- yüz
+def uyk(t,e):
+    for x in (16,21):
+        t.koy([(x-1,15),(x,15),(x+1,15)]+([(x+2,15)] if x==21 else []),kr); t.koy([(x+1,16)],GOZ[2]); t.koy([(x,16)],GOZ[1]); t.koy([(x,17),(x+1,17),(x,14),(x+1,14)],ACIK.r[2])
+parca('eyes','uykulu',{'goz':GOZ,'ten':ACIK},yuz=uyk)
+def kirp(t,e):
+    t.koy([(15,14),(16,14),(17,14)],kr); t.koy([(15,15),(15,16),(15,17)],K('f4f4fa')); t.koy([(16,15),(16,17)],GOZ[2]); t.koy([(17,15)],GOZ[3]); t.koy([(17,16)],GOZ[2]); t.koy([(16,16)],kr); t.koy([(17,17)],GOZ[1]); t.koy([(21,16),(22,15),(23,16),(24,15)],kr)
+parca('eyes','kirp',{'goz':GOZ},yuz=kirp)
+parca('brows','normal',{'kas':KAS},yuz=lambda t,e:t.koy(cz((15,12,17,12),(21,12,23,12)),KAS[2]))
+parca('brows','catik',{'kas':KAS},yuz=lambda t,e:t.koy([(15,11),(16,12),(17,13),(16,11),(17,12),(21,13),(22,12),(23,11),(21,12),(22,11)],KAS[1]))
+AG=K('7c2c30')
+parca('mouth','duz',{'ten':ACIK},yuz=lambda t,e:(t.koy(cz((17,20,20,20)),AG),t.koy([(18,21),(19,21)],ACIK.r[2])))
+def sirit(t,e): t.koy([(16,19),(16,20),(17,21),(18,21),(19,21),(20,21),(21,20),(21,19)],AG); t.koy([(17,20),(18,20),(19,20),(20,20)],K('fbfbff')); t.koy([(18,20)],K('d4d6e4'))
+parca('mouth','sirit',yuz=sirit)
+parca('mouth','gulumseme',{'ten':ACIK},yuz=lambda t,e:(t.koy([(17,20),(18,20),(19,20),(20,19),(16,19)],AG),t.koy([(18,21),(19,21)],ACIK[1])))
+parca('mouth','dil',yuz=lambda t,e:(t.koy(cz((17,20,20,20)),AG),t.koy([(19,21),(20,21)],K('ff6c88')),t.koy([(20,21)],K('d84060'))))
+parca('makeup','allik',yuz=lambda t,e:t.koy([(15,18),(16,18),(22,18),(23,18)],K('e88490')))
+parca('makeup','cil',{'ten':ACIK},yuz=lambda t,e:t.koy([(15,18),(17,19),(16,17),(21,18),(23,18),(22,17),(24,19)],ACIK.r[1]))
+parca('face','geyikBurnu',yuzust=lambda t,e:(t.koy([(18,17),(19,17),(17,18),(18,18),(19,18),(20,18),(18,19),(19,19)],K('f02c2c')),t.koy([(18,17)],K('ffc0b8')),t.koy([(20,18),(19,19),(18,19)],K('b01420'))))
+def neon(t,e):
+    c=K('0c0c14'); t.koy(cz((14,14,27,14),(14,15,14,17),(19,15,19,16),(24,15,24,17),(15,18,18,18),(20,18,23,18)),c)
+    for x,c1,c2 in ((15,'ff1ca8','b00c78'),(20,'20dcf8','0c98b8')): t.koy([(i,j) for i in range(x,x+4) for j in(15,16,17)],K(c1)); t.koy([(x+3,17),(x+2,17),(x+3,16)],K(c2)); t.koy([(x,15),(x+1,15)],K('ffe0f8') if x==15 else K('e0ffff'))
+parca('face','neonGozluk',yuzust=neon)
+def maske(t,e):
+    R(t,{12:(14,26),13:(13,27),18:(13,27),19:(14,26)},SIY,duz=True); t.koy(ala({14:(15,24),17:(15,24)}),K('58c8ec')); t.koy([(x,17) for x in range(15,25)],K('2c94c4')); t.koy(cz((16,16,18,14),(17,16,19,14)),K('d8f8ff')); t.koy([(22,16),(23,15)],K('a0e8fc')); t.koy([(24,y) for y in range(14,18)],K('2478a8')); t.koy([(17,18),(18,18),(19,18)],K('3c3e4c'))
+    t.koy(cz((26,14,33,14),(26,15,33,15),(26,16,33,16)),K('1c1c28')); t.koy(cz((26,14,32,14)),K('3c3e50'))
+parca('face','dalgicMaske',sacust=maske)
+# --- saç
+sv={'sac':BSA}
+parca('hair','kel'); parca('hair','wolfcut',sv,sac=lambda t,e:sac_y(t)); parca('hair','dalgali',sv,sac=lambda t,e:sac_b(t)); parca('hair','uzun',sv,sac=lambda t,e:sac_s(t)); parca('hair','yanayatik',sv,sac=lambda t,e:sac_c(t,BSA))
+# --- şapka
+parca('head','noelSapka',sapka=lambda t,e:noelsapka(t))
+parca('head','cinSapka',{'ten':ACIK},sapka=lambda t,e:(cinkulak(t,ACIK),cinsapka(t)))
+parca('head','geyikBoynuz',sapka=lambda t,e:boynuz(t))
+# --- küpe
+def kup(f): return lambda t,e:f(t)
+def halka2(t):
+    t.koy([(27,18),(26,19),(28,19),(26,20),(28,20),(27,21)],K('f8c830')); t.koy([(27,18)],K('fff0a0')); t.koy([(27,21)],K('b07810'))
+def deniz2(t):
+    t.koy(cz((29,18,29,19),(26,20,32,20),(27,21,31,21),(28,22,30,22),(27,23,28,23),(30,23,31,23)),K('ff3c9c')); t.koy([(29,19),(28,20),(29,20)],K('ffb8dc')); t.koy([(32,20),(31,21),(30,22),(31,23),(27,23)],K('a01460'))
+parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(deniz2))
+# --- beden katmanları (her avatarda)
+def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,52),ACIK); t.ekle(ala(B['uzak'],None,52),ACIK,2)
+def ten_yakin(t,e):
+    B=ERK if e else KF; p=ACIK; t.boya(ala(B['yakin'],None,48),p); d=min(x for x,y in ala(B['yakin']) if y==58); t.koy([(d+3,56),(d+3,57),(d+3,58)],p[4]); t.koy([(d+3,55),(d+5,59)],p.r[2]); t.koy(cz((d+2,60,d+4,60)),p[1])
+def ten_boyun(t,e):
+    p=ACIK; n0,n1=20,25+e; R(t,{(x,y) for x in range(n0,n1+1) for y in range(18,28)},p,duz=True)
+    for y in range(18,28):
+        for x in range(n0,n1+1):
+            g=y+(x<=n0+1)-(x>=n1-1); t.koy([(x,y)],mix(p[0],p[1],.35) if x in(n0,n1) and y<25 else p[1] if g<24 else mix(p[1],p[2],.32) if g<25 else mix(p[1],p[2],.62))
+def ten_kafa(t,e):
+    p=ACIK; B=ERK if e else KF; K_={y:v for y,v in B['kafa'].items() if y<17}; K_.update({17:(14,29),18:(14,28),19:(14,27),20:(15,26),21:(16,24),22:(17,22)}); t.boya(ala(K_),p)
+    t.koy([(17,22),(18,22),(19,22),(20,22),(21,22),(22,22),(23,21),(24,21),(25,20),(26,20),(27,19),(28,18)],mix(p[0],p[1],.2)); t.koy([(18,18)],p.r[2])
+    for y,r in ((14,'ttsss'),(15,'tsttk'),(16,'tstsk'),(17,'tttsk')):
+        for i,ch in enumerate(r): t.koy([(23+i,y)],{'t':p[2],'s':p.r[2],'k':p.r[1]}[ch])
+tv={'ten':ACIK}
+parca('ten','beden',tv,tenuzak=ten_uzak,tenyakin=ten_yakin,tenboyun=ten_boyun,tenkafa=ten_kafa)
+# --- boş manken: üstü ya da altı henüz çizilmemiş avatarda görünür
+GRI=pal('5c6484 8c94ae b0b8cc d0d6e4')
+def man_u(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,0,54),ACIK); t.ekle(ala(B['uzak'],None,0,54),ACIK,2); t.ekle([q for q in ala(B['uzak']) if q[1]<36],ACIK,1)
+def man_g(t,e):
+    B=ERK if e else KF; S={q for q in ala(B['govde']) if q[1]>=27}|ala({26:(18,27)}); R(t,{q for q in S if q[1]<57},ACIK)
+    V=R(t,{q for q in S if 29<=q[1]<57 and not(q[1]<33 and 17<=q[0]<=24)},GRI); t.ekle(cz((25,40,27,46),(15,44,18,45)),GRI,2)
+def man_y(t,e): B=ERK if e else KF; S=ala(B['yakin'],None,0,54)|{(x,26) for x in range(30,32)}; t.boya(S,ACIK); t.ekle(cz((32+e,34,32+e,48)),ACIK,4)
+parca('manken','ust',tv,uzak=man_u,govde=man_g,yakin=man_y)
+def man_a(t,e):
+    B=ERK if e else KF; t.boya(ala(B['solb']),ACIK); t.boya(ala(B['sagb']),ACIK)
+    U=ala({52:(12,29),56:(11,30),60:(11,31)}); R(t,U|{q for q in ala(B['solb'])|ala(B['sagb']) if 58<q[1]<66},GRI); t.ekle(cz((19,57,20,63)),GRI,1)
+parca('manken','alt',tv,alt=man_a)
+def man_ay(t,e):
+    B=ERK if e else KF
+    for k in ('solb','sagb'): t.boya(ala(B[k],None,84),ACIK)
+parca('manken','ayak',tv,ayak=man_ay)
+TABAN={'el':('tenyakin',),'yuz':('tenkafa',),'yuzust':('tenkafa',),'ayakust':()}

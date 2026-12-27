@@ -131,6 +131,7 @@ parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(d
 import esyalar as ES
 for _a,(_f,_y) in ES.EL.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_y)
 P['hand:kahve'][1]['el']=lambda t,e:(yumruk(t,ACIK,'yatay'),ES.kahve_el(t,ACIK))
+elp('isinKilici',lambda t,e:ES.isin(t),'yatay'); P['hand:isinKilici'][0]['isin']=ES.ISN
 for _a,_f in ES.KUPE.items(): parca('ear',_a,kupe=kup(_f))
 for _a,_f in ES.BOYUN.items(): parca('neck',_a,boyunluk=kup(_f))
 parca('face','noelSakal',yuzust=kup(ES.sakal))
@@ -138,7 +139,7 @@ for _a,_f in ES.AYAK.items(): parca('feet',_a,{'ten':ACIK},ayak=(lambda g:lambda
 import sapkalar as SK
 for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(olc(_a,_f)),**({'arka':kup(olc(_a,SK.klozet_arka))} if _a=='altinKlozet' else {}))
 import kostumler as KS
-for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
+for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK,**({'kaban':KS.KBN} if _a=='kaban' else {})},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- beden katmanları (her avatarda)
 def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,55),ACIK); t.ekle(ala(B['uzak'],None,55),ACIK,2)
 def ten_yakin(t,e):

@@ -49,6 +49,19 @@ def baston(t):
                 q=(round(x)+dx,round(y)+dy); d=(q[0]-x)**2+(q[1]-y)**2
                 if d<=6.2 and d<N.get(q,(99,0))[0]: N[q]=(d,i)
     S=R(t,set(N),BEY); des(t,[q for q in S if ((N[q][1]*.5+(q[0]-25)*.9)//5)%2==0],KIR); t.koy([q for q in S if not t.k[q] and (q[0]-1,q[1]) in S and t.k[q[0]-1,q[1]] and q[1]%10<6 and t.c[q] in BEY.r],K('ffffff'))
+# ışın kılıcı: metal kabza yumrukta, ışık yukarı ve hafif geriye uzanır. Işığın rengi avatar.isinRenk (ISN); ortası hep beyaz, dış çizgisi siyah değil
+ISN=kp('10406c 1c7cd0 38b4ff b8ecff','2c90dc')
+def isin(t):
+    ust,alt=(49,-6),(38,49); o=yol(alt,ust); S=set()
+    for x,y in o: S|={(x+i,y) for i in range(-3,4)}
+    S|={(ust[0]+i,ust[1]-1) for i in range(-2,3)}|{(ust[0]+i,ust[1]-2) for i in range(-1,2)}
+    t.boya(S,ISN,duz=True); mer={x for x in S}
+    for x,y in o: t.koy([(x-3,y),(x+3,y)],ISN.r[2]); t.koy([(x-2,y),(x+2,y)],ISN.r[3]); t.koy([(x-1,y),(x+1,y)],ISN.r[5]); t.koy([(x,y)],K('ffffff'))
+    t.koy([(ust[0]+i,ust[1]-1) for i in (-2,2)],ISN.r[2]); t.koy([(ust[0]+i,ust[1]-2) for i in (-1,0,1)],ISN.r[2]); t.koy([(ust[0]+i,ust[1]-1) for i in (-1,0,1)],ISN.r[5])
+    R(t,cubuk((37,50),(31,68),5),CEL); t.ekle(yol((35,51),(30,67)),CEL,5); t.ekle(yol((38,52),(33,68)),CEL,1)
+    R(t,cubuk((34,49),(41,51),3),GEC); t.ekle([(36,50),(37,50)],GEC,5); R(t,cubuk((33,61),(31,67),5),GEC)
+    for y in (62,64,66): t.koy([(x,y) for x in range(29,36) if (x,y) in t.m and t.m[x,y][2] is GEC and not t.k[x,y]],GEC.r[5])
+    R(t,disk(30.5,69,2),ALT); t.koy([(37,53)],K('ff4040'))
 # ---- küpe
 def elmasK(t): t.koy([(27,18)],CEL.r[3]); t.koy([(26,19),(27,19),(28,19)],K('d8fbff')); t.koy([(26,20),(27,20)],K('7ce4fc')); t.koy([(28,20),(27,21),(27,22)],K('2ca0d8')); t.koy([(26,19)],K('ffffff'))
 def yildizK(t): t.koy([(27,18)],ALT.r[1]); t.koy([(27,19),(25,20),(26,20),(27,20),(28,20),(29,20),(26,21),(27,21),(28,21),(26,22),(28,22)],K('ffd828')); t.koy([(27,19),(26,20)],K('fff4b0')); t.koy([(29,20),(28,21),(28,22)],K('c88c14'))

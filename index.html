@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=4"></script>
+  <script src="dil.js?v=5"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -452,6 +452,22 @@
 
     .sn-emoji { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .sn-emoji button { min-width: 0; padding: 0; height: 46px; font-size: 26px; line-height: 1; border: 2px solid #777; border-radius: 8px; background: #fff; cursor: pointer; } .sn-emoji [aria-pressed=true] { border-color: #000080; background: #aaff00; box-shadow: 0 0 0 2px #000080; }
     .sn-renk { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-weight: 700; cursor: pointer; } .sn .sn-renk input { width: 56px; min-height: 44px; padding: 3px; } .sn-emoji + .sn-renk + .sn-ana:disabled { cursor: not-allowed; }
+    @media (max-width: 360px) { header.win-titlebar { padding-left: 4px; padding-right: 4px; } header.win-titlebar > div:first-child { display: none; } header.win-titlebar > div:nth-child(2) { flex: 1; justify-content: space-between; gap: 3px; } header .ust-btn { min-width: 34px; padding-left: 5px; padding-right: 5px; } }
+    /* Bildirimler ve arkadaşlar (sosyal.js) */
+    .so-sayi { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #d6006e; color: #fff; font: 700 11px/1 'Space Mono', monospace; } .so-sayi.hidden { display: none; }
+    #bildirimBtn { position: relative; padding: 2px 6px; font-size: 15px; } #bildirimBtn .so-sayi { position: absolute; top: -5px; right: -4px; } #menuBildirim .so-sayi { margin-left: auto; }
+    .so-pencere { position: fixed; inset: 0; z-index: 48; display: flex; padding: 12px; overflow-y: auto; background: rgba(0,0,0,.75); } .so-kutu { margin: auto; width: 100%; max-width: 480px; }
+    .so-liste { display: grid; gap: 8px; margin-top: 8px; } .so-kart { padding: 10px; border: 2px solid #777; border-radius: 8px; background: #fff; } .so-yeni { border-color: #000080; box-shadow: inset 5px 0 0 #000080; padding-left: 15px; } .so-yok { padding: 18px 4px; }
+    .so-satir { display: flex; align-items: center; gap: 10px; } .so-satir :is(img, .so-bos) { flex: none; width: 44px; height: 44px; border-radius: 6px; object-fit: cover; image-rendering: pixelated; background: #12305c; } .so-bos { display: flex; align-items: center; justify-content: center; font-size: 22px; font-style: normal; }
+    .so-satir p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; line-height: 1.4; } .so-kart small { display: block; margin-top: 2px; font-size: 12px; color: #444; } .so-kart .sn-is, .so-dusen .sn-is { margin-top: 10px; }
+    .so-ad { display: inline; padding: 6px 0; text-align: left; font-weight: 700; color: #000080; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
+    .sn .so-kucuk { flex: none; min-height: 40px; padding: 0 12px; font-size: 13px; } .so-tam { width: 100%; margin-top: 8px; } .so-durum { flex: none; font-size: 13px; font-weight: 700; color: #1b5e20; } .so-kirmizi { background: #b00020; border-color: #b00020; color: #fff; } .so-kirmizi:hover { background: #8c0019; }
+    .so-x { flex: none; width: 40px; height: 40px; font-size: 20px; font-weight: 700; border-radius: 6px; cursor: pointer; } .so-x:hover { background: #e2e2e2; }
+    .so-sikayet { border-color: #b00020; } .so-sikayet blockquote { margin: 8px 0; padding: 8px 10px; max-height: 160px; overflow-y: auto; background: #f1f1f1; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .so-dusen.sn { position: fixed; z-index: 60; top: 12px; right: 12px; width: min(380px, calc(100vw - 24px)); padding: 12px; border-radius: 10px; background: #fff; border: 2px solid #000080; box-shadow: 0 0 0 2px #fff, 0 10px 26px rgba(0,0,0,.55); animation: soDus .25s ease-out; } @keyframes soDus { from { transform: translateY(-24px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .so-dusen.sn { animation: none; } }
+    .so-cip { display: inline-flex; align-items: center; gap: 8px; } .so-cip img { width: 30px; height: 30px; border-radius: 4px; object-fit: cover; image-rendering: pixelated; background: #12305c; } .sn-soru { font-weight: 700; margin-top: 14px; }
+    .so-not { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; line-height: 1.4; } .so-not:empty { display: none; } .so-not .win-btn { min-height: 40px; padding: 0 12px; font-size: 12px; font-weight: 700; } .so-not p { flex-basis: 100%; } .so-sebep { display: flex; flex-wrap: wrap; gap: 6px; }
+    #profileSosyal:empty { display: none; } .kart-tuval { display: block; width: auto; max-width: 100%; max-height: min(58vh, 620px); margin: 0 auto; border: 2px solid #111; } .kart-sec { justify-content: center; margin: 12px 0; }
     /* Tablosu olmayana TV'nin üstünde kısa tanıtım (tablolar.js karsilaCiz) */
     .tv-karsila { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 14px; padding: 12px 14px 12px 18px; border-radius: 9px; background: #aaff00; color: #0b1000; box-shadow: inset 0 1px 0 #e6ffb0, 0 0 0 2px #0b0c0e; } .tv-karsila[hidden] { display: none; }
     .tv-karsila b { display: block; font-size: 16px; line-height: 1.3; } .tv-karsila span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; }
@@ -662,6 +678,7 @@
         <button id="accountBtn" class="win-btn ust-btn bg-[#aaff00] text-black" title="Hesap">
           <img id="accountBtnYuz" alt="" class="hidden" /><span id="accountBtnText">GİRİŞ YAP</span>
         </button>
+        <button id="bildirimBtn" type="button" data-so="ac" data-s="bildirim" class="hidden win-btn ust-btn" title="Bildirimlerim" aria-label="Bildirimlerim">🔔<b id="bildirimSayi" class="so-sayi hidden">0</b></button>
         <button id="muzikBtn" type="button" data-ac="muzikPanel" aria-expanded="false" class="win-btn ust-btn" title="Müzik çalar" aria-label="Müzik çalar">♪</button>
         <button id="dilBtn" type="button" data-ham class="win-btn ust-btn" title="English" aria-label="Switch to English" lang="en">EN</button>
         <script>if (Dil.dil === "en") { const b = document.getElementById("dilBtn"); b.textContent = "TR"; b.title = "Türkçe"; b.lang = "tr"; b.setAttribute("aria-label", "Siteyi Türkçe aç"); }</script>
@@ -731,6 +748,8 @@
         <button id="menuBtn" type="button" data-ac="menuPanel" aria-expanded="false" class="y2k-tab" title="Diğer sayfalar"><span class="tab-ico">☰</span><span>Menü</span><span class="menu-nokta" aria-hidden="true"></span></button>
       </div>
       <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
+        <button id="menuBildirim" type="button" data-so="ac" data-s="bildirim" class="hidden y2k-tab" title="Bildirimlerim"><span class="tab-ico">🔔</span><span>Bildirimlerim</span><span id="menuBildirimSayi" class="so-sayi hidden">0</span></button>
+        <button id="menuArkadas" type="button" data-so="ac" data-s="arkadas" class="hidden y2k-tab" title="Arkadaşlarım"><span class="tab-ico">🤝</span><span>Arkadaşlarım</span></button>
         <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="servers" class="y2k-tab" title="Tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Tablolar</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
@@ -756,7 +775,7 @@
             <div id="buyukSaat" class="font-pixel text-[30px] sm:text-[42px] leading-none text-[#00f0ff] drop-shadow-[3px_3px_0px_#ff00aa]" role="timer" aria-label="Şu anki saat">00:00</div>
             <div id="simdiKutu" class="min-w-0">
               <div id="simdiDurum" class="text-xs sm:text-sm font-bold mb-1.5"></div>
-              <button id="simdiBtn" type="button" class="win-btn-primary px-3 py-2 text-xs sm:text-sm cursor-pointer"></button>
+              <div class="flex flex-wrap gap-2"><button id="simdiBtn" type="button" class="win-btn-primary px-3 py-2 text-xs sm:text-sm cursor-pointer"></button><button id="kartBtn" type="button" class="win-btn px-3 py-2 text-xs sm:text-sm font-bold">Haftalık kartım</button></div>
             </div>
           </div>
           <div class="min-w-0 flex-1 lg:border-l lg:border-gray-600 lg:pl-6">
@@ -788,6 +807,7 @@
         </div>
 
         <!-- Rulo yollama konsolu: rulo-konsol.js çizer -->
+        <div id="olcum"></div>
         <div id="ruloKonsol"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -1383,6 +1403,8 @@
             <button id="profileLogoutBtn" type="button" class="win-btn">Çıkış</button>
           </div>
 
+          <div id="profileSosyal" class="pr-is"></div>
+
           <div>
             <div class="pr-bas">Tablolar</div>
             <div id="profileTablolar" class="flex flex-wrap gap-1.5"></div>
@@ -1616,6 +1638,8 @@
           <span id="viewLockTag" class="px-2 py-0.5 bg-black text-[#aaff00] font-bold">SALT OKUNUR</span>
         </div>
 
+        <div id="viewSosyal" class="so-not"></div>
+
         <!-- EMOJİ TEPKİLERİ -->
         <div class="border-t border-gray-500 pt-2">
           <div class="flex items-center justify-between mb-1.5">
@@ -1690,8 +1714,8 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="avatar-parca.js?v=18"></script>
-  <script src="avatar-yeni.js?v=14"></script>
+  <script src="avatar-parca.js?v=19"></script>
+  <script src="avatar-yeni.js?v=15"></script>
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
@@ -1713,7 +1737,10 @@
   <script src="pinball.js?v=5"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=17"></script>
+  <script src="tablolar.js?v=18"></script>
+  <script src="sosyal.js?v=1"></script>
+  <script src="kart.js?v=1"></script>
+  <script src="olcum.js?v=1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -3294,7 +3321,7 @@
         ttStatus.textContent = "DOLU";
         ttStatus.style.backgroundColor = entry.color || "#00f0ff";
         ttStatus.style.color = "#000";
-        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${Tablolar.vitrin ? "Not gizli" : `<span data-ham>${escapeHtml(entry.note || "")}</span>`}`;
+        ttBody.innerHTML = `<strong>${escapeHtml(entry.author || "Anonim")}:</strong> ${Tablolar.vitrin ? "Not gizli" : window.Sosyal?.engelli(entry.ownerUid) ? "Not gizli" : `<span data-ham>${escapeHtml(entry.note || "")}</span>`}`;
       } else {
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
@@ -3377,7 +3404,7 @@
         openLogin: (msg) => openAccountModal("login", msg)
       };
       window.OyunSalonu?.init(oyunApi); window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi);
-      Tablolar.init({
+      const tabloApi = {
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField, serverTimestamp },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
         cells: cellElements, adminUid: ADMIN_UID, isAdmin: () => isAdmin,
@@ -3389,8 +3416,10 @@
         refresh: refreshAllCells, setMain: setMainMinutes,
         openLogin: (msg) => openAccountModal("login", msg),
         goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
-        closeModals: () => { claimModal.classList.add("hidden"); viewModal.classList.add("hidden"); hideTooltip(); selectedColorFilter = null; }
-      });
+        closeModals: () => { claimModal.classList.add("hidden"); viewModal.classList.add("hidden"); hideTooltip(); selectedColorFilter = null; },
+        profilAc: (u) => openProfileModal(u), ortam: () => ({ veri: gridVeri(), renk: (u) => usersById[u]?.color }), avatarCiz: drawAvatar, avatarOf, avatarBoy: { w: AV_W, h: AV_KH }
+      };
+      Tablolar.init(tabloApi); window.Sosyal?.init(tabloApi); window.Kart?.init(tabloApi); window.Olcum?.init(tabloApi);
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
@@ -3398,7 +3427,7 @@
         usersById = map; usersGeldi = true; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
         if (adDegisti) { renderActivityTicker(); renderLeaderboard(); if (suggestionsStarted) renderSuggestions(); } // yeni isim her listeye hemen yansısın
         refreshAllCells();
-        Tablolar.ciz();
+        Tablolar.ciz(); window.Sosyal?.ciz(); window.Olcum?.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
         window.CubunArena?.render(); window.RuloKonsol?.ciz();
       }, (err) => { console.warn("users izin uyarısı:", err.code); usersGeldi = true; renderActivityTicker(); });
@@ -3407,7 +3436,7 @@
         currentUser = user;
         if (unsubProfile) { unsubProfile(); unsubProfile = null; }
         setAdminState(!!user && user.uid === ADMIN_UID);
-        Tablolar.onUser(user);
+        Tablolar.onUser(user); window.Sosyal?.onUser(user);
         sansGuncelle();
         if (!user) {
           currentProfile = null;
@@ -3693,6 +3722,7 @@
           openAccountModal("login", "Bir dakikayı sahiplenmek için önce giriş yap ya da kayıt ol.");
           return;
         }
+        if (Tablolar.arsiv) { showSystemDialog({ title: "BU SEZON BİTTİ", message: "Arşivdeki bir sezona bakıyorsun, burada yeni kutu doldurulmaz." }); return; }
         if (!Tablolar.acikMi(key)) {
           showSystemDialog({ title: "KUTU ŞU AN KAPALI", message: `Bu tabloda süre kuralı var. ${key} kutusu sadece ${Tablolar.araligi(key)} arası kilitlenebilir.` });
           return;
@@ -3713,7 +3743,9 @@
         document.getElementById("viewColorBox").style.backgroundColor = entry.color || "#00f0ff";
         document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
         document.getElementById("viewHex").textContent = (entry.color || "#00f0ff").toUpperCase();
-        document.getElementById("viewNote").textContent = entry.note || "";
+        const engelli = window.Sosyal?.engelli(entry.ownerUid);
+        document.getElementById("viewNote").textContent = engelli ? ceviri("Bu kişiyi engelledin, notu gizli.") : entry.note || "";
+        window.Sosyal?.notCiz(key, engelli ? null : entry);
         document.getElementById("viewTimestamp").textContent = (entry.createdAtText || "-") + (entry.editedAt ? " (düzenlendi)" : "");
         const benim = !!currentUser && entry.ownerUid === currentUser.uid;
         document.getElementById("viewLockTag").textContent = benim ? "SENİN KUTUN" : "SALT OKUNUR";
@@ -4096,7 +4128,7 @@
               </div>
               <div class="text-[10px] font-mono text-gray-400">${escapeHtml(dateText)}</div>
             </div>
-            <div data-ham class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.note || "")}</div>
+            <div data-ham class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap break-words">${window.Sosyal?.engelli(ownerUid) ? ceviri("Bu kişiyi engelledin, notu gizli.") : escapeHtml(item.note || "")}</div>
             ${reactionSummaryHtml(item)}
             </div>
           </div>
@@ -4270,7 +4302,7 @@
       adminPanel.classList.toggle("hidden");
       if (willOpen) { // panel Kapsül sekmesinde: başka sekmedeyken de açılsın
         if (gizliSekme("tab-capsule")) document.querySelector('.y2k-tab[data-tab="capsule"]').click();
-        window.RuloKonsol?.ciz(); adminPanel.scrollIntoView({ block: "start" });
+        window.RuloKonsol?.ciz(); window.Olcum?.ciz(); adminPanel.scrollIntoView({ block: "start" });
       }
     });
 
@@ -5879,6 +5911,12 @@
         set(10, 28, "#c0c7cf"); set(10, 30, "#c0c7cf"); set(8, 26, "#c0c7cf"); set(21, 26, "#c0c7cf");
         span(33, 3, 5, cl); span(33, 24, 26, cl); span(33, 6, 23, cl);
       } },
+      { id: "kaban", name: "Kaban", slot: "body", price: 700, d: ({ r, span }) => {
+        r(3, 23, 3, 13, "#1c1c24"); r(24, 23, 3, 13, "#1c1c24"); r(6, 22, 18, 20, "#2b2b33"); r(13, 22, 4, 6, "#f4f4f4"); span(30, 14, 15, "#c0c7cf"); span(34, 14, 15, "#c0c7cf");
+      } },
+      { id: "isinKilici", name: "Işın Kılıcı", slot: "hand", price: 1500, d: ({ r }) => {
+        r(27, 12, 2, 20, "#38b4ff"); r(27, 13, 1, 18, "#ffffff"); r(27, 32, 2, 4, "#8c96ac");
+      } },
       { id: "hawaii", name: "Hawaii Gömleği", slot: "body", price: 350, d: ({ r, span, set, skin }) => {
         const c = "#ff6f3c";
         r(3, 23, 3, 5, c); r(24, 23, 3, 5, c); span(22, 8, 21, c); r(6, 23, 18, 11, c);
@@ -6198,7 +6236,7 @@
     const AV_EYE_COLORS = ["#4a2e1d", "#141010", "#2a7fff", "#2fa84f", "#a8773a", "#8a4fff"];
     const AV_CLOTH_COLORS = ["#00f0ff", "#ff00aa", "#aaff00", "#ffe600", "#ff3b30", "#ff9500", "#af52de", "#007aff", "#34c759", "#000080", "#ffffff", "#2b2b33", "#682639", "#a2845e", "#ffb6d9", "#c9b6ff", "#b6f0d9", "#3b5ba5"];
 
-    const AVATAR_GROUPS = [["dolap", "Dolap"], ["beden", "Beden"], ["yuz", "Yüz"], ["sac", "Saç"], ["kiyafet", "Kıyafet"], ["aksesuar", "Aksesuar"]];
+    const AVATAR_GROUPS = [["dolap", "Dolap"], ["beden", "Beden"], ["yuz", "Yüz"], ["sac", "Baş"], ["kiyafet", "Kıyafet"], ["aksesuar", "Aksesuar"]];
     const AVATAR_PARTS = [
       { key: "skin", group: "beden", label: "Ten", type: "color", colors: AV_SKIN },
       { key: "eyes", group: "yuz", label: "Gözler", type: "style", options: [["normal", "Normal"], ["iri", "İri"], ["mutlu", "Mutlu"], ["uykulu", "Uykulu"], ["saskin", "Şaşkın"], ["kirp", "Göz Kırpma"]] },
@@ -6227,7 +6265,10 @@
       { key: "accBoyun", group: "aksesuar", label: "Boyun", type: "style", options: [["yok", "Yok"], ["kolye", "Kolye"], ["atki", "Atkı"]] },
       { key: "accKupe", group: "aksesuar", label: "Küpe", type: "style", options: [["yok", "Yok"], ["kupe", "Küpe"]] },
       { key: "accCanta", group: "aksesuar", label: "Çanta", type: "style", options: [["yok", "Yok"], ["canta", "Çanta"]] },
-      { key: "accEl", group: "aksesuar", label: "Elinde", type: "style", options: [["yok", "Yok"], ["kagit", "Tuvalet Kağıdı"]] }
+      { key: "accEl", group: "aksesuar", label: "Elinde", type: "style", options: [["yok", "Yok"], ["kagit", "Tuvalet Kağıdı"]] },
+      // Rengi değişen mağaza eşyaları: sadece eşyayı alana görünür (esya)
+      { key: "kabanRenk", group: "kiyafet", label: "Kaban Rengi", type: "color", colors: AV_CLOTH_COLORS, esya: "kaban", ustunde: "topColor", ilk: "#2b2b33" },
+      { key: "isinRenk", group: "aksesuar", label: "Işın Kılıcı Rengi", type: "color", colors: ["#38b4ff", "#ff3b30", "#34e05a", "#aaff00", "#af52de", "#ff00aa", "#ffe600", "#ff9500", "#00f0ff", "#ffffff"], esya: "isinKilici", ustunde: "accEl", ilk: "#38b4ff" }
     ];
     const ACC_ALAN = { accBoyun: ["kolye", "atki"], accKupe: ["kupe"], accCanta: ["canta"], accEl: ["kagit"] };
     const KADIN_BASLAR = new Set(["schwarskopf", "evlul", "tembelizor"]); // beden seçmemiş eski oyuncular: bunlar kadın, diğerleri erkek, hepsi zayıf
@@ -6243,7 +6284,7 @@
       let s = seed === undefined ? Math.floor(Math.random() * 1e9) : hashStr(String(seed));
       const pick = (arr) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return arr[(s >>> 8) % arr.length]; };
       const av = {};
-      AVATAR_PARTS.forEach(p => { av[p.key] = p.type === "color" ? pick(p.colors) : pick(seed !== undefined && p.key === "shoeStyle" ? p.options.slice(0, 4) : p.options)[0]; });
+      AVATAR_PARTS.forEach(p => { if (p.ilk) { av[p.key] = p.ilk; return; } av[p.key] = p.type === "color" ? pick(p.colors) : pick(seed !== undefined && p.key === "shoeStyle" ? p.options.slice(0, 4) : p.options)[0]; });
       if (seed !== undefined) { av.head = "yok"; av.acc = "yok"; av.glasses = "yok"; av.makeup = "yok"; av.facial = "yok"; av.govde = KADIN_BASLAR.has(String(seed)) ? "kadin" : "erkek"; av.kilo = "zayif"; }
       const takilar = ["kulaklik", ...Object.keys(ACC_ALAN)];
       takilar.forEach(k => { if (seed !== undefined) delete av[k]; else if (Math.random() < .6) av[k] = "yok"; }); // isme göre avatarda boş: eski kayıttan okunur
@@ -6258,6 +6299,7 @@
       if (a.mouth === "biyik") { a.facial = "biyik"; a.mouth = "gulumseme"; }
       if (a.acc === "tac" || a.acc === "kedi") { a.head = a.acc; a.acc = "yok"; }
       if (!a.kulaklik) a.kulaklik = a.acc === "kulaklik" ? "var" : "yok";
+      if ((a.head && a.head !== "yok") || a.shop?.head) a.kulaklik = "yok"; // kulaklık başlıkla birlikte takılmaz (Gürkan, 27 Aralık 2026)
       Object.entries(ACC_ALAN).forEach(([k, l]) => { if (!a[k]) a[k] = l.includes(a.acc) ? a.acc : "yok"; });
       a.acc = a.kulaklik === "var" ? "kulaklik" : Object.keys(ACC_ALAN).map(k => a[k]).find(v => v !== "yok") || "yok"; // yedek (eski) çizim tek aksesuar bilir
       return a;
@@ -7140,6 +7182,7 @@
       motto.textContent = u.motto ? `“${u.motto}”` : isMe ? "Henüz motton yok, Dolabım'dan ekle." : "";
       motto.classList.toggle("hidden", !motto.textContent);
       document.getElementById("profileOwnActions").classList.toggle("hidden", !isMe);
+      window.Sosyal?.profilCiz(uid);
 
       const cv = document.getElementById("profileAvatarCanvas");
       const ctx = cv.getContext("2d");
@@ -7240,7 +7283,7 @@
     const esyaYeri = (it) => ({ head: "head", body: "top", feet: "shoeStyle", hand: "accEl", neck: "accBoyun", ear: "accKupe", pelerin: "pelerin", burun: "burun" })[it.slot] || (it.id === "noelSakal" ? "facial" : "glasses");
     const alinanlar = (key) => [...new Set(currentProfile?.owned || [])].map(id => SHOP_BY_ID[id]).filter(it => it && esyaYeri(it) === key);
     // Bu bölümün temel seçimini örten, şu an takılı eşya (önlük üstü örtmez)
-    const ortenEsya = (key) => Object.values(avatarDraft.shop || {}).map(id => SHOP_BY_ID[id]).find(it => it && esyaYeri(it) === key && it.id !== "asciOnluk");
+    const ortenEsya = (key) => Object.values(avatarDraft.shop || {}).map(id => SHOP_BY_ID[id]).find(it => it && esyaYeri(it) === key && it.id !== "asciOnluk" && it.id !== "kaban"); // önlük ve kaban altındaki üst görünür
     // Seçeneği kapatacak her şey (şapka, kostüm, gözlük...) küçük resimde çıkarılır; ilgisiz ayrıntılar sabit tutulur ki çizim bellekten gelsin
     function avSecenek(key, v, esya) {
       const a = { ...avatarDraft, head: "yok", kulaklik: "yok", accBoyun: "yok", accKupe: "yok", accCanta: "yok", accEl: "yok", shop: esya ? { [esya.slot]: esya.id } : {} };
@@ -7292,11 +7335,13 @@
       const modalBox = profileModal.firstElementChild;
       const keepModal = modalBox ? modalBox.scrollTop : 0;
       const isDress = avatarDraft.top === "elbise" || avatarDraft.top === "askili";
-      const parts = AVATAR_PARTS.filter(p => p.group === avatarEditorGroup && !(isDress && (p.key === "bottom" || p.key === "bottomColor")));
+      const parts = AVATAR_PARTS.filter(p => p.group === avatarEditorGroup && !p.esya && !(isDress && (p.key === "bottom" || p.key === "bottomColor")));
       const sanal = (key) => ({ key, label: SANAL[key], type: "style", options: [["yok", "Yok"]] }), yeri = (k) => parts.findIndex(p => p.key === k);
       if (avatarEditorGroup === "kiyafet") parts.splice(yeri("topColor") + 1, 0, sanal("pelerin"));
       if (avatarEditorGroup === "yuz" && alinanlar("burun").length) parts.splice(yeri("mouth"), 0, sanal("burun"));
-      if (avatarEditorGroup === "sac") parts.splice(yeri("kulaklik"), 1); // Başlık sırasında, şapkayla birlikte takılır
+      if (avatarEditorGroup === "sac") parts.splice(yeri("kulaklik"), 1); // Başlık sırasında durur
+      const sahip = new Set(currentProfile?.owned || []);
+      AVATAR_PARTS.filter(p => p.esya && p.group === avatarEditorGroup && sahip.has(p.esya)).forEach(p => { if (!avatarDraft[p.key]) avatarDraft[p.key] = p.ilk; parts.splice(yeri(p.ustunde) + 1, 0, p); });
       wrap.innerHTML = `
         <div class="av-gr">
           ${AVATAR_GROUPS.map(([g, label]) => `<button type="button" data-av-group="${g}" class="av-tab ${g === avatarEditorGroup ? "av-tab-active" : ""}">${label}</button>`).join("")}
@@ -7330,8 +7375,10 @@
           const o = ortenEsya(key); if (o) delete shop[o.slot];
           if (key === "kulaklik") avatarDraft.kulaklik = once === "var" ? "yok" : "var";
           else if (!(key in SANAL)) avatarDraft[key] = v;
-          if (key === "head" && v === "yok") avatarDraft.kulaklik = "yok"; // "Yok" kafadaki her şeyi çıkarır
+          if (key === "kulaklik" && avatarDraft.kulaklik === "var") { avatarDraft.head = "yok"; delete shop.head; } // kulaklık ve başlık birbirinin yerine geçer
+          else if (key === "head") avatarDraft.kulaklik = "yok";
         } else avatarDraft[key] = v;
+        if (it?.slot === "head" && shop.head) avatarDraft.kulaklik = "yok";
         avatarDraft.shop = shop;
         if (!AV_YENI || (key === "top" && !it && elbise(once) !== elbise(v))) { renderAvatarEditor(); return; }
         // Liste yeniden kurulmaz: sadece seçim işaretleri ve küçük resimler yenilenir (titreme olmaz)
@@ -8631,7 +8678,7 @@
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ac]");
       if (b) { playSfx("click"); acilirAyarla(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.ac); return; }
-      if (!e.target.closest(".acilir") || e.target.closest("#menuPanel [data-tab], #adminToggleBtn")) acilirAyarla(null);
+      if (!e.target.closest(".acilir") || e.target.closest("#menuPanel [data-tab], #menuPanel [data-so], #adminToggleBtn")) acilirAyarla(null);
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") acilirAyarla(null); });
     new MutationObserver(() => document.getElementById("muzikBtn").classList.toggle("caliyor", !/OYNAT/.test(playPauseBtn.textContent)))

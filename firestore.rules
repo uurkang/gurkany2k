@@ -60,22 +60,32 @@ service cloud.firestore {
 
     // Vitrin haritası: kim hangi dakikayı doldurmuş (not yok). Herkes okur.
     // Kurucu (Ana Tablo'da yönetici) düzenler; dolduran kişi sadece kendi kutusunu işleyebilir.
+    // Belge adı: 'ana' | tabloId (ilk sezon) | tabloId~N (N. sezon). at = son kutunun zamanı (ölçüm için)
     match /haritalar/{id} {
+      function bid() { return id.split('~')[0]; }
       function haritaSahibi() {
-        return signedIn() && (id == 'ana' ? isAdmin() : request.auth.uid == id);
+        return signedIn() && (id == 'ana' ? isAdmin() : request.auth.uid == bid());
       }
       function kutununSahibi() {
         return id == 'ana'
           ? getAfter(/databases/$(database)/documents/minutes/$(request.resource.data.son)).data.ownerUid
-          : getAfter(/databases/$(database)/documents/boards/$(id)/minutes/$(request.resource.data.son)).data.ownerUid;
+          : (id.split('~').size() == 1
+            ? getAfter(/databases/$(database)/documents/boards/$(bid())/minutes/$(request.resource.data.son)).data.ownerUid
+            : getAfter(/databases/$(database)/documents/boards/$(bid())/sezon/$(id.split('~')[1])/minutes/$(request.resource.data.son)).data.ownerUid);
+      }
+      function alanlar() {
+        return request.resource.data.keys().hasOnly(['k', 'son', 'at'])
+          && (!('at' in request.resource.data) || request.resource.data.at is timestamp);
+      }
+      function kendiKutum() {
+        return signedIn() && request.resource.data.k[request.resource.data.son] == request.auth.uid
+          && kutununSahibi() == request.auth.uid;
       }
       allow read: if true;
-      allow create: if haritaSahibi() && request.resource.data.keys().hasOnly(['k', 'son']);
-      allow update: if request.resource.data.keys().hasOnly(['k', 'son']) && (haritaSahibi()
-        || (signedIn()
-            && request.resource.data.k.diff(resource.data.k).affectedKeys().hasOnly([request.resource.data.son])
-            && request.resource.data.k[request.resource.data.son] == request.auth.uid
-            && kutununSahibi() == request.auth.uid));
+      allow create: if alanlar() && (haritaSahibi()
+        || (request.resource.data.k.keys().hasOnly([request.resource.data.son]) && kendiKutum()));
+      allow update: if alanlar() && (haritaSahibi()
+        || (request.resource.data.k.diff(resource.data.k).affectedKeys().hasOnly([request.resource.data.son]) && kendiKutum()));
       allow delete: if haritaSahibi();
     }
 
@@ -102,11 +112,47 @@ service cloud.firestore {
         return signedIn() && exists(/databases/$(database)/documents/boards/$(bid)/members/$(request.auth.uid));
       }
       function validBoard() {
-        return request.resource.data.keys().hasOnly(['name', 'ownerUid', 'createdAt', 'sure'])
+        return request.resource.data.keys().hasOnly(['name', 'ownerUid', 'createdAt', 'sure', 'gun', 'bas', 'ilk'])
           && request.resource.data.name is string
           && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 24
           && request.resource.data.ownerUid == bid
-          && request.resource.data.sure in [0, 5, 15, 30, 60];
+          && request.resource.data.sure in [0, 5, 15, 30, 60]
+          && request.resource.data.get('gun', 0) in [0, 7, 15, 30, 90]
+          && request.resource.data.get('bas', 0) is int
+          && request.resource.data.get('ilk', 0) is int && request.resource.data.get('ilk', 0) >= 0;
+      }
+      // Sezon: gun = sezon uzunluğu (0 = süresiz), bas = başlangıç (ms), ilk = o sırada kaçıncı sezondu (0'dan).
+      // Sezon 0'ın kutuları minutes'ta, sonrakiler sezon/{n}/minutes'ta durur; süre dolunca kendiliğinden boş alana geçilir, eskisi arşiv kalır.
+      function sezonNo() {
+        let b = get(/databases/$(database)/documents/boards/$(bid)).data;
+        let gun = b.get('gun', 0);
+        return gun == 0 ? b.get('ilk', 0) : b.ilk + int((request.time.toMillis() - b.bas) / (gun * 86400000));
+      }
+      // Süre kuralı Türkiye saatiyle (UTC+3); saat farkı için 1 dakika pay bırakılır
+      function gecenDk(minute) {
+        return (request.time.hours() * 60 + request.time.minutes() + 180 + 1
+          - int(minute.split(':')[0]) * 60 - int(minute.split(':')[1]) + 1440) % 1440;
+      }
+      function sure() {
+        return get(/databases/$(database)/documents/boards/$(bid)).data.sure;
+      }
+      function kutuKurulur(minute) {
+        return isMember()
+          && minute.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && request.resource.data.keys().hasOnly(['minute', 'color', 'author', 'ownerUid', 'note', 'createdAt', 'createdAtText'])
+          && request.resource.data.minute == minute
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.note is string && request.resource.data.note.size() <= 1000
+          && (sure() == 0 || gecenDk(minute) <= sure() + 2);
+      }
+      function kutuDegisir() {
+        return isMember()
+          && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+              && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid]))
+            // kutunun sahibi sadece kendi notunu düzenler
+            || (resource.data.ownerUid == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'editedAt'])
+              && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 1000));
       }
       allow read: if true;
       allow create: if isOwner() && validBoard();
@@ -122,7 +168,9 @@ service cloud.firestore {
         allow create: if request.resource.data.keys().hasOnly(['at']) && ((isOwner() && uid == bid)
           || (signedIn() && request.auth.uid == uid
               && !exists(/databases/$(database)/documents/boards/$(bid)/bans/$(uid))
-              && get(/databases/$(database)/documents/boardCodes/$(davetKodu())).data.board == bid));
+              // ya kurucunun site içi daveti bildirim kutusunda durur ya da davet kodu geçerlidir
+              && (exists(/databases/$(database)/documents/bildirim/$(uid)/k/$('davet~' + bid))
+                || get(/databases/$(database)/documents/boardCodes/$(davetKodu())).data.board == bid)));
         allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
       }
       match /joins/{uid} {
@@ -139,32 +187,71 @@ service cloud.firestore {
         allow write: if isOwner();
       }
       match /minutes/{minute} {
-        // Süre kuralı Türkiye saatiyle (UTC+3); saat farkı için 1 dakika pay bırakılır
-        function gecenDk() {
-          return (request.time.hours() * 60 + request.time.minutes() + 180 + 1
-            - int(minute.split(':')[0]) * 60 - int(minute.split(':')[1]) + 1440) % 1440;
-        }
-        function sure() {
-          return get(/databases/$(database)/documents/boards/$(bid)).data.sure;
-        }
         allow read: if isMember();
-        allow create: if isMember()
-          && minute.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
-          && request.resource.data.keys().hasOnly(['minute', 'color', 'author', 'ownerUid', 'note', 'createdAt', 'createdAtText'])
-          && request.resource.data.minute == minute
-          && request.resource.data.ownerUid == request.auth.uid
-          && request.resource.data.note is string && request.resource.data.note.size() <= 1000
-          && (sure() == 0 || gecenDk() <= sure() + 2);
-        allow update: if isMember()
-          && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
-              && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid]))
-            // kutunun sahibi sadece kendi notunu düzenler
-            || (resource.data.ownerUid == request.auth.uid
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'editedAt'])
-              && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 1000));
-        allow delete: if isOwner();
+        allow create: if kutuKurulur(minute) && sezonNo() == 0;
+        allow update: if kutuDegisir();
+        allow delete: if isOwner() || isAdmin(); // yönetici: şikâyet edilen kutuyu siler, notu okuyamaz
+      }
+      match /sezon/{n}/minutes/{minute} {
+        allow read: if isMember();
+        allow create: if kutuKurulur(minute) && n == string(sezonNo());
+        allow update: if kutuDegisir();
+        allow delete: if isOwner() || isAdmin();
       }
     }
+
+    // --- ARKADAŞLIK, BİLDİRİM, ENGEL, ŞİKÂYET ---
+    // Bildirim kutusu: bildirim/{alan}/k/{tur~gonderen} {tur, kim, at, ad?}. Kişi başı her türden tek bekleyen bildirim olur (yığılmaz).
+    function arkadasMi(a, b) {
+      return exists(/databases/$(database)/documents/arkadas/$(a)/k/$(b));
+    }
+    match /bildirim/{uid}/k/{id} {
+      function ben() { return request.auth.uid; }
+      allow read: if signedIn() && ben() == uid;
+      allow create: if signedIn() && ben() != uid
+        && request.resource.data.keys().hasOnly(['tur', 'kim', 'at'])
+        && request.resource.data.kim == ben() && request.resource.data.at == request.time
+        && id == request.resource.data.tur + '~' + ben()
+        && !exists(/databases/$(database)/documents/engel/$(uid)/k/$(ben()))
+        && ((request.resource.data.tur == 'arkadas' && !arkadasMi(uid, ben()))
+          || (request.resource.data.tur == 'davet' && arkadasMi(uid, ben()) && exists(/databases/$(database)/documents/boards/$(ben())))
+          || (request.resource.data.tur == 'kabul' && existsAfter(/databases/$(database)/documents/arkadas/$(uid)/k/$(ben())))
+          || (request.resource.data.tur == 'katildi' && existsAfter(/databases/$(database)/documents/boards/$(uid)/members/$(ben()))));
+      allow update: if signedIn() && ben() == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu']) && request.resource.data.okundu == true;
+      allow delete: if signedIn() && (ben() == uid || resource.data.kim == ben());
+    }
+    // arkadas/{uid}/k/{diger}: iki taraf da yazılır; kanıt = alıcının kutusundaki istek
+    match /arkadas/{uid}/k/{diger} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && ((request.auth.uid == uid && exists(/databases/$(database)/documents/bildirim/$(uid)/k/$('arkadas~' + diger)))
+          || (request.auth.uid == diger && exists(/databases/$(database)/documents/bildirim/$(diger)/k/$('arkadas~' + uid))));
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == diger);
+    }
+    match /engel/{uid}/k/{diger} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']);
+    }
+    // sikayet/{sikayetEden~tablo~sezon~dakika}: sadece yönetici okur. Notun metni gerçek kutudan doğrulanır.
+    match /sikayet/{id} {
+      function s() { return request.resource.data; }
+      function kutu() {
+        return s().tablo == 'ana' ? get(/databases/$(database)/documents/minutes/$(s().dakika)).data
+          : (s().sezon == 0 ? get(/databases/$(database)/documents/boards/$(s().tablo)/minutes/$(s().dakika)).data
+            : get(/databases/$(database)/documents/boards/$(s().tablo)/sezon/$(string(s().sezon))/minutes/$(s().dakika)).data);
+      }
+      function icerden() {
+        return s().tablo == 'ana' ? mainMember() : exists(/databases/$(database)/documents/boards/$(s().tablo)/members/$(request.auth.uid));
+      }
+      allow read, delete: if isAdmin();
+      allow create: if signedIn() && s().keys().hasOnly(['kim', 'tablo', 'sezon', 'dakika', 'sahip', 'not', 'sebep', 'at'])
+        && s().kim == request.auth.uid && s().at == request.time && s().sezon is int
+        && id == request.auth.uid + '~' + s().tablo + '~' + string(s().sezon) + '~' + s().dakika
+        && s().sebep in ['hakaret', 'cinsel', 'ozel', 'tehdit', 'diger']
+        && icerden() && kutu().note == s()['not'] && kutu().ownerUid == s().sahip;
+    }
+
     // Herkese açık tablo: haftalık belge, not yok, sadece hazır emoji. Hesabı olan herkes haftada en çok 20 kutu kapar.
     match /acik/{hafta} {
       function kutu() {

@@ -476,7 +476,10 @@
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 2px 3px rgba(255,255,255,.28), inset 0 0 34px rgba(0,0,0,.75);
     }
 
-    @media (max-width: 400px) { #adminBadge { display: none; } #accountBtnText { max-width: 72px; } } /* dar ekranda üst çubuk sıkışmasın */
+    @media (max-width: 400px) { #adminBadge { display: none; } } /* dar ekranda üst çubuk sıkışmasın */
+    /* Profil: sağ üstte ve menüde avatarın yüzü */
+    #accountBtn.yuzlu { padding: 2px; background: #c0c0c0; } #accountBtnYuz { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; background: #12305c; }
+    #profilIco img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* iPhone yazıları kendi kendine büyütmesin */
     /* ---- Unvan etiketleri ---- */
     .title-chip {
@@ -591,7 +594,7 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="ruloChip" class="hidden win-btn ust-btn bg-white text-black" title="Rulo bakiyen — mağazaya git">🧻 <span id="ruloChipVal">0</span></button>
         <button id="accountBtn" class="win-btn ust-btn bg-[#aaff00] text-black" title="Hesap">
-          <span id="accountBtnText" class="truncate max-w-[110px] sm:max-w-none">GİRİŞ YAP</span>
+          <img id="accountBtnYuz" alt="" class="hidden" /><span id="accountBtnText">GİRİŞ YAP</span>
         </button>
         <button id="muzikBtn" type="button" data-ac="muzikPanel" aria-expanded="false" class="win-btn ust-btn" title="Müzik çalar" aria-label="Müzik çalar">♪</button>
         <button type="button" data-ac="ayarPanel" aria-expanded="false" class="win-btn ust-btn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
@@ -655,11 +658,12 @@
       <div class="nav-strip border-2 border-gray-600 border-b-0">
         <button data-tab="capsule" class="y2k-tab active-tab" title="1440 Dakika Kapsülü"><span class="tab-ico">🕐</span><span>Kapsül</span></button>
         <button data-tab="games" class="y2k-tab" title="Oyunlar"><span class="tab-ico">🎮</span><span>Oyunlar</span></button>
-        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="shop" class="y2k-tab" title="Rulo Mağazası"><span class="tab-ico">🧻</span><span>Mağaza</span></button>
+        <button id="profilBtn" type="button" class="y2k-tab" title="Profilim"><span class="tab-ico" id="profilIco">🙂</span><span>Profilim</span></button>
         <button id="menuBtn" type="button" data-ac="menuPanel" aria-expanded="false" class="y2k-tab" title="Diğer sayfalar"><span class="tab-ico">☰</span><span>Menü</span><span class="menu-nokta" aria-hidden="true"></span></button>
       </div>
       <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
+        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
         <button data-tab="servers" class="y2k-tab" title="Piss Post Sunucuları: tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Sunucular</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
         <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
@@ -2510,7 +2514,7 @@
         const target = btn.dataset.tab;
         if (target === "games" && !gizliSekme("tab-games")) currentGame = null; // Oyunlar'a tekrar basınca salona dön
         tabButtons.forEach(b => b.classList.toggle("active-tab", b.dataset.tab === target)); // aynı sekme hem şeritte hem menüde olabilir
-        document.getElementById("menuBtn").classList.toggle("active-tab", ["servers", "suggest", "updates"].includes(target));
+        document.getElementById("menuBtn").classList.toggle("active-tab", ["players", "servers", "suggest", "updates"].includes(target));
 
         tabSections.forEach(sec => {
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
@@ -3287,7 +3291,7 @@
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
-        usersById = map;
+        usersById = map; updateAccountButton();
         refreshAllCells();
         Tablolar.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
@@ -3314,13 +3318,16 @@
       });
     }
 
+    // Sağ üst: girişsizken GİRİŞ YAP, girişte avatarın yüzü. Menüdeki Profilim simgesi de aynı yüz.
     function updateAccountButton() {
-      const text = document.getElementById("accountBtnText");
-      if (currentProfile) {
-        text.textContent = currentProfile.name.toUpperCase();
-      } else {
-        text.textContent = "GİRİŞ YAP";
-      }
+      const btn = document.getElementById("accountBtn"), yuz = document.getElementById("accountBtnYuz"), ico = document.getElementById("profilIco");
+      const url = currentProfile && currentUser && usersById[currentUser.uid] ? avatarHeadUrl(currentUser.uid) : "";
+      const text = document.getElementById("accountBtnText"), ad = currentProfile ? `Profilim: ${currentProfile.name}` : "Giriş yap";
+      text.textContent = currentProfile ? "PROFİL" : "GİRİŞ YAP";
+      text.classList.toggle("hidden", !!url); yuz.classList.toggle("hidden", !url); btn.classList.toggle("yuzlu", !!url);
+      btn.title = ad; btn.setAttribute("aria-label", ad);
+      if (url) { if (yuz.getAttribute("src") !== url) { yuz.src = url; ico.innerHTML = `<img src="${url}" alt="" />`; } }
+      else { yuz.removeAttribute("src"); ico.textContent = "🙂"; }
     }
 
     // ---------- Hesap penceresi ----------
@@ -3471,6 +3478,7 @@
       if (currentProfile && currentUser) openProfileModal(currentUser.uid);
       else openAccountModal("login");
     });
+    document.getElementById("profilBtn").addEventListener("click", () => document.getElementById("accountBtn").click());
     document.getElementById("closeAccountModal").addEventListener("click", () => accountModal.classList.add("hidden"));
     document.querySelectorAll("[data-acc-tab]").forEach(btn => {
       btn.addEventListener("click", () => { playSfx("click"); openAccountModal(btn.dataset.accTab); });

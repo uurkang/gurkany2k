@@ -195,6 +195,7 @@
   // Eski petleri (pets: {kedi: 2, ...}) yeni Cubun'lara bir kereliğine dönüştür
   let migrating = false;
   async function maybeMigrate() {
+    if (window.OyunSalonu?.BAKIM?.has("cubun")) return; // bakımdayken hediye Cubun verilmez; bakım bitince kendiliğinden gelir
     const p = profile();
     const noCubun = !Object.keys(p?.cubuns || {}).length;
     if (!p || (p.cubunMigrated && !(noCubun && !p.cubunGift)) || migrating || !api.user || !api.db) return;

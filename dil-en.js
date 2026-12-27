@@ -1888,5 +1888,22 @@ window.DIL_EN = {
   "Tablolarını görmek için giriş yap.": "Log in to see your boards.",
   "Davet": "Invite",
   "Dakikaya git": "Go to minute",
-  "Tablo kur ya da kodla katıl": "Start a board or join with a code"
+  "Tablo kur ya da kodla katıl": "Start a board or join with a code",
+  "Herkese açık tablo": "Public board",
+  "Her pazartesi sıfırlanır": "Resets every Monday",
+  "Herkes katılabilir": "Anyone can join",
+  "Günün 1440 dakikası var. Tuvalete git, bir dakika kap.": "The day has 1440 minutes. Go to the toilet, grab one.",
+  "Arkadaşlarınla kendi tablonuzu kurun, birbirinize not bırakın. Ücretsiz.": "Start your own board with friends and leave each other notes. It's free.",
+  "{} bu dakikayı kaptı: {}": "{} grabbed this minute: {}",
+  "Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap.": "Create a free account or log in to grab this minute.",
+  "Tablo kurmak için ücretsiz hesap aç ya da giriş yap.": "Create a free account or log in to start a board.",
+  "HAFTALIK HAKKIN DOLDU": "WEEKLY LIMIT REACHED",
+  "Bu tabloda haftada en çok {} kutu kapabilirsin. Kendi tablonu kurarsan sınır yok.": "You can grab up to {} boxes a week on this board. There's no limit on your own board.",
+  "Kutu kaydedilemedi, tekrar dene.": "The box couldn't be saved, try again.",
+  "DAKİKAYI KAP": "GRAB THE MINUTE",
+  "Nasıl geçti? Bir emoji seç.": "How did it go? Pick an emoji.",
+  "Bu haftaki rengin": "Your colour this week",
+  "Bu haftaki rengini seç": "Pick your colour for this week",
+  "Kap": "Grab it",
+  "Bu hafta kalan hakkın: {}": "Boxes left this week: {}"
 };

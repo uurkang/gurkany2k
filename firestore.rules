@@ -165,6 +165,44 @@ service cloud.firestore {
         allow delete: if isOwner();
       }
     }
+    // Herkese açık tablo: haftalık belge, not yok, sadece hazır emoji. Hesabı olan herkes haftada en çok 20 kutu kapar.
+    match /acik/{hafta} {
+      function kutu() {
+        return request.resource.data.k[request.resource.data.son];
+      }
+      function kacinci() {
+        return getAfter(/databases/$(database)/documents/acik/$(hafta)/kisi/$(request.auth.uid)).data.n;
+      }
+      function oncekiSayi() {
+        return exists(/databases/$(database)/documents/acik/$(hafta)/kisi/$(request.auth.uid))
+          ? get(/databases/$(database)/documents/acik/$(hafta)/kisi/$(request.auth.uid)).data.n : 0;
+      }
+      function gecerli() {
+        return signedIn()
+          && hafta == 'h' + string(int((request.time.toMillis() + 270000000) / 604800000))
+          && request.resource.data.keys().hasOnly(['k', 'son'])
+          && request.resource.data.son.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && kutu().keys().hasOnly(['u', 'e', 'c'])
+          && kutu().u == request.auth.uid
+          && kutu().e in ['💩', '🧻', '🚽', '💦', '🔥', '😌', '😱', '😂', '🥴', '👑', '💀', '🎉']
+          && kutu().c.matches('^#[0-9a-f]{6}$')
+          && kacinci() == oncekiSayi() + 1 && kacinci() <= 20;
+      }
+      allow read: if true;
+      allow create: if gecerli() && request.resource.data.k.keys().hasOnly([request.resource.data.son]);
+      allow update: if isAdmin() || (gecerli()
+        && !(request.resource.data.son in resource.data.k)
+        && request.resource.data.k.diff(resource.data.k).affectedKeys().hasOnly([request.resource.data.son]));
+      allow delete: if isAdmin();
+
+      match /kisi/{uid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 20;
+      }
+    }
     // === TABLOLAR BİTİŞ ===
 
     // --- SİTE AYARLARI & GÜNCELLEME PANOSU (sadece yönetici yazar) ---

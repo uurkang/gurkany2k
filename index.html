@@ -7210,7 +7210,7 @@
 
     { // karıncalanma dokusu: küçük noktalar, bir kere üretilir, CSS ile zıplatılır
       const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d");
-      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < .7 ? "255,255,255" : "0,0,0"},${(.05 + Math.random() * .2).toFixed(2)})`; g.fillRect(Math.random() * 160 | 0, Math.random() * 160 | 0, Math.random() < .25 ? 3 : 1, 1); }
+      for (let i = 0; i < 240; i++) { g.fillStyle = `rgba(${Math.random() < .7 ? "255,255,255" : "0,0,0"},${(.03 + Math.random() * .09).toFixed(2)})`; g.fillRect(Math.random() * 160 | 0, Math.random() * 160 | 0, Math.random() < .2 ? 2 : 1, 1); }
       document.documentElement.style.setProperty("--karinca", `url(${c.toDataURL()})`);
     }
 

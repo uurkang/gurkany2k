@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=10"></script>
+  <script src="dil.js?v=11"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -521,6 +521,9 @@
     .oc-kasa { position: relative; width: 100%; padding: 16px; border-radius: 26px 26px 20px 20px; color: #fff;
       background: linear-gradient(180deg, var(--k1) 0, var(--k2) 46px, var(--k2) 60%, var(--k3) 100%);
       box-shadow: inset 0 2px 1px rgba(255,255,255,.55), inset 3px 0 3px -1px rgba(255,255,255,.25), inset -3px 0 4px rgba(0,0,0,.25), inset 0 -5px 7px rgba(0,0,0,.35), 0 0 0 2px var(--kk), 0 10px 14px -4px rgba(0,0,0,.5); }
+    .oc-duz::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.13), rgba(255,255,255,.04) 19%, transparent 19.4%); box-shadow: inset 0 0 0 7px var(--kk), inset 0 0 0 8px #0b0c0e, inset 0 0 30px rgba(0,0,0,.6); }
+    /* Oyun açıkken yazı seçilmez: iPhone'da basılı tutunca kopyala / göz at menüsü çıkıyordu */
+    body.oyunda, body.oyunda * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; } body.oyunda :is(input, textarea) { -webkit-user-select: text; user-select: text; }
     .oc-kasa.oc-dar { max-width: 470px; margin: 0 auto; }
     .oc-lcd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin-bottom: 12px; padding: 7px 14px; border-radius: 8px; background: var(--lcd); color: var(--lcdy); font: 400 22px/1.15 'VT323', monospace; box-shadow: inset 0 2px 5px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.4); }
     .oc-lcd strong { font-weight: 400; font-size: 26px; } .oc-lcd small { flex-basis: 100%; font-size: 18px; opacity: .85; }
@@ -1398,6 +1401,7 @@
             <span>Rozet kataloğu</span>
             <span id="badgeCatalogCount"></span>
           </div>
+          <p class="text-[12px] mb-2">Kutu rozetleri herkese açık tablodan da kazanılır, orada en fazla epik.</p>
           <div class="flex flex-wrap gap-1.5 mb-2 text-[10px] font-bold" id="rarityLegend"></div>
           <div id="badgeCatalog" class="max-h-[760px] overflow-y-auto pr-1"></div>
         </div>
@@ -1784,21 +1788,21 @@
   <script src="hediye.js?v=4"></script>
   <script src="rulo-konsol.js?v=1"></script>
   <script src="oyun-salonu.js?v=6"></script>
-  <script src="oyun-cam.js?v=1"></script>
-  <script src="blackjack.js?v=5"></script>
-  <script src="rulet.js?v=6"></script>
-  <script src="pinball.js?v=5"></script>
-  <script src="masa-oyun.js?v=3"></script>
-  <script src="tugla-motor.js?v=2"></script>
-  <script src="tugla.js?v=3"></script>
-  <script src="yilan-motor.js?v=3"></script>
-  <script src="yilan.js?v=3"></script>
-  <script src="tv.js?v=2"></script>
+  <script src="oyun-cam.js?v=2"></script>
+  <script src="blackjack.js?v=6"></script>
+  <script src="rulet.js?v=7"></script>
+  <script src="pinball.js?v=6"></script>
+  <script src="masa-oyun.js?v=4"></script>
+  <script src="tugla-motor.js?v=3"></script>
+  <script src="tugla.js?v=4"></script>
+  <script src="yilan-motor.js?v=4"></script>
+  <script src="yilan.js?v=4"></script>
+  <script src="tv.js?v=3"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=18"></script>
+  <script src="tablolar.js?v=19"></script>
   <script src="sosyal.js?v=2"></script>
   <script src="seri.js?v=1"></script>
-  <script src="enler.js?v=4"></script>
+  <script src="enler.js?v=5"></script>
   <script src="kart.js?v=1"></script>
   <script src="olcum.js?v=1"></script>
   <script type="module">
@@ -2666,7 +2670,7 @@
     function selectGame(g) {
       if (!currentUser && SANS_OYUNLARI.includes(g)) g = null;
       if (window.OyunSalonu?.BAKIM.has(g)) { g = null; showSystemDialog({ title: "BAKIMDA", message: "Bu oyun şu an bakımda. Yakında bambaşka bir halde geri dönecek!" }); }
-      currentGame = g;
+      currentGame = g; document.body.classList.toggle("oyunda", !!g);
       document.getElementById("gamePicker").classList.toggle("hidden", !!g);
       window.OyunSalonu?.ust(g); if (!g) window.OyunSalonu?.ciz();
       ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball", "tugla", "yilan", "cubun"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
@@ -2710,7 +2714,7 @@
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
           sec.classList.toggle("hidden", !show);
         });
-        if (target === "games") selectGame(currentGame); else { window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); window.Tugla?.hide(); window.Yilan?.hide(); window.CubunMacera?.hide(); }
+        if (target === "games") selectGame(currentGame); else { document.body.classList.remove("oyunda"); window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); window.Tugla?.hide(); window.Yilan?.hide(); window.CubunMacera?.hide(); }
 
         if (target === "capsule") { if (gridKirli) refreshAllCells(); Tablolar.ciz(); }
         if (target === "servers") Tablolar.ciz();
@@ -3479,7 +3483,7 @@
         openLogin: (msg) => openAccountModal("login", msg),
         goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
         closeModals: () => { claimModal.classList.add("hidden"); viewModal.classList.add("hidden"); hideTooltip(); selectedColorFilter = null; },
-        profilAc: (u) => openProfileModal(u), ortam: () => ({ veri: gridVeri(), renk: (u) => usersById[u]?.color }), avatarCiz: drawAvatar, avatarOf, anaSayi, rozetSay: (u) => badgeStatus(u).earned.size, boingListe
+        profilAc: (u) => openProfileModal(u), ortam: () => ({ veri: gridVeri(), renk: (u) => usersById[u]?.color }), avatarCiz: drawAvatar, avatarOf, anaSayi, kutuSay, sayiDegisti() { window.Enler?.ciz(); if (!document.getElementById("tab-players").classList.contains("hidden")) renderPlayersTab(); checkNewAchievements(); }, rozetSay: (u) => badgeStatus(u).earned.size, boingListe
       };
       Tablolar.init(tabloApi); window.Sosyal?.init(tabloApi); window.Seri?.init(tabloApi); window.Enler?.init(tabloApi); window.Kart?.init(tabloApi); window.Olcum?.init(tabloApi);
       onSnapshot(collection(db, "users"), (snap) => {
@@ -5846,6 +5850,8 @@
       touchRightBtn.addEventListener(evt, () => { keysPressed.right = false; });
     });
 
+    for (const cv of [jumperCanvas, document.getElementById("fishCanvas")]) cv.addEventListener("touchstart", (e) => { if (cv !== jumperCanvas || gameRunning) e.preventDefault(); }, { passive: false }); // iPhone büyüteci çıkmasın
+
     // Canvas Üzerinde Sürükleyerek Oynama
     jumperCanvas.addEventListener("touchmove", (e) => {
       if (!gameRunning) return;
@@ -6795,12 +6801,13 @@
     };
 
     // Kullanıcının kutularından ve profilinden rozet bağlamı üretir
-    function badgeContext(uid) {
-      const u = usersById[uid] || {};
+    // Bir tablonun kutularından çıkan sayılar (Ana Tablo ve herkese açık tablonun her haftası aynı hesabı kullanır)
+    function kutuBaglam(uid, anahtarlar, sahip, kutu) {
       const mine = [];
       const has = new Set();
-      for (const [k, e] of Object.entries(minutesData)) {
-        if (ownerOfEntry(e) === uid) {
+      for (const k of anahtarlar) {
+        const e = kutu(k);
+        if (sahip(k) === uid) {
           const h = parseInt(k.slice(0, 2), 10), m = parseInt(k.slice(3, 5), 10);
           mine.push({ k, e, h, m });
           has.add(k);
@@ -6808,8 +6815,8 @@
       }
       const inRange = (h, m) => h >= 0 && h < 24 && m >= 0 && m < 60;
       const at = (h, m) => inRange(h, m) ? has.has(minuteKeyOf(h, m)) : false;
-      const ownerAt = (h, m) => inRange(h, m) ? ownerOfEntry(minutesData[minuteKeyOf(h, m)]) : null;
-      const filledAt = (h, m) => inRange(h, m) && !!minutesData[minuteKeyOf(h, m)];
+      const ownerAt = (h, m) => inRange(h, m) ? sahip(minuteKeyOf(h, m)) || null : null;
+      const filledAt = (h, m) => inRange(h, m) && !!kutu(minuteKeyOf(h, m));
       const run = (dh, dm) => {
         let best = 0;
         mine.forEach(({ h, m }) => {
@@ -6820,6 +6827,22 @@
         });
         return best;
       };
+      const count = (fn) => mine.filter(fn).length;
+      return {
+        uid, mine, at, ownerAt,
+        count: mine.length,
+        hRun: run(0, 1), vRun: run(1, 0), dRun: Math.max(run(1, 1), run(1, -1)),
+        hours: new Set(mine.map(x => x.h)).size,
+        night: count(x => x.h <= 4), morning: count(x => x.h >= 5 && x.h <= 7),
+        noon: count(x => x.h === 12 || x.h === 13), evening: count(x => x.h === 18 || x.h === 19),
+        onTheHour: count(x => x.m === 0),
+        lonely: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].every(([dh, dm]) => !filledAt(h + dh, m + dm))),
+        crowded: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dh, dm]) => filledAt(h + dh, m + dm)))
+      };
+    }
+    function badgeContext(uid) {
+      const u = usersById[uid] || {};
+      const K = kutuBaglam(uid, Object.keys(minutesData), k => ownerOfEntry(minutesData[k]), k => minutesData[k]), mine = K.mine;
       let given = 0;
       Object.values(minutesData).forEach(e => { if (e.reactions && e.reactions[uid]) given++; });
       const days = {};
@@ -6830,25 +6853,16 @@
         days[d.toDateString()] = (days[d.toDateString()] || 0) + 1;
         if (d.getDay() === 0 || d.getDay() === 6) weekend = true;
       });
-      const count = (fn) => mine.filter(fn).length;
       // BOING: profilde saklanan en iyi kat + tablodaki kayıtlar
       const lbFloor = Math.max(0, ...currentLeaderboardData.filter(r => r.uid === uid).map(r => r.floor || 0));
       return {
-        uid, u, mine, at, ownerAt,
-        count: mine.length,
-        hRun: run(0, 1), vRun: run(1, 0), dRun: Math.max(run(1, 1), run(1, -1)),
-        hours: new Set(mine.map(x => x.h)).size,
+        ...K, u,
         given,
         received: mine.reduce((s, { e }) => s + Object.keys(e.reactions || {}).length, 0),
         maxReactions: Math.max(0, ...mine.map(({ e }) => Object.keys(e.reactions || {}).length)),
         maxSameDay: Math.max(0, ...Object.values(days)),
         dayCount: Object.keys(days).length,
         weekend,
-        night: count(x => x.h <= 4), morning: count(x => x.h >= 5 && x.h <= 7),
-        noon: count(x => x.h === 12 || x.h === 13), evening: count(x => x.h === 18 || x.h === 19),
-        onTheHour: count(x => x.m === 0),
-        lonely: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].every(([dh, dm]) => !filledAt(h + dh, m + dm))),
-        crowded: mine.some(({ h, m }) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dh, dm]) => filledAt(h + dh, m + dm))),
         boingFloor: Math.max(u.boingBestFloor || 0, lbFloor),
         boingStomps: u.boingStomps || 0,
         tugla: u.tugla?.bitirdi ? 20 : Math.max(0, Math.min(19, (u.tugla?.bolum || 1) - 1)),
@@ -6960,6 +6974,17 @@
     const BADGE_GRANTS = { [nameKey("schwarskopf")]: ["sondakika"] };
 
     // Tüm rozetlerin durumu: kazanılanlar + ilerleme yüzdeleri
+    // HERKESE AÇIK TABLODAN ROZET (Gürkan, 28 Aralık 2026): kutu rozetleri buradan da kazanılır ama EN FAZLA EPİK; efsanevi ve mitikler sadece Ana Tablo'dan.
+    // Sayı rozetleri bütün haftaların + Ana Tablo'nun toplamı, dizilim rozetleri tek bir haftanın içinde aranır. Not ve tepki rozetleri yok (o tabloda ikisi de yok).
+    const ACIK_NADIRLIK = new Set(["yaygin", "nadir", "epik"]);
+    const ACIK_ROZET = new Set(["ilk_damla", "mudavim", "taht", "tren", "kombo", "asansor", "capraz", "kare", "baykus", "baykus2", "horoz", "horoz2", "ogle", "ogle2", "gunbatimi", "saatbasi", "avci", "ayna", "palindrom", "yarimtur", "komsu", "sandvic", "yalniz", "kalabalik", "hattrick", "maraton", "haftasonu"]);
+    function acikBaglam(uid, ana) {
+      const h = (Tablolar.acikHaftalar?.() || []).filter(m => Object.values(m).includes(uid)).map(m => kutuBaglam(uid, Object.keys(m), k => m[k], k => ({ ownerUid: m[k] })));
+      if (!h.length) return null; const g = usersById[uid]?.acikGun || {}, t = { ...ana, mine: [] }, saat = new Set(ana.mine.map(x => x.h));
+      for (const k of ["count", "night", "morning", "noon", "evening", "onTheHour"]) t[k] = h.reduce((a, c) => a + c[k], ana[k]);
+      h.forEach(c => c.mine.forEach(x => saat.add(x.h))); t.hours = saat.size; t.dayCount = ana.dayCount + (g.say || 0); t.maxSameDay = Math.max(ana.maxSameDay, g.en || 0); t.weekend = ana.weekend || !!g.hs;
+      return [t, ...h.map(c => ({ ...c, dayCount: 0, maxSameDay: 0, weekend: false }))];
+    }
     function badgeStatus(uid) {
       const ctx = badgeContext(uid);
       const earned = new Set();
@@ -6967,10 +6992,12 @@
       const evalBadge = (b) => {
         let cur = 0;
         try { cur = Number(b.prog(ctx)) || 0; } catch (e) { cur = 0; }
+        if (acik && ACIK_ROZET.has(b.id) && ACIK_NADIRLIK.has(b.rarity)) for (const c of acik) { try { cur = Math.max(cur, Number(b.prog(c)) || 0); } catch (e) {} }
         const pct = Math.max(0, Math.min(100, Math.floor((cur / b.goal) * 100)));
         progress[b.id] = { cur: Math.min(cur, b.goal), goal: b.goal, pct };
         if (cur >= b.goal) earned.add(b.id);
       };
+      const acik = acikBaglam(uid, ctx);
       BADGES.filter(b => !b.meta).forEach(evalBadge);
       // Admin'in elle verdiği rozetler (kalıcı)
       const gu = usersById[uid] || {};
@@ -6987,6 +7014,8 @@
       const mine = Object.values(minutesData).filter(e => ownerOfEntry(e) === uid);
       return { n: mine.length, t: mine.reduce((s, e) => s + Object.keys(e.reactions || {}).length, 0) };
     }
+    // Profilde ve kürsüde görünen toplam: Ana Tablo + diğer tablolar + herkese açık tablonun bütün haftaları
+    const kutuSay = (uid) => anaSayi(uid).n + (Tablolar.disKutu?.(uid) || 0);
     function anaOzetYaz(earned) {
       if (Tablolar.anaDurum !== "acik" || !isFirebaseReady || !db) return;
       const uid = currentUser.uid, ozet = { ...anaSayi(uid), b: [...earned].sort() };
@@ -7096,6 +7125,7 @@
 
     function checkNewAchievements() {
       if (!currentUser || !usersById[currentUser.uid]) return;
+      if (!Tablolar.disHazir) return; // eski haftalar okunmadan bakılırsa aynı rozet her girişte yeniden kutlanırdı
       if (Tablolar.anaDurum === "acik" ? cloudMinuteKeys.size === 0 : Tablolar.anaDurum !== "kapali") return;
       const uid = currentUser.uid;
       const earned = badgesOf(uid);
@@ -7172,7 +7202,7 @@
         grid.innerHTML = ids.map(uid => {
           const u = usersById[uid];
           const st = statusMap[uid];
-          const count = anaSayi(uid).n;
+          const count = kutuSay(uid);
           return `
             <button type="button" data-open-profile="${escapeHtml(uid)}" class="oy-kart">
               <span class="dj-cam"><canvas data-avatar-uid="${escapeHtml(uid)}" width="128" height="156" class="block" style="image-rendering:pixelated"></canvas><i class="vhs dur" aria-hidden="true"></i></span>
@@ -7267,13 +7297,13 @@
       ctx.clearRect(0, 0, cv.width, cv.height);
       drawAvatar(ctx, avatarOf(uid), 0, 0, 6); window.AvatarIsik?.(cv);
 
-      const { n: kutuSayisi, t: received } = anaSayi(uid);
+      const { n: anaKutu, t: received } = anaSayi(uid), kutuSayisi = kutuSay(uid);
       document.getElementById("profileUye").textContent = u.createdAt ? `${new Date(u.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} tarihinden beri üye` : "";
       const stat = (ad, val, renk) => `<div class="dj-lcd"><b style="color:${renk}" data-g="${"8".repeat(Math.max(3, String(val).length))}">${val}</b>${ad}</div>`;
       document.getElementById("profileStats").innerHTML =
         stat("kutu", kutuSayisi, "#ff5cc8") + stat("rozet", earned.size, "#00f0ff") + stat("tepki", received, "#ffb340");
 
-      document.getElementById("profileTablolar").innerHTML = Tablolar.tablolari(uid, kutuSayisi > 0)
+      document.getElementById("profileTablolar").innerHTML = Tablolar.tablolari(uid, anaKutu > 0)
         .map(t => `<span class="dj-lcd pr-cip" title="${t.kurucu ? "Kurucusu" : "Üyesi"}">${t.kurucu ? "👑 " : ""}${escapeHtml(t.ad)}</span>`).join("")
         || `<span class="text-xs">Henüz bir tabloya üye değil.</span>`;
 

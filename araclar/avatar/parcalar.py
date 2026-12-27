@@ -16,7 +16,7 @@ def kardan_y(t,e): S=R(t,YK[e],KW); kiv_kol(t,KW,e); R(t,[q for q in S if q[1]>5
 parca('body','kardanAdam',{'ust':UST},uzak=kardan_u,govde=kardan_g,boyunluk=kardan_n,yakin=kardan_y)
 def pel_g(t,e): U=R(t,{q for q in ala({17:(12,33),20:(13,33),26:(13,32)}) if not 20<=q[0]<=25+e},PEL); t.ekle(U,PEL,3)
 def pel_t(t,e): R(t,{27:(16,19),28:(16,20),30:(16,19)},ALT); R(t,{27:(23,26),28:(22,26),30:(23,26)},ALT); R(t,{27:(19,23),30:(19,23)},ALT)
-parca('body','gecePelerin',arka=lambda t,e:pel(t),yaka=pel_g,boyunluk=pel_t)
+parca('body','gecePelerin',arka=lambda t,e:pel(t),el=lambda t,e:(pel_g(t,e),pel_t(t,e)))
 # --- üstler
 def bluz_g(t,e):
     S=R(t,govde_s(e,47),BOR); t.ekle(cz((26,36,29,34),(25,42,28,40),(14,31,14,38),(16,44,19,45)),BOR,1); t.ekle(cz((17,30,16,40),(24,30,24,38)),BOR,4)
@@ -48,13 +48,13 @@ parca('feet','noelBot',ayak=lambda t,e:bot2(t),ayakust=lambda t,e:cizme(t,True))
 # --- boyun
 parca('neck','yilbasiAtki',boyunluk=lambda t,e:atki(t,YES,KIR,'serit',14,44))
 parca('neck','karAtki',boyunluk=lambda t,e:atki(t,MAV,None,'kar',22,43))
-parca('acc','kolye',boyunluk=lambda t,e:t.koy([(21,32),(20,33),(21,33),(22,33),(21,34)],K('ff2ca0')) or t.koy([(20,33)],K('ffb0e0')))
+parca('acc','kolye',boyunluk=lambda t,e:ES.kolyeK(t))
 # --- el (elarka: yumruğun arkasında kalan eşya, el: parmaklar)
 def elp(ad,ark,yon):
     parca('hand',ad,{'ten':ACIK},elarka=ark,**({'el':lambda t,e:yumruk(t,ACIK,yon)} if yon else {}))
 elp('hediyeCuvali',lambda t,e:cuval(t),None); elp('kristalKilic',lambda t,e:kilic(t),'yatay'); elp('buyucuAsa',lambda t,e:asa(t),'dik'); elp('altinYuzuk',lambda t,e:yuzuk(t),'yatay'); elp('altinOlta',lambda t,e:olta(t),'yatay')
 def canta(t,e):
-    sk=cz((15,27,29,53)); G=govde_s(e,54); t.koy([q for x,y in sk for q in((x,y),(x,y+1))],K('6c4420')); t.koy([(x,y+2) for x,y in sk],K('3c2410')); t.koy(sk[::4],K('b07c44')); cantag(t)
+    sk=[q for q in cz((16,27,21,40),(21,40,27,53))]; t.koy([(x+1,y) for x,y in sk],K('6c4420')); t.koy(sk,K('8c5c30')); t.koy([(x-1,y) for x,y in sk],K('3c2410')); t.koy(sk[2::4],K('c8945c')); cantag(t)
 parca('acc','canta',canta=canta)
 # --- yüz
 def uyk(t,e):
@@ -78,7 +78,7 @@ parca('mouth','gulumseme',{'ten':ACIK},yuz=lambda t,e:(t.koy([(17,20),(18,20),(1
 parca('mouth','dil',yuz=lambda t,e:(t.koy(cz((17,20,20,20)),AG),t.koy([(19,21),(20,21)],K('ff6c88')),t.koy([(20,21)],K('d84060'))))
 parca('makeup','allik',yuz=lambda t,e:t.koy([(15,18),(16,18),(22,18),(23,18)],K('e88490')))
 parca('makeup','cil',{'ten':ACIK},yuz=lambda t,e:t.koy([(15,18),(17,18),(16,19),(20,18),(22,18),(21,19),(23,19),(24,18)],ACIK.r[1]))
-parca('face','geyikBurnu',yuzust=lambda t,e:(t.koy([(18,17),(19,17),(17,18),(18,18),(19,18),(20,18),(18,19),(19,19)],K('f02c2c')),t.koy([(18,17)],K('ffc0b8')),t.koy([(20,18),(19,19),(18,19)],K('b01420'))))
+parca('burun','geyikBurnu',sacust=lambda t,e:(t.koy([(18,17),(19,17),(17,18),(18,18),(19,18),(20,18),(18,19),(19,19)],K('f02c2c')),t.koy([(18,17)],K('ffc0b8')),t.koy([(20,18),(19,19),(18,19)],K('b01420'))))
 def neon(t,e):
     c=K('0c0c14'); t.koy(cz((14,14,27,14),(14,15,14,17),(19,15,19,16),(24,15,24,17),(15,18,18,18),(20,18,23,18)),c)
     for x,c1,c2 in ((15,'ff1ca8','b00c78'),(20,'20dcf8','0c98b8')): t.koy([(i,j) for i in range(x,x+4) for j in(15,16,17)],K(c1)); t.koy([(x+3,17),(x+2,17),(x+3,16)],K(c2)); t.koy([(x,15),(x+1,15)],K('ffe0f8') if x==15 else K('e0ffff'))
@@ -104,12 +104,20 @@ parca('hair','kel')
 import saclar
 for _a,_f in saclar.SACLAR.items(): parca('hair',_a,sv,sac=(lambda f:lambda t,e:f(t))(_f[0]),**({'sacarka':(lambda f:lambda t,e:f(t))(_f[1])} if len(_f)>1 else {}))
 # --- şapka
-parca('head','noelSapka',sapka=lambda t,e:noelsapka(t))
-parca('head','cinSapka',{'ten':ACIK},sapka=lambda t,e:(cinkulak(t,ACIK),cinsapka(t)))
-parca('head','geyikBoynuz',sapka=lambda t,e:boynuz(t))
+from kucuk import kucult
+# Şapka ölçüleri (Gürkan: şapka kafaya geçer, küçük durur; ölçü en kabarık saça göre DEĞİL kafaya göre)
+OLCU={'sapka':(.86,.84),'bere':(.83,.8),'bandana':(.88,.9),'tac':(.86,.86,8,2),'kedi':(.9,.9,10,2),'tavsan':(.9,.84,10,2),'noelSapka':(.84,.84),'cinSapka':(.84,.84),'geyikBoynuz':(.86,.86,9,1),
+ 'sarik':(.84,.84),'bone':(.86,.84),'kovboy':(.78,.8),'silindir':(.82,.82),'asciSapka':(.82,.8),'ruloSapka':(.64,.6,5),'tesisatciSapka':(.84,.84),'kahramanSapka':(.82,.84),'soganKask':(.84,.86,23),'kareKafa':(.84,.86,23),'uzayKask':(.86,.88,24,2),
+ 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78)}
+def olc(ad,f):
+    if ad not in OLCU: return f
+    sx,sy,*g=OLCU[ad]; return kucult(f,sx,sy,g[0] if g else 10,dy=g[1] if len(g)>1 else 0)
+parca('head','noelSapka',sapka=lambda t,e:olc('noelSapka',noelsapka)(t))
+parca('head','cinSapka',{'ten':ACIK},sapka=lambda t,e:(cinkulak(t,ACIK),olc('cinSapka',cinsapka)(t)))
+parca('head','geyikBoynuz',sapka=lambda t,e:olc('geyikBoynuz',boynuz)(t))
 import basliklar as BB
-for _a,_g in BB.BAS.items(): parca('head',_a,{'baslik':BB.H},sapka=(lambda g:lambda t,e:(g(t),None)[1])(_g))
-parca('acc','kulaklik',kupe=lambda t,e:BB.kulaklik(t)); parca('acc','kupe',kupe=lambda t,e:BB.kupe(t)); parca('acc','atki',boyunluk=lambda t,e:BB.atki2(t))
+for _a,_g in BB.BAS.items(): parca('head',_a,{'baslik':BB.H},sapka=(lambda g:lambda t,e:(g(t),None)[1])(olc(_a,_g)))
+parca('acc','kulaklik',{'baslik':BB.H},sacust=lambda t,e:BB.kulak_bant(t),kupe=lambda t,e:BB.kulaklik(t)); parca('acc','kupe',kupe=lambda t,e:BB.kupe(t)); parca('acc','atki',boyunluk=lambda t,e:BB.atki2(t))
 parca('acc','kagit',{'ten':ACIK},elarka=lambda t,e:BB.kagit(t),el=lambda t,e:yumruk(t,ACIK,'yatay'))
 # --- küpe
 def kup(f): return lambda t,e:f(t)
@@ -121,12 +129,13 @@ parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(d
 # --- mağaza eşyaları 1 (esyalar.py)
 import esyalar as ES
 for _a,(_f,_y) in ES.EL.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_y)
+P['hand:kahve'][1]['el']=lambda t,e:(yumruk(t,ACIK,'yatay'),ES.kahve_el(t,ACIK))
 for _a,_f in ES.KUPE.items(): parca('ear',_a,kupe=kup(_f))
 for _a,_f in ES.BOYUN.items(): parca('neck',_a,boyunluk=kup(_f))
 parca('face','noelSakal',yuzust=kup(ES.sakal))
 for _a,_f in ES.AYAK.items(): parca('feet',_a,{'ten':ACIK},ayak=(lambda g:lambda t,e:(g(t,e),None)[1])(_f))
 import sapkalar as SK
-for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(_f),**({'arka':kup(SK.klozet_arka)} if _a=='altinKlozet' else {}))
+for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(olc(_a,_f)),**({'arka':kup(olc(_a,SK.klozet_arka))} if _a=='altinKlozet' else {}))
 import kostumler as KS
 for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- beden katmanları (her avatarda)

@@ -52,7 +52,7 @@
       });
       span(3, 8, 21, R); span(4, 7, 22, RD); r(5, 5, 3, 3, c); r(22, 5, 3, 3, c); set(6, 6, "#f2b8a0"); set(23, 6, "#f2b8a0"); r(14, 3, 2, 2, Y);
     } },
-    { ...ev, id: "geyikBurnu", name: "Işıklı Geyik Burnu", slot: "face", price: 250, d: ({ r, set }) => {
+    { ...ev, id: "geyikBurnu", name: "Işıklı Geyik Burnu", slot: "burun", price: 250, d: ({ r, set }) => {
       r(13, 13, 4, 3, "#ff2a2a"); set(13, 13, "#ff9a9a"); set(14, 13, W); set(16, 15, RD);
     } },
     { ...ev, id: "cinSapka", name: "Noel Cini Şapkası", slot: "head", price: 450, d: ({ r, span, set }) => {
@@ -212,7 +212,7 @@
             ${h.rulo ? `<div style="font-size:28px;font-weight:700;line-height:1.4;">🧻 +4.000</div>` : ""}
             ${h.sapka ? `<canvas width="128" height="248" style="image-rendering:pixelated;display:block;margin:auto;"></canvas>` : ""}
           </div>
-          <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı avatar düzenleyicideki Eşyalarım bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
+          <p class="text-xs mb-3">${h.rulo ? "Rulolar hesabına eklendi. " : ""}${h.sapka ? "Şapkayı Avatarı düzenle > Saç > Başlık bölümünden takıp çıkarabilirsin." : "Mutlu yıllar!"}</p>
           <p data-hata role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
           ${h.sapka ? `<button type="button" data-giy class="win-btn-primary text-xs font-bold cursor-pointer" style="width:100%;padding:12px;margin-bottom:6px;">ŞAPKAYI TAK</button>` : ""}
           <button type="button" data-kapat class="${h.sapka ? "win-btn" : "win-btn-primary"} text-xs font-bold cursor-pointer" style="width:100%;padding:11px;">${h.sapka ? "SONRA" : "TAMAM"}</button>

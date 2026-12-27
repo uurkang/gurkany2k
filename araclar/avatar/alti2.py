@@ -16,8 +16,9 @@ def asa(t):
     for y in (20,22): x=round(44-(y-4)*.2); t.koy(cz((x-1,y,x,y)),K('c8a040'))
 def yuzuk(t):
     cx,cy=34,66; ha={(x,y) for x in range(24,46) for y in range(56,76) if 3.7<=((x-cx)**2+(y-cy)**2)**.5<=7.3}; R(t,ha,ALT); t.koy([(29,63),(30,62),(29,64),(31,61)],K('fff6c8')); t.ekle([(38,70),(37,71),(36,71),(39,69)],ALT,1); t.koy([(30,69),(33,72),(39,65)],K('e06010')); t.koy([(42,60),(41,61),(42,61),(43,61),(42,62)],K('ffffff'))
-def cantag(t):
-    t.koy(cz((28,52,30,62),(29,52,31,62)),K('6c4420')); S=R(t,{62:(21,35),63:(20,36),77:(20,36),79:(21,35)},KAH); R(t,{62:(21,35),63:(20,36),69:(20,36),71:(23,33)},KAH); t.ekle(cz((22,65,33,65)),KAH,4); t.koy([(x,68) for x in range(22,35,2)],K('e8c890')); t.koy([(27,71),(28,71),(27,72),(28,72)],K('f8c830')); t.koy([(28,72)],K('a87010')); t.ekle(cz((22,76,34,76)),KAH,1)
+def cantag(t):                                           # küçük çapraz çanta: kalçada, elin hemen önünde
+    S=R(t,{53:(19,30),54:(18,31),62:(18,31),63:(19,30)},KAH); t.ekle([q for q in S if q[0]>28],KAH,1); K_=R(t,{53:(19,30),54:(18,31),57:(18,31),58:(19,30),59:(22,27)},KAH); t.ekle([(x,54) for x in range(20,29)],KAH,5); t.ekle([(x,55) for x in range(19,28)],KAH,4)
+    t.koy([(x,57) for x in range(20,30,2)],K('e8c890')); R(t,{58:(23,26),60:(23,26)},ALT); t.koy([(24,59),(25,59)],K('6c4420')); t.koy([(19,52),(20,52),(29,52),(30,52)],ALT.r[3])
 def olta(t):                                             # kılıç gibi yatay: sap yumrukta, uç önde aşağıda, misina uçtan sarkar
     t.koy(cz((-4,75,-4,84)),K('dfe6f0')); R(t,{85:(-5,-3),86:(-5,-2),88:(-5,-2)},KIR); R(t,{89:(-5,-2),90:(-5,-3)},BEY)
     o_=cz((26,61,-4,74)); R(t,{q for x,y in o_ for q in((x,y),(x,y+1))}|{q for x,y in o_ if x>9 for q in((x,y-1),)},ALT,duz=True); t.ekle([(x,y) for x,y in o_ if x>9],ALT,4); t.ekle([(x,y+1) for x,y in o_],ALT,1)

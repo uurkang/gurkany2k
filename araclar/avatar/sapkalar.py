@@ -1,6 +1,7 @@
 # Mağaza şapkaları. Kafa: x12-31, tepe y~1, alın y~9. Yüz sola bakar. KES değerleri avatar-yeni.js'te.
 from esyalar import *
 import math
+from kucuk import yerles
 LAC=kp('081848 143080 2450b8 5c88e8','061038'); HAS=pal('8c6014 c49434 ecc85c fce89c'); CIM=kp('0c3814 1c6024 34903c 70c468','08280e'); TWD=kp('3c2814 64482c 90704a b89870','2c1c0c'); HAK=kp('343c18 54602c 7c8a48 a4b068','262c10'); GRB=kp('1c2438 34405c 586a90 8c9cc0','141a2c'); PMZ=kp('700c50 b81480 ff2cb0 ff94d8','500838')
 def elips(cx,cy,rx,ry): return {(x,y) for x in range(int(cx-rx)-1,int(cx+rx)+2) for y in range(int(cy-ry)-1,int(cy+ry)+2) if ((x-cx)/rx)**2+((y-cy)/ry)**2<=1.02}
 def sarik(t):
@@ -55,7 +56,7 @@ def kahraman(t):                                         # tüylü avcı şapkas
     t.ekle([(x,u[x]+1) for x in u if x<26],p,5); t.ekle([(x,u[x]+2) for x in u if x<18],p,4)
     R(t,cok((26,5),(28,-2),(34,-9),(36,-8),(34,-2),(29,6)),KIR); t.ekle(cz((28,4,35,-7)),KIR,5); t.ekle(cz((30,3,34,-2)),KIR,1); t.koy([(31,-2),(33,1)],KIR[0])
 def sogan(t):                                            # soğan gibi yuvarlak çelik kask, tepede yeşil filiz (özgün)
-    p=CEL; R(t,cok((22,-7),(17,-15),(18,-16),(23,-9)),YES); R(t,cok((22,-7),(23,-18),(25,-17),(24,-7)),YES); R(t,cok((23,-7),(30,-14),(31,-13),(25,-6)),YES); t.ekle(cz((23,-15,23,-9),(18,-14,21,-9)),YES,5)
+    p=CEL; R(t,cok((21,-6),(15,-15),(18,-17),(24,-9)),YES); R(t,cok((23,-7),(30,-15),(33,-12),(26,-5)),YES); R(t,cok((21,-7),(22,-19),(26,-18),(25,-7)),YES); t.ekle(cz((23,-15,23,-9),(18,-14,21,-9)),YES,5)
     S=ala({-8:(20,25),-6:(17,28),-4:(13,31),0:(10,34),6:(8,36),12:(8,36),17:(10,34),21:(13,31),23:(15,29)}); R(t,S,p)
     t.ekle(cz((20,-6,12,6),(12,6,13,18)),p,5); t.ekle(cz((21,-6,14,6),(14,6,15,18)),p,4); t.ekle(cz((24,-6,29,6),(29,6,28,20)),p,1); t.ekle(cz((25,-6,30,6),(30,6,29,20)),p,4); t.ekle(cz((22,-6,19,6)),p,1)
     R(t,{10:(8,26),11:(8,28),18:(9,27),20:(11,24)},p); t.ekle([(x,11) for x in range(10,27)],p,5); t.koy(cz((10,13,25,13)),K('0c0e18')); t.koy(cz((10,14,25,14)),K('1c2030')); t.koy([(x,y) for x in (12,15,18,21) for y in (16,17,18)],p.r[0]); t.koy([(31,14),(31,8),(30,19)],p.r[5]); R(t,disk(28,14,1.6),p)
@@ -69,7 +70,6 @@ def uzay_(t):
     p=BEY; S=elips(22,8.5,14,13.5); R(t,S,p); t.ekle(cz((14,-2,11,4),(15,-3,12,3),(16,-3,13,1)),p,5); t.ekle([q for q in S if (q[0]-20)**2+(q[1]-6)**2>165],p,1)
     V_=elips(18,9,10,7.6); R(t,V_,GSA); C=elips(18,9,8.4,6.1); t.koy(C,K('2468b8')); t.koy([q for q in C if q[1]<8],K('3c90dc')); t.koy([q for q in C if q[1]<5],K('70c4f8')); t.koy(cz((12,6,14,4),(13,6,15,4),(12,8,12,9)),K('ffffff')); t.koy([(22,12),(23,11),(24,10)],K('70c4f8'))
     R(t,{20:(13,32),21:(12,33),23:(12,33),24:(14,31)},GSA); t.ekle([(x,21) for x in range(14,26)],GSA,5); R(t,disk(32,9,2.6),KIR); t.koy([(31,8)],KIR.r[5]); R(t,{-9:(31,32),-3:(31,32)},GSA); R(t,disk(31.5,-10,1.6),KIR)
-def uzay(t): kay(t,uzay_,2)
 def ninja(t):
     p=LAC; R(t,cok((31,8),(36,10),(41,17),(38,18),(33,12)),p); R(t,cok((31,9),(34,14),(35,23),(32,22),(30,12)),p); t.ekle(cz((33,10,38,16),(32,13,33,20)),p,4)
     R(t,{4:(16,28),5:(13,31),6:(11,33),10:(11,33),11:(13,31)},p); t.ekle([(x,6) for x in range(12,32)],p,4); t.ekle([(x,10) for x in range(12,32)],p,1); R(t,disk(32,8,2),p)
@@ -101,7 +101,8 @@ def korsan(t):                                           # üç köşeli şapka:
         us[x]=a; S|={(x,y) for y in range(a,b+1)}
     R(t,S,p); t.ekle(S,p,3); t.ekle([q for q in S if q[1]>5],p,2); t.ekle([q for q in S if q[0]>29],p,1); t.ekle(cz((10,3,14,0),(11,4,15,1)),p,5)
     t.koy([(x,us[x]) for x in us],ALT.r[3]); t.koy([(x,us[x]+1) for x in us if 7<x<37],ALT.r[1]); t.koy([(x,us[x]) for x in us if 9<x<19],ALT.r[5])
-    w=BEY; t.koy(ala({0:(18,22),1:(17,23),2:(17,23),3:(18,22),4:(19,21)}),w.r[4]); t.koy([(18,1),(18,2),(19,2),(21,2),(22,2),(22,1)],K('14141e')); t.koy([(20,3)],w.r[1]); t.koy([(19,5),(21,5)],w.r[3]); t.koy([(15,3),(16,4),(24,4),(25,3),(15,6),(16,5),(24,5),(25,6)],w.r[4])
+    w=BEY; g,P_=yerles(t,(20,3),[(x,y) for y,(l,m) in {0:(18,22),1:(17,23),2:(17,23),3:(18,22),4:(19,21)}.items() for x in range(l,m+1)]); g.koy(P_,w.r[4])
+    for S,c in (([(18,1),(18,2),(19,2),(21,2),(22,2),(22,1)],K('14141e')),([(20,3)],w.r[1]),([(19,5),(21,5)],w.r[3]),([(16,4),(24,4),(15,5),(25,5)],w.r[4])): g,q_=yerles(t,(20,3),S); g.koy(q_,c)
 def klozet_arka(t):                                      # kapak kafanın arkasında dik: kişi klozetten çıkmış gibi
     p=ALT; K1=elips(21.5,3,15,17)|ala({3:(7,36),23:(9,34)}); S=R(t,K1,p); t.ekle(S,p,3); I=elips(21.5,3,12,14)|ala({3:(10,33),23:(12,31)}); t.ekle(I,p,2); t.ekle([q for q in elips(21.5,3,12.6,14.6)-elips(21.5,3,11.6,13.6) if q[1]<3 or q[0]<12 or q[0]>31],p,1); t.ekle([q for q in elips(21.5,3,14,16)-elips(21.5,3,13,15) if q[0]<24 and q[1]<6],p,5); t.ekle(cz((14,-6,12,2),(15,-7,13,1)),p,4)
 def klozet(t):                                           # oturak halkası boyunda, ön yarısı göğsün önünde
@@ -128,4 +129,4 @@ def agac(t):
     for (x,y),c,h in (((14,5),'f03848','ffc0c0'),((22,4),'ffd428','fff8d0'),((30,5),'30b8ff','d0f4ff'),((17,-2),'ff60c8','ffd8f4'),((26,-3),'f03848','ffc0c0'),((20,-7),'30b8ff','d0f4ff'),((24,-11),'ffd428','fff8d0')): t.koy([(x,y),(x+1,y),(x,y+1),(x+1,y+1)],K(c)); t.koy([(x,y)],K(h))
     t.koy([(13,1),(16,2),(19,2),(23,1),(27,0),(30,-1),(18,-5),(21,-5),(24,-6),(26,-7)],K('fff0a0'))
     S={(22,-19),(23,-19),(22,-18),(23,-18),(19,-17),(20,-17),(21,-17),(22,-17),(23,-17),(24,-17),(25,-17),(26,-17),(21,-16),(22,-16),(23,-16),(24,-16),(21,-15),(24,-15),(20,-14),(25,-14)}; t.koy(S,ALT.r[3]); t.koy([(22,-19),(22,-18),(21,-17),(22,-17)],ALT.r[5]); t.koy([(26,-17),(24,-15),(25,-14)],ALT.r[1])
-SAP={'sarik':sarik,'bone':bone,'kovboy':kovboy,'silindir':silindir,'asciSapka':asci,'ruloSapka':ruloS,'tesisatciSapka':tesisat,'kahramanSapka':kahraman,'soganKask':sogan,'kareKafa':kare,'uzayKask':uzay,'ninjaBant':ninja,'hasirSapka':hasir,'buyucuSapka':buyucu,'dedektif':dedektif,'balikciSapka':balikci,'korsanSapka':korsan,'altinKlozet':klozet,'partiSapka':parti,'samurayKask':samuray,'agacSapka':agac}
+SAP={'sarik':sarik,'bone':bone,'kovboy':kovboy,'silindir':silindir,'asciSapka':asci,'ruloSapka':ruloS,'tesisatciSapka':tesisat,'kahramanSapka':kahraman,'soganKask':sogan,'kareKafa':kare,'uzayKask':uzay_,'ninjaBant':ninja,'hasirSapka':hasir,'buyucuSapka':buyucu,'dedektif':dedektif,'balikciSapka':balikci,'korsanSapka':korsan,'altinKlozet':klozet,'partiSapka':parti,'samurayKask':samuray,'agacSapka':agac}

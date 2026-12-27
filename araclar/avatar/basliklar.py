@@ -54,10 +54,11 @@ def tavsan(t):
     B=BEY; S={q for q in ala({-1:(18,27),0:(15,30),2:(13,31),5:(12,32),8:(11,33)}) if q not in ala({1:(18,27),2:(16,29),4:(14,30),8:(13,31)})}; R(t,S,B)
     R(t,{-18:(14,16),-16:(12,17),-10:(12,18),-3:(14,19),1:(15,19)},B); t.koy(ala({-14:(14,15),-9:(14,16),-3:(16,17)}),PEM.r[3]); t.koy(cz((16,-9,17,-3)),PEM.r[1])
     R(t,{-15:(27,31),-13:(26,33),-9:(26,32),-3:(25,30),1:(25,29)},B); R(t,{-15:(31,36),-14:(30,39),-12:(32,40),-8:(35,40),-6:(37,39)},B); t.koy(ala({-9:(28,29),-3:(27,28)}),PEM.r[3]); t.koy(cz((34,-12,37,-9)),PEM.r[3]); t.ekle(cz((31,-12,33,-11)),B,1)
-def kulaklik(t):
-    D=SIY; S={q for q in ala({-2:(18,27),-1:(15,30),1:(13,32),4:(12,33),11:(12,33)}) if q not in ala({0:(18,27),1:(15,30),3:(14,31),11:(14,31)}) and (q[0]>22 or q[1]<8)}; R(t,S,D); t.ekle(cz((18,-1,24,-1)),D,5)
-    R(t,{10:(27,32),11:(26,33),18:(26,33),19:(27,32)},D); R(t,{11:(25,29),12:(24,30),17:(24,30),18:(25,29)},FUS); t.koy(ala({13:(26,28),16:(26,28)}),FUS.r[4]); t.koy([(26,13),(27,13),(26,14)],FUS.r[5]); t.koy([(28,16),(27,16)],FUS.r[1])
-    R(t,{9:(10,12),10:(9,12),17:(9,12),18:(10,12)},FUS); t.koy(cz((19,20,16,21),(20,19,24,18)),K('16161f')); t.koy([(16,21),(15,21)],K('3a3a4a'))
+def kulak_bant(t):                                    # kafaya yapışık ince bant (şapka varsa altında kalır)
+    S={q for q in ala({-1:(19,26),0:(16,28),1:(15,29),3:(13,31),6:(12,31),11:(12,31)}) if q not in ala({1:(19,26),2:(17,28),4:(15,29),7:(14,29),11:(14,29)}) and (q[0]>22 or q[1]<9)}; R(t,S,SIY); t.ekle(cz((17,1,23,0)),SIY,5); t.ekle([(x,y) for x,y in S if x>28 and 3<y<11],SIY,4)
+def kulaklik(t):                                      # öndeki yastık kulağın tam üstünde, arkadakinin ucu görünür
+    R(t,{12:(11,12),13:(10,12),16:(10,12),17:(11,12)},H)
+    R(t,{11:(27,30),12:(26,31),17:(26,31),18:(27,30)},SIY); S=R(t,{12:(25,28),13:(24,29),16:(24,29),17:(25,28)},H); t.ekle(S,H,3); t.koy([(26,14),(27,14),(26,15)],H.r[5]); t.koy([(28,16),(27,16)],H.r[1])
 def kupe(t): t.koy([(27,18),(27,19),(26,20),(27,20),(28,20),(27,21)],K('f8c830')); t.koy([(27,18),(26,20)],K('fff0a0')); t.koy([(27,21),(28,20)],K('b07810'))
 def atki2(t): atki(t,KIR,ALT,'serit',21,46)
 def kagit(t):                                            # yatık silindir rulo, solda yuvarlak yüzü, ucundan sarkan kağıt
@@ -72,4 +73,4 @@ def kagit(t):                                            # yatık silindir rulo,
     for q in F: 
         if not t.k[q]: t.c[q]=BEY.r[3]
     t.koy(ala({63:(29,30),64:(28,31),66:(28,31),67:(29,30)}),KAR.r[2]); t.koy(ala({64:(29,30),66:(29,30)}),K('3a2410'))
-BAS={'sapka':sapka,'bere':bere,'bandana':bandana,'toka':toka,'cicek':cicek,'tac':lambda t:kay(t,tac,2),'kedi':lambda t:kay(t,kedi,2),'tavsan':lambda t:kay(t,tavsan,2)}
+BAS={'sapka':sapka,'bere':bere,'bandana':bandana,'toka':toka,'cicek':cicek,'tac':tac,'kedi':kedi,'tavsan':tavsan}

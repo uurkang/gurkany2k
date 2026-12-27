@@ -18,25 +18,21 @@ def gazete(t):
     t.koy([(x,y-1) for x,y in o[4:9]],K('2c2c34')); t.koy([(x,y) for x,y in o[4:9]],K('2c2c34'))
     for d in (-2,0,2): t.koy([(x,y+d) for i,(x,y) in enumerate(o) if (i>10 or d==2 and i>3) and i%6!=5 and (x,y+d) in S],g)
     F=R(t,cok((18,61),(20,61),(22,67),(20,68)),KRM); t.koy([(20,63),(20,64),(21,65),(20,66)],KRM.r[1])
-def kahve(t):
-    R(t,{55:(18,28),62:(19,28),67:(20,27)},BEY); S=R(t,{58:(18,28),63:(19,28)},KAH); t.ekle([(20,y) for y in range(59,63)],KAH,5); t.koy([(22,60),(23,60),(24,60),(22,61),(23,61),(24,61),(23,62)],KAH.r[1])
-    R(t,{52:(19,27),53:(17,29),55:(17,29)},GEC); t.ekle([(x,53) for x in range(19,25)],GEC,5)
-    t.koy([(21,49),(20,48),(20,47),(21,46),(21,45)],K('f4f8ff')); t.koy([(25,50),(25,49),(24,48),(24,47)],K('d8e6f4'))
-def pompa_(p,q_):
+def kahve(t):                                            # bardak avucun içinde dik durur, üstü elin üzerinden taşar; parmaklar önden sarar (kahve_el)
+    R(t,{45:(22,31),52:(22,31),60:(23,30),63:(23,30),64:(24,29)},BEY); t.ekle([(x,y) for x in (23,24) for y in range(46,63)],BEY,5); t.ekle([(x,y) for x in (28,29) for y in range(46,55)],BEY,2)
+    S=R(t,{50:(22,31),58:(23,30)},KAH); t.ekle([(x,y) for x in (23,24) for y in range(51,58)],KAH,5); t.ekle([(x,y) for x in (28,29) for y in range(51,58)],KAH,1)
+    R(t,{42:(23,30),43:(21,32),45:(21,32)},GEC); t.ekle([(x,43) for x in range(23,29)],GEC,5); t.koy([(24,42),(25,42)],GEC.r[5])
+    t.koy([(24,39),(24,38),(25,37),(25,36),(24,35)],K('f4f8ff')); t.koy([(28,40),(28,39),(29,38),(29,37)],K('d8e6f4'))
+def kahve_el(t,p):
+    S={(x,y) for y in range(54,61) for x in range(27+(y in(54,57,60)),31)}; t.koy(S,p.r[3]); t.koy([(x,y) for y in (56,59) for x in range(27,31)],p.r[1]); t.koy([(x,54) for x in range(28,31)],p[0]); t.koy([(x,60) for x in range(28,31)],p[0]); t.koy([(26,55),(26,56),(26,58),(26,59),(27,57)],p[0])
+def pompa_(p,q_):                                        # dik tutulur: sap yumruktan aşağı iner, lastik tam altında ortalı (cx)
+    cx=32
     def f(t):
-        R(t,cubuk((42,52),(18,63),3),q_); t.ekle(yol((41,52),(19,62)),q_,4)
-        d=(-.91,.41); o=(19,62.8); B={}; A_={}; I={}         # ağzı bize dönük lastik kubbe
-        for x in range(-4,30):
-            for y in range(48,82):
-                a=(x-o[0])*d[0]+(y-o[1])*d[1]; b=-(x-o[0])*d[1]+(y-o[1])*d[0]
-                if 0<=a<=8.5 and abs(b)<=2.4+4.6*(1-(1-min(1,a/6))**2)**.5: B[x,y]=(a,b)
-                k=((a-8.5)/3.9)**2+(b/7.6)**2; m=((a-8.7)/2.5)**2+(b/5.7)**2
-                if k<=1: A_[x,y]=(a,b)
-                if m<=1: I[x,y]=(a,b)
-        S=R(t,set(B),p)
-        for q,(a,b) in B.items(): t.ekle([q],p,5 if 2.6<b<4.4 and 1.5<a<6 else 4 if b>.8 else 1 if b<-3.4 else 2 if b<-1 else 3)
-        R(t,cubuk((22,60),(18,62),5),p); S=R(t,set(A_),p); t.ekle(S,p,4); t.ekle([q for q in S if A_[q][1]>2],p,5); t.ekle([q for q in S if A_[q][1]<-4],p,2)
-        for q,(a,b) in I.items(): t.koy([q],p[0] if a<8.6 else p.r[0] if a<9.8 else p.r[1])
+        R(t,{46:(cx-1,cx+1),72:(cx-1,cx+1)},q_,duz=True); t.koy([(cx,y) for y in range(47,72)],q_.r[4]); R(t,{43:(cx-1,cx+1),46:(cx-1,cx+1)},q_)
+        ton=lambda x,w: 4 if x<-.62*w else 5 if x<-.25*w else 4 if x<.1*w else 3 if x<.45*w else 2 if x<.75*w else 1
+        def tas(y0,ws):
+            S={(cx+i,y0+j):(i,w) for j,w in enumerate(ws) for i in range(-w,w+1)}; R(t,set(S),p); [t.ekle([q],p,ton(i,w)) for q,(i,w) in S.items()]
+        tas(71,(3,5,6,7,7,7,7,7)); tas(69,(2,2,2)); tas(78,(8,8,8,7)); t.ekle([(cx+i,81) for i in range(-6,7)],p,1)
     return f
 def mikrofon(t):
     R(t,cubuk((40,53),(23,61),3),GEC); t.ekle(yol((38,54),(25,60)),GEC,5); t.koy([(28,59)],K('ff3c50'))
@@ -57,25 +53,31 @@ def baston(t):
 def elmasK(t): t.koy([(27,18)],CEL.r[3]); t.koy([(26,19),(27,19),(28,19)],K('d8fbff')); t.koy([(26,20),(27,20)],K('7ce4fc')); t.koy([(28,20),(27,21),(27,22)],K('2ca0d8')); t.koy([(26,19)],K('ffffff'))
 def yildizK(t): t.koy([(27,18)],ALT.r[1]); t.koy([(27,19),(25,20),(26,20),(27,20),(28,20),(29,20),(26,21),(27,21),(28,21),(26,22),(28,22)],K('ffd828')); t.koy([(27,19),(26,20)],K('fff4b0')); t.koy([(29,20),(28,21),(28,22)],K('c88c14'))
 def susK(t): t.koy([(27,18),(27,19)],K('f8c830')); R(t,{20:(26,28),21:(25,29),23:(25,29),24:(26,28)},KIR); t.koy([(26,21)],K('ffc0c0')); t.koy([(27,22),(28,22),(26,22)],K('f8c830'))
-# ---- boyun
+# ---- boyun: hepsi boynun ortasından (x=22) eşit iki yana iner
+def yay(w,y1,y0=26,cx=22):                               # simetrik U: önce sol yarı çizilir, sağa aynalanır
+    P_=[]; ust=y0
+    for i in range(41): u=i/40; P_.append((round(-w*(1-u**1.7)),round(y0+(y1-y0)*(1-(1-u)**1.7))))
+    P_=list(dict.fromkeys(P_)); return [(cx+x,y) for x,y in P_]+[(cx-x,y) for x,y in P_ if x]
 def zincir_(p,uc):
     def f(t):
-        o=yol((17,27),(19,32))+yol((19,32),(21,35))+yol((23,35),(26,31))+yol((26,31),(28,26)); o=list(dict.fromkeys(o))
-        t.koy([(x,y+1) for x,y in o],p.r[1]); t.koy(o,p.r[3]); t.koy(o[::2],p.r[5]); uc(t)
+        o=yay(5,34); t.koy([(x,y+1) for x,y in o],p.r[1]); t.koy(o,p.r[3]); t.koy([q for q in o if (q[0]+q[1])%2==0 or q[0]==22],p.r[5]); uc(t)
     return f
-def madalyon(t): S=R(t,{35:(21,23),36:(20,24),39:(20,24),40:(21,23)},ALT); t.koy([(21,37)],ALT.r[5]); t.koy([(22,37),(22,38)],ALT.r[1])
+def madalyon(t): t.koy([(22,35)],ALT.r[1]); S=R(t,{36:(21,23),37:(20,24),39:(20,24),40:(21,23)},ALT); t.ekle(S,ALT,3); t.koy([(21,37),(21,38),(22,37)],ALT.r[5]); t.koy([(23,39),(22,39)],ALT.r[1])
 def elmasZ(t):                                           # ince gümüş zincir + kesme elmas
-    o=yol((17,27),(18,30))+yol((18,30),(21,33))+yol((23,33),(26,30))+yol((26,30),(28,26)); o=list(dict.fromkeys(o)); t.koy([(x,y+1) for x,y in o],K('6c7890')); t.koy(o,K('dce4f0')); t.koy(o[1::3],K('ffffff'))
+    o=yay(5,33); t.koy([(x,y+1) for x,y in o],K('6c7890')); t.koy(o,K('dce4f0')); t.koy([q for q in o if q[1]%2==0],K('ffffff'))
     r={'o':'1c6498','w':'ffffff','a':'d4f6ff','c':'8ce0fc','b':'40acE0'}
     for j,l in enumerate(('..ooooo..','.owaccbo.','owwaccbbo','.owaccbo.','..oacbo..','...obo...','....o....')):
         for i,h in enumerate(l): h!='.' and t.koy([(18+i,34+j)],K(r[h]))
-    t.koy([(22,33),(21,33),(23,33)],K('dce4f0'))
-def papyon(t):
-    for c in ((14,25),(20,28),(20,29),(14,33)),((29,25),(24,28),(24,29),(29,33)): S=R(t,cok(*c),KIR); t.ekle([q for q in S if q[1]<28],KIR,4)
-    t.ekle([(19,29),(18,29),(17,30),(25,29),(26,29),(27,30)],KIR,1); R(t,{27:(20,24),30:(20,24)},KIR); t.koy([(21,28),(22,28)],KIR.r[5]); t.koy([(23,29),(23,28)],KIR.r[1])
+def kolyeK(t):                                           # ince altın zincir, ucunda pembe kalp
+    o=yay(4,32); t.koy(o,ALT.r[3]); t.koy([q for q in o if q[1]%2],ALT.r[5]); k=K('8c0c54')
+    t.koy([(20,33),(21,32),(23,32),(24,33),(19,34),(25,34),(19,35),(25,35),(20,36),(24,36),(21,37),(23,37),(22,38),(22,33)],k); t.koy([(20,34),(21,33),(21,34),(22,34),(23,33),(23,34),(24,34),(20,35),(21,35),(22,35),(23,35),(24,35),(21,36),(22,36),(23,36),(22,37)],K('ff2ca0')); t.koy([(20,34),(21,33)],K('ffc0e4')); t.koy([(24,35),(23,36),(22,37)],K('c4147c'))
+def papyon(t):                                           # yakanın tam ortasında, iki kanadı eş
+    p=KIR
+    for s_ in (-1,1): S=R(t,{(22+s_*i,y) for i,(a,b) in {1:(28,30),2:(28,30),3:(27,31),4:(27,31),5:(26,32),6:(26,32)}.items() for y in range(a,b+1)},p); t.ekle(S,p,3); t.ekle([(22+s_*i,27+(i<4)) for i in (3,4,5)],p,5); t.ekle([(22+s_*i,31-(i<4)) for i in (3,4,5)],p,1); t.ekle([(22+s_*2,29),(22+s_*3,29)],p,1)
+    R(t,{27:(21,23),31:(21,23)},p); t.koy([(22,28)],p.r[5]); t.koy([(22,29)],p.r[4]); t.koy([(22,30)],p.r[1])
 def isikK(t):
-    o=yol((16,27),(18,33))+yol((18,33),(21,36))+yol((21,36),(24,35))+yol((24,35),(28,26)); o=list(dict.fromkeys(o)); t.koy(o,YES.r[1]); t.koy(o[::3],YES.r[3])
-    for (x,y),a,b,c in (((15,29),'ff4050','ffc0c0','a01828'),((17,33),'ffd428','fff8c8','c08c10'),((20,36),'38d868','c8ffd4','148038'),((24,36),'30b8ff','c8f0ff','1068b0'),((27,31),'ff60c8','ffd4f0','a82480')): t.koy([(x,y),(x+1,y)],K(a)); t.koy([(x,y+1)],K(b)); t.koy([(x+1,y+1),(x,y+2),(x+1,y+2)],K(a)); t.koy([(x+1,y+2)],K(c))
+    o=yay(6,35); t.koy(o,YES.r[1]); t.koy(o[::3],YES.r[3])
+    for (x,y),a,b,c in (((15,28),'ff4050','ffc0c0','a01828'),((17,33),'ffd428','fff8c8','c08c10'),((21,36),'38d868','c8ffd4','148038'),((26,33),'30b8ff','c8f0ff','1068b0'),((28,28),'ff60c8','ffd4f0','a82480')): t.koy([(x,y),(x+1,y)],K(a)); t.koy([(x,y+1)],K(b)); t.koy([(x+1,y+1),(x,y+2),(x+1,y+2)],K(a)); t.koy([(x+1,y+2)],K(c))
 # ---- yüz
 def sakal(t):
     S=R(t,ala({18:(14,29),20:(13,29),23:(12,29),26:(13,28),29:(14,27),32:(16,25),34:(18,23),35:(19,21)})|ala({11:(28,30),17:(27,30)}),BEY)
@@ -105,7 +107,7 @@ def hiz(t,e):                                            # kırmızı koşu ayak
     y0=AL.Y; AL.Y=KIR; AL.spor_a(t,e); AL.Y=y0
     S={(13,92),(14,91),(15,90),(16,90),(12,93),(13,93),(14,93),(15,93),(14,94),(13,95),(12,96)}; t.koy(S,K('ffd428')); t.koy([(16,90),(15,90),(13,92)],K('fff4b0')); t.koy([(13,95),(12,96)],K('d89410'))
     t.koy([(x,100-(x>8)-(x>13)-(x>18)) for x in range(4,20)]+[(x,100) for x in range(27,36)],K('ffd428'))
-EL={'kilic':(kilic2,'yatay'),'telefon':(telefon,'yatay'),'gazete':(gazete,'yatay'),'kahve':(kahve,'yatay'),'pompa':(pompa_(KIR,AHS),'yatay'),'altinPompa':(pompa_(ALT,ALT),'yatay'),'mikrofon':(mikrofon,'yatay'),'sekerBaston':(baston,'dik')}
+EL={'kilic':(kilic2,'yatay'),'telefon':(telefon,'yatay'),'gazete':(gazete,'yatay'),'kahve':(kahve,'yatay'),'pompa':(pompa_(KIR,AHS),'dik'),'altinPompa':(pompa_(ALT,ALT),'dik'),'mikrofon':(mikrofon,'yatay'),'sekerBaston':(baston,'dik')}
 KUPE={'elmasKupe':elmasK,'yildizKupe':yildizK,'susKupe':susK}
 BOYUN={'zincir':zincir_(ALT,madalyon),'elmasZincir':elmasZ,'papyon':papyon,'isikKolye':isikK}
 AYAK={'terlik':terlik,'cizme':lastik_c,'hizAyakkabi':hiz}

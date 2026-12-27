@@ -68,7 +68,7 @@
     ek("body", s.body);
     if (!((av.acc === "kolye" || av.acc === "atki") && s.neck) && !(av.acc === "kupe" && s.ear)) ek("acc", av.acc);
     ek("neck", s.neck); ek("hand", s.hand);
-    ek("makeup", av.makeup); ek("eyes", av.eyes); ek("lashes", av.lashes); ek("brows", av.brows); ek("mouth", av.mouth); ek("facial", av.facial);
+    ek("makeup", av.makeup); ek("eyes", av.eyes); ek("lashes", av.lashes); ek("brows", av.brows); ek("facial", av.facial); ek("mouth", av.mouth);
     if (!s.face) ek("glasses", av.glasses);
     ek("hair", av.hair); ek("face", s.face);
     s.head ? ek("head", s.head) : ek("head", av.head);
@@ -89,7 +89,7 @@
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
       sac: kumas(av.hairColor || "#3b2a20", .42), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null
     };
-    P.kas = P.sac;
+    P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;
     const kes = KES[s.head] ?? -99, kesik = x => kes + Math.round(Math.max(10 - x, x - 32, 0) * .9); // şapkadan taşan saç yuvarlak iner
     let kat = 0;

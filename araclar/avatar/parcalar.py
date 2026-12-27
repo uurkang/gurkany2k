@@ -28,9 +28,14 @@ parca('top','bluz',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=bluz_g,yakin=
 def takim_g(t,e): g_car(t,'govde',e,aski=False)
 def kol_t(t,e): S=R(t,YK[e],BOR); kiv_kol(t,BOR,e); R(t,[q for q in S if q[1]>51],BEY); t.koy([(32,49),(34,49)],K('f8c830'))
 parca('top','takim',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=takim_g,yakin=kol_t)
+import ustler
+for _a,_k in ustler.UST_.items(): parca('top',_a,{'ust':BOR,'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- altlar (boy ayakkabıya göre: 89 uzun, çizmede üstünü çizme örter)
 parca('bottom','pantolon',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89))
 parca('bottom','esofman',{'alt':SIY},alt=lambda t,e:pant2(t,SIY,89,serit=True))
+import altlar
+for _a,_g in altlar.ALTLAR.items(): parca('bottom',_a,{'alt':SIY,'ten':ACIK},alt=(lambda g:lambda t,e:(g(t,e),None)[1])(_g),**({'bacak':ustler.ten_bacak} if _a in altlar.CIPLAK else {}))
+for _a,_g in altlar.AYAK_.items(): parca('shoeStyle',_a,{'ayak':BT,'ten':ACIK},ayak=(lambda g:lambda t,e:(g(t,e),None)[1])(_g))
 # --- ayakkabılar
 parca('shoeStyle','bot',{'ayak':BT},ayak=lambda t,e:bot2(t),ayakust=lambda t,e:cizme(t,False))
 def sand(t,e):
@@ -113,7 +118,7 @@ def deniz2(t):
     t.koy(cz((29,18,29,19),(26,20,32,20),(27,21,31,21),(28,22,30,22),(27,23,28,23),(30,23,31,23)),K('ff3c9c')); t.koy([(29,19),(28,20),(29,20)],K('ffb8dc')); t.koy([(32,20),(31,21),(30,22),(31,23),(27,23)],K('a01460'))
 parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(deniz2))
 # --- beden katmanları (her avatarda)
-def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,52),ACIK); t.ekle(ala(B['uzak'],None,52),ACIK,2)
+def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,55),ACIK); t.ekle(ala(B['uzak'],None,55),ACIK,2)
 def ten_yakin(t,e):
     B=ERK if e else KF; p=ACIK; t.boya(ala(B['yakin'],None,48),p); d=min(x for x,y in ala(B['yakin']) if y==58); t.koy([(d+3,56),(d+3,57),(d+3,58)],p[4]); t.koy([(d+3,55),(d+5,59)],p.r[2]); t.koy(cz((d+2,60,d+4,60)),p[1])
 def ten_boyun(t,e):

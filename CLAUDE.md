@@ -59,6 +59,7 @@ Sahibi Gürkan (admin hesabı "Yeis"), kod bilmiyor; arayüz ve yazılar **Türk
 - `firestore.rules` — tabloların güvenlik kuralları. Gizliliği asıl bu sağlar; canlı kuralların tam kopyasıdır (26 Aralık 2026). Push ile yayınlanmaz, Firebase konsoluna elle yapıştırılır; değiştirince önce konsoldakiyle karşılaştır.
 - Not düzenleme: kutu sahibi (`ownerUid`) kendi notunu düzenler (`ownEdit*`, alanlar `note`, `editedAt`). Ana Tablo'da ve özel tablolarda çalışır.
 - **Performans:** `users` koleksiyonu her değiştiğinde herkesin sayfası tetiklenir. Gizli sekmeyi çizme: `refreshAllCells` ve `Tablolar.ciz` sekme gizliyken atlar, açılınca çizilir. Yeni ağır çizimlerde aynısını yap.
+- **Yeni JS dosyası eklerken iki adımda yayınla:** önce dosyaları push et, yayın bitince `index.html`'i (script etiketi, `?v=`) push et. Tek seferde yapılırsa yayılma sırasında girenlerin tarayıcısı eksik ya da eski dosyayı saklıyor (28 Aralık 2026'da oldu). `404.html` bu yüzden var, silme: yoksa Cloudflare eksik dosyaya ana sayfayı döndürür.
 - Script etiketlerinde `?v=N` var: JS dosyası değişince N'i artır (önbellek yüzünden eski dosya yüklenmesin).
 - Yeni büyük özellikleri index.html'e gömmek yerine ayrı `.js` dosyasına koy.
 

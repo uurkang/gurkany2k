@@ -353,8 +353,9 @@
     /* Profil */
     #profileModal .dj-serit { position: sticky; top: -12px; z-index: 10; margin: -12px -12px 10px; padding: 8px 10px 8px 14px; border-radius: 14px 14px 0 0; background: linear-gradient(#55575f 0, #3b3d44 7px, #2b2d33); }
     #profileModal .pr-kapat { flex: none; width: 38px; height: 34px; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
-    .pr-ust { display: flex; align-items: flex-end; min-height: 270px; }
-    .pr-ust canvas { flex: none; margin: 14px 0 8px 6px; image-rendering: pixelated; }
+    .pr-ust { display: flex; align-items: flex-end; min-height: 388px; }
+    .pr-ust canvas { flex: none; margin: 8px 0 8px 10px; image-rendering: pixelated; }
+    @media (max-width: 559px) { .pr-ust { flex-direction: column; align-items: center; } .pr-ust canvas { margin: 4px 0 0; } .pr-ust .pr-bilgi { align-self: stretch; padding: 4px 14px 18px; align-items: center; text-align: center; } .pr-ust .pr-bilgi > div { justify-content: center; } }
     .pr-bilgi { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 14px 16px 10px; position: relative; z-index: 1; }
     .pr-ad b { display: block; overflow-wrap: anywhere; font: 400 42px/.95 'VT323', monospace; color: #fff; text-shadow: 0 0 10px var(--isik); }
     .pr-motto { font: 400 21px/1.15 'VT323', monospace; color: #ffe07a; overflow-wrap: anywhere; }
@@ -371,10 +372,19 @@
     #profileEditPane label { color: #eceef3; } #profileEditPane input { background: #020d12; color: #fff; border: 0; border-radius: 5px; box-shadow: inset 0 2px 6px #000, 0 1px 0 #6a6d76; min-height: 40px; font-size: 16px; }
     #avatarOptions .av-gr { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
     #avatarOptions .av-tab { min-width: 0; min-height: 42px; padding: 4px 2px; font-size: 13px; border: 0; border-radius: 5px; color: #d5d8e0; background: linear-gradient(#4a4d55, #2a2c31); box-shadow: inset 0 1px 0 #777a84, 0 0 0 1px #08090a; } #avatarOptions .av-tab-active { background: #14262b; color: var(--isik); box-shadow: inset 0 2px 4px #000, 0 0 0 1px #08090a, 0 0 0 2px var(--isik); }
+    /* Görsel seçenekler: her düğme, seçeneği kendi avatarının üstünde gösterir */
+    .av-gor { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px; }
+    .av-sec { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; min-height: 60px; padding: 0; overflow: hidden; border-radius: 7px; cursor: pointer; background: radial-gradient(circle at 50% 40%, #24528f, #0c2050 75%); box-shadow: inset 0 0 12px rgba(0,0,0,.55), 0 0 0 1px #000, 0 1px 0 1px #4d5058; }
+    .av-sec:hover { box-shadow: inset 0 0 12px rgba(0,0,0,.4), 0 0 0 2px #6f9fb0; } .av-sec.secili { background: radial-gradient(circle at 50% 40%, #2f8a94, #0d3a4a 78%); box-shadow: 0 0 0 3px #7df3ff, 0 0 14px rgba(125,243,255,.4); }
+    .av-sec.secili::after { content: "✓"; position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border-radius: 50%; background: #7df3ff; color: #04130c; font: 700 13px/19px 'Space Mono', monospace; }
+    .av-sec canvas { display: block; max-width: 100%; image-rendering: pixelated; } .av-sec img { width: 72px; height: 72px; margin: 5px 0; object-fit: contain; }
+    .av-yok { align-items: center; color: #9fc4d8; font: 700 30px/1 'Space Mono', monospace; min-height: 82px; }
+    .av-ust { display: flex; gap: 14px; align-items: flex-start; } .av-ust .dj-cam { flex: none; padding: 6px; }
+    @media (min-width: 700px) { #profileEditPane:not(.hidden) { display: grid; grid-template-columns: 206px minmax(0, 1fr); gap: 14px; align-items: start; } #profileEditPane > * { margin: 0 !important; } .av-ust { flex-direction: column; } .av-ust > * { width: 100%; } .av-ust .dj-cam { display: flex; justify-content: center; } #profileEditPane #avatarOptions .av-scroll { max-height: min(560px, 66vh); } #profileModal .dj.genis { max-width: 820px; } }
     @media (max-width: 560px) { #avatarOptions .av-gr { grid-template-columns: repeat(3, 1fr); } }
-    #avatarOptions .av-scroll { max-height: 340px; overflow-y: auto; padding: 12px; } #avatarOptions .av-scroll .win-btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
+    #avatarOptions .av-scroll { max-height: 350px; overflow-y: auto; padding: 12px; } #avatarOptions .av-scroll .win-btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
     #avatarOptions .av-scroll > div > div:first-child { font-size: 13px; margin-bottom: 7px; color: #cfe9ef; } #avatarOptions .av-scroll .flex-wrap { gap: 7px; }
-    #avatarOptions [data-av-key]:not(.win-btn) { width: 36px; height: 36px; border-radius: 5px; border: 1px solid #000; box-shadow: 0 1px 0 #6a6d76; }
+    .av-renk { width: 38px; height: 38px; border-radius: 6px; border: 1px solid #000; box-shadow: 0 1px 0 #6a6d76; cursor: pointer; } .av-renk.secili { outline: 3px solid #7df3ff; outline-offset: 1px; }
     /* Oyuncu listesi ve rozet kataloğu */
     .oy-kart { display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 10px; border-radius: 9px; text-align: left; cursor: pointer; background: linear-gradient(#3a3c43, #24262b); box-shadow: inset 0 1px 0 #6a6d76, 0 0 0 1px #08090a, 0 2px 3px #000; } .oy-kart:hover { background: linear-gradient(#4a4d55, #2e3037); } .oy-kart:hover .dj-cam { box-shadow: inset 0 0 26px #000, inset 0 0 0 1px #000, 0 0 0 2px var(--isik); }
     .oy-kart .dj-cam { display: flex; justify-content: center; border-radius: 7px; box-shadow: inset 0 0 26px #000, inset 0 0 0 1px #000, 0 1px 0 #6a6d76; } .oy-kart canvas { max-width: 100%; height: auto; }
@@ -497,13 +507,13 @@
     .shop-limited-3 .shop-cam { --v: 255,149,0; } .shop-limited-7 .shop-cam { --v: 190,100,255; } .shop-discount .shop-cam { --v: 255,70,120; } .shop-rare .shop-cam { --v: 255,204,0; }
     .shop-isim { flex: none; margin: 8px 0 auto; max-height: 2.5em; font-size: 12px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .shop-fiyat { margin-top: 5px; font: 400 21px/1 'VT323', monospace; color: #ffe07a; } .shop-fiyat s { font-size: 17px; color: #a3aab6; } .shop-fiyat .sende { color: #aaff00; }
-    .shop-kabin { display: flex; gap: 12px; align-items: stretch; } .shop-kabin .dj-cam { display: flex; align-items: flex-end; flex: none; padding: 8px 4px; } .shop-kabin canvas { width: 138px; height: auto; }
-    @media (min-width: 1280px) { .shop-kabin canvas { width: 184px; } }
+    .shop-kabin { display: flex; gap: 12px; align-items: stretch; } .shop-kabin { flex-wrap: wrap; } .shop-kabin .dj-cam { display: flex; align-items: flex-end; justify-content: center; flex: 1 0 200px; padding: 6px 4px 8px; } .shop-kabin > div + div { flex: 1 1 150px; }
     .shop-ad { font: 400 28px/.95 'VT323', monospace; color: #fff; overflow-wrap: anywhere; } .shop-buyuk { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 14px; }
     .dj .win-btn-primary { border: 0; border-radius: 5px; font-weight: 700; text-shadow: none; color: #04130c; background: linear-gradient(#d2ff6e, #aaff00 50%, #82c800); box-shadow: inset 0 1px 0 #f0ffc8, 0 0 0 1px #08090a, 0 2px 2px #000; } .dj .win-btn-primary:hover { background: linear-gradient(#e2ff9c, #baff2c 50%, #93dc0a); }
     #shopCats { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; } #shopCats button { min-height: 42px; padding: 0 14px; font-size: 13px; }
     .shop-mini { display: none; }
     @media (max-width: 767px) {
+      #shopKabin.bos .shop-kabin > div + div, #shopKabin.bos .shop-kabin + div { display: none; } /* seçim yokken vitrin aşağı itilmesin */
       #shopCats { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 13px; padding: 3px 12px; scrollbar-width: none; } #shopCats button { flex: none; }
       .shop-mini:not(.hidden) { position: sticky; bottom: 74px; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 12px -4px 0; padding: 8px; border-radius: 10px; background: #14262b; box-shadow: 0 0 0 2px #7df3ff, 0 6px 16px #000; }
       .shop-mini canvas { flex: none; width: 60px; height: 60px; border-radius: 6px; background: #12305c; image-rendering: pixelated; } .shop-mini div { flex: 1; min-width: 0; } .shop-mini b { display: block; font-size: 13px; line-height: 1.25; } .shop-mini span { font: 400 20px/1.1 'VT323', monospace; color: #ffe07a; } .shop-mini button { flex: none; min-height: 46px; padding: 0 13px; font-size: 13px; }
@@ -1091,7 +1101,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8 win-window p-2">
           <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2 flex items-center justify-between"><span>🎣 REZERVUAR</span><span class="opacity-80">BOŞLUK / DOKUN</span></div>
-          <canvas id="fishCanvas" width="512" height="352" class="w-full block select-none" style="image-rendering:pixelated; aspect-ratio:256/176; touch-action:none; cursor:pointer"></canvas>
+          <canvas id="fishCanvas" width="1280" height="880" class="w-full block select-none" style="aspect-ratio:256/176; touch-action:none; cursor:pointer"></canvas>
           <div class="text-[10px] sm:text-[11px] text-gray-700 mt-2 leading-snug">
             <strong>Nasıl oynanır:</strong> Basılı tut, güç dolunca bırak → olta atılır. Şamandıra batınca <strong>hemen tıkla</strong>. Sonra sağdaki çubukta basılı tutunca yeşil alan yükselir, bırakınca düşer: balığı yeşilin içinde tut. Bazen bir <strong>hazine sandığı</strong> belirir, onu da yeşilin içine alırsan içinden rulo ya da mağazada olmayan eşyalar çıkar.
           </div>
@@ -1202,7 +1212,7 @@
         <div id="shopKabin" class="lg:col-span-4 dj lg:sticky lg:top-14">
           <div class="dj-serit"><span>Deneme kabini</span><button id="shopResetTry" type="button" class="dj-tus" style="min-height:38px;padding:0 12px;font:700 13px 'Space Mono',monospace;">Sıfırla</button></div>
           <div class="shop-kabin">
-            <div class="dj-cam"><canvas id="shopPreviewCanvas" width="184" height="248" style="image-rendering:pixelated" class="block"></canvas></div>
+            <div class="dj-cam"><canvas id="shopPreviewCanvas" width="192" height="372" style="image-rendering:pixelated" class="block"></canvas></div>
             <div class="min-w-0 flex-1 flex flex-col gap-3">
               <div id="shopDetail"></div>
               <div id="shopTryLabel" class="text-xs mt-auto" style="color:#a9c6d8"></div>
@@ -1214,9 +1224,9 @@
           </div>
         </div>
         <div class="lg:col-span-8 dj">
-          <div class="dj-serit"><span>Mağaza</span><span style="color:#ffe07a">🧻 <span id="shopBalance">—</span> rulo</span></div>
+          <div class="dj-serit"><span>Mağaza</span><span style="color:#ffe07a">🧻 <span id="shopBalance">—</span> rulo</span><button id="shopDolap" type="button" class="dj-tus hidden" style="min-height:38px;padding:0 12px;font:700 13px 'Space Mono',monospace;">Eşyalarım</button></div>
           <div id="shopCats" role="group" aria-label="Eşya türü">
-            <button type="button" data-cat="all" class="dj-tus">Hepsi</button><button type="button" data-cat="limited" class="dj-tus">⏳ Sınırlı</button><button type="button" data-cat="head" class="dj-tus">Başlık</button><button type="button" data-cat="body" class="dj-tus">Kıyafet</button><button type="button" data-cat="feet" class="dj-tus">Ayakkabı</button><button type="button" data-cat="acc" class="dj-tus">Aksesuar</button><button type="button" data-cat="pets" class="dj-tus">🥚 Petler</button>
+            <button type="button" data-cat="all" class="dj-tus">Hepsi</button><button type="button" data-cat="limited" class="dj-tus">⏳ Sınırlı</button><button type="button" data-cat="head" class="dj-tus">Başlık</button><button type="button" data-cat="body" class="dj-tus">Kıyafet</button><button type="button" data-cat="feet" class="dj-tus">Ayakkabı</button><button type="button" data-cat="acc" class="dj-tus">Aksesuar</button>
           </div>
           <div id="shopGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2.5"></div>
           <div id="shopMini" class="shop-mini hidden"></div>
@@ -1306,7 +1316,7 @@
         <!-- GÖRÜNTÜLEME -->
         <div id="profileViewPane" class="space-y-4 text-xs">
           <div class="pr-ust dj-cam">
-            <canvas id="profileAvatarCanvas" width="128" height="248"></canvas>
+            <canvas id="profileAvatarCanvas" width="192" height="372"></canvas>
             <div class="pr-bilgi">
               <div class="pr-ad"><b id="profileNameDisplay">-</b></div>
               <div id="profileTags" class="flex flex-wrap gap-1"></div>
@@ -1344,8 +1354,8 @@
 
         <!-- AVATAR & MOTTO DÜZENLEYİCİ -->
         <div id="profileEditPane" class="hidden space-y-3 text-xs">
-          <div class="flex gap-3 items-start">
-            <div class="dj-cam shrink-0 p-2">
+          <div class="av-ust">
+            <div class="dj-cam">
               <canvas id="avatarEditorCanvas" width="128" height="248" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
             <div class="flex-1 min-w-0 space-y-2">
@@ -1628,6 +1638,7 @@
 
   <script src="avatar-parca.js?v=13"></script>
   <script src="avatar-yeni.js?v=13"></script>
+  <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
   <script src="cubun.js?v=13"></script>
   <script src="cubun-chibi.js?v=7"></script>
@@ -7180,6 +7191,7 @@
     }
 
     function renderProfileView() {
+      profileModal.firstElementChild.classList.remove("genis");
       const uid = profileViewingUid;
       const u = usersById[uid];
       if (!u) return;
@@ -7197,10 +7209,7 @@
       const cv = document.getElementById("profileAvatarCanvas");
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-      const petId = activePetOf(uid);
-      cv.width = petId ? 176 : 128; // yanında Cubun varsa tuval genişler
-      drawAvatar(ctx, avatarOf(uid), 0, 0, 4);
-      if (petId) drawPet(ctx, petId, 130, AV_KH * 4 - 6 - 14 * 3, 3);
+      drawAvatar(ctx, avatarOf(uid), 0, 0, 6);
 
       const { n: kutuSayisi, t: received } = anaSayi(uid);
       document.getElementById("profileUye").textContent = u.createdAt ? `${new Date(u.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} tarihinden beri üye` : "";
@@ -7281,11 +7290,49 @@
     }
 
     // Avatar & motto düzenleyici
+    function duzenAvatarCiz() {
+      const cv = document.getElementById("avatarEditorCanvas"), p = window.innerWidth < 700 ? 4 : 6; // telefonda 2, bilgisayarda 3 kat
+      cv.width = AV_W * p; cv.height = AV_KH * p;
+      drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p);
+    }
+    // Küçük resmin göstereceği bölge: [x, y, en, boy, büyütme] (karakter koordinatı)
+    const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
+    const AV_KIRP_ACC = { kulaklik: [1, -8, 42, 38, 2], kupe: [9, 5, 27, 25, 3], yok: [1, 16, 42, 38, 2], kolye: [1, 16, 42, 38, 2], atki: [1, 16, 42, 38, 2], canta: [1, 42, 42, 40, 2], kagit: [1, 44, 42, 40, 2] };
+    const avKirp = (key, v) => key === "acc" ? AV_KIRP_ACC[v] || AV_KIRP_ACC.yok : AV_KIRP[key] || AV_KIRP.yuz;
+    // Seçeneği kapatacak her şey (şapka, kostüm, gözlük...) küçük resimde çıkarılır; ilgisiz ayrıntılar sabit tutulur ki çizim bellekten gelsin
+    function avSecenek(key, v) {
+      const a = { ...avatarDraft, [key]: v, shop: {} };
+      if (key !== "head") a.head = "yok";
+      if (key !== "acc") a.acc = "yok";
+      if (["hair", "head", "eyes", "brows", "mouth", "lashes", "makeup", "facial", "glasses"].includes(key)) { a.bottom = "kot"; a.bottomColor = "#3b5ba5"; a.shoeStyle = "spor"; a.shoes = "#2b2b33"; a.kilo = "zayif"; if (key !== "glasses") a.glasses = "yok"; if (key === "brows" || key === "eyes") a.hair = "topuz"; }
+      if (key === "top" && a.topColor === "#ffffff") a.topColor = "#a9b4c8"; // beyaz üstüne beyaz çizgi/detay seçilmiyor
+      if (key === "bottom") { a.shoeStyle = "spor"; if (a.top === "elbise" || a.top === "askili") a.top = "tisort"; }
+      if (key === "shoeStyle") a.bottom = "sort";
+      return a;
+    }
+    let avCizimSira = 0;
+    function avKucuklerCiz() { // sırayla, karede birkaç tane: telefonda dokunuş takılmasın
+      if (!AV_YENI) return;
+      const sira = ++avCizimSira, liste = [...document.querySelectorAll("#avatarOptions .av-sec[data-av-key]")];
+      const adim = () => {
+        if (sira !== avCizimSira) return;
+        const son = performance.now() + 9;
+        while (liste.length && performance.now() < son) {
+          const b = liste.shift(), cv = b.querySelector("canvas"), [x, y, , , k] = avKirp(b.dataset.avKey, b.dataset.avVal), g = cv.getContext("2d");
+          g.clearRect(0, 0, cv.width, cv.height); drawAvatarKirp(g, avSecenek(b.dataset.avKey, b.dataset.avVal), x, y, k);
+        }
+        if (liste.length) requestAnimationFrame(adim);
+      };
+      adim();
+    }
+    // Üstündeki mağaza eşyası bu bölümü kapatıyorsa söyle, yoksa seçim "çalışmıyor" sanılır
+    function avOrtuluNot() {
+      const s = avatarDraft.shop || {}, slot = { sac: ["head"], kiyafet: ["body", "feet"], yuz: ["face"], beden: [], aksesuar: ["face", "neck", "ear"] }[avatarEditorGroup] || [];
+      const l = slot.map(k => SHOP_BY_ID[s[k]]?.name).filter(Boolean);
+      return l.length ? `<div class="text-xs leading-relaxed" style="color:#ffe07a">Üstünde ${escapeHtml(l.join(", "))} var, bazı seçimleri kapatabilir. Çıkarmak için: Eşyalarım.</div>` : "";
+    }
     function renderAvatarEditor() {
-      const cv = document.getElementById("avatarEditorCanvas");
-      const ctx = cv.getContext("2d");
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      drawAvatar(ctx, avatarDraft, 0, 0, 4);
+      duzenAvatarCiz();
 
       const wrap = document.getElementById("avatarOptions");
       // Yeniden çizimde kaydırma konumu korunur (seçim yapınca yukarı atmasın)
@@ -7304,12 +7351,14 @@
           ${parts.map(p => `
             <div>
               <div class="font-bold text-[11px] mb-1">${p.label}:</div>
-              <div class="flex flex-wrap gap-1">
+              <div class="${p.type === "color" || !AV_YENI ? "flex flex-wrap gap-1" : "av-gor"}">
                 ${p.type === "color"
-                  ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" title="${c}" class="w-6 h-6 border border-black" style="background:${c};${avatarDraft[p.key] === c ? "outline:3px solid #7df3ff;outline-offset:1px" : ""}"></button>`).join("")
+                  ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" title="${c}" class="av-renk ${avatarDraft[p.key] === c ? "secili" : ""}" style="background:${c}"></button>`).join("")
+                  : AV_YENI ? p.options.map(([v, label]) => { const [, , w, h, k] = avKirp(p.key, v); return `<button type="button" data-av-key="${p.key}" data-av-val="${v}" class="av-sec ${avatarDraft[p.key] === v ? "secili" : ""}" aria-pressed="${avatarDraft[p.key] === v}" aria-label="${label}" title="${label}"><canvas width="${w * k}" height="${h * k}"></canvas></button>`; }).join("")
                   : p.options.map(([v, label]) => `<button type="button" data-av-key="${p.key}" data-av-val="${v}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold ${avatarDraft[p.key] === v ? "secili" : ""}" aria-pressed="${avatarDraft[p.key] === v}">${label}</button>`).join("")}
               </div>
             </div>`).join("")}
+          ${avOrtuluNot()}
           ${isDress && avatarEditorGroup === "kiyafet" ? `<div class="text-xs">Elbise seçiliyken alt giyim gizlenir.</div>` : ""}
         </div>`;
       wrap.querySelector(".av-scroll").scrollTop = keepInner;
@@ -7321,9 +7370,14 @@
       }));
       wrap.querySelectorAll("[data-av-key]").forEach(btn => btn.addEventListener("click", () => {
         playSfx("tick");
-        avatarDraft[btn.dataset.avKey] = btn.dataset.avVal;
-        renderAvatarEditor();
+        const key = btn.dataset.avKey, elbise = (v) => v === "elbise" || v === "askili", once = avatarDraft[key];
+        avatarDraft[key] = btn.dataset.avVal;
+        if (!AV_YENI || (key === "top" && elbise(once) !== elbise(btn.dataset.avVal))) { renderAvatarEditor(); return; }
+        // Liste yeniden kurulmaz: sadece seçim işareti ve küçük resimler yenilenir (titreme olmaz)
+        wrap.querySelectorAll(`[data-av-key="${key}"]`).forEach(b => { b.classList.toggle("secili", b === btn); b.setAttribute("aria-pressed", b === btn); });
+        duzenAvatarCiz(); avKucuklerCiz();
       }));
+      avKucuklerCiz();
       wrap.querySelectorAll("[data-av-shop]").forEach(btn => btn.addEventListener("click", () => {
         playSfx("tick");
         const slot = btn.dataset.avShopSlot, id = btn.dataset.avShop;
@@ -7342,9 +7396,9 @@
       return Object.entries(SHOP_SLOTS).map(([slot, label]) => {
         const items = owned.filter(it => it.slot === slot);
         if (!items.length) return "";
-        return `<div><div class="font-bold text-[11px] mb-1">${label}:</div><div class="flex flex-wrap gap-1">
-          <button type="button" data-av-shop="" data-av-shop-slot="${slot}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold ${!eq[slot] ? "secili" : ""}">Yok</button>
-          ${items.map(it => `<button type="button" data-av-shop="${it.id}" data-av-shop-slot="${slot}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold ${eq[slot] === it.id ? "secili" : ""}">${it.treasure ? "🎁 " : ""}${escapeHtml(it.name)}</button>`).join("")}
+        return `<div><div class="font-bold text-[11px] mb-1">${label}:</div><div class="av-gor">
+          <button type="button" data-av-shop="" data-av-shop-slot="${slot}" class="av-sec av-yok ${!eq[slot] ? "secili" : ""}" aria-pressed="${!eq[slot]}" aria-label="${label}: yok" title="Yok">∅</button>
+          ${items.map(it => `<button type="button" data-av-shop="${it.id}" data-av-shop-slot="${slot}" class="av-sec ${eq[slot] === it.id ? "secili" : ""}" aria-pressed="${eq[slot] === it.id}" aria-label="${escapeHtml(it.name)}" title="${escapeHtml(it.name)}"><img src="${itemThumb(it)}" alt="" style="image-rendering:${AV_YENI ? "auto" : "pixelated"}" /></button>`).join("")}
         </div></div>`;
       }).join("");
     }
@@ -7358,6 +7412,7 @@
       document.getElementById("mottoCounter").textContent = `${mottoInput.value.length} / 30`;
       document.getElementById("profileViewPane").classList.add("hidden");
       document.getElementById("profileEditPane").classList.remove("hidden");
+      profileModal.firstElementChild.classList.add("genis");
       renderAvatarEditor();
     });
     document.getElementById("mottoInput").addEventListener("input", (e) => {
@@ -7370,6 +7425,7 @@
     });
     document.getElementById("avatarCancelBtn").addEventListener("click", () => {
       playSfx("click");
+      profileModal.firstElementChild.classList.remove("genis");
       document.getElementById("profileEditPane").classList.add("hidden");
       document.getElementById("profileViewPane").classList.remove("hidden");
     });
@@ -7569,7 +7625,8 @@
       const lim = currentLimited();
       const limIds = new Set(lim.map(l => l.item.id));
       const owned = myOwned();
-      let list = SHOP_ITEMS.filter(i => (!i.limited || limIds.has(i.id) || owned.has(i.id)) && (!(i.treasure || i.gift) || owned.has(i.id)));
+      // Satın alınan (ve satılmayan hazine/hediye) vitrinde durmaz; alınanlar Avatarı düzenle > Eşyalarım'da
+      let list = SHOP_ITEMS.filter(i => !owned.has(i.id) && !i.treasure && !i.gift && (!i.limited || limIds.has(i.id)));
       if (shopCat === "limited") list = list.filter(i => i.limited);
       else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face"].includes(i.slot));
       else if (shopCat !== "all") list = list.filter(i => i.slot === shopCat && !i.acc);
@@ -7638,9 +7695,7 @@
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
       Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
-      drawAvatar(ctx, av, 0, 0, 4, true);
-      const pet = currentUser ? activePetOf(currentUser.uid) : null;
-      if (pet) drawPet(ctx, pet, 128, AV_KH * 4 - 6 - 14 * 4, 4);
+      drawAvatar(ctx, av, 0, 0, 6, true);
       const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
       document.getElementById("shopTryLabel").textContent = tried.length ? "Üstünde denediğin: " + tried.join(", ") : "";
     }
@@ -7724,9 +7779,8 @@
       if (!grid) return;
       updateRuloDisplays();
       document.querySelectorAll("#shopCats [data-cat]").forEach(b => b.classList.toggle("active-shop-cat", b.dataset.cat === shopCat));
-      const owned = myOwned(), eq = myEquipped();
+      document.getElementById("shopDolap").classList.toggle("hidden", !currentProfile);
       const lim = currentLimited();
-      if (shopCat === "pets") { grid.innerHTML = renderPetsPanel(); renderShopPreview(); renderShopDetail(); renderShopCart(); return; }
       grid.innerHTML = shopItemsForCat().map(it => {
         const l = lim.find(x => x.item.id === it.id);
         const price = itemPrice(it);
@@ -7744,12 +7798,13 @@
         return `<button type="button" data-shop-item="${it.id}" class="${cls.join(" ")}">
           <span class="shop-cam">${tag}<img src="${itemThumb(it)}" alt="" loading="lazy" class="object-contain" style="image-rendering:${AV_YENI ? "auto" : "pixelated"}" /></span>
           <span class="shop-isim">${escapeHtml(it.name)}</span>
-          <span class="shop-fiyat">${owned.has(it.id) ? `<span class="sende">${eq[it.slot] === it.id ? "giyili" : "sende"}</span>` : `${it.discount ? `<s>${it.price}</s> ` : ""}🧻 ${price}`}</span>
+          <span class="shop-fiyat">${it.discount ? `<s>${it.price}</s> ` : ""}🧻 ${price}</span>
         </button>`;
-      }).join("") || `<div class="col-span-full text-sm p-3">Bu bölümde şimdilik bir şey yok.</div>`;
+      }).join("") || `<div class="col-span-full text-sm p-3">${currentProfile ? "Bu bölümdeki her şey zaten sende." : "Bu bölümde şimdilik bir şey yok."}</div>`;
       renderShopPreview();
       renderShopDetail();
       renderShopCart();
+      document.getElementById("shopKabin").classList.toggle("bos", !SHOP_BY_ID[shopSelected] && !cartItems().length);
       renderShopMini();
     }
 
@@ -7785,7 +7840,7 @@
         });
         playSfx("win");
         delete shopTry[it.slot];
-        showSystemDialog({ title: "SATIN ALINDI!", message: `${it.name} artık senin. Üstüne giydirildi.` });
+        showSystemDialog({ title: "SATIN ALINDI!", message: `${it.name} artık senin, üstüne giydirildi. Çıkarmak için: Eşyalarım.` });
       } catch (e) {
         playSfx("error");
         const msg = e.message === "poor" ? "Yeterli rulon yok. Oyun oynayıp rulo topla." : e.message === "expired" ? "Bu eşyanın süresi doldu." : "Satın alınamadı, tekrar dene.";
@@ -7812,7 +7867,6 @@
       playSfx("click"); shopCat = b.dataset.cat; renderShop();
     });
     document.getElementById("shopGrid").addEventListener("click", (e) => {
-      if (e.target.closest("[data-goto-cubun]")) { document.querySelector('.y2k-tab[data-tab="cubun"]')?.click(); return; }
       const b = e.target.closest("[data-shop-item]"); if (!b) return;
       const it = SHOP_BY_ID[b.dataset.shopItem]; if (!it) return;
       playSfx("click");
@@ -7838,24 +7892,14 @@
       if (act.dataset.cartAct === "buy") buyCart();
       else document.getElementById("accountBtn").click();
     });
+    document.getElementById("shopDolap").addEventListener("click", () => {
+      if (!currentUser) return;
+      openProfileModal(currentUser.uid); avatarEditorGroup = "esya"; document.getElementById("profileEditBtn").click();
+    });
     document.getElementById("shopResetTry").addEventListener("click", () => { playSfx("click"); shopTry = {}; renderShop(); });
     document.getElementById("ruloChip").addEventListener("click", () => document.querySelector('.y2k-tab[data-tab="shop"]')?.click());
     setInterval(() => { if (!document.getElementById("tab-shop").classList.contains("hidden")) renderShop(); }, 60000);
 
-
-    // =========================================================================
-    // PETLER artık CUBUN sistemi (cubun.js). Buradakiler eski çağrılar için köprü.
-    // =========================================================================
-    function drawPet(ctx, key, ox, oy, px) { window.Cubun?.drawForm(ctx, key, ox, oy, px); }
-    function activePetOf(uid) { return window.Cubun?.activePetOf(uid) || null; }
-    function renderPetsPanel() {
-      return `<div class="col-span-full dj-lcd p-5 text-center space-y-3">
-        <div class="text-3xl">🥚</div>
-        <div class="shop-ad">Petler artık Cubun</div>
-        <div class="text-sm">Yumurtalar, bakım ve evrim artık kendi sekmesinde.</div>
-        <button type="button" data-goto-cubun class="win-btn-primary px-3 py-1.5 text-xs font-bold">Cubun sekmesine git →</button>
-      </div>`;
-    }
 
     // =========================================================================
     // DUYURU AKIŞI (rozet, unvan, pet, rekor — alışverişler yok)
@@ -8181,9 +8225,10 @@
     // ---------- Oyun durumu ----------
     const fishCv = document.getElementById("fishCanvas");
     const fctx = fishCv.getContext("2d");
-    const FW = 256, FH = 176; // mantıksal piksel; tuval 2 kat (yeni avatar 1:1 görünsün)
-    fctx.scale(2, 2);
-    const PIER_Y = 98, AV_X = 22;
+    // Mantık 256x176 birim (yazı, güç ve yakalama çubuğu: 5 kat). Sahne 320x220 piksel (rezervuar-sahne.js), 4 kat büyütülür; avatar sahneye 1:1 basılır.
+    const FW = 256, FH = 176, SK = 1.25, RS = window.RezervuarSahne;
+    fctx.scale(5, 5);
+    const [sahneCv, sctx] = RS.tuval();
     const F = {
       state: "idle", t: 0, hold: false, power: 0, powerDir: 1,
       bob: { x: 0, y: 0, tx: 0 }, castT: 0, waitUntil: 0, biteUntil: 0, nibbles: [],
@@ -8200,14 +8245,6 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function skyPalette() {
-      const h = new Date().getHours() + new Date().getMinutes() / 60;
-      if (h >= 6 && h < 17) return { top: "#5ec8ff", bot: "#bfeaff", sun: "#fff2a8", hill1: "#4cb35e", hill2: "#2f8f4a", water: "#2a7fd0", water2: "#1d5fa8", night: false };
-      if (h >= 17 && h < 20) return { top: "#ff6a3d", bot: "#ffd27a", sun: "#ffef9e", hill1: "#7a5a8a", hill2: "#4e3a66", water: "#c85a6b", water2: "#7a3a5e", night: false };
-      return { top: "#0b1030", bot: "#2a2a6e", sun: "#f4f4ff", hill1: "#1d2b4b", hill2: "#111a33", water: "#16285a", water2: "#0c1838", night: true };
-    }
-    const STARS = Array.from({ length: 40 }, () => [Math.random() * 256, Math.random() * 60, Math.random()]);
-
     function px(x, y, w, h, c) { fctx.fillStyle = c; fctx.fillRect(Math.round(x), Math.round(y), w, h); }
 
     function myAvatarForFishing() {
@@ -8215,79 +8252,48 @@
     }
 
     function drawFishScene() {
-      const t = F.t;
-      const sk = skyPalette();
-      fctx.save();
-      if (F.shake > 0) { fctx.translate((Math.random() - 0.5) * F.shake, (Math.random() - 0.5) * F.shake); F.shake *= 0.85; if (F.shake < 0.3) F.shake = 0; }
-      // gökyüzü
-      for (let y = 0; y < 72; y += 4) { const k = y / 72; px(0, y, FW, 4, mix(sk.top, sk.bot, k)); }
-      if (sk.night) STARS.forEach(([x, y, p]) => { if (Math.sin(t / 20 + p * 10) > -0.3) px(x, y, 1, 1, "#ffffff"); });
-      // güneş / ay
-      const sunX = 190, sunY = sk.night ? 20 : 26;
-      for (let a = 0; a < 7; a++) px(sunX - 7 + a, sunY - 3, 1, 7, sk.sun);
-      px(sunX - 5, sunY - 5, 11, 11, sk.sun);
-      if (sk.night) px(sunX - 2, sunY - 5, 7, 7, sk.top);
-      // bulutlar
-      for (let i = 0; i < 3; i++) { const cx = ((t * (0.08 + i * 0.03) + i * 90) % (FW + 60)) - 40; const cy = 12 + i * 14; const c = sk.night ? "#3a3a7a" : "#ffffff"; px(cx, cy, 26, 5, c); px(cx + 5, cy - 3, 14, 3, c); }
-      // tepeler
-      for (let x = 0; x < FW; x += 2) { const h1 = 10 + Math.sin(x / 23) * 5 + Math.sin(x / 9) * 2; px(x, 72 - h1, 2, h1, sk.hill1); }
-      for (let x = 0; x < FW; x += 2) { const h2 = 5 + Math.sin(x / 15 + 2) * 3; px(x, 74 - h2, 2, h2 + 2, sk.hill2); }
-      // su
-      for (let y = 74; y < FH; y += 3) px(0, y, FW, 3, mix(sk.water, sk.water2, (y - 74) / (FH - 74)));
-      for (let i = 0; i < 26; i++) { const yy = 78 + ((i * 37) % 94); const xx = ((i * 53 + t * (0.2 + (i % 3) * 0.1)) % (FW + 30)) - 15; px(xx, yy, 6 + (i % 4) * 3, 1, sk.night ? "#3b5ba5" : "#bfe8ff"); }
-      // güneş yansıması
-      for (let y = 80; y < 120; y += 3) px(sunX - 4 + Math.sin((t + y) / 8) * 3, y, 8 - (y - 80) / 8, 1, sk.sun);
-      // halkalar
+      const t = F.t, simdi = new Date();
+      sctx.save();
+      if (F.shake > 0) { sctx.translate(Math.round((Math.random() - 0.5) * F.shake), Math.round((Math.random() - 0.5) * F.shake)); F.shake *= 0.85; if (F.shake < 0.3) F.shake = 0; }
+      RS.ciz(sctx, t, simdi.getHours() + simdi.getMinutes() / 60);
       F.ripples = F.ripples.filter(r => r.a > 0);
-      F.ripples.forEach(r => { r.r += 0.35; r.a -= 0.012; fctx.globalAlpha = Math.max(0, r.a); fctx.strokeStyle = "#ffffff"; fctx.lineWidth = 1; fctx.beginPath(); fctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, Math.PI * 2); fctx.stroke(); fctx.globalAlpha = 1; });
-      // iskele
-      px(0, PIER_Y, 78, 5, "#a0632b"); px(0, PIER_Y + 5, 78, 2, "#6b3a1e");
-      for (let x = 2; x < 78; x += 9) px(x, PIER_Y, 1, 5, "#7a4a22");
-      [6, 30, 54, 72].forEach(x => px(x, PIER_Y + 7, 4, FH - PIER_Y, "#6b3a1e"));
-      // avatar
-      const av = myAvatarForFishing();
-      const ay = PIER_Y - 60 + (F.state === "fight" ? Math.round(Math.sin(t / 3)) : 0);
-      const myPet = currentUser ? activePetOf(currentUser.uid) : null;
-      if (myPet) window.Cubun?.drawFormAt?.(fctx, myPet, 13, PIER_Y + 1 - (Math.floor(t / 18) % 2), 1); // yanımızdaki Cubun iskelede bekler
-      drawAvatar(fctx, { ...av, acc: av.acc === "kagit" ? "yok" : av.acc, shop: { ...(av.shop || {}), hand: undefined } }, AV_X, ay, 1, false, { ayna: true, sabit: true }); // eli oltaya ayır
-      // olta
-      const hand = AV_YENI ? { x: AV_X + 11, y: ay + 38 } : { x: AV_X + 26, y: ay + 44 };
-      let ang;
-      if (F.state === "charge") ang = -2.2 - F.power * 0.9;
-      else if (F.state === "cast") ang = -3.1 + Math.min(1, F.castT / 10) * 2.5;
-      else if (F.state === "fight") ang = -0.75 + Math.sin(t / 4) * 0.12 - (F.hold ? 0.25 : 0);
-      else if (F.state === "bite") ang = -0.5;
-      else ang = -0.8;
-      const rodLen = 46;
-      const tip = { x: hand.x + Math.cos(ang) * rodLen, y: hand.y + Math.sin(ang) * rodLen };
-      fctx.strokeStyle = "#5a3a1a"; fctx.lineWidth = 2; fctx.beginPath(); fctx.moveTo(hand.x, hand.y); fctx.lineTo(tip.x, tip.y); fctx.stroke();
-      px(hand.x - 2, hand.y - 1, 4, 3, "#c0c7cf"); // makara
+      F.ripples.forEach(r => { r.r += 0.35; r.a -= 0.012; RS.halka(sctx, r.x * SK, r.y * SK, r.r * SK, r.a); });
+      // olta öndeki (suya yakın) elde: önce olta, üstüne avatar
+      const av = myAvatarForFishing(), etli = av.kilo === "etli" ? 3 : 0, ax = 12, ay = RS.ISKELE - 121 + (F.state === "fight" ? Math.round(Math.sin(t / 3)) : 0);
+      const el = { x: ax + 44 + etli, y: ay + 76 };
+      let ang = -0.85;
+      if (F.state === "charge") ang = -1.2 - F.power * 1.1;
+      else if (F.state === "cast") ang = -2.3 + Math.min(1, F.castT / 10) * 1.75;
+      else if (F.state === "fight") ang = -0.9 + Math.sin(t / 4) * 0.1 - (F.hold ? 0.22 : 0);
+      else if (F.state === "bite") ang = -0.6;
+      const tip = RS.olta(sctx, el.x, el.y, ang, 74, av.shop?.hand === "altinOlta");
+      drawAvatar(sctx, { ...av, acc: av.acc === "kagit" ? "yok" : av.acc, shop: { ...(av.shop || {}), hand: undefined } }, ax, ay, 2, false, { ayna: true, sabit: true });
       // misina + şamandıra
+      let bx = F.bob.x * SK, by = F.bob.y * SK;
       if (["wait", "bite", "fight", "cast"].includes(F.state)) {
-        let bx = F.bob.x, by = F.bob.y;
-        if (F.state === "cast") { const k = Math.min(1, F.castT / 26); bx = tip.x + (F.bob.tx - tip.x) * k; by = tip.y + (F.bob.ty - tip.y) * k - Math.sin(k * Math.PI) * 40; }
-        if (F.state === "wait") by += Math.sin(t / 12) * 1;
-        if (F.state === "bite") by += 3 + Math.sin(t) * 1.5;
-        if (F.state === "fight") { bx += Math.sin(t / 5) * 3; by += 2; }
-        fctx.strokeStyle = "rgba(255,255,255,0.75)"; fctx.lineWidth = 1; fctx.beginPath(); fctx.moveTo(tip.x, tip.y);
-        fctx.quadraticCurveTo((tip.x + bx) / 2, Math.max(tip.y, by) + (F.state === "fight" ? -6 : 10), bx, by); fctx.stroke();
-        px(bx - 2, by - 3, 4, 3, "#ff3b30"); px(bx - 2, by, 4, 2, "#ffffff"); px(bx - 1, by - 5, 2, 2, "#ff3b30");
-        if (F.state === "bite") { const s = 1 + Math.abs(Math.sin(t / 3)) * 0.3; fctx.fillStyle = "#ffe600"; fctx.font = `bold ${Math.round(14 * s)}px monospace`; fctx.textAlign = "center"; fctx.strokeStyle = "#141010"; fctx.lineWidth = 3; fctx.strokeText("!", bx, by - 10); fctx.fillText("!", bx, by - 10); }
-      }
+        if (F.state === "cast") { const k = Math.min(1, F.castT / 26); bx = tip.x + (F.bob.tx * SK - tip.x) * k; by = tip.y + (F.bob.ty * SK - tip.y) * k - Math.sin(k * Math.PI) * 46; }
+        if (F.state === "wait") by += Math.sin(t / 12) * 1.2;
+        if (F.state === "bite") by += 4 + Math.sin(t) * 2;
+        if (F.state === "fight") { bx += Math.sin(t / 5) * 4; by += 3; }
+        RS.misina(sctx, tip, { x: bx, y: by - 6 }, F.state === "fight" ? -10 : F.state === "cast" ? -4 : 8);
+        RS.samandira(sctx, bx, by);
+      } else RS.misina(sctx, tip, { x: tip.x + 3 + Math.sin(t / 30) * 2, y: tip.y + 34 }, 0), RS.samandira(sctx, tip.x + 3 + Math.sin(t / 30) * 2, tip.y + 41);
       // parçacıklar
       F.particles = F.particles.filter(p => p.life > 0);
-      F.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.g ?? 0.15; p.life--; px(p.x, p.y, p.s || 2, p.s || 2, p.c); });
-      // güç çubuğu
+      F.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.g ?? 0.15; p.life--; RS.kutu(sctx, p.x * SK, p.y * SK, p.s || 2, p.s || 2, p.c); });
+      sctx.restore();
+      fctx.imageSmoothingEnabled = false; fctx.drawImage(sahneCv, 0, 0, FW, FH);
+      // buradan sonrası net yazı ve göstergeler
+      if (F.state === "bite") { const b = 16 * (1 + Math.abs(Math.sin(t / 3)) * 0.3); fctx.font = `bold ${b}px 'Space Mono', monospace`; fctx.textAlign = "center"; fctx.lineJoin = "round"; fctx.strokeStyle = "#141010"; fctx.lineWidth = 3; fctx.strokeText("!", bx / SK, by / SK - 12); fctx.fillStyle = "#ffe600"; fctx.fillText("!", bx / SK, by / SK - 12); }
       if (F.state === "charge") {
-        px(AV_X - 2, ay - 14, 36, 7, "#141010"); px(AV_X - 1, ay - 13, 34 * F.power, 5, F.power > 0.85 ? "#34c759" : F.power > 0.5 ? "#ffe600" : "#ff9500");
-        if (F.power > 0.85) txt("MÜKEMMEL!", AV_X + 16, ay - 18, "#aaff00", 7);
+        px(70, 44, 64, 10, "#141010"); px(71, 45, 62, 8, "#2c3350"); fctx.fillStyle = F.power > 0.85 ? "#34c759" : F.power > 0.5 ? "#ffe600" : "#ff9500"; fctx.fillRect(71, 45, 62 * F.power, 8); px(71 + 62 * 0.85, 43, 1, 12, "#ffffff");
+        txt(F.power > 0.85 ? "MÜKEMMEL!" : "Güç", 102, 40, F.power > 0.85 ? "#aaff00" : "#ffffff", 9);
       }
       if (F.state === "fight") drawFishBar();
       if (F.state === "idle") { banner(currentUser ? "BASILI TUT, BIRAK: OLTA AT" : "GİRİŞ YAP, SONRA BALIK TUT", "#ffffff"); }
-      if (F.state === "wait") txt("Bekle...", 140, 82, "rgba(255,255,255,0.7)", 8);
-      if (F.state === "bite") banner("ŞİMDİ! TIKLA!", "#ffe600");
+      if (F.state === "wait") banner("Bekle, balık vurunca dokun", "#ffffff");
+      if (F.state === "bite") banner("ŞİMDİ! DOKUN!", "#ffe600");
       if (F.state === "result") drawResult();
-      fctx.restore();
     }
     function mix(a, b, k) {
       const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -8299,9 +8305,9 @@
       fctx.fillStyle = "#141010"; fctx.fillText(s, x + 1, y + 1); fctx.fillStyle = c; fctx.fillText(s, x, y);
     }
     function banner(s, c) {
-      const w = Math.min(FW - 16, s.length * 6 + 16);
-      px(FW / 2 - w / 2, 150, w, 16, "rgba(0,0,0,0.55)");
-      txt(s, FW / 2, 161, c, 8);
+      const w = Math.min(FW - 12, s.length * 5.5 + 18);
+      fctx.fillStyle = "rgba(6,10,30,.74)"; fctx.beginPath(); fctx.roundRect(FW / 2 - w / 2, 152, w, 18, 3); fctx.fill();
+      txt(s, FW / 2, 164, c, 9);
     }
 
     function drawFishBar() {
@@ -8369,6 +8375,7 @@
       fishAcc += Math.min(100, now - (fishLast || now)); fishLast = now;
       let n = 0;
       while (fishAcc >= 1000 / 60 && n < 4) { fishStep(); fishAcc -= 1000 / 60; n++; }
+      if (n) drawFishScene(); // adım kaç olursa olsun karede bir çizim
     }
     function fishStep() {
       F.t++;
@@ -8414,7 +8421,6 @@
         if (F.progress >= 1) endFight(true);
         else if (F.progress <= 0) endFight(false, `${F.fish.name} oltadan kurtuldu!`);
       }
-      drawFishScene();
     }
 
     function startCharge() {

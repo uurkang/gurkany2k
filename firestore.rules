@@ -179,7 +179,8 @@ service cloud.firestore {
       }
       // Kutu sadece kendi dakikasında ve sonraki 2 dakikada kapılır. Saat dilimleri 15'in katı kaydığı için sadece dakikaya bakılır; saat farkına 1 dakika pay var
       function zamaninda() {
-        return (request.time.minutes() + 61 - int(request.resource.data.son.split(':')[1])) % 15 <= 4;
+        let fark = request.time.minutes() + 61 - int(request.resource.data.son.split(':')[1]);
+        return fark % 15 <= 4; // parantezli ifadeye doğrudan % yazma, kural motoru hata veriyor
       }
       function gecerli() {
         return signedIn()
@@ -203,9 +204,12 @@ service cloud.firestore {
       match /kisi/{uid} {
         allow read: if signedIn() && request.auth.uid == uid;
         allow create: if signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+          && request.resource.data.keys().hasOnly(['n', 't']) && request.resource.data.t == request.time && request.resource.data.n == 1;
+        // t = son kutunun zamanı; iki kutu arasında 30 dakika beklenir
         allow update: if signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 20;
+          && request.resource.data.keys().hasOnly(['n', 't']) && request.resource.data.t == request.time
+          && (!('t' in resource.data) || request.time >= resource.data.t + duration.value(30, 'm'))
+          && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 20;
       }
     }
     // === TABLOLAR BİTİŞ ===

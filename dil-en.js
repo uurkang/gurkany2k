@@ -1945,5 +1945,8 @@ window.DIL_EN = {
   "Macenta": "Magenta",
   "Gül Kurusu": "Dusty Rose",
   "Hazır renkler": "Ready-made colours",
-  "Ya da başka bir renk seç": "Or pick another colour"
+  "Ya da başka bir renk seç": "Or pick another colour",
+  "Bu tabloda iki kutu arasında {} dakika beklenir. {} dakika sonra yeni kutu kapabilirsin.": "On this board you wait {} minutes between boxes. You can grab a new one in {} minutes.",
+  "BİRAZ BEKLE": "WAIT A BIT",
+  "İki kutu arasında {} dakika beklenir.": "There is a {}-minute wait between boxes."
 };

@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=3"></script>
+  <script src="dil.js?v=4"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -1713,7 +1713,7 @@
   <script src="pinball.js?v=5"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=16"></script>
+  <script src="tablolar.js?v=17"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1733,6 +1733,7 @@
       orderBy,
       limit,
       getDoc,
+      serverTimestamp,
       writeBatch,
       deleteField,
       increment,
@@ -3377,7 +3378,7 @@
       };
       window.OyunSalonu?.init(oyunApi); window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi);
       Tablolar.init({
-        db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField },
+        db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField, serverTimestamp },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
         cells: cellElements, adminUid: ADMIN_UID, isAdmin: () => isAdmin,
         get anaAd() { return siteSettings.anaAd; },

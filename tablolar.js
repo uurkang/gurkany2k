@@ -87,7 +87,7 @@
   // ---------- Herkese açık tablo ----------
   // Belge: acik/{hafta} → k.{dakika} = {u: uid, e: emoji, c: renk}, son. Not YOK, sadece hazır emoji. Her pazartesi 00:00'da (Türkiye) yeni belge = boş tablo.
   // Kişi başı haftalık sınır acik/{hafta}/kisi/{uid}.n ile kurallarda tutulur. Kurallar yayınlanmadan acikVar false kalır, site eskisi gibi çalışır.
-  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SINIR = 20, ACIK_SURE = 2, HAFTA_MS = 604800000;
+  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SINIR = 20, ACIK_SURE = 2, ACIK_BEKLE = 30, HAFTA_MS = 604800000;
   const EMOJILER = ["💩", "🧻", "🚽", "💦", "🔥", "😌", "😱", "😂", "🥴", "👑", "💀", "🎉"]; // değişirse firestore.rules da değişmeli
   const haftaNo = () => "h" + Math.floor((Date.now() + 270000000) / HAFTA_MS);
   let acikVar = null, acikHafta = "", acikBirak = null, acikVeri = {};
@@ -135,6 +135,10 @@
     if (!giris()) { api.openLogin("Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap."); return false; }
     const benim = Object.values(acikVeri).filter(x => x.u === uid).length;
     if (benim >= ACIK_SINIR) { api.dialog({ title: "HAFTALIK HAKKIN DOLDU", message: `Bu tabloda haftada en çok ${ACIK_SINIR} kutu kapabilirsin. Kendi tablonu kurarsan sınır yok.` }); return false; }
+    // İki kutu arası bekleme: son kutunun zamanı kisi belgesinde (t), kural da aynısını denetler
+    let son = 0; try { const k = await api.fs.getDoc(D("acik", haftaNo(), "kisi", uid)); son = k.exists() ? k.data().t?.toMillis?.() || 0 : 0; } catch (e) {}
+    const kalan = Math.ceil((son + ACIK_BEKLE * 60000 - Date.now()) / 60000);
+    if (kalan > 0) { api.dialog({ title: "BİRAZ BEKLE", message: `Bu tabloda iki kutu arasında ${ACIK_BEKLE} dakika beklenir. ${Math.min(kalan, ACIK_BEKLE)} dakika sonra yeni kutu kapabilirsin.` }); return false; }
     const s = await emojiSec(key, benim); if (!s) return false;
     if (!acikMi(key)) { api.playSfx("error"); kapali(); return false; }
     try {
@@ -144,7 +148,7 @@
         if (d.exists() && d.data().k?.[key]) throw new Error("ALREADY_CLAIMED");
         const deger = { u, e: s.emoji, c: s.renk };
         if (d.exists()) tx.update(ref, { ["k." + key]: deger, son: key }); else tx.set(ref, { k: { [key]: deger }, son: key });
-        tx.set(kr, { n: (k.exists() ? k.data().n : 0) + 1 });
+        tx.set(kr, { n: (k.exists() ? k.data().n : 0) + 1, t: api.fs.serverTimestamp() });
       });
       api.playSfx("lock"); return true;
     } catch (e) {
@@ -166,7 +170,7 @@
           ${r.sabit ? "" : `<div class="rs-izgara sn-hazir" role="group" aria-label="Hazır renkler">${api.hazirRenkler.map(h => `<button type="button" data-hex="${h}" aria-label="${h}" aria-pressed="${h === r.hex}" ${r.dolu.has(h.toLowerCase()) ? 'class="dolu" disabled' : ""} style="background-color:${h}"></button>`).join("")}</div>`}
           <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Ya da başka bir renk seç"}</span></label>
           <button type="submit" class="sn-ana" style="width:100%" disabled>Kap</button>
-          <p class="sn-alt" style="margin:10px 0 0">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p></div></form>`;
+          <p class="sn-alt" style="margin:10px 0 0">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p><p class="sn-alt" style="margin:4px 0 0">İki kutu arasında ${ACIK_BEKLE} dakika beklenir.</p></div></form>`;
       document.body.append(w);
       const q = (x) => w.querySelector(x), kapat = (d) => { w.remove(); document.removeEventListener("keydown", tus); onceki?.focus?.({ preventScroll: true }); bitir(d); };
       const tus = (e) => { if (e.key === "Escape") kapat(null); };

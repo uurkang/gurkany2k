@@ -131,7 +131,7 @@ parca('ear','halkaKupe',kupe=kup(halka2)); parca('ear','denizYildizi',kupe=kup(d
 import esyalar as ES
 for _a,(_f,_y) in ES.EL.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_y)
 P['hand:kahve'][1]['el']=lambda t,e:(yumruk(t,ACIK,'yatay'),ES.kahve_el(t,ACIK))
-elp('isinKilici',lambda t,e:ES.isin(t),'yatay'); P['hand:isinKilici'][0]['isin']=ES.ISN
+for _a in ES.ISIN: elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(ES.isin_(_a)),'yatay')
 for _a,_f in ES.KUPE.items(): parca('ear',_a,kupe=kup(_f))
 for _a,_f in ES.BOYUN.items(): parca('neck',_a,boyunluk=kup(_f))
 parca('face','noelSakal',yuzust=kup(ES.sakal))

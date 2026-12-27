@@ -49,16 +49,36 @@ def baston(t):
                 q=(round(x)+dx,round(y)+dy); d=(q[0]-x)**2+(q[1]-y)**2
                 if d<=6.2 and d<N.get(q,(99,0))[0]: N[q]=(d,i)
     S=R(t,set(N),BEY); des(t,[q for q in S if ((N[q][1]*.5+(q[0]-25)*.9)//5)%2==0],KIR); t.koy([q for q in S if not t.k[q] and (q[0]-1,q[1]) in S and t.k[q[0]-1,q[1]] and q[1]%10<6 and t.c[q] in BEY.r],K('ffffff'))
-# ışın kılıcı: diğer kılıçlar gibi tutulur (Gürkan): kabza yumrukta, ışık öne ve aşağı uzanır. Işığın rengi avatar.isinRenk (ISN); ortası beyaz, dış çizgisi siyah değil
-ISN=kp('10406c 1c7cd0 38b4ff b8ecff','2c90dc')
-def isin(t):
-    o=yol((26,61),(-1,72)); S={(x,y+i) for x,y in o for i in range(-3,4)}|{(-2,y) for y in range(70,75)}|{(-3,y) for y in range(71,74)}
-    t.boya(S,ISN,duz=True)
-    for x,y in o: t.koy([(x,y-3),(x,y+3)],ISN.r[2]); t.koy([(x,y-2),(x,y+2)],ISN.r[3]); t.koy([(x,y-1),(x,y+1)],ISN.r[5]); t.koy([(x,y)],K('ffffff'))
-    t.koy([(-2,70),(-2,74),(-3,71),(-3,72),(-3,73)],ISN.r[2]); t.koy([(-2,71),(-2,72),(-2,73)],ISN.r[5])
-    R(t,cubuk((28,60),(42,53),5),CEL); t.ekle(yol((29,58),(42,52)),CEL,5); t.ekle(yol((29,61),(42,55)),CEL,1)
-    R(t,cubuk((26,57),(28,64),4),GEC); t.ekle([(26,58),(26,59)],GEC,5); G=R(t,cubuk((36,56),(41,53.5),5),GEC); t.ekle([q for q in G if q[0]%2 and not t.k[q]],GEC,5)
-    R(t,disk(43.5,52.5,2),ALT); t.koy([(42,51)],ALT.r[5]); t.koy([(35,55)],K('ff4040'))
+# ışın kılıçları (4 sabit renk, 4 özgün kabza; film kılıçlarını kopyalama): diğer kılıçlar gibi kabza yumrukta, ışık uzun ve ince, öne ve aşağı uzanır
+ISIN={'isinMavi':pal('10309c 1c5cf0 48a0ff c0e4ff'),'isinYesil':pal('0c6420 14b43c 48f068 d0ffd4'),'isinMor':pal('48108c 8c28e0 b85cff ecd0ff'),'isinKirmizi':pal('84080c e01420 ff4038 ffc8bc')}
+FIL=pal('8c8068 c4b89c f0e8d4 ffffff'); BAK=pal('5c2c10 a05420 dc8840 ffc890')
+def cbk(a,b,w):                                          # düz uçlu çubuk, ondalık koordinatla
+    r=int(w)+2; dx,dy=b[0]-a[0],b[1]-a[1]; n=(dx*dx+dy*dy)**.5; dx/=n; dy/=n; o=set()
+    for x in range(int(min(a[0],b[0]))-r,int(max(a[0],b[0]))+r+1):
+        for y in range(int(min(a[1],b[1]))-r,int(max(a[1],b[1]))+r+1):
+            u=(x-a[0])*dx+(y-a[1])*dy; v=abs((x-a[0])*dy-(y-a[1])*dx)
+            if -.4<=u<=n+.4 and v<=w/2: o.add((x,y))
+    return o
+def isin_(ad):                                           # k: kabza boyunca uzaklık; 0-9 yumruğun altında, eksi = önde
+    p=ISIN[ad]; h=lambda k:(28.5+.74*k,59.5-.67*k)
+    def bol(t,k0,k1,w,q): return R(t,cbk(h(k0),h(k1),w),q)
+    def cizgi(k0,k1,v): return {(round(h(k/2)[0]-.67*v),round(h(k/2)[1]-.74*v)) for k in range(int(k0*2),int(k1*2)+1)}
+    def parlat(t,k0,k1,q,v=.9): t.ekle(cizgi(k0,k1,v),q,5)
+    def halka(t,k,w,c): t.koy([q for q in cbk(h(k),h(k+.1),w)],c)
+    def f(t):
+        S=cbk(h(-43.5),h(-7),4.3)|{tuple(map(round,h(-44.3)))}; t.boya(S,p,duz=True); t.koy(S,p.r[2]); t.koy(S&cbk(h(-43),h(-7),2.7),p.r[4]); t.koy(S&cbk(h(-42.5),h(-7),1.5),K('ffffff'))
+        if ad=='isinMavi':                                  # fırçalanmış çelik, oluklu siyah tutamak, geniş ağız
+            bol(t,-6,19,5,CEL); parlat(t,-5,18,CEL); bol(t,-3,1,5,GEC); [halka(t,k,3,GEC.r[5]) for k in(-2,0)]; bol(t,-8,-6,6.2,CEL); bol(t,13,17,5,GEC); halka(t,15,3,GEC.r[5])
+        elif ad=='isinYesil':                                # bakır halkalı ahşap kabza
+            bol(t,-6,19,4.6,AHS); parlat(t,-5,18,AHS); [bol(t,k,k+1.6,6,BAK) for k in(-8,-3,17)]
+        elif ad=='isinMor':                                  # fildişi kabza, altın bilezikler, yuvarlak topuz
+            bol(t,-6,17,4.6,FIL); parlat(t,-5,16,FIL); bol(t,-8,-6,6,ALT); halka(t,-3,3.4,ALT.r[3]); halka(t,-1.5,3.4,ALT.r[3]); D=R(t,disk(*h(19),2.7),ALT); t.koy([tuple(map(round,h(19)))],p.r[3])
+        else:                                                # kara kabza: ağızda öne uzanan iki pençe, arkada kızıl sivri uç
+            bol(t,-6,17,5,GEC); parlat(t,-5,16,GEC); [halka(t,k,3,p.r[3]) for k in(-4,-1.5)]
+            for v in(-1,1):
+                g=lambda k,m:(h(k)[0]-.67*v*m,h(k)[1]-.74*v*m); R(t,cbk(g(-5,3),g(-11,3.6),2.2),GEC); t.koy([tuple(map(round,g(-8,3.3)))],GEC.r[5])
+            u=h(16); w=h(23); R(t,cok((round(u[0]-2),round(u[1]-2)),(round(w[0]),round(w[1])),(round(u[0]+2),round(u[1]+2))),KIR)
+    return f
 # ---- küpe
 def elmasK(t): t.koy([(27,18)],CEL.r[3]); t.koy([(26,19),(27,19),(28,19)],K('d8fbff')); t.koy([(26,20),(27,20)],K('7ce4fc')); t.koy([(28,20),(27,21),(27,22)],K('2ca0d8')); t.koy([(26,19)],K('ffffff'))
 def yildizK(t): t.koy([(27,18)],ALT.r[1]); t.koy([(27,19),(25,20),(26,20),(27,20),(28,20),(29,20),(26,21),(27,21),(28,21),(26,22),(28,22)],K('ffd828')); t.koy([(27,19),(26,20)],K('fff4b0')); t.koy([(29,20),(28,21),(28,22)],K('c88c14'))

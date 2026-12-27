@@ -1953,9 +1953,6 @@ window.DIL_EN = {
   "Kaban": "Coat",
   "Kaban Rengi": "Coat Colour",
   "Kaban Rengi:": "Coat Colour:",
-  "Işın Kılıcı": "Light Sword",
-  "Işın Kılıcı Rengi": "Light Sword Colour",
-  "Işın Kılıcı Rengi:": "Light Sword Colour:",
   "1 hafta": "1 week",
   "15 gün": "15 days",
   "1 ay": "1 month",
@@ -2075,5 +2072,9 @@ window.DIL_EN = {
   "dakika bu hafta": "minutes this week",
   "dakika": "minutes",
   "{} kişi arasında {}.": "No. {2} of {1}",
-  "Tabloda tek başıma": "All alone on the board"
+  "Tabloda tek başıma": "All alone on the board",
+  "Mavi Işın Kılıcı": "Blue Light Sword",
+  "Yeşil Işın Kılıcı": "Green Light Sword",
+  "Mor Işın Kılıcı": "Purple Light Sword",
+  "Kırmızı Işın Kılıcı": "Red Light Sword"
 };

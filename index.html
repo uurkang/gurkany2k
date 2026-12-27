@@ -350,13 +350,14 @@
     .dj :is(button, input, summary):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
     .dj .ilerle { height: 8px; border: 0; border-radius: 2px; background: #030b0f; box-shadow: inset 0 1px 3px #000, 0 1px 0 #4d5058; } .dj .ilerle > div { -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
     .dj .title-chip { font-size: 9px !important; padding: 4px 6px; }
-    /* VHS: avatar ekranlarının önündeki kaset görüntüsü. Renk kayması tuvalde (vhsBoya), hareket sadece tek büyük ekranda */
-    .vhs { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; font-style: normal; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px), var(--karinca, none), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.42)); }
-    .vhs b { position: absolute; left: 10px; top: 7px; font: 400 20px/1 'VT323', monospace; color: #fff; text-shadow: -1px 0 rgba(255,0,90,.8), 1px 0 rgba(0,240,255,.8); } .vhs b + b { left: auto; right: 10px; }
-    .vhs:not(.dur)::before { content: ""; position: absolute; left: 0; right: 0; top: -46px; height: 46px; background: linear-gradient(transparent, rgba(255,255,255,.11) 45%, rgba(125,243,255,.13) 60%, transparent), var(--karinca, none); animation: vhsBant 7s linear infinite; will-change: transform; }
-    .vhs::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; opacity: .55; background: var(--karinca, none), linear-gradient(transparent, rgba(255,255,255,.22)); }
+    /* VHS: avatar ekranlarının önündeki kaset görüntüsü. Karıncalanma hep hareketli, inen bant sadece tek büyük ekranda; ikisi de sadece transform (telefonu yormaz) */
+    .vhs { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; font-style: normal; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.42)); }
+    .vhs b { position: absolute; z-index: 0; right: 10px; top: 7px; font: 400 20px/1 'VT323', monospace; color: #fff; text-shadow: 0 1px 2px #000; }
+    .vhs:not(.dur)::before { content: ""; z-index: 1; position: absolute; left: 0; right: 0; top: -46px; height: 46px; background: linear-gradient(transparent, rgba(255,255,255,.11) 45%, rgba(125,243,255,.13) 60%, transparent); animation: vhsBant 7s linear infinite; will-change: transform; }
+    .vhs::after { content: ""; z-index: 1; position: absolute; inset: -160px; background: var(--karinca, none); animation: vhsKarinca .8s step-end infinite; will-change: transform; }
     @keyframes vhsBant { to { transform: translateY(520px); } }
-    @media (prefers-reduced-motion: reduce) { .vhs::before { animation: none !important; } }
+    @keyframes vhsKarinca { 0% { transform: translate(0, 0); } 10% { transform: translate(-71px, 94px); } 20% { transform: translate(113px, -52px); } 30% { transform: translate(-128px, -117px); } 40% { transform: translate(46px, 139px); } 50% { transform: translate(-23px, -81px); } 60% { transform: translate(149px, 37px); } 70% { transform: translate(-97px, 12px); } 80% { transform: translate(78px, -143px); } 90% { transform: translate(-150px, 68px); } }
+    @media (prefers-reduced-motion: reduce) { .vhs::before, .vhs::after { animation: none !important; } }
     /* Unvan listesi */
     .un-bas { min-height: 44px; list-style: none; } .un-bas::-webkit-details-marker { display: none; } .un-bas .ok { display: inline-block; font-style: normal; } details[open] > .un-bas .ok { transform: rotate(180deg); }
     details[open] > .un-bas { position: sticky; top: 38px; z-index: 5; background: #05171e; border-radius: 7px; box-shadow: 0 1px 0 #2c4650; }
@@ -533,7 +534,7 @@
       #shopDuzen { display: flex; flex-direction: column; align-items: stretch; }
       #shopKabin { position: sticky; top: 4px; z-index: 20; padding: 10px; } #shopKabin > .dj-serit { display: none; }
       .shop-kabin { flex-wrap: nowrap; } .shop-kabin .dj-cam { flex: 0 0 128px; padding: 4px 0; } #shopPreviewCanvas { width: 96px; height: 186px; } .shop-kabin > div + div { flex: 1 1 0; }
-      .shop-kabin .vhs b { font-size: 16px; left: 7px; top: 5px; }
+      .shop-kabin .vhs b { font-size: 16px; right: 7px; top: 5px; }
       .shop-ad { font-size: 24px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #shopTryLabel { display: none; }
       .sepet-bas { margin-top: 9px; } #shopCart { max-height: 34vh; overflow-y: auto; }
     }
@@ -1337,7 +1338,7 @@
         <!-- GÖRÜNTÜLEME -->
         <div id="profileViewPane" class="space-y-4 text-xs">
           <div class="pr-ust dj-cam">
-            <canvas id="profileAvatarCanvas" width="192" height="372"></canvas><i class="vhs" aria-hidden="true"><b>OYNAT ▶︎</b><b id="vhsTarih"></b></i>
+            <canvas id="profileAvatarCanvas" width="192" height="372"></canvas><i class="vhs" aria-hidden="true"><b>OYNAT ▶︎</b></i>
             <div class="pr-bilgi">
               <div class="pr-ad"><b id="profileNameDisplay">-</b></div>
               <div id="profileTags" class="flex flex-wrap gap-1"></div>
@@ -7170,7 +7171,6 @@
             </button>`;
         }).join("");
         paintAvatarCanvases(grid);
-        grid.querySelectorAll("canvas").forEach(c => vhsBoya(c, 2));
         grid.querySelectorAll("[data-open-profile]").forEach(btn => btn.addEventListener("click", () => { playSfx("click"); openProfileModal(btn.dataset.openProfile); }));
       }
 
@@ -7197,20 +7197,9 @@
       }).join("");
     }
 
-    // VHS renk kayması: avatarın arkasına kırmızı ve camgöbeği gölge (d = kayma pikseli). Bir kere çizilir, CSS filtresi yok
-    function vhsBoya(cv, d) {
-      const g = cv.getContext("2d"), asil = document.createElement("canvas"), renk = document.createElement("canvas");
-      asil.width = renk.width = cv.width; asil.height = renk.height = cv.height; asil.getContext("2d").drawImage(cv, 0, 0);
-      const r = renk.getContext("2d");
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.globalAlpha = .6;
-      [["#ff0050", -d], ["#00e5ff", d]].forEach(([c, x]) => {
-        r.globalCompositeOperation = "copy"; r.drawImage(asil, 0, 0); r.globalCompositeOperation = "source-in"; r.fillStyle = c; r.fillRect(0, 0, renk.width, renk.height); g.drawImage(renk, x, 0);
-      });
-      g.globalAlpha = 1; g.drawImage(asil, 0, 0); g.restore();
-    }
-    { // karıncalanma dokusu: yatay kısa çizgiler, bir kere üretilir
+    { // karıncalanma dokusu: küçük noktalar, bir kere üretilir, CSS ile zıplatılır
       const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d");
-      for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? "255,255,255" : "150,240,255"},${(.05 + Math.random() * .16).toFixed(2)})`; g.fillRect(Math.random() * 160 | 0, Math.random() * 160 | 0, 2 + Math.random() * 9 | 0, 1); }
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < .7 ? "255,255,255" : "0,0,0"},${(.05 + Math.random() * .2).toFixed(2)})`; g.fillRect(Math.random() * 160 | 0, Math.random() * 160 | 0, Math.random() < .25 ? 3 : 1, 1); }
       document.documentElement.style.setProperty("--karinca", `url(${c.toDataURL()})`);
     }
 
@@ -7261,8 +7250,7 @@
       const cv = document.getElementById("profileAvatarCanvas");
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-      drawAvatar(ctx, avatarOf(uid), 0, 0, 6); vhsBoya(cv, 3);
-      document.getElementById("vhsTarih").textContent = new Date().toLocaleDateString("tr-TR");
+      drawAvatar(ctx, avatarOf(uid), 0, 0, 6);
 
       const { n: kutuSayisi, t: received } = anaSayi(uid);
       document.getElementById("profileUye").textContent = u.createdAt ? `${new Date(u.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} tarihinden beri üye` : "";
@@ -7349,7 +7337,7 @@
     function duzenAvatarCiz() {
       const cv = document.getElementById("avatarEditorCanvas"), p = window.innerWidth < 700 ? 4 : 6; // telefonda 2, bilgisayarda 3 kat
       cv.width = AV_W * p; cv.height = AV_KH * p;
-      drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p); vhsBoya(cv, p / 2);
+      drawAvatar(cv.getContext("2d"), avatarDraft, 0, 0, p);
     }
     // Küçük resmin göstereceği bölge: [x, y, en, boy, büyütme] (karakter koordinatı)
     const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
@@ -7751,7 +7739,7 @@
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
       Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
-      drawAvatar(ctx, av, 0, 0, 6, true); vhsBoya(cv, 3);
+      drawAvatar(ctx, av, 0, 0, 6, true);
       const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
       document.getElementById("shopTryLabel").textContent = tried.length ? "Üstünde denediğin: " + tried.join(", ") : "";
     }

@@ -300,6 +300,16 @@
     .tb-satir.secili { background: #000080; color: #fff; } .tb-satir.secili span { color: #cfd3ff; }
     .tb-alt { display: flex; gap: 8px; padding: 8px; border-top: 1px solid #ddd; background: #f2f2f2; } .tb-alt button { min-height: 40px; padding: 0 14px; font-weight: 700; cursor: pointer; border: 1px solid #000; }
     .tb-kur { flex: 1; background: #aaff00; } .tb-kur:hover { background: #c6ff52; } .tb-duz { background: #fff; }
+    .tb-renk { flex: none; width: 34px; height: 20px; border: 1px solid #000; }
+    /* Renk seçme penceresi (renk.js) */
+    .rs { position: fixed; inset: 0; z-index: 60; display: flex; padding: 12px; overflow-y: auto; background: rgba(0,0,0,.75); color: #111; font-size: 14px; } .rs-kutu { margin: auto; width: 100%; max-width: 400px; }
+    .rs-ust { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 5px 12px; } .rs-ic { padding: 14px; } .rs-ic p { margin: 0 0 12px; line-height: 1.45; }
+    .rs-izgara { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } .rs-izgara button { aspect-ratio: 1; min-height: 34px; border: 1px solid #000; cursor: pointer; }
+    .rs-izgara .dolu { opacity: .45; background-image: linear-gradient(45deg, transparent 45%, #000 45% 55%, transparent 55%); } .rs-izgara [aria-pressed=true] { outline: 3px solid #000080; outline-offset: 2px; }
+    .rs-ozel { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; font-weight: 700; cursor: pointer; } .rs-ozel input { width: 52px; height: 38px; padding: 2px; border: 1px solid #000; background: #fff; cursor: pointer; }
+    #rsUyari { min-height: 2.9em; margin: 0; font-weight: 700; font-size: 13px; color: #b00020; }
+    .rs-alt { display: flex; gap: 8px; } .rs-alt button { min-height: 44px; padding: 0 14px; font-weight: 700; cursor: pointer; } .rs-alt [type=submit] { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; } .rs-alt [type=submit]:disabled { opacity: .45; cursor: not-allowed; } .rs-alt i { width: 20px; height: 20px; border: 2px solid #000; }
+    .rs :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 2px; }
     .tb-kod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 14px; font-size: 14px; } .tb-kod span { font-weight: 700; } .tb-kod b { margin-right: auto; font-size: 18px; letter-spacing: .06em; color: #000080; }
     /* 3. kademe: renkler, çerçevesiz */
     .tp-renk { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 7px; font-size: 12px; white-space: nowrap; cursor: pointer; border: 1px solid transparent; color: #111; }
@@ -321,7 +331,7 @@
     /* ---- Profil penceresi ---- */
     .pr-kapat { width: 32px; height: 32px; font-size: 18px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .pr-ust { display: flex; gap: 14px; align-items: flex-start; }
-    .pr-ad { display: flex; align-items: center; gap: 8px; } .pr-ad i { flex: none; width: 16px; height: 16px; border: 2px solid #000; }
+    .pr-ad { display: flex; align-items: center; gap: 8px; }
     .pr-ad b { min-width: 0; overflow-wrap: anywhere; font-size: 19px; line-height: 1.2; color: #000080; }
     .pr-motto { margin-top: 8px; padding: 6px 9px; background: #ffffcc; border-left: 3px solid #ff00aa; font-size: 13px; line-height: 1.4; font-style: italic; overflow-wrap: anywhere; }
     .pr-uye { margin-top: 8px; font-size: 12px; color: #444; }
@@ -473,7 +483,6 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="ruloChip" class="hidden win-btn ust-btn bg-white text-black" title="Rulo bakiyen — mağazaya git">🧻 <span id="ruloChipVal">0</span></button>
         <button id="accountBtn" class="win-btn ust-btn bg-[#aaff00] text-black" title="Hesap">
-          <span id="accountBtnChip" class="hidden inline-block w-3 h-3 border border-black"></span>
           <span id="accountBtnText" class="truncate max-w-[110px] sm:max-w-none">GİRİŞ YAP</span>
         </button>
         <button id="muzikBtn" type="button" data-ac="muzikPanel" aria-expanded="false" class="win-btn ust-btn" title="Müzik çalar" aria-label="Müzik çalar">♪</button>
@@ -1242,7 +1251,7 @@
               <canvas id="profileAvatarCanvas" width="138" height="162" class="block" style="image-rendering: pixelated;"></canvas>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="pr-ad"><i id="profileColorChip"></i><b id="profileNameDisplay">-</b></div>
+              <div class="pr-ad"><b id="profileNameDisplay">-</b></div>
               <div id="profileTags" class="flex flex-wrap gap-1 mt-2"></div>
               <div id="profileMottoDisplay" class="pr-motto"></div>
               <div id="profileUye" class="pr-uye"></div>
@@ -1419,21 +1428,6 @@
             <input id="profileName" type="text" maxlength="20" autocomplete="username" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
 
-          <div>
-            <label class="block font-bold mb-1.5">Rengin <span class="font-normal text-gray-600">(çizili olanlar alınmış)</span>:</label>
-            <div id="profileSwatches" class="grid grid-cols-8 gap-1.5 mb-2"></div>
-            <div id="legacyColorsWrap" class="hidden mb-2">
-              <div class="text-[11px] text-gray-700 mb-1">Panoda kullanılmış ama henüz kimsenin olmayan renkler. Eski rengin buysa seç, eski kutuların sana geçsin:</div>
-              <div id="legacyColors" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="profileColor" class="text-[11px] font-bold">Özel Renk:</label>
-              <input id="profileColor" type="color" value="#00f0ff" class="w-10 h-7 cursor-pointer border border-black bg-white p-0.5" />
-              <span id="profileColorHex" class="font-mono font-bold px-2 py-0.5 bg-white border border-gray-500">#00F0FF</span>
-            </div>
-            <div id="profileColorWarn" class="hidden mt-1 text-[11px] font-bold text-red-700"></div>
-          </div>
-
           <div id="currentPasswordWrap" class="hidden">
             <label class="block font-bold mb-1">Mevcut Şifre <span class="font-normal text-gray-600">(sadece şifre değiştirirken)</span>:</label>
             <input id="profileCurrentPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
@@ -1591,7 +1585,8 @@
   <script src="rulet.js?v=4"></script>
   <script src="pinball.js?v=4"></script>
   <script src="tv.js?v=1"></script>
-  <script src="tablolar.js?v=9"></script>
+  <script src="renk.js?v=1"></script>
+  <script src="tablolar.js?v=10"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2062,7 +2057,9 @@
 
     function getColorLabel(hex) {
       const norm = (hex || "#00f0ff").toLowerCase();
-      // Renk bir hesaba aitse, renk adı yerine kişinin adını göster
+      // Renk açık tabloda birine aitse, renk adı yerine kişinin adını göster (renkler tabloya özel)
+      const kutu = Tablolar.aktif && Object.values(gridVeri()).find(e => (e.color || "").toLowerCase() === norm);
+      if (kutu?.author) return kutu.author;
       const ownerUid = colorOwners[norm];
       if (ownerUid && usersById[ownerUid]) return usersById[ownerUid].name;
       return COLOR_NAMES_TR[norm] || norm.toUpperCase();
@@ -2857,7 +2854,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#profileSwatches", "#legacyColors", "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd"].join(",");
+      "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -3268,11 +3265,9 @@
     }
 
     // =========================================================================
-    // HESAP SİSTEMİ (İSİM + RENK + ŞİFRE, HER İSİM VE RENK BENZERSİZ)
-    // Firestore: users/{uid}, usernames/{isimAnahtarı}, colors/{hexSiz#}
+    // HESAP SİSTEMİ (İSİM + ŞİFRE). Renk hesapta değil, tabloya girerken seçilir (tablolar.js, renk.js)
+    // Firestore: users/{uid}, usernames/{isimAnahtarı}, colors/{hexSiz#} = Ana Tablo renkleri
     // =========================================================================
-    const MIN_COLOR_DISTANCE = 48; // Bundan yakın renkler "çok benzer" sayılır
-
     function normalizeName(name) {
       return (name || "").trim().replace(/\s+/g, " ");
     }
@@ -3287,24 +3282,6 @@
       if (n.length < 2 || n.length > 20) return "İsim 2–20 karakter olmalı.";
       if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) return "İsimde sadece harf, rakam, boşluk, _ . - kullanılabilir.";
       if (n === "." || n === "..") return "Geçersiz isim.";
-      return null;
-    }
-    function hexToRgb(hex) {
-      const h = colorKey(hex);
-      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-    }
-    function colorDistance(a, b) {
-      const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b);
-      return Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
-    }
-    // Rengin başka bir hesapla çakışıp çakışmadığını kontrol eder
-    function colorConflict(hex, myUid) {
-      const norm = hex.toLowerCase();
-      for (const [otherHex, uid] of Object.entries(colorOwners)) {
-        if (uid === myUid) continue;
-        if (otherHex === norm) return { type: "taken", owner: usersById[uid]?.name || "biri" };
-        if (colorDistance(otherHex, norm) < MIN_COLOR_DISTANCE) return { type: "similar", owner: usersById[uid]?.name || "biri" };
-      }
       return null;
     }
     function authErrorText(err) {
@@ -3326,11 +3303,10 @@
 
       onSnapshot(collection(db, "colors"), (snap) => {
         const map = {};
-        snap.forEach(d => { map["#" + d.id] = d.data().uid; });
+        snap.forEach(d => { if (/^[0-9a-f]{6}$/.test(d.id)) map["#" + d.id] = d.data().uid; }); // "tablo~hex" olanlar özel tabloların
         colorOwners = map;
         refreshAllCells();
         tryRuloBackpay();
-        if (!accountModal.classList.contains("hidden")) renderProfileSwatches();
       }, (err) => console.warn("colors izin uyarısı:", err.code));
 
       const cubunApi = {
@@ -3356,6 +3332,8 @@
         get anaAd() { return siteSettings.anaAd; },
         anaAdYaz: (ad) => setDoc(doc(db, "settings", "general"), { anaAd: ad }, { merge: true }),
         dialog: showSystemDialog, playSfx, escapeHtml, avatarHeadUrl, ownerOf: ownerOfEntry,
+        get colorOwners() { return colorOwners; }, hazirRenkler: Y2K_SWATCHES,
+        async anaRenkYaz(hex) { try { await saveProfileEdits(currentProfile.name, hex, "", ""); } catch (e) { throw e.message === "COLOR_TAKEN" ? new Error("RENK_DOLU") : e; } },
         refresh: refreshAllCells, setMain: setMainMinutes,
         openLogin: (msg) => openAccountModal("login", msg),
         goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
@@ -3392,14 +3370,10 @@
     }
 
     function updateAccountButton() {
-      const chip = document.getElementById("accountBtnChip");
       const text = document.getElementById("accountBtnText");
       if (currentProfile) {
-        chip.style.backgroundColor = currentProfile.color;
-        chip.classList.remove("hidden");
         text.textContent = currentProfile.name.toUpperCase();
       } else {
-        chip.classList.add("hidden");
         text.textContent = "GİRİŞ YAP";
       }
     }
@@ -3409,7 +3383,6 @@
     const loginForm = document.getElementById("loginForm");
     const profileForm = document.getElementById("profileForm");
     let accountMode = "login"; // "login" | "register" | "edit"
-    let profileSelectedColor = "#00f0ff";
 
     function setAccountNotice(msg, isError = false) {
       const box = document.getElementById("accountNotice");
@@ -3449,63 +3422,10 @@
       document.getElementById("profileCurrentPassword").value = "";
       if (isEdit) {
         document.getElementById("profileName").value = currentProfile.name;
-        setProfileColor(currentProfile.color);
       } else if (mode === "register") {
         document.getElementById("profileName").value = "";
-        // İlk boşta olan hazır rengi öner
-        const free = Y2K_SWATCHES.find(h => !colorConflict(h, null)) || "#00f0ff";
-        setProfileColor(free);
       }
-      renderProfileSwatches();
       accountModal.classList.remove("hidden");
-    }
-
-    function setProfileColor(hex) {
-      profileSelectedColor = hex.toLowerCase();
-      document.getElementById("profileColor").value = profileSelectedColor;
-      document.getElementById("profileColorHex").textContent = profileSelectedColor.toUpperCase();
-      const conflict = colorConflict(profileSelectedColor, currentUser?.uid || null);
-      const warn = document.getElementById("profileColorWarn");
-      if (conflict) {
-        warn.textContent = conflict.type === "taken"
-          ? `Bu renk ${conflict.owner} adlı kişinin.`
-          : `Bu renk ${conflict.owner} adlı kişinin rengine çok benziyor, biraz daha farklı seç.`;
-        warn.classList.remove("hidden");
-      } else {
-        warn.classList.add("hidden");
-      }
-      document.querySelectorAll("#profileSwatches button, #legacyColors button").forEach(b => {
-        b.style.outline = b.dataset.color === profileSelectedColor ? "2px solid #000" : "none";
-      });
-    }
-
-    function renderProfileSwatches() {
-      const myUid = currentUser?.uid || null;
-      const wrap = document.getElementById("profileSwatches");
-      wrap.innerHTML = Y2K_SWATCHES.map(hex => {
-        const c = colorConflict(hex, myUid);
-        const taken = c && c.type === "taken";
-        return `<button type="button" data-color="${hex.toLowerCase()}" ${taken ? "disabled" : ""}
-          title="${taken ? escapeHtml("Alınmış: " + c.owner) : hex.toUpperCase()}"
-          class="w-full h-6 border border-black ${taken ? "cursor-not-allowed opacity-40" : "cursor-pointer"}"
-          style="background-color:${hex};${taken ? "background-image:linear-gradient(45deg,transparent 45%,#000 45%,#000 55%,transparent 55%);" : ""}"></button>`;
-      }).join("");
-
-      // Panoda kullanılmış ama sahipsiz renkler (eski kayıtlar)
-      const legacy = [...new Set(Object.values(minutesData).map(e => (e.color || "").toLowerCase()).filter(Boolean))]
-        .filter(h => !colorOwners[h]);
-      const legacyWrap = document.getElementById("legacyColorsWrap");
-      legacyWrap.classList.toggle("hidden", legacy.length === 0 || accountMode === "login");
-      document.getElementById("legacyColors").innerHTML = legacy.map(hex => {
-        const count = Object.values(minutesData).filter(e => (e.color || "").toLowerCase() === hex).length;
-        return `<button type="button" data-color="${hex}" class="win-btn px-1.5 py-0.5 flex items-center gap-1 text-[10px]">
-          <span class="inline-block w-3 h-3 border border-black" style="background-color:${hex};"></span>${count} kutu</button>`;
-      }).join("");
-
-      document.querySelectorAll("#profileSwatches button:not([disabled]), #legacyColors button").forEach(btn => {
-        btn.addEventListener("click", () => { playSfx("click"); setProfileColor(btn.dataset.color); });
-      });
-      setProfileColor(profileSelectedColor);
     }
 
     // Belirli bir renge/kullanıcıya ait eski kutuları toplu güncelle
@@ -3524,11 +3444,9 @@
       return keys.length;
     }
 
-    async function registerAccount(name, color, password) {
+    async function registerAccount(name, password) {
       const nKey = nameKey(name);
-      const cKey = colorKey(color);
       if ((await getDoc(doc(db, "usernames", nKey))).exists()) throw new Error("NAME_TAKEN");
-      if ((await getDoc(doc(db, "colors", cKey))).exists()) throw new Error("COLOR_TAKEN");
 
       // Giriş için gizli, sabit bir e-posta üretilir; kullanıcı sadece ismini ve şifresini bilir
       const loginEmail = `u${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}@users.gurkany2k.app`;
@@ -3537,22 +3455,14 @@
       try {
         await runTransaction(db, async (tx) => {
           const nRef = doc(db, "usernames", nKey);
-          const cRef = doc(db, "colors", cKey);
           if ((await tx.get(nRef)).exists()) throw new Error("NAME_TAKEN");
-          if ((await tx.get(cRef)).exists()) throw new Error("COLOR_TAKEN");
           tx.set(nRef, { uid, email: loginEmail });
-          tx.set(cRef, { uid });
-          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, color: color.toLowerCase(), email: loginEmail, createdAt: Date.now() });
+          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: loginEmail, createdAt: Date.now() });
         });
       } catch (err) {
         try { await cred.user.delete(); } catch (e) {}
         throw err;
       }
-      // Bu renkle daha önce doldurulmuş sahipsiz kutular yeni hesaba geçer
-      await updateMinutesWhere(
-        e => (e.color || "").toLowerCase() === color.toLowerCase() && !e.ownerUid,
-        { ownerUid: uid, author: normalizeName(name) }
-      );
     }
 
     async function loginAccount(name, password) {
@@ -3561,11 +3471,12 @@
       await signInWithEmailAndPassword(auth, snap.data().email, password);
     }
 
+    // color: Ana Tablo rengi (sadece Ana Tablo'da "Rengimi değiştir" ve ilk seçimde değişir)
     async function saveProfileEdits(name, color, currentPw, newPw) {
       const uid = currentUser.uid;
-      const oldName = currentProfile.name, oldColor = currentProfile.color;
+      const oldName = currentProfile.name, oldColor = (currentProfile.color || "").toLowerCase(); color = (color || "").toLowerCase();
       const nameChanged = normalizeName(name) !== oldName;
-      const colorChanged = color.toLowerCase() !== oldColor.toLowerCase();
+      const colorChanged = !!color && color !== oldColor;
       const messages = [];
 
       if (newPw) {
@@ -3586,11 +3497,12 @@
           }
           if (nameChanged) { updates.name = normalizeName(name); updates.nameKey = nameKey(name); }
           if (colorChanged) {
-            const newRef = doc(db, "colors", colorKey(color));
-            if ((await tx.get(newRef)).exists()) throw new Error("COLOR_TAKEN");
-            tx.delete(doc(db, "colors", colorKey(oldColor)));
-            tx.set(newRef, { uid });
-            updates.color = color.toLowerCase();
+            const newRef = doc(db, "colors", colorKey(color)), s = await tx.get(newRef);
+            if (s.exists() && s.data().uid !== uid) throw new Error("COLOR_TAKEN");
+            const eskiRef = oldColor ? doc(db, "colors", colorKey(oldColor)) : null, es = eskiRef ? await tx.get(eskiRef) : null;
+            if (es?.exists() && es.data().uid === uid) tx.delete(eskiRef);
+            if (!s.exists()) tx.set(newRef, { uid });
+            updates.color = color;
           }
           tx.update(doc(db, "users", uid), updates);
         });
@@ -3598,9 +3510,9 @@
         // Eski kutuları yeni isim/renge taşı
         const minuteUpdates = {};
         if (nameChanged) minuteUpdates.author = normalizeName(name);
-        if (colorChanged) minuteUpdates.color = color.toLowerCase();
+        if (colorChanged) minuteUpdates.color = color;
         const n = await updateMinutesWhere(
-          e => e.ownerUid === uid || (!e.ownerUid && (e.color || "").toLowerCase() === oldColor.toLowerCase()),
+          e => e.ownerUid === uid || (!e.ownerUid && !!oldColor && (e.color || "").toLowerCase() === oldColor),
           { ...minuteUpdates, ownerUid: uid }
         );
         messages.push(`Profil güncellendi${n ? `, ${n} kutun da yenilendi` : ""}.`);
@@ -3618,7 +3530,6 @@
     document.querySelectorAll("[data-acc-tab]").forEach(btn => {
       btn.addEventListener("click", () => { playSfx("click"); openAccountModal(btn.dataset.accTab); });
     });
-    document.getElementById("profileColor").addEventListener("input", (e) => setProfileColor(e.target.value));
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -3644,8 +3555,6 @@
       const currentPw = document.getElementById("profileCurrentPassword").value;
       const nameErr = validateName(name);
       if (nameErr) return setAccountNotice(nameErr, true);
-      const conflict = colorConflict(profileSelectedColor, currentUser?.uid || null);
-      if (conflict) return setAccountNotice(conflict.type === "taken" ? "Bu renk alınmış, başka bir renk seç." : "Bu renk başka birininkine çok benziyor.", true);
       if (accountMode === "register" && pw.length < 6) return setAccountNotice("Şifre en az 6 karakter olmalı.", true);
       if (accountMode === "edit" && pw && pw.length < 6) return setAccountNotice("Yeni şifre en az 6 karakter olmalı.", true);
 
@@ -3654,13 +3563,13 @@
       try {
         if (accountMode === "register") {
           setAccountNotice("Hesap oluşturuluyor...");
-          await registerAccount(name, profileSelectedColor, pw);
+          await registerAccount(name, pw);
           playSfx("lock");
           accountModal.classList.add("hidden");
-          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Artık boyadığın her dakika senin renginle kilitlenecek!` });
+          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin.` });
         } else {
           setAccountNotice("Kaydediliyor...");
-          const msg = await saveProfileEdits(name, profileSelectedColor, currentPw, pw);
+          const msg = await saveProfileEdits(name, currentProfile.color, currentPw, pw);
           playSfx("lock");
           setAccountNotice(msg);
           document.getElementById("profilePassword").value = "";
@@ -3713,20 +3622,23 @@
       setColor("#00f0ff");
     }
 
-    function handleCellClick(key) {
+    async function handleCellClick(key) {
       playSfx("click");
       if (Tablolar.vitrin) { Tablolar.vitrinKutu(key); return; }
       const entry = gridVeri()[key];
       if (!entry) {
         if (!currentUser || !currentProfile) {
-          openAccountModal("login", "Bir dakikayı sahiplenmek için önce giriş yap ya da kayıt ol. Her renk bir kişiye ait!");
+          openAccountModal("login", "Bir dakikayı sahiplenmek için önce giriş yap ya da kayıt ol.");
           return;
         }
         if (!Tablolar.acikMi(key)) {
           showSystemDialog({ title: "KUTU ŞU AN KAPALI", message: `Bu tabloda süre kuralı var. ${key} kutusu sadece ${Tablolar.araligi(key)} arası kilitlenebilir.` });
           return;
         }
-        document.getElementById("claimAccountChip").style.backgroundColor = currentProfile.color;
+        const tablo = Tablolar.aktif;
+        let renk; try { renk = await Tablolar.renkHazirla(); } catch (err) { showSystemDialog({ title: "OLMADI", message: err.message }); return; }
+        if (!renk || tablo !== Tablolar.aktif) return;
+        document.getElementById("claimAccountChip").style.backgroundColor = renk;
         document.getElementById("claimAccountName").textContent = currentProfile.name;
         activeMinuteKey = key;
         document.getElementById("claimModalTime").textContent = key;
@@ -3840,7 +3752,8 @@
         return;
       }
       const author = currentProfile.name;
-      const claimColor = currentProfile.color;
+      const claimColor = Tablolar.renkim();
+      if (!claimColor) { claimModal.classList.add("hidden"); return; }
       const now = new Date();
       const createdAtText = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
@@ -7137,7 +7050,6 @@
             <button type="button" data-open-profile="${escapeHtml(uid)}" class="win-btn p-2 flex flex-col items-center gap-1 text-center hover:bg-[#ffffcc]">
               <div class="p-1" style="background: radial-gradient(circle at 50% 40%, #1d2b6b, #060913);">${avatarCanvasHtml(uid, 2)}</div>
               <div class="flex items-center gap-1 max-w-full">
-                <span class="inline-block w-3 h-3 border border-black shrink-0" style="background:${u.color}"></span>
                 <span class="font-bold text-[11px] truncate">${escapeHtml(u.name)}</span>
               </div>
               <div class="flex flex-wrap justify-center gap-1 min-h-[14px]">${userTagsHtml(uid, true)}</div>
@@ -7208,7 +7120,6 @@
       const earned = status.earned;
       document.getElementById("profileModalTitle").textContent = `PROFİL // ${u.name.toUpperCase()}`;
       document.getElementById("profileNameDisplay").textContent = u.name;
-      document.getElementById("profileColorChip").style.backgroundColor = u.color;
       document.getElementById("profileTags").innerHTML = userTagsHtml(uid);
       const motto = document.getElementById("profileMottoDisplay");
       motto.textContent = u.motto ? `“${u.motto}”` : isMe ? "Henüz motton yok, Avatarı düzenle'den ekle." : "";

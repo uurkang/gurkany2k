@@ -4,6 +4,7 @@
 // Veri: boards/{kurucuUid} {name, ownerUid, createdAt, sure}  (herkese açık: sadece isim/kurucu/süre)
 //       boards/{id}/minutes/{SS:DD}, /members/{uid}, /joins/{uid}, /bans/{uid}, /ozel/kod, /ozel/mesaj
 //       haritalar/{tabloId | "ana"} {k: {"10:05": uid}, son}  (herkese açık vitrin: kim hangi dakikayı doldurmuş; NOT YAZILMAZ)
+//       colors/{tabloId~hex} {uid} (özel tablodaki renk kaydı, aynı renk iki kişide olmasın) · colors/{hex} {uid} (Ana Tablo) · users.renkler {tabloId: "#hex"}, users.color = Ana Tablo rengi
 //       boardCodes/{KOD} {board}  ·  uyelik/{uid} {tabloId: true} (sadece sahibi okur)  ·  mainMembers/{uid} {minute | kod} (Ana Tablo üyeliği: kutusu olan ya da davet koduyla gelen), mainMembers/_kod {kod}
 (() => {
   const SURELER = [
@@ -35,6 +36,44 @@
   const anaAd = () => api.anaAd || "Ana Tablo"; // yönetici değiştirebilir (settings/general.anaAd)
   const kodUret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => HARF[b % HARF.length]).join("");
   const kodYaz = (k) => k.slice(0, 4) + "-" + k.slice(4);
+
+  // ---------- Renkler tabloya özel ----------
+  // Ana Tablo rengi users.color'da durur. Özel tabloda renk seçmemiş eski üyeler Ana Tablo renkleriyle görünmeye devam eder.
+  const renkOf = (u, id) => { const k = api.users[u]; return (id && k?.renkler?.[id]) || k?.color || null; };
+  const renkim = () => (aktif && api.profile?.renkler?.[aktif]) || api.profile?.color || null;
+  function doluRenkler(id) {
+    if (!id) return Object.entries(api.colorOwners).filter(([, u]) => u !== uid).map(([hex, u]) => ({ hex, ad: adOf(u) }));
+    const kisi = new Set();
+    for (const u in api.users) { const k = api.users[u]; if (u === id || k.renkler?.[id] || (Array.isArray(k.tablolar) && k.tablolar.includes(id))) kisi.add(u); }
+    if (id === aktif) for (const k in veri) if (api.users[veri[k].ownerUid]) kisi.add(veri[k].ownerUid);
+    kisi.delete(uid);
+    return [...kisi].map(u => ({ hex: String(renkOf(u, id) || "").toLowerCase(), ad: adOf(u) })).filter(d => /^#[0-9a-f]{6}$/.test(d.hex));
+  }
+  const renkBelge = (id, hex) => D("colors", id + "~" + hex.slice(1));
+  async function renkAl(id, hex) {
+    if (!id) return api.anaRenkYaz(hex);
+    await api.fs.runTransaction(api.db, async (tx) => {
+      const ben = D("users", uid), eski = (await tx.get(ben)).data()?.renkler?.[id], s = await tx.get(renkBelge(id, hex));
+      if (s.exists() && s.data().uid !== uid) throw new Error("RENK_DOLU");
+      const e = eski && eski !== hex ? await tx.get(renkBelge(id, eski)) : null;
+      if (!s.exists()) tx.set(renkBelge(id, hex), { uid });
+      if (e?.exists() && e.data().uid === uid) tx.delete(renkBelge(id, eski));
+      tx.update(ben, { ["renkler." + id]: hex });
+    });
+  }
+  // Pencereyi açar, seçilen rengi kaydeder. Vazgeçerse null döner.
+  async function renkIste(id, ad) {
+    for (;;) {
+      const hex = await window.RenkSec.ac({ baslik: "RENGİNİ SEÇ", aciklama: `"${ad}" tablosunda kutuların bu renkte olacak. Çizili renkler dolu.`, renkler: api.hazirRenkler, dolu: doluRenkler(id),
+        secili: (id && api.profile?.renkler?.[id]) || api.profile?.color });
+      if (!hex) return null;
+      try { await renkAl(id, hex); return hex; }
+      catch (e) { api.playSfx("error"); if (e?.message !== "RENK_DOLU") throw new Error("Renk kaydedilemedi, tekrar dene."); await api.dialog({ title: "RENK DOLDU", message: "Bu rengi az önce başkası aldı, başka bir renk seç." }); }
+    }
+  }
+  // Kutu doldurmadan önce: rengi olmayan (yeni hesap) kişiye sorar
+  async function renkHazirla() { return renkim() || renkIste(aktif, aktif ? liste[aktif]?.name || "" : anaAd()); }
+  const RENK_YOK = "Devam etmek için bir renk seçmelisin.";
 
   // ---------- Süre kuralı (Türkiye saati, sunucu kuralıyla aynı hesap) ----------
   const simdiDk = () => { const d = new Date(Date.now() + 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
@@ -72,7 +111,7 @@
     const m = {};
     for (const k in harita || {}) {
       const v = harita[k], u = api.users[v];
-      m[k] = { minute: k, ownerUid: u ? v : null, color: u?.color || (v[0] === "#" ? v : "#9e9e9e"), author: u?.name || "Eski kayıt", note: "" };
+      m[k] = { minute: k, ownerUid: u ? v : null, color: (u && renkOf(v, aktif)) || (v[0] === "#" ? v : "#9e9e9e"), author: u?.name || "Eski kayıt", note: "" };
     }
     return m;
   }
@@ -174,7 +213,7 @@
   // Kutu rengi/ismi hesabın güncel haliyle gösterilir (renk değişince eski kutular da değişir)
   function gorunen() {
     const m = {};
-    for (const k in veri) { const e = veri[k], u = api.users[e.ownerUid]; m[k] = u ? { ...e, color: u.color || e.color, author: u.name || e.author } : e; }
+    for (const k in veri) { const e = veri[k], u = api.users[e.ownerUid]; m[k] = u ? { ...e, color: renkOf(e.ownerUid, aktif) || e.color, author: u.name || e.author } : e; }
     return m;
   }
 
@@ -208,6 +247,7 @@
 
   // ---------- Kurma / katılma / ayrılma ----------
   async function kur(ad, s) {
+    if (!await renkIste(uid, ad)) throw new Error(RENK_YOK);
     const b = api.fs.writeBatch(api.db), kod = kodUret();
     b.set(D("boards", uid), { name: ad, ownerUid: uid, createdAt: Date.now(), sure: s });
     b.set(D("boards", uid, "members", uid), { at: Date.now() });
@@ -228,6 +268,7 @@
     const id = s.data().board;
     if (id === "ana") {
       if (anaDurum !== "acik") {
+        if (!await renkIste(null, anaAd())) throw new Error(RENK_YOK);
         try { await api.fs.setDoc(D("mainMembers", uid), { kod }); } catch (e) { throw new Error(`${anaAd()} tablosuna katılamadın, tekrar dene.`); }
         await anaGiris(sira);
       }
@@ -235,6 +276,7 @@
     }
     if (!uyelik[id]) {
       const uye = (await api.fs.getDoc(D("boards", id, "members", uid))).exists();
+      if (!(uye && api.profile.renkler?.[id]) && !await renkIste(id, liste[id]?.name || "Bu")) throw new Error(RENK_YOK);
       try {
         const b = api.fs.writeBatch(api.db);
         if (!uye) { b.set(D("boards", id, "joins", uid), { kod }); b.set(D("boards", id, "members", uid), { at: Date.now() }); }
@@ -354,7 +396,7 @@
     if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
     const v = vitrin(), t = aktif && liste[aktif], bar = $("tabloBar");
     // Başlık = açık olan tablo. Dokununca liste açılır; yönetim işleri "Yönet" arkasında durur.
-    const diger = Object.keys(liste).length, yonet = aktif ? !izle : api.isAdmin();
+    const diger = Object.keys(liste).length, yonet = aktif ? !izle : anaDurum === "acik", kurucu = aktif ? aktif === uid : api.isAdmin(), renk = renkim();
     if (barAcik === "yonet" && !yonet) barAcik = "";
     const durum = (id) => id === uid && uid ? "Senin tablon" : (id ? uyelik[id] : anaDurum === "acik") ? "Üyesin" : "Sadece renkler";
     const satir = (id, ad) => { const s = (aktif || "") === id; return `<button type="button" data-tb-sec="${esc(id)}" class="tb-satir ${s ? "secili" : ""}" aria-pressed="${s}"><b>${ad}</b><span>${s ? "Şu an açık" : durum(id)}</span></button>`; };
@@ -364,15 +406,16 @@
         <button type="button" data-tb-ac="sec" class="tb-ad" aria-expanded="${barAcik === "sec"}" aria-controls="tbSecim">
           <span class="tb-isim"><b>${t ? esc(t.name) : esc(anaAd())}</b><i aria-hidden="true">${barAcik === "sec" ? "▴" : "▾"}</i></span><small>${altYazi}</small>
         </button>
-        ${yonet ? `<button type="button" data-tb-ac="yonet" class="tb-yonet" aria-expanded="${barAcik === "yonet"}">${aktif && aktif !== uid ? "Seçenekler" : "Yönet"}</button>` : ""}
+        ${yonet ? `<button type="button" data-tb-ac="yonet" class="tb-yonet" aria-expanded="${barAcik === "yonet"}">${kurucu ? "Yönet" : "Seçenekler"}</button>` : ""}
       </div>
       ${barAcik === "sec" ? `<div id="tbSecim" class="tb-acilan">
         <div class="tb-liste">${satir("", esc(anaAd()))}${secenekler().map(id => satir(id, esc(liste[id].name))).join("")}</div>
         <div class="tb-alt"><button type="button" data-tb-sunucu class="tb-kur">+ Tablo kur ya da katıl</button>${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tb-duz">Tüm tablolar</button>` : ""}</div>
       </div>` : ""}
       ${barAcik === "yonet" ? `<div class="tb-acilan tb-isler">
-        ${aktif ? (aktif === uid ? `<button type="button" data-tb-panel class="tb-satir"><b>Tablo ayarları</b><span>Ad, davet, üyeler</span></button>` : `<button type="button" data-tb-ayril class="tb-satir"><b>Tablodan ayrıl</b></button>`)
-          : `${anaKod ? `<div class="tb-kod"><span>Davet kodu</span><b>${kodYaz(anaKod)}</b>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Yenile")}</div>` : `<button type="button" data-tb-anakod class="tb-satir"><b>Davet kodunu göster</b></button>`}
+        <button type="button" data-tb-renk class="tb-satir"><b>Rengimi değiştir</b>${renk ? `<i class="tb-renk" style="background:${esc(renk)}"></i>` : "<span>Seçilmedi</span>"}</button>
+        ${aktif ? (kurucu ? `<button type="button" data-tb-panel class="tb-satir"><b>Tablo ayarları</b><span>Ad, davet, üyeler</span></button>` : `<button type="button" data-tb-ayril class="tb-satir"><b>Tablodan ayrıl</b></button>`)
+          : !kurucu ? "" : `${anaKod ? `<div class="tb-kod"><span>Davet kodu</span><b>${kodYaz(anaKod)}</b>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Yenile")}</div>` : `<button type="button" data-tb-anakod class="tb-satir"><b>Davet kodunu göster</b></button>`}
              <button type="button" data-tb-anaad class="tb-satir"><b>Tablo adını değiştir</b></button>`}
       </div>` : ""}
       ${t && (mesaj || (sure() && !izle)) ? `<div class="tp-ek">
@@ -619,7 +662,7 @@
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-ac],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
+      const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
       if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; ciz(); $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
       if (["tbSec", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad"].some(x => x in d)) barAcik = "";
@@ -629,6 +672,10 @@
       else if ("tbGiris" in d) api.openLogin();
       else if ("tbPanel" in d) { ciz(); panelAc(); }
       else if ("tbAyril" in d) { ciz(); ayril(); }
+      else if ("tbRenk" in d) {
+        try { if (await renkIste(aktif, aktif ? liste[aktif].name : anaAd())) { api.playSfx("lock"); barAcik = ""; api.refresh(); ciz(); } }
+        catch (err) { api.dialog({ title: "OLMADI", message: err.message }); }
+      }
       else if ("tbAnakod" in d) anaKodAc(false);
       else if ("tbAnayeni" in d) anaKodAc(true);
       else if ("tbAnakopya" in d) { try { await navigator.clipboard.writeText(kodYaz(anaKod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Elle seç"; } }
@@ -658,7 +705,7 @@
   }
 
   window.Tablolar = {
-    init, sonraki, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
+    init, sonraki, renkim, renkHazirla, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? ["boards", aktif, "minutes", key] : ["minutes", key],

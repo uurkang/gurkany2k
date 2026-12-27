@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=2"></script>
+  <script src="dil.js?v=3"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -324,6 +324,8 @@
     .rs-ust { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 5px 12px; } .rs-ic { padding: 14px; } .rs-ic p { margin: 0 0 12px; line-height: 1.45; }
     .rs-izgara { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } .rs-izgara button { aspect-ratio: 1; min-height: 34px; border: 1px solid #000; cursor: pointer; }
     .rs-izgara .dolu { opacity: .45; background-image: linear-gradient(45deg, transparent 45%, #000 45% 55%, transparent 55%); } .rs-izgara [aria-pressed=true] { outline: 3px solid #000080; outline-offset: 2px; }
+    @media (max-width: 359px) { .rs-izgara button { aspect-ratio: auto; min-width: 0; } }
+    .sn-hazir { margin-top: 14px; } html[lang=en] .dvd-yuva::after { content: "Go to minute" !important; }
     .rs-ozel { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; font-weight: 700; cursor: pointer; } .rs-ozel input { width: 52px; height: 38px; padding: 2px; border: 1px solid #000; background: #fff; cursor: pointer; }
     #rsUyari { min-height: 2.9em; margin: 0; font-weight: 700; font-size: 13px; color: #b00020; }
     .rs-alt { display: flex; gap: 8px; } .rs-alt button { min-height: 44px; padding: 0 14px; font-weight: 700; cursor: pointer; } .rs-alt [type=submit] { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; } .rs-alt [type=submit]:disabled { opacity: .45; cursor: not-allowed; } .rs-alt i { width: 20px; height: 20px; border: 2px solid #000; }
@@ -448,11 +450,12 @@
     .sn-sil { margin-top: 14px; min-height: 44px; width: 100%; border-radius: 6px; border: 2px solid #b00020; color: #b00020; background: #fff; font-weight: 700; cursor: pointer; } .sn-sil:hover { background: #b00020; color: #fff; }
     @media (max-width: 640px) { .sn-liste { grid-template-columns: 1fr; } .sn-secim { gap: 8px; } .sn-buyuk { padding: 14px 12px; } .sn-buyuk b { font-size: 16px; } .sn-kod .sn-dugme { flex: 1 1 100%; } }
 
-    .sn-emoji { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .sn-emoji button { aspect-ratio: 1; min-height: 44px; font-size: 26px; line-height: 1; border: 2px solid #777; border-radius: 8px; background: #fff; cursor: pointer; } .sn-emoji [aria-pressed=true] { border-color: #000080; background: #aaff00; box-shadow: 0 0 0 2px #000080; }
+    .sn-emoji { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .sn-emoji button { min-width: 0; padding: 0; height: 46px; font-size: 26px; line-height: 1; border: 2px solid #777; border-radius: 8px; background: #fff; cursor: pointer; } .sn-emoji [aria-pressed=true] { border-color: #000080; background: #aaff00; box-shadow: 0 0 0 2px #000080; }
     .sn-renk { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-weight: 700; cursor: pointer; } .sn .sn-renk input { width: 56px; min-height: 44px; padding: 3px; } .sn-emoji + .sn-renk + .sn-ana:disabled { cursor: not-allowed; }
     /* Tablosu olmayana TV'nin üstünde kısa tanıtım (tablolar.js karsilaCiz) */
     .tv-karsila { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 14px; padding: 12px 14px 12px 18px; border-radius: 9px; background: #aaff00; color: #0b1000; box-shadow: inset 0 1px 0 #e6ffb0, 0 0 0 2px #0b0c0e; } .tv-karsila[hidden] { display: none; }
     .tv-karsila b { display: block; font-size: 16px; line-height: 1.3; } .tv-karsila span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; }
+    .tv-karsila > div { flex: none; display: flex; flex-direction: column; gap: 8px; } .tv-karsila .ikinci { background: none; color: #0b1000; box-shadow: inset 0 0 0 2px #0b1000; } .tv-karsila .ikinci:hover { background: #d8ff8a; }
     .tv-karsila button { flex: none; min-height: 48px; padding: 0 22px; border-radius: 8px; font-size: 15px; font-weight: 700; color: #fff; background: #0b1000; cursor: pointer; } .tv-karsila button:hover { background: #2b3a08; } .tv-karsila button:focus-visible { outline: 3px solid #ff00aa; outline-offset: 2px; }
     @media (max-width: 640px) { .tv-karsila { flex-direction: column; align-items: stretch; padding: 12px; } .tv-karsila b { font-size: 15px; } }
 
@@ -1710,7 +1713,7 @@
   <script src="pinball.js?v=5"></script>
   <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=15"></script>
+  <script src="tablolar.js?v=16"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -2151,7 +2154,12 @@
       "#00f0ff", "#ff00aa", "#aaff00", "#ffe600",
       "#ff3b30", "#ff9500", "#af52de", "#007aff",
       "#34c759", "#ff2d55", "#5ac8fa", "#ffcc00",
-      "#ffffff", "#a2845e", "#64d2ff", "#bf5af2"
+      "#ffffff", "#a2845e", "#64d2ff", "#bf5af2",
+      // 27 Aralık 2026: 32 renk daha; hepsi birbirinden renk.js YAKIN sınırından uzak
+      "#c61010", "#f58989", "#8b3f18", "#fa7938", "#f5d189", "#f4f4be", "#c0c059", "#658b18",
+      "#89c610", "#79fa38", "#adf589", "#7bc059", "#10c610", "#188b3f", "#59c09d", "#38fab9",
+      "#89f5d1", "#10c6c6", "#188b8b", "#bef4f4", "#9aa3b2", "#597bc0", "#104dc6", "#3838fa",
+      "#8989f5", "#7938fa", "#4d10c6", "#65188b", "#fa38fa", "#f589f5", "#c610c6", "#c0599d"
     ];
 
     const COLOR_NAMES_TR = {
@@ -2170,7 +2178,39 @@
       "#ffffff": "Beyaz",
       "#a2845e": "Bronz",
       "#64d2ff": "Buz Mavisi",
-      "#bf5af2": "Orkide Moru"
+      "#bf5af2": "Orkide Moru",
+      "#c61010": "Koyu Kırmızı",
+      "#f58989": "Somon",
+      "#8b3f18": "Kiremit",
+      "#fa7938": "Mandalina",
+      "#f5d189": "Şeftali",
+      "#f4f4be": "Krem",
+      "#c0c059": "Zeytin",
+      "#658b18": "Yosun Yeşili",
+      "#89c610": "Elma Yeşili",
+      "#79fa38": "Fosforlu Yeşil",
+      "#adf589": "Fıstık Yeşili",
+      "#7bc059": "Çimen Yeşili",
+      "#10c610": "Yeşil",
+      "#188b3f": "Orman Yeşili",
+      "#59c09d": "Adaçayı",
+      "#38fab9": "Nane",
+      "#89f5d1": "Açık Nane",
+      "#10c6c6": "Camgöbeği",
+      "#188b8b": "Petrol",
+      "#bef4f4": "Buz",
+      "#9aa3b2": "Gri",
+      "#597bc0": "Kot Mavisi",
+      "#104dc6": "Kobalt Mavi",
+      "#3838fa": "Saks Mavisi",
+      "#8989f5": "Lavanta",
+      "#7938fa": "Menekşe",
+      "#4d10c6": "İndigo",
+      "#65188b": "Patlıcan",
+      "#fa38fa": "Fuşya",
+      "#f589f5": "Şeker Pembe",
+      "#c610c6": "Macenta",
+      "#c0599d": "Gül Kurusu"
     };
 
     function getColorLabel(hex) {

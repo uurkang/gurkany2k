@@ -76,17 +76,18 @@
   const RENK_YOK = "Devam etmek için bir renk seçmelisin.";
 
   // ---------- Süre kuralı (Türkiye saati, sunucu kuralıyla aynı hesap) ----------
-  const simdiDk = () => { const d = new Date(Date.now() + 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+  // Herkese açık tabloda herkes kendi yerel saatini kullanır (yurt dışı da oynasın); sunucu kuralı dakikayı saat dilimine bakmadan denetler
+  const simdiDk = () => { if (herkese()) { const y = new Date(); return y.getHours() * 60 + y.getMinutes(); } const d = new Date(Date.now() + 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
   const keyDk = (k) => +k.slice(0, 2) * 60 + +k.slice(3, 5);
   const dkYaz = (m) => { m = (m + 1440) % 1440; return p2(Math.floor(m / 60)) + ":" + p2(m % 60); };
-  const sure = () => (aktif && liste[aktif]?.sure) || 0;
+  const sure = () => herkese() ? ACIK_SURE : (aktif && liste[aktif]?.sure) || 0;
   const acikMi = (key) => { const s = sure(); return !s || (simdiDk() - keyDk(key) + 1440) % 1440 <= s; };
   const araligi = (key) => `${key}-${dkYaz(keyDk(key) + sure())}`;
 
   // ---------- Herkese açık tablo ----------
   // Belge: acik/{hafta} → k.{dakika} = {u: uid, e: emoji, c: renk}, son. Not YOK, sadece hazır emoji. Her pazartesi 00:00'da (Türkiye) yeni belge = boş tablo.
   // Kişi başı haftalık sınır acik/{hafta}/kisi/{uid}.n ile kurallarda tutulur. Kurallar yayınlanmadan acikVar false kalır, site eskisi gibi çalışır.
-  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SINIR = 20, HAFTA_MS = 604800000;
+  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SINIR = 20, ACIK_SURE = 2, HAFTA_MS = 604800000;
   const EMOJILER = ["💩", "🧻", "🚽", "💦", "🔥", "😌", "😱", "😂", "🥴", "👑", "💀", "🎉"]; // değişirse firestore.rules da değişmeli
   const haftaNo = () => "h" + Math.floor((Date.now() + 270000000) / HAFTA_MS);
   let acikVar = null, acikHafta = "", acikBirak = null, acikVeri = {};
@@ -115,8 +116,8 @@
     for (const k in acikVeri) if (acikVeri[k].u === uid) return { hex: acikVeri[k].c, sabit: true };
     const dolu = new Set(Object.values(acikVeri).map(v => v.c)), ana = String(api.profile?.color || "").toLowerCase();
     const aday = [ana, ...api.hazirRenkler.map(h => h.toLowerCase())].find(h => /^#[0-9a-f]{6}$/.test(h) && !dolu.has(h));
-    if (aday) return { hex: aday };
-    for (;;) { const h = "#" + Array.from(crypto.getRandomValues(new Uint8Array(3)), b => (64 + b % 192).toString(16)).join(""); if (!dolu.has(h)) return { hex: h }; }
+    if (aday) return { hex: aday, dolu };
+    for (;;) { const h = "#" + Array.from(crypto.getRandomValues(new Uint8Array(3)), b => (64 + b % 192).toString(16)).join(""); if (!dolu.has(h)) return { hex: h, dolu }; }
   }
   // Kutuya dokunuldu. Kutu kapıldıysa true döner.
   async function acikKutu(key) {
@@ -129,10 +130,13 @@
       }
       return false;
     }
+    const kapali = () => api.dialog({ title: "KUTU ŞU AN KAPALI", message: `Burada her kutu sadece kendi saatinde kapılır: ${key} kutusu ${araligi(key)} arası. Şu an ${dkYaz(simdiDk())} kutusu açık.` });
+    if (!acikMi(key)) { kapali(); return false; }
     if (!giris()) { api.openLogin("Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap."); return false; }
     const benim = Object.values(acikVeri).filter(x => x.u === uid).length;
     if (benim >= ACIK_SINIR) { api.dialog({ title: "HAFTALIK HAKKIN DOLDU", message: `Bu tabloda haftada en çok ${ACIK_SINIR} kutu kapabilirsin. Kendi tablonu kurarsan sınır yok.` }); return false; }
     const s = await emojiSec(key, benim); if (!s) return false;
+    if (!acikMi(key)) { api.playSfx("error"); kapali(); return false; }
     try {
       const h = haftaNo(), u = uid;
       await api.fs.runTransaction(api.db, async (tx) => {
@@ -157,9 +161,10 @@
       w.style.cssText = "position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
       w.innerHTML = `<form class="win-window text-black" style="margin:auto;width:100%;max-width:400px;">
         <div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">DAKİKAYI KAP</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-8 h-8 text-sm font-bold">×</button></div>
-        <div class="sn sn-panel p-3"><h2 class="sn-baslik">${key}</h2><p class="sn-alt">Nasıl geçti? Bir emoji seç.</p>
+        <div class="sn sn-panel p-3"><h2 class="sn-baslik">${key}</h2><p class="sn-alt">Nasıl geçti? Bir emoji seç. Bu kutu ${araligi(key)} arası kapılabilir.</p>
           <div class="sn-emoji">${EMOJILER.map(e => `<button type="button" data-emoji="${e}" aria-pressed="false">${e}</button>`).join("")}</div>
-          <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Bu haftaki rengini seç"}</span></label>
+          ${r.sabit ? "" : `<div class="rs-izgara sn-hazir" role="group" aria-label="Hazır renkler">${api.hazirRenkler.map(h => `<button type="button" data-hex="${h}" aria-label="${h}" aria-pressed="${h === r.hex}" ${r.dolu.has(h.toLowerCase()) ? 'class="dolu" disabled' : ""} style="background-color:${h}"></button>`).join("")}</div>`}
+          <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Ya da başka bir renk seç"}</span></label>
           <button type="submit" class="sn-ana" style="width:100%" disabled>Kap</button>
           <p class="sn-alt" style="margin:10px 0 0">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p></div></form>`;
       document.body.append(w);
@@ -168,9 +173,12 @@
       document.addEventListener("keydown", tus);
       w.addEventListener("click", (e) => {
         if (e.target === w || e.target.closest("[data-kapat]")) return kapat(null);
+        const h = e.target.closest("[data-hex]"); if (h) { q("[type=color]").value = h.dataset.hex; return isaretle(); }
         const b = e.target.closest("[data-emoji]"); if (!b) return;
         api.playSfx("click"); emoji = b.dataset.emoji; w.querySelectorAll("[data-emoji]").forEach(x => x.setAttribute("aria-pressed", x === b)); q("[type=submit]").disabled = false;
       });
+      const isaretle = () => w.querySelectorAll("[data-hex]").forEach(x => x.setAttribute("aria-pressed", x.dataset.hex === q("[type=color]").value.toLowerCase()));
+      q("[type=color]").addEventListener("input", isaretle);
       q("form").addEventListener("submit", (e) => { e.preventDefault(); if (emoji) kapat({ emoji, renk: q("[type=color]").value.toLowerCase() }); });
       q("[data-emoji]").focus({ preventScroll: true });
     });
@@ -179,8 +187,12 @@
   let bekleyenKur = false;
   function karsilaCiz() {
     const k = $("tvKarsila"); if (!k) return;
-    const goster = yeniMi(); k.hidden = !goster; if (!goster || k.firstChild) return;
-    k.innerHTML = `<p><b>Günün 1440 dakikası var. Tuvalete git, bir dakika kap.</b><span>Arkadaşlarınla kendi tablonuzu kurun, birbirinize not bırakın. Ücretsiz.</span></p><button type="button" data-tb-kur>+ Tablo kur</button>`;
+    const goster = yeniMi(); k.hidden = !goster; const iz = String(!!acikVar); if (!goster || k.dataset.iz === iz) return;
+    k.dataset.iz = iz;
+    k.innerHTML = `<p><b>Günün 1440 dakikası var. Tuvalete git, bir dakika kap.</b>${acikVar
+      ? "<span>Hemen buradan başla: bu tablo herkese açık. Tuvalete gidince o dakikayı 2 dakika içinde kap, emojini bırak, adın tabloda görünsün.</span><span>Arkadaşlarınla not da bırakmak istersen kendi tablonuzu kurun. Hepsi ücretsiz.</span>"
+      : "<span>Arkadaşlarınla kendi tablonuzu kurun, birbirinize not bırakın. Ücretsiz.</span>"}</p>
+      <div>${acikVar ? '<button type="button" data-tb-kap>Bu dakikayı kap</button>' : ""}<button type="button" data-tb-kur class="${acikVar ? "ikinci" : ""}">+ Tablo kur</button></div>`;
   }
   function kurmayaGit() {
     if (!giris()) { bekleyenKur = true; return api.openLogin("Tablo kurmak için ücretsiz hesap aç ya da giriş yap."); }
@@ -563,9 +575,9 @@
     if (!api || $("tab-capsule").classList.contains("hidden")) return;
     const s = izle ? 0 : sure();
     for (const k in api.cells) {
-      const c = api.cells[k], dolu = aktif ? veri[k] : true;
+      const c = api.cells[k], dolu = herkese() ? acikVeri[k] : aktif ? veri[k] : true;
       c.classList.toggle("tb-acik", !!(s && !dolu && acikMi(k)));
-      c.classList.toggle("tb-kapali", !!(s && !dolu && !acikMi(k)));
+      c.classList.toggle("tb-kapali", !!(s && !herkese() && !dolu && !acikMi(k))); // herkese açık tabloda çizik yok, sadece açık kutu parlar
     }
   }
 
@@ -820,7 +832,7 @@
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad],[data-tb-kur]"); if (!b) return;
+      const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad],[data-tb-kur],[data-tb-kap]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
       if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; barYeni = "yeni"; ciz(); barYeni = ""; $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
       if (["tbSec", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad"].some(x => x in d)) barAcik = "";
@@ -828,6 +840,7 @@
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
       else if ("tbSunucu" in d) document.querySelector('.y2k-tab[data-tab="servers"]').click();
       else if ("tbKur" in d) kurmayaGit();
+      else if ("tbKap" in d) { if (!herkese()) sec(ACIK); $("simdiBtn").click(); }
       else if ("tbGiris" in d) api.openLogin();
       else if ("tbPanel" in d) { ciz(); panelAc(); }
       else if ("tbAyril" in d) { ciz(); ayril(); }

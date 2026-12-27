@@ -1630,13 +1630,13 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="avatar-parca.js?v=17"></script>
+  <script src="avatar-parca.js?v=18"></script>
   <script src="avatar-yeni.js?v=14"></script>
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
   <script src="cubun.js?v=14"></script>
-  <script src="cubun-chibi.js?v=7"></script>
+  <script src="cubun-chibi.js?v=8"></script>
   <script src="cubun-savas.js?v=13"></script>
   <script src="cubun-macera.js?v=8"></script>
   <script src="cubun-arena.js?v=12"></script>
@@ -6109,7 +6109,7 @@
       { key: "bottomColor", group: "kiyafet", label: "Alt Rengi", type: "color", colors: AV_CLOTH_COLORS },
       { key: "shoeStyle", group: "kiyafet", label: "Ayakkabı", type: "style", options: [["spor", "Spor"], ["bot", "Bot"], ["topuklu", "Topuklu"], ["sandalet", "Sandalet"], ["kanvas", "Kanvas"]] },
       { key: "shoes", group: "kiyafet", label: "Ayakkabı Rengi", type: "color", colors: AV_CLOTH_COLORS },
-      { key: "glasses", group: "aksesuar", label: "Gözlük", type: "style", options: [["yok", "Yok"], ["gozluk", "Gözlük"], ["yuvarlak", "Yuvarlak"], ["gunes", "Güneş Gözlüğü"], ["kalp", "Kalp Gözlük"]] },
+      { key: "glasses", group: "aksesuar", label: "Gözlük", type: "style", options: [["yok", "Yok"], ["gozluk", "Gözlük"], ["yuvarlak", "Yuvarlak"], ["gunes", "Güneş Gözlüğü"], ["kalp", "Kalp Gözlük"], ["altcerceve", "Alttan Çerçeveli"]] },
       // Beden SONA eklendi: sıra değişirse avatarını kaydetmemiş kişilerin varsayılan avatarı değişir
       { key: "govde", group: "beden", label: "Beden", type: "style", options: [["kadin", "Kadın"], ["erkek", "Erkek"]] },
       { key: "kilo", group: "beden", label: "Yapı", type: "style", options: [["zayif", "Zayıf"], ["etli", "Balık etli"]] },
@@ -6383,6 +6383,7 @@
       // ---- 10) Gözlük ----
       const frame = (x, round) => { for (let xx = x; xx <= x + 4; xx++) { if (!(round && (xx === x || xx === x + 4))) { set(xx, 11, K); set(xx, 14, K); } } for (let yy = 11; yy <= 14; yy++) { if (!(round && (yy === 11 || yy === 14))) { set(x, yy, K); set(x + 4, yy, K); } } };
       if (av.glasses === "gozluk") { frame(9, false); frame(16, false); set(14, 12, K); set(15, 12, K); }
+      else if (av.glasses === "altcerceve") { for (const x of [9, 16]) { span(14, x + 1, x + 3, K); set(x, 13, K); set(x + 4, 13, K); } set(14, 12, K); set(15, 12, K); }
       else if (av.glasses === "yuvarlak") { frame(9, true); frame(16, true); set(14, 12, K); set(15, 12, K); }
       else if (av.glasses === "gunes") { r(9, 11, 5, 3, K); r(16, 11, 5, 3, K); span(11, 7, 22, K); set(10, 12, "#00f0ff"); set(17, 12, "#ff00aa"); }
       else if (av.glasses === "kalp") {

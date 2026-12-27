@@ -79,9 +79,10 @@ parca('mouth','dil',yuz=lambda t,e:(t.koy(cz((17,20,20,20)),AG),t.koy([(19,21),(
 parca('makeup','allik',yuz=lambda t,e:t.koy([(15,18),(16,18),(22,18),(23,18)],K('e88490')))
 parca('makeup','cil',{'ten':ACIK},yuz=lambda t,e:t.koy([(15,18),(17,18),(16,19),(20,18),(22,18),(21,19),(23,19),(24,18)],ACIK.r[1]))
 parca('burun','geyikBurnu',sacust=lambda t,e:(t.koy([(18,17),(19,17),(17,18),(18,18),(19,18),(20,18),(18,19),(19,19)],K('f02c2c')),t.koy([(18,17)],K('ffc0b8')),t.koy([(20,18),(19,19),(18,19)],K('b01420'))))
-def neon(t,e):
-    c=K('0c0c14'); t.koy(cz((14,14,27,14),(14,15,14,17),(19,15,19,16),(24,15,24,17),(15,18,18,18),(20,18,23,18)),c)
-    for x,c1,c2 in ((15,'ff1ca8','b00c78'),(20,'20dcf8','0c98b8')): t.koy([(i,j) for i in range(x,x+4) for j in(15,16,17)],K(c1)); t.koy([(x+3,17),(x+2,17),(x+3,16)],K(c2)); t.koy([(x,15),(x+1,15)],K('ffe0f8') if x==15 else K('e0ffff'))
+def neon(t,e):                                            # iki ayrı cam, üstten ince çıta bağlar
+    c=K('0c0c14'); t.koy(cz((13,14,27,14)),c)
+    for a,b,c1,c2,c3 in ((13,17,'ff1ca8','b00c78','ffe0f8'),(20,25,'20dcf8','0c98b8','e0ffff')):
+        t.koy(cz((a,15,a,17),(b,15,b,17),(a+1,18,b-1,18)),c); t.koy([(i,j) for i in range(a+1,b) for j in (15,16,17)],K(c1)); t.koy([(b-1,17),(b-2,17),(b-1,16)],K(c2)); t.koy([(a+1,15),(a+2,15)],K(c3))
 parca('face','neonGozluk',yuzust=neon)
 def maske(t,e):
     R(t,{12:(14,26),13:(13,27),18:(13,27),19:(14,26)},SIY,duz=True); t.koy(ala({14:(15,24),17:(15,24)}),K('58c8ec')); t.koy([(x,17) for x in range(15,25)],K('2c94c4')); t.koy(cz((16,16,18,14),(17,16,19,14)),K('d8f8ff')); t.koy([(22,16),(23,15)],K('a0e8fc')); t.koy([(24,y) for y in range(14,18)],K('2478a8')); t.koy([(17,18),(18,18),(19,18)],K('3c3e4c'))
@@ -97,7 +98,7 @@ parca('brows','ince',{'kas':KAS},yuz=lambda t,e:t.koy([(15,12),(16,11),(17,11),(
 parca('mouth','acik',dd,yuz=f1(Y.acik)); parca('mouth','somurtkan',dd,yuz=f1(Y.somurt))
 parca('makeup','ruj'); P['makeup:ikisi']=P['makeup:allik']
 parca('facial','biyik',{**ys,**{'ten':ACIK}},yuz=f1(Y.biyik)); parca('facial','keci',ys,yuz=f1(Y.keci)); parca('facial','sakal',ys,yuz=f1(Y.sakal_y))
-for _k in ('gozluk','yuvarlak','gunes','kalp'): parca('glasses',_k,yuzust=f1(getattr(Y,_k)),yuz=(lambda k:lambda t,e:Y.sap(t,k))(_k))
+for _k in ('gozluk','yuvarlak','gunes','kalp','altcerceve'): parca('glasses',_k,yuzust=f1(getattr(Y,_k)),yuz=(lambda k:lambda t,e:Y.sap(t,k))(_k))
 # --- saç
 sv={'sac':BSA}
 parca('hair','kel')

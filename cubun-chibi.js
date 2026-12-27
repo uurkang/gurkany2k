@@ -153,6 +153,7 @@
     // 7) Gözlük
     const gl = av.glasses || "yok";
     if (gl === "gozluk") { paint(buf, ["...K..KKKK..K..."], pal, Y0 + 4); paint(buf, ["...KKKK..KKKK..."], pal, Y0 + 6); }
+    if (gl === "altcerceve") paint(buf, ["...KKKK..KKKK..."], pal, Y0 + 6);
     if (gl === "yuvarlak") { paint(buf, ["...K..KKKK..K..."], pal, Y0 + 4); paint(buf, ["....KK....KK...."], pal, Y0 + 6); }
     if (gl === "gunes") paint(buf, ["...KWKKKKKWKK...", "...KKK....KKK..."], pal, Y0 + 4);
     if (gl === "kalp") paint(buf, ["...R.R....R.R...", "....RR....RR...."], pal, Y0 + 4);

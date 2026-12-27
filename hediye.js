@@ -1,5 +1,6 @@
 // Kişiye özel tek seferlik rulo hediyeleri. Kişi siteye girince hesabına bir kez eklenir (users.hediyeler.{id} bayrağı).
-// Yeni hediye: listeye satır ekle, id BENZERSİZ olsun. Eski satırların id'sini değiştirme, yoksa tekrar verilir.
+// Site üzerinden yollananlar (yönetici konsolu, rulo-konsol.js) settings/hediyeler belgesinden gelir, aynı bayrakla bir kez verilir.
+// Elle yeni hediye: listeye satır ekle, id BENZERSİZ olsun. Eski satırların id'sini değiştirme, yoksa tekrar verilir.
 (() => {
   const HEDIYELER = [
     { id: "uur_20261226", kime: "uur", rulo: 2000 } // kime: users.nameKey (küçük harf kullanıcı adı)
@@ -30,37 +31,45 @@
   }
 
   let api = null, calisiyor = false, deneme = 0;
-  const bekleyen = (d) => HEDIYELER.filter(h => h.kime === d?.nameKey && !d.hediyeler?.[h.id]);
+  let gelen = {}; // settings/hediyeler: { id: { kime: [uid], n, m, at } }
+  const temiz = (g) => Object.fromEntries(Object.entries(g || {}).filter(([id, h]) => /^\w+$/.test(id) && Array.isArray(h?.kime) && Number.isInteger(h.n) && h.n > 0 && h.n <= 100000));
+  const bekleyen = (d, uid, g) => d ? [...HEDIYELER.filter(h => h.kime === d.nameKey), ...Object.entries(g).filter(([, h]) => h.kime.includes(uid)).map(([id, h]) => ({ id, rulo: h.n, mesaj: h.m }))].filter(h => !d.hediyeler?.[h.id]) : [];
 
   async function onProfileChanged() {
     const u = api?.user;
     if (u) rekorDuzelt(u);
-    if (!u || calisiyor || deneme >= 3 || !bekleyen(api.profile).length) return;
+    if (!u || calisiyor || deneme >= 3 || !bekleyen(api.profile, u.uid, gelen).length) return;
     calisiyor = true; deneme++;
     try {
-      let toplam = 0;
+      let toplam = 0, mesajlar = [];
       await api.fs.runTransaction(api.db, async (tx) => {
         toplam = 0;
-        const ref = api.fs.doc(api.db, "users", u.uid), s = await tx.get(ref), d = s.exists() ? s.data() : null, b = bekleyen(d);
+        const ref = api.fs.doc(api.db, "users", u.uid), s = await tx.get(ref), k = await tx.get(kasa()), d = s.exists() ? s.data() : null; // kasa da burada okunur: iptal edilen verilmesin
+        const b = bekleyen(d, u.uid, temiz(k.exists() ? k.data().g : null));
         if (!b.length) return;
-        toplam = b.reduce((a, h) => a + h.rulo, 0);
+        toplam = b.reduce((a, h) => a + h.rulo, 0); mesajlar = b.map(h => h.mesaj).filter(Boolean);
         const upd = { rulo: Math.max(0, Math.floor(d.rulo || 0)) + toplam };
         b.forEach(h => { upd["hediyeler." + h.id] = Date.now(); });
         tx.update(ref, upd);
       });
-      if (toplam) { deneme = 0; duyur(u.uid, toplam); }
+      if (toplam) { deneme = 0; duyur(u.uid, toplam, mesajlar); }
     } catch (e) { console.warn("Hediye verilemedi:", e); }
     finally { calisiyor = false; }
   }
 
   // Başka bir pencere açıksa kapanmasını bekler
-  function duyur(uid, n) {
+  function duyur(uid, n, mesajlar) {
     const t = setInterval(() => {
       if (api.user?.uid !== uid) return clearInterval(t);
       if (!document.getElementById("promptModal").classList.contains("hidden") || document.getElementById("noelPopup")) return;
       clearInterval(t); api.playSfx?.("win");
-      api.showSystemDialog({ title: "HEDİYEN VAR", message: `Hesabına ${n.toLocaleString("tr-TR")} rulo hediye geldi! 🧻` });
+      api.showSystemDialog({ title: "HEDİYEN VAR", message: `Hesabına ${n.toLocaleString("tr-TR")} rulo hediye geldi! 🧻${mesajlar.map(m => ` “${m}”`).join("")}` });
     }, 700);
   }
-  window.Hediye = { init: (a) => { api = a; }, onProfileChanged };
+  const kasa = () => api.fs.doc(api.db, "settings", "hediyeler");
+  function init(a) {
+    api = a;
+    api.fs.onSnapshot(kasa(), (s) => { gelen = temiz(s.exists() ? s.data().g : null); deneme = 0; onProfileChanged(); window.RuloKonsol?.ciz(); }, (e) => console.warn("Hediyeler okunamadı:", e.code));
+  }
+  window.Hediye = { init, onProfileChanged, gelen: () => gelen };
 })();

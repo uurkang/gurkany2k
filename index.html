@@ -707,7 +707,7 @@
       </div>
 
       <!-- GİZLİ YÖNETİCİ (ADMIN EDIT) PANELİ -->
-      <div id="adminPanel" class="hidden mt-3 win-window p-3 border-2 border-[#ff00aa]">
+      <div id="adminPanel" style="scroll-margin-top:64px" class="hidden mt-3 win-window p-3 border-2 border-[#ff00aa]">
         <div class="flex items-center justify-between border-b-2 border-gray-500 pb-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 bg-[#ff00aa] text-white font-pixel text-[10px]">ADMIN_MODE</span>
@@ -715,6 +715,9 @@
           </div>
           <button id="closeAdminBtn" class="win-btn px-2 py-0.5 text-xs font-bold">Kapat [X]</button>
         </div>
+
+        <!-- Rulo yollama konsolu: rulo-konsol.js çizer -->
+        <div id="ruloKonsol"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div>
@@ -1674,7 +1677,8 @@
   <script src="caglar-cizim.js?v=1"></script>
   <script src="caglar.js?v=2"></script>
   <script src="noel.js?v=7"></script>
-  <script src="hediye.js?v=3"></script>
+  <script src="hediye.js?v=4"></script>
+  <script src="rulo-konsol.js?v=1"></script>
   <script src="oyun-salonu.js?v=2"></script>
   <script src="blackjack.js?v=3"></script>
   <script src="rulet.js?v=5"></script>
@@ -3405,7 +3409,7 @@
       }, (err) => console.warn("colors izin uyarısı:", err.code));
 
       const cubunApi = {
-        db, fs: { doc, runTransaction, updateDoc },
+        db, fs: { doc, runTransaction, updateDoc, setDoc, onSnapshot, deleteField }, isAdmin: () => isAdmin, avatarHeadUrl,
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
         showSystemDialog, postActivity: (t, txt) => postActivity(t, txt), playSfx, escapeHtml, avatarOf, drawAvatar,
       };
@@ -3413,7 +3417,7 @@
       window.CubunMacera?.init(cubunApi);
       window.CubunArena?.init(cubunApi);
       window.Noel?.init(cubunApi);
-      window.Hediye?.init(cubunApi);
+      window.RuloKonsol?.init(cubunApi); window.Hediye?.init(cubunApi);
       const oyunApi = {
         db, fs: { doc, runTransaction, updateDoc, increment }, postActivity: (t, txt) => postActivity(t, txt), escapeHtml, avatarOf, drawAvatar,
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; }, get ses() { return sfxEnabled; },
@@ -3441,7 +3445,7 @@
         refreshAllCells();
         Tablolar.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
-        window.CubunArena?.render();
+        window.CubunArena?.render(); window.RuloKonsol?.ciz();
       }, (err) => console.warn("users izin uyarısı:", err.code));
 
       onAuthStateChanged(auth, (user) => {
@@ -4395,6 +4399,10 @@
       const willOpen = adminPanel.classList.contains("hidden");
       if (willOpen) fillAdminPanel();
       adminPanel.classList.toggle("hidden");
+      if (willOpen) { // panel Kapsül sekmesinde: başka sekmedeyken de açılsın
+        if (gizliSekme("tab-capsule")) document.querySelector('.y2k-tab[data-tab="capsule"]').click();
+        window.RuloKonsol?.ciz(); adminPanel.scrollIntoView({ block: "start" });
+      }
     });
 
     document.getElementById("closeAdminBtn").addEventListener("click", () => {

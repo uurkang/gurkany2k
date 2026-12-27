@@ -357,6 +357,7 @@
     #tvKazi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     #tvCam { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .tv-acik #tvCam { display: block; }
+    .cam-kasa:not(.tv-acik) .tv-tus { display: none; } /* WebGL yoksa Güç ve Görüntü çalışmaz */
     .tv-acik .cam-ekran { border-radius: 26px; box-shadow: 0 1px 0 #6a6d76, 0 -1px 0 #0b0c0e, 0 0 0 3px #1a1b1f, 0 0 0 4px #43464e; }
     .tv-acik .cam-ic { padding: 0; overflow-y: hidden; scrollbar-width: none; } .tv-acik .cam-ic::-webkit-scrollbar { display: none; }
     .tv-acik .cam-tuval { opacity: 0; min-width: 920px; padding: 36px 42px 42px 46px; }

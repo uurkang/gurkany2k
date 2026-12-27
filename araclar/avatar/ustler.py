@@ -31,8 +31,8 @@ def kapus_g(t,e):
     S=R(t,govde_s(e,54),U); kirisik(t,U); H=[q for q in S if q[1]>50]; R(t,H,U); t.ekle(H,U,1); t.ekle([q for q in H if q[0]%2],U,2)
     R(t,{42:(16,24),43:(15,25),47:(13,26),50:(13,26)},U); t.ekle(cz((15,44,13,47),(25,44,26,47)),U,0); t.ekle(cz((17,43,23,43)),U,4); t.ekle(cz((14,49,25,49)),U,2)
 def kapus_k(t,e):
-    S={q for q in ala({21:(17,30),22:(15,31),23:(14,32),26:(13,32),28:(15,31),30:(17,28),31:(19,25)}) if not(20<=q[0]<=25+e and q[1]<27)}; R(t,S,U); t.ekle(S,U,2)
-    t.ekle(cz((16,23,15,26),(17,28,20,29),(28,23,30,24)),U,4); t.ekle(cz((18,24,18,27),(27,24,28,28),(20,28,26,28)),U,0); t.ekle(cz((17,24,17,26),(29,25,29,27)),U,1)
+    S={q for q in ala({23:(19,30),24:(18,31),25:(17,31),27:(17,31),28:(17,30),29:(18,29),30:(19,27),31:(20,25)})|{(x,22) for x in range(27+e,30)} if not(20<=q[0]<=25+e and q[1]<27)}; R(t,S,U); t.ekle(S,U,2)
+    t.ekle(cz((18,25,18,27),(19,28,21,29),(28+e,23,30,25)),U,4); t.ekle(cz((20,28,26,28),(27+e,24,28,27)),U,0); t.ekle(cz((19,30,26,30),(30,26,29,28)),U,1)
     t.koy(cz((19,30,19,37),(24,30,24,36)),K('f2f4fa')); t.koy(cz((20,31,20,37),(25,31,25,36)),K('b4b8c8')); t.koy([(19,38),(24,37)],K('8c90a4'))
 def uzun_y(t,e,p=None,m=50):
     p=p or U; S=R(t,YK[e],p); kiv_kol(t,p,e); M=[q for q in S if q[1]>m]; R(t,M,p); t.ekle(M,p,1); t.ekle([q for q in M if q[0]%2],p,3); return S
@@ -60,8 +60,10 @@ def ceket_g(t,e):
 # --- atlet / crop
 def ust_ten(t,e): ten_govde(t,e)
 def atlet_g(t,e):
-    ten_govde(t,e); G=govde_s(e,47); S={q for q in G if q[1]>=33 or (q[1]>=30 and 16<=q[0]<=28) or (17<=q[0]<=18+(q[1]>28) or 26<=q[0]<=27+(q[1]>28)) and q[1]>=26}
-    R(t,S,U); kirisik(t,U); t.ekle([(x,31) for x in range(18,28)],U,1); t.ekle([(x,32) for x in range(18,28)],U,4)
+    ten_govde(t,e); G=govde_s(e,47); m=lambda *a:a
+    ask={26:((17,18),(26+e,28+e)),27:((16,18),(26+e,29)),28:((16,18),(26+e,29)),29:((15,18),(25+e,30)),30:((15,19),(25+e,30)),31:((14,20),(24+e,30)),32:((14,30),)}
+    S={q for q in G if q[1]>=33}|{(x,y) for y,ar in ask.items() for a,b in ar for x in range(a,b+1)}
+    R(t,S,U); kirisik(t,U); t.ekle([(19,31),(20,32),(24,32),(25,31),(21,33),(22,33),(23,33)],U,1); t.ekle([(17,28),(17,29),(17,30),(18,31),(19,32),(27+e,28),(27+e,29),(26+e,30)],U,4)
     t.ekle([(x,y) for x in range(12,31,3) for y in range(36,45)],U,2); sokulu(t)
 def crop_g(t,e):
     ten_govde(t,e); t.koy([(18,45)],TB[4]); S=R(t,govde_s(e,41),U); t.ekle(cz((26,34,29,32),(15,33,15,38)),U,1); t.ekle(cz((17,31,17,36),(18,30,18,34)),U,4); yaka_y(t,e,U,1); t.ekle([(x,39) for x in range(12,30)],U,2); t.ekle([(x,40) for x in range(12,30)],U,1)
@@ -81,7 +83,8 @@ def elbise_u(t,e): ten_kol_u(t,e,34); S=R(t,{27:(13,16),28:(12-e,16),34:(11-e,15
 def askili_g(t,e):
     ten_govde(t,e); E=etekli(t,e,68,1)
     for i,x in enumerate(range(4,38,4)): R(t,{66:(x,x+4),68:(x,x+4),70:(x+1,x+3)},U); t.ekle([(x+2,67),(x+2,68)],U,4); t.ekle([(x+3,68)],U,1)
-    S=R(t,{q for q in govde_s(e,47) if q[1]>=33 or q[1]==32 and q[0] not in(21,22) or q[1]==31 and (15<=q[0]<=19 or 24<=q[0]<=27)}|{(17,y) for y in range(26,32)}|{(26+e,y) for y in range(26,32)},U)
+    S=R(t,{q for q in govde_s(e,47) if q[1]>=33 or q[1]==32 and q[0] not in(21,22) or q[1]==31 and (15<=q[0]<=19 or 24<=q[0]<=27)},U)
+    sol=cz((18,26,15,31)); sag=cz((27+e,26,27,31)); t.koy(sol+sag,U.r[2]); t.koy([sol[1],sol[2],sag[1],sag[2]],U.r[4]); t.koy([(15,31),(27,31)],U.r[5])
     t.ekle(cz((25,42,28,40),(15,36,15,42)),U,1); t.ekle(cz((17,34,17,40),(18,34,18,38)),U,4); t.ekle([(x,34+(x%2)) for x in range(14,29)],U,2)
     B=ala({45:(14-e,27+e),46:(13,28)}); R(t,B,BEY)
     for x,y in ((11,55),(17,60),(23,57),(29,61),(13,64),(20,52),(26,51),(32,58)): t.koy([(x,y),(x+1,y),(x,y+1),(x+1,y+1)],BEY.r[4]); t.koy([(x+1,y+1)],BEY.r[2])

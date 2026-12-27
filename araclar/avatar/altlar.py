@@ -64,9 +64,21 @@ def spor_a(t,e):
     ta=[(x,y) for x,y in a if y>=98-(x>12)-(x>17)]; tb=[(x,y) for x,y in b if y>=98]
     for T_ in (ta,tb): R(t,set(T_),BEY); t.ekle([q for q in T_ if q[0]%3==0],BEY,1)
     t.koy([(10,91),(11,91),(9,93),(10,93),(12,90),(13,90),(30,90),(31,90),(32,90),(30,92),(31,92),(32,92),(30,94),(31,94),(32,94)],K('fbfbff')); t.koy([(11,92),(13,91),(32,93),(32,91)],K('b8bccc')); t.koy([(17,89),(18,90),(17,90),(17,91)],K('f2f4f8'))
-def topuklu(t,e):
-    B=bdn(e); R(t,{84:(12,17),89:(12,17),91:(11,17),93:(9,17),95:(7,17)},TB); R(t,{84:(28,33),90:(28,33),95:(28,34)},TB); t.ekle(cz((13,85,13,90),(11,93,9,94),(29,85,29,93)),TB,4)
-    R(t,{91:(16,18),93:(15,18),95:(14,18),96:(13,18),97:(16,18),99:(17,19),101:(17,19)},Y); R(t,{95:(6,14),96:(5,15),97:(4,16),98:(3,14),99:(3,12),100:(3,10)},Y); t.ekle([(14,96),(15,96),(13,96),(14,97),(15,97)],Y,3); t.ekle(cz((5,97,8,97)),Y,5); t.ekle(cz((6,98,11,98)),Y,4); t.koy([(14,95)],Y.r[2])
-    R(t,{94:(27,35),95:(27,35),98:(27,35),100:(28,34),101:(29,33)},Y); t.koy([(x,94) for x in range(29,34)],TB[1]); t.koy([(29,95),(33,95),(30,95),(31,95),(32,95)],TB.r[2]); t.ekle(cz((29,97,32,97)),Y,5); t.ekle(cz((29,98,33,98)),Y,4)
+def topuklu(t,e):                                        # sivri burun, ince topuk, bilekten bağlı, altın tokalı
+    AY=lambda S,**k:R(t,S,Y,**k)
+    def tek(dx,dy,burun,kisa):
+        g=lambda S:{y+dy:(a+dx,b+dx) for y,(a,b) in S.items()}
+        R(t,g({82:(12,17),89:(12,17),90:(11,17),91:(10,17),92:(9+kisa,17),94:(7+kisa,15),96:(7+kisa,11)}),TB); t.ekle(cz((13+dx,84+dy,13+dx,89+dy),(12+dx,91+dy,10+dx+kisa,93+dy)),TB,4); t.koy([(16+dx,90+dy),(15+dx,91+dy)],TB.r[2])
+        # topuk çubuğu
+        for y in range(95,101): t.koy([(17+dx,y+dy)],Y.r[3 if y<98 else 2]); t.koy([(18+dx,y+dy)],Y.r[0])
+        t.koy([(16+dx,95+dy),(16+dx,96+dy)],Y.r[1]); t.koy([(17+dx,100+dy),(18+dx,100+dy)],K('1a1420'))
+        # arka yüz + taban kavisi + sivri burun
+        AY(g({90:(16,18),92:(15,18),94:(14,18),95:(13,17),96:(11,16)})); S=AY(g({95:(7+kisa,8+kisa),96:(6+kisa,9+kisa),97:(burun+3,13),98:(burun+1,12),99:(burun,10),100:(burun,7)}))
+        t.ekle(g_(cz((13,96,15,95),(11,97,13,97)),dx,dy),Y,3); t.koy(g_([(13,96),(14,96),(12,97),(12,96)],dx,dy),Y.r[3]); t.ekle(g_(cz((burun+3,98,burun+6,98)),dx,dy),Y,5); t.ekle(g_(cz((burun+2,99,burun+6,99)),dx,dy),Y,4); t.ekle(g_(cz((9,99,11,98),(17,91,17,94)),dx,dy),Y,1)
+        t.koy(g_([(16,92),(16,93)],dx,dy),Y.r[5]); t.koy(g_(cz((9+kisa,96,11+kisa,96)),dx,dy),TB[1])
+        # bilek kayışı
+        t.koy(g_(cz((12,87,17,87)),dx,dy),Y.r[3]); t.koy(g_(cz((12,88,17,88)),dx,dy),Y.r[1]); t.koy(g_([(13,87)],dx,dy),Y.r[5]); t.koy(g_([(15,87),(15,88)],dx,dy),K('f8d050')); t.koy(g_([(16,88)],dx,dy),K('a87010')); t.koy(g_([(17,89),(17,90)],dx,dy),Y.r[2])
+    g_=lambda q,dx,dy:[(x+dx,y+dy) for x,y in q]
+    tek(0,0,2,0); tek(16,1,4,1)
 ALTLAR={'pantolon':pantolon,'esofman':esofman,'kot':kot,'tayt':tayt,'sort':sort_,'etek':etek,'pileli':pileli,'uzunetek':uzunetek}; AYAK_={'spor':spor_a,'topuklu':topuklu}
 CIPLAK={'sort','etek','pileli','uzunetek'}   # altında bacak teni çizilir

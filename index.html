@@ -6582,7 +6582,7 @@
       }
     }
     // Yeni avatar önizlemesi: dosyalar sadece yönetici butona basınca yüklenir (avatar-yeni.js)
-    const AV_YENI_V = 7;
+    const AV_YENI_V = 8;
     const betikYukle = (src) => new Promise((ok, hata) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); hata(); }; document.head.appendChild(s); });
     document.getElementById("avOnizleBtn").addEventListener("click", async (e) => {
       if (!isAdmin) return;

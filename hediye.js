@@ -4,21 +4,27 @@
   const HEDIYELER = [
     { id: "uur_20261226", kime: "uur", rulo: 2000 } // kime: users.nameKey (küçük harf kullanıcı adı)
   ];
-  // Tek seferlik pinball rekoru düzeltmesi: rulo vermez, son olaylara yazmaz, sonraki oyunlarda rekor normal işler
+  // Tek seferlik pinball rekoru düzeltmesi: rulo vermez, son olaylara bir kez yazar ({id}_olay bayrağı), sonraki oyunlarda rekor normal işler
   const REKORLAR = [
     { id: "pinball_yeis_20261227", kime: "dVPPLBzSNtRPPaCHtblaVaFCnc93", best: 78321760 } // kime: uid (Yeis)
   ];
   let rekorCalisiyor = false, rekorDeneme = 0;
   async function rekorDuzelt(u) {
-    const r = REKORLAR.find(x => x.kime === u.uid && api.profile && !api.profile.hediyeler?.[x.id]);
+    const r = REKORLAR.find(x => x.kime === u.uid && api.profile && !(api.profile.hediyeler?.[x.id] && api.profile.hediyeler?.[x.id + "_olay"]));
     if (!r || rekorCalisiyor || rekorDeneme >= 3) return;
     rekorCalisiyor = true; rekorDeneme++;
     try {
+      let duyurulacak = false;
       await api.fs.runTransaction(api.db, async (tx) => {
+        duyurulacak = false;
         const ref = api.fs.doc(api.db, "users", u.uid), s = await tx.get(ref);
-        if (!s.exists() || s.data().hediyeler?.[r.id]) return;
-        tx.update(ref, { "pinball.best": r.best, ["hediyeler." + r.id]: Date.now() });
+        if (!s.exists()) return;
+        const h = s.data().hediyeler || {}, upd = {};
+        if (!h[r.id]) { upd["pinball.best"] = r.best; upd["hediyeler." + r.id] = Date.now(); }
+        if (!h[r.id + "_olay"]) { upd["hediyeler." + r.id + "_olay"] = Date.now(); duyurulacak = true; }
+        if (Object.keys(upd).length) tx.update(ref, upd);
       });
+      if (duyurulacak) api.postActivity?.("rekor", `Klozet Pinball'da yeni rekor kırdı: ${r.best.toLocaleString("tr-TR")} puan! 🎰`);
     } catch (e) { console.warn("Rekor düzeltilemedi:", e); }
     finally { rekorCalisiyor = false; }
   }

@@ -2189,6 +2189,9 @@
     let currentProfile = null;   // users/{uid} belgesi
     let colorOwners = {};        // "#hex" -> uid
     let usersById = {};          // uid -> { name, color, ... }
+    let usersGeldi = false;      // ilk kullanıcı listesi geldi mi (gelmeden eski isim gösterme)
+    // Kayıtlara yazılan isim o anki isimdir; ekranda hep hesabın ŞİMDİKİ adı gösterilir
+    const guncelAd = (uid, eski) => usersById[uid]?.name || eski || "?";
     let unsubProfile = null;
     let cloudMinuteKeys = new Set(); // Bulutta gerçekten var olan dakikalar
 
@@ -3350,12 +3353,14 @@
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
         snap.forEach(d => { map[d.id] = d.data(); });
-        usersById = map; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
+        const adDegisti = !usersGeldi || Object.keys(map).some(id => map[id].name !== usersById[id]?.name);
+        usersById = map; usersGeldi = true; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
+        if (adDegisti) { renderActivityTicker(); renderLeaderboard(); if (suggestionsStarted) renderSuggestions(); } // yeni isim her listeye hemen yansısın
         refreshAllCells();
         Tablolar.ciz();
         if (!document.getElementById("tab-fishing").classList.contains("hidden")) renderFishBoard();
         window.CubunArena?.render(); window.RuloKonsol?.ciz();
-      }, (err) => console.warn("users izin uyarısı:", err.code));
+      }, (err) => { console.warn("users izin uyarısı:", err.code); usersGeldi = true; renderActivityTicker(); });
 
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
@@ -4849,7 +4854,7 @@
       tbody.innerHTML = sorted.map((row, idx) => `
         <tr class="${idx === 0 ? 'bg-[#ffffcc] font-bold' : 'bg-white'}">
           <td class="p-2">${idx === 0 ? "👑" : idx + 1}</td>
-          <td class="p-2 text-[#000080] font-bold">${escapeHtml(row.name || "Oyuncu")}</td>
+          <td class="p-2 text-[#000080] font-bold">${escapeHtml(guncelAd(row.uid, row.name || "Oyuncu"))}</td>
           <td class="p-2">${row.floor}. Kat <span class="text-[10px] text-gray-500">${escapeHtml(getZoneForFloor(row.floor || 0).name.split(": ")[1] || "")}</span></td>
           <td class="p-2 font-mono font-bold text-[#ff00aa]">${row.score}</td>
           ${isAdmin ? `
@@ -7847,13 +7852,13 @@
     }
 
     function activityLineHtml(a) {
-      return `<span class="font-bold" style="color:${escapeHtml(a.color || "#00f0ff")}">${escapeHtml(a.name || "?")}</span> <span>${escapeHtml(a.text)}</span> <span class="opacity-60">· ${timeAgo(a.createdAt)}</span>`;
+      return `<span class="font-bold" style="color:${escapeHtml(a.color || "#00f0ff")}">${escapeHtml(guncelAd(a.uid, a.name))}</span> <span>${escapeHtml(a.text)}</span> <span class="opacity-60">· ${timeAgo(a.createdAt)}</span>`;
     }
 
     function renderActivityTicker() {
       const line = document.getElementById("activityLine");
       const list = document.getElementById("activityList");
-      if (!line) return;
+      if (!line || (!usersGeldi && activityItems.length)) return;
       const olaylar = activityItems.filter(a => !sansYazisi(a.text)); // şans oyunu başarıları kimseye gösterilmez;
       if (!olaylar.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
       const a = olaylar[activityIdx % olaylar.length];
@@ -7917,7 +7922,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div data-ham class="text-xs sm:text-sm break-words">${escapeHtml(s.text)}</div>
-            <div class="text-[10px] text-gray-600 mt-1"><span class="font-bold" style="color:${okunurRenk(s.color)}">${escapeHtml(s.name || "?")}</span> · ${timeAgo(s.createdAt)} · <strong>${up - down > 0 ? "+" : ""}${up - down}</strong> puan
+            <div class="text-[10px] text-gray-600 mt-1"><span class="font-bold" style="color:${okunurRenk(s.color)}">${escapeHtml(guncelAd(s.uid, s.name))}</span> · ${timeAgo(s.createdAt)} · <strong>${up - down > 0 ? "+" : ""}${up - down}</strong> puan
               ${canDel ? `<button type="button" data-sug-del="${s.id}" class="ml-1 underline text-[#d6244d]">sil</button>` : ""}</div>
           </div>
         </div>`;

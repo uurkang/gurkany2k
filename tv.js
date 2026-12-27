@@ -18,15 +18,15 @@ vec3 tablo(vec2 p){p=p+B*.5+vec2(K,0.);vec2 u=p/E;if(u.x<0.||u.y<0.||u.x>1.||u.y
 vec3 isik(vec2 p){p=p+B*.5+vec2(K,0.);return texture2D(I,clamp(p/E,0.,1.)).rgb;}
 void main(){
  vec2 f=vec2(gl_FragCoord.x,B.y*D-gl_FragCoord.y)/D,p=f-B*.5,h=B*.5,n=p/h;
- vec2 e=h-R;float rr=R*1.7;
- vec2 w=buk(p,G);float d=kutu(w,e,rr);
- vec2 ep=vec2(1.,0.);vec2 nn=vec2(kutu(w+ep.xy,e,rr)-d,kutu(w+ep.yx,e,rr)-d);nn/=max(length(nn),.001);
+ vec2 e=h-R;float rr=R*2.6;
+ vec2 w=buk(p,G),wk=buk(p,G*.3);float d=kutu(wk,e,rr);  // kenar içerikten az bükülür: cam oyuğu doldurur
+ vec2 ep=vec2(1.,0.);vec2 nn=vec2(kutu(wk+ep.xy,e,rr)-d,kutu(wk+ep.yx,e,rr)-d);nn/=max(length(nn),.001);
  float kose=smoothstep(.45,1.45,n.x*n.x*n.x*n.x+n.y*n.y*n.y*n.y)*smoothstep(.45,.9,min(abs(n.x)*1.15,abs(n.y)*1.15));                 // 0 orta, 1 köşe
  vec3 c;
  if(d<0.){
   float L=mix(min(12.,B.x*.026),min(46.,B.x*.09),kose);float k=smoothstep(-L,0.,d);k*=k;     // kalın camın kenar bükmesi
   vec2 s=w-nn*k*(3.+min(27.,B.x*.05)*kose)*G;
-  float dar=max(P*P,.004);s.y/=dar;float ic=step(abs(w.y),h.y*dar);
+  float dar=max(P*P,.004);s.y/=dar;float ic=step(abs(wk.y),h.y*dar);
   vec2 yon=normalize(p+.001)*(kose*2.2+k*(.4+4.*kose))*G;       // renk kırılması
   c=vec3(tablo(s+yon).r,tablo(s).g,tablo(s-yon).b);
   vec3 g=vec3(isik(s+yon*2.).r,isik(s).g,isik(s-yon*2.).b);
@@ -75,13 +75,13 @@ void main(){
     const w = ekran.clientWidth; if (!w) return S = null;
     const r = ic.getBoundingClientRect(), sat = $("gridContainer").children, g0 = sat[0].lastElementChild.getBoundingClientRect(), g1 = sat[23].lastElementChild.getBoundingClientRect();
     const h = ic.clientHeight, en = ic.scrollWidth, sol = g0.left - r.left + ic.scrollLeft, ust = g0.top - r.top;
-    S = { w, h, en, sol, ust, ax: (g0.width + 2) / 60, ay: (g1.top - g0.top) / 23, dar: w < 700 };
+    S = { w, h, en, sol, ust, ax: (g0.width + 2) / 60, ay: (g1.top - g0.top) / 23, by: g0.height, dar: w < 700 };
     const d = Math.min(2, devicePixelRatio || 1); cam.width = Math.round(w * d); cam.height = Math.round(h * d);
   }
 
   function resim() {
     const k = Math.min(2, 4096 / S.en); tab.width = Math.round(S.en * k); tab.height = Math.round(S.h * k);
-    const c = tab.getContext("2d"), bx = S.ax - 2, by = S.ay - 2; c.scale(k, k);
+    const c = tab.getContext("2d"), bx = S.ax - 2, by = S.by; c.scale(k, k);
     c.fillStyle = "#04060e"; c.fillRect(0, 0, S.en, S.h);
     c.font = `${S.dar ? 15 : 17}px VT323, monospace`; c.fillStyle = "#00f0ff"; c.textBaseline = "middle"; c.textAlign = "right";
     for (let h = 0; h < 24; h++) c.fillText(String(h).padStart(2, "0") + ":00", S.sol - 8, S.ust + h * S.ay + by / 2);
@@ -94,7 +94,7 @@ void main(){
       if (l.contains("filled")) {
         const renk = e.style.backgroundColor; c.fillStyle = renk; c.fillRect(x, y, bx, by);
         c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x, y, bx, 1); c.fillRect(x, y, 1, by); c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(x, y + by - 1, bx, 1); c.fillRect(x + bx - 1, y, 1, by);
-        n.globalAlpha = o; n.fillStyle = renk; n.fillRect(x / S.en * W, y / S.h * H, S.ax / S.en * W, S.ay / S.h * H);
+        n.globalAlpha = o; n.fillStyle = renk; n.fillRect(x / S.en * W, y / S.h * H, S.ax / S.en * W, (S.by + 2) / S.h * H);
       } else {
         const ac = l.contains("tb-acik");
         c.fillStyle = ac ? "rgba(170,255,0,.28)" : "rgba(255,255,255,.045)"; c.fillRect(x, y, bx, by);
@@ -122,8 +122,8 @@ void main(){
       sira = 0; if (!hazir || !S) return;
       gl.viewport(0, 0, cam.width, cam.height);
       gl.uniform2f(U.B, S.w, S.h); gl.uniform2f(U.E, S.en, S.h); gl.uniform1f(U.D, cam.width / S.w); gl.uniform1f(U.K, ic.scrollLeft); gl.uniform1f(U.G, BUKME);
-      gl.uniform1f(U.R, S.dar ? 9 : 15); gl.uniform1f(U.M, mod); gl.uniform1f(U.P, guc); gl.uniform1f(U.N, parazit); gl.uniform1f(U.Z, tohum);
-      const k = uzerinde; if (k) gl.uniform4f(U.H, S.sol + +k.slice(3) * S.ax + (S.ax - 2) / 2, S.ust + +k.slice(0, 2) * S.ay + (S.ay - 2) / 2, (S.ax - 2) / 2, (S.ay - 2) / 2); else gl.uniform4f(U.H, 0, 0, 0, 0);
+      gl.uniform1f(U.R, S.dar ? 5 : 7); gl.uniform1f(U.M, mod); gl.uniform1f(U.P, guc); gl.uniform1f(U.N, parazit); gl.uniform1f(U.Z, tohum);
+      const k = uzerinde; if (k) gl.uniform4f(U.H, S.sol + +k.slice(3) * S.ax + (S.ax - 2) / 2, S.ust + +k.slice(0, 2) * S.ay + S.by / 2, (S.ax - 2) / 2, S.by / 2); else gl.uniform4f(U.H, 0, 0, 0, 0);
       gl.uniform1i(U.T, 0); gl.uniform1i(U.I, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
   }
@@ -158,6 +158,7 @@ void main(){
   }
   const MODLAR = ["Renkli", "Siyah beyaz", "Yeşil ekran"];
   function ac() { if (!acik) { gucBas(); return true; } return false; }
+  const kutularYaz = (i) => $("tvKutular").style.setProperty("--r", (i - 1) * 50 + "deg");
   function sesYaz() { const s = api.ses(); $("tvSes").style.setProperty("--r", (s.kademe / s.en * 270 - 135) + "deg"); }
 
   // ---- Kasaya elle kazınmış "yeis" yazıları ----
@@ -168,8 +169,8 @@ void main(){
     return `${s(.9)} stroke="#8d919c" opacity=".6"/>${s(0)} stroke="#050506"/>`}
   function kaziCiz() {
     const W = kasa.clientWidth, H = kasa.clientHeight, dar = W < 740; t = 77;
-    const l = dar ? [[W * .17, 1.5, 10, -4, 1.2], [W * .68, 2.5, 9, 3, 1], [12, H * .36, 10, 92, 1.1], [W - 2.5, H * .55, 10, 88, 1.1], [W * .3, H - 79, 10, -5, 1.1]]
-      : [[W * .11, 7, 16, -5, 1.5], [W * .47, 9, 12, 3, 1.2], [W * .83, 6, 17, 4, 1.6], [24, H * .34, 15, 94, 1.4], [W - 7, H * .5, 17, 85, 1.5], [W * .27, H - 52, 21, -7, 1.8], [W * .62, H - 36, 13, 5, 1.2]];
+    const l = dar ? [[W * .17, .5, 9, -3, 1.1], [W * .68, 1, 8.5, 2, 1], [10, H * .4, 9, 92, 1], [W - 2, H * .55, 10, 88, 1.1], [W * .3, H - 87, 9, -4, 1]]
+      : [[W * .11, 4, 14, -4, 1.4], [W * .47, 5, 11, 3, 1.1], [W * .83, 3, 15, 3, 1.5], [18, H * .4, 13, 94, 1.3], [W - 5, H * .5, 17, 85, 1.5], [W * .27, H - 52, 21, -7, 1.8], [W * .62, H - 36, 13, 5, 1.2]];
     $("tvKazi").innerHTML = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' + l.map(a => kazi(...a)).join("") + "</g>";
   }
   function doku() {
@@ -180,7 +181,7 @@ void main(){
 
   function init(a) {
     api = a; kasa = document.querySelector(".cam-kasa"); ekran = kasa.querySelector(".cam-ekran"); ic = kasa.querySelector(".cam-ic"); cam = $("tvCam");
-    doku(); sesYaz();
+    doku(); sesYaz(); kutularYaz(0);
     try { gl = cam.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }); if (!gl) throw Error("webgl yok"); kur(); kasa.classList.add("tv-acik"); }
     catch (e) { console.warn("TV camı açılamadı, düz tablo gösteriliyor:", e); hazir = false; }
     cam.addEventListener("webglcontextlost", (e) => { e.preventDefault(); hazir = false; kasa.classList.remove("tv-acik"); api.duz(); });
@@ -211,6 +212,8 @@ void main(){
 
     $("tvGuc").addEventListener("click", () => { api.playSfx("click"); gucBas(); });
     $("tvMod").addEventListener("click", () => { api.playSfx("click"); if (ac()) return; mod = (mod + 1) % 3; osd(MODLAR[mod]); ciz(); });
+    $("tvKutular").addEventListener("click", () => { api.playSfx("tick"); if (ac()) return; const k = api.kutular(); kutularYaz(k.i); osd(k.ad); });
+    kasa.querySelector(".tv-gosterge").addEventListener("click", (e) => { if (!acik && e.target.closest("button")) gucBas(); });
     let kanalAci = -40;
     $("tvKanal").addEventListener("click", () => {
       api.playSfx("tick"); if (ac()) return;
@@ -220,5 +223,5 @@ void main(){
     });
     $("tvSes").addEventListener("click", () => { if (ac()) return; const s = api.sesDegis(); sesYaz(); osd(s.kademe ? "SES " + "▮".repeat(s.kademe) + "▯".repeat(s.en - s.kademe) : "SES KAPALI"); });
   }
-  window.Tv = { init, sesYaz: () => api && sesYaz(), get calisiyor() { return hazir; } };
+  window.Tv = { init, kutularYaz: (i) => { kutularYaz(i); $("tvOsd").hidden = true; }, sesYaz: () => api && sesYaz(), get calisiyor() { return hazir; } };
 })();

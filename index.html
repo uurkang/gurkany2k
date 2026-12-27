@@ -285,8 +285,6 @@
     .tp-satir { display: flex; align-items: center; gap: 8px; padding: 7px 8px; min-width: 0; }
     #tabloAraclar .tp-satir, .tp-ek { border-top: 1px solid #8a8a8a; box-shadow: inset 0 1px 0 #ececec; }
     .tp-ek { padding: 8px; }
-    .tp-kay { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 2px; }
-    .tp-kay::-webkit-scrollbar { display: none; }
     /* 1. kademe: açık tablonun adı */
     .tb-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 9px; }
     .tb-ad { min-width: 0; text-align: left; cursor: pointer; padding: 2px 4px; margin: -2px -4px; }
@@ -311,22 +309,14 @@
     .rs-alt { display: flex; gap: 8px; } .rs-alt button { min-height: 44px; padding: 0 14px; font-weight: 700; cursor: pointer; } .rs-alt [type=submit] { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; } .rs-alt [type=submit]:disabled { opacity: .45; cursor: not-allowed; } .rs-alt i { width: 20px; height: 20px; border: 2px solid #000; }
     .rs :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 2px; }
     .tb-kod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 14px; font-size: 14px; } .tb-kod span { font-weight: 700; } .tb-kod b { margin-right: auto; font-size: 18px; letter-spacing: .06em; color: #000080; }
-    /* 3. kademe: renkler, çerçevesiz */
-    .tp-renk { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 7px; font-size: 12px; white-space: nowrap; cursor: pointer; border: 1px solid transparent; color: #111; }
-    .tp-renk:hover { background: #e9e9e9; }
-    .tp-arac { justify-content: space-between; }
-    .tp-seg { display: inline-flex; border: 1px solid #555; background: #e6e6e6; }
-    .tp-seg button { min-height: 32px; padding: 0 13px; font-weight: 700; cursor: pointer; border-left: 1px solid #999; } .tp-seg button:first-child { border-left: 0; }
-    .tp-seg button:hover { background: #fff; } .tp-seg button.active { background: #000080; color: #fff; }
-    .tp-git { display: flex; align-items: center; min-width: 0; } .tp-git label { font-weight: 700; margin-right: 8px; white-space: nowrap; }
+    .tp-git { width: 100%; justify-content: flex-end; }
+    .tp-git { display: flex; align-items: center; min-width: 0; } .tp-git label { font-weight: 700; margin-right: auto; white-space: nowrap; }
     .tp-git input { width: 72px; height: 34px; padding: 0 8px; font: 700 14px 'Space Mono', monospace; text-align: center; background: #fff; border: 1px solid #555; border-radius: 0; }
     .tp-git input.hata { background: #ffd9e4; border-color: #d6004f; }
     .tp-git button { height: 34px; padding: 0 12px; font-weight: 700; background: #e6e6e6; border: 1px solid #555; border-left: 0; cursor: pointer; } .tp-git button:hover { background: #fff; }
-    .tp-renk i { width: 14px; height: 14px; border: 1px solid #000; } .tp-renk b { font-family: 'VT323', monospace; font-size: 18px; line-height: 1; }
-    .tp-renk.secili { background: #ffffcc; border-color: #000; box-shadow: inset 0 0 0 2px #ff00aa; } .tp-sifir { background: #ffffcc; } .tp-sifir.hidden { display: none; }
     .tp :is(button, input):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
-    @media (min-width: 768px) { .tp-kay { flex-wrap: wrap; } .tb-kur { flex: 0 0 auto; } }
-    @media (max-width: 767px) { .tp-satir { padding: 5px 6px; } .tp-git label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tp-git input { font-size: 16px; } .tp-renk, .tp-seg button { min-height: 36px; } .tp-git input, .tp-git button { height: 38px; } }
+    @media (min-width: 768px) { .tb-kur { flex: 0 0 auto; } }
+    @media (max-width: 767px) { .tp-satir { padding: 6px 8px 6px 10px; } .tp-git input { font-size: 16px; } .tp-git input, .tp-git button { height: 40px; } }
 
     /* ---- Profil penceresi ---- */
     .pr-kapat { width: 32px; height: 32px; font-size: 18px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -349,7 +339,7 @@
     /* ---- Arcade ekranı: kasa, cam ve camın altından gelen ışık ---- */
     /* Tüplü TV: kasa (tv.js) */
     .cam-kasa {
-      --k: 30px; --c: 96px; position: relative; isolation: isolate; padding: var(--k) var(--k) var(--c); border-radius: 30px 30px 22px 22px / 26px 26px 30px 30px;
+      --k: 24px; --c: 96px; position: relative; isolation: isolate; padding: var(--k) var(--k) var(--c); border-radius: 30px 30px 22px 22px / 26px 26px 30px 30px;
       background: linear-gradient(180deg, #55575f 0, #3b3d44 9px, #2b2d33 32px, #212328 62%, #17181c 100%);
       box-shadow: inset 0 2px 1px #8b8e98, inset 3px 0 3px -1px #5d6069, inset -3px 0 4px #0c0d0f, inset 0 -5px 7px #08090a, 0 0 0 2px #000, 0 10px 14px -4px rgba(0,0,0,.55);
     }
@@ -360,9 +350,21 @@
     .cam-kasa:not(.tv-acik) .tv-tus { display: none; } /* WebGL yoksa Güç ve Görüntü çalışmaz */
     .tv-acik .cam-ekran { border-radius: 26px; box-shadow: 0 1px 0 #6a6d76, 0 -1px 0 #0b0c0e, 0 0 0 3px #1a1b1f, 0 0 0 4px #43464e; }
     .tv-acik .cam-ic { padding: 0; overflow-y: hidden; scrollbar-width: none; } .tv-acik .cam-ic::-webkit-scrollbar { display: none; }
-    .tv-acik .cam-tuval { opacity: 0; min-width: 920px; padding: 36px 42px 42px 46px; }
+    .tv-acik .cam-tuval { opacity: 0; min-width: 920px; padding: 40px 44px 44px 46px; }
     .tv-acik .minute-cell { pointer-events: none; }
     .tv-acik .cam-on, .tv-acik .cam-isik { display: none; }
+    /* Dijital gösterge */
+    .tv-gosterge { position: relative; display: flex; align-items: flex-start; gap: 6px; margin: 2px 0 16px; padding: 7px 8px; border-radius: 9px; color: #d9fbe6; font: 400 21px/1 'VT323', monospace;
+      background: radial-gradient(rgba(120,255,170,.055) 1px, transparent 1.4px) 0 0 / 4px 4px, linear-gradient(#03110b, #061a11); box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #000, 0 1px 0 #6a6d76, 0 0 0 3px #1a1b1f, 0 0 0 4px #43464e; }
+    #colorStatsContainer { display: flex; flex-wrap: wrap; gap: 4px 6px; flex: 1; min-width: 0; max-height: 82px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f8f63 transparent; }
+    #colorStatsContainer > span { padding: 9px 6px; color: #9fd8b6; }
+    .tv-kisi { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 11px; border-radius: 5px; white-space: nowrap; cursor: pointer; }
+    .tv-kisi:hover { background: rgba(120,255,170,.13); } .tv-kisi i { width: 13px; height: 20px; border-radius: 2px; box-shadow: 0 0 7px -1px currentColor; } .tv-kisi b { font-weight: 400; color: #7dffae; }
+    .tv-kisi.secili { background: #d9fbe6; color: #04130c; } .tv-kisi.secili b { color: #04130c; } .tv-kisi.secili i { box-shadow: 0 0 0 1px #04130c; }
+    .tv-temiz { background: #aaff00; color: #04130c; } .tv-temiz:hover { background: #c6ff52; } .tv-temiz.hidden { display: none; }
+    .tv-kisi:focus-visible { outline: 3px solid #ff00aa; outline-offset: -1px; }
+    .tv-kapali .tv-gosterge { color: #56705f; } .tv-kapali .tv-kisi b { color: #56705f; } .tv-kapali .tv-kisi i { opacity: .35; }
+    @media (min-width: 768px) { .tv-acik #gridContainer > * + * { margin-top: 6px !important; } } /* TV basık durmasın: satır arası açılır, kutular kare kalır */
     #tvOsd { position: absolute; right: 9%; top: 11%; max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; padding: 3px 10px 4px; background: rgba(0,0,0,.82); font: 400 30px/1.1 'VT323', monospace; color: #aaff00; text-shadow: 0 0 8px rgba(170,255,0,.6); }
     .tv-panel { position: absolute; left: var(--k); right: var(--k); bottom: 9px; height: calc(var(--c) - 20px); display: flex; align-items: center; gap: 16px; border-top: 1px solid #0b0c0e; box-shadow: 0 -1px 0 #4a4d55; padding-top: 6px; color: #b9bdc9; }
     .tv-izgara { flex: 0 1 260px; height: 34px; background: repeating-linear-gradient(90deg, #08090a 0 3px, #3c3f46 3px 4px, #25272c 4px 9px); border-radius: 3px; box-shadow: inset 0 2px 3px #000, 0 1px 0 #4d5058; }
@@ -375,8 +377,9 @@
     .tv-yuvar i { width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(from 20deg, #3d4047, #777b86, #2b2d33, #4d5059, #1c1d21, #3d4047); box-shadow: 0 0 0 2px #101114, 0 0 0 3px #4a4d55, 0 4px 6px #000; }
     .tv-yuvar i::after { content: ""; position: absolute; left: 50%; top: 4px; width: 3px; height: 12px; margin-left: -1.5px; background: #e8e9ee; border-radius: 2px; transform-origin: 50% 16px; transform: rotate(var(--r, -40deg)); transition: transform .18s; }
     @media (max-width: 767px) {
-      .cam-kasa { --k: 14px; --c: 90px; border-radius: 22px 22px 18px 18px; } .tv-acik .cam-ekran { border-radius: 20px; } .tv-acik .cam-tuval { min-width: 992px; padding: 30px 28px 32px 17px; }
-      .tv-panel { gap: 6px; } .tv-izgara { display: none; } .tv-marka { margin: 0 auto 0 4px; font-size: 12px; } .tv-dugme { min-width: 48px; } #tvOsd { font-size: 24px; }
+      .cam-kasa { --k: 12px; --c: 86px; border-radius: 22px 22px 18px 18px; } .tv-acik .cam-ekran { border-radius: 20px; } .tv-acik .cam-tuval { min-width: 992px; padding: 30px 28px 32px 17px; }
+      .tv-panel { gap: 2px; justify-content: space-between; } .tv-izgara, .tv-marka { display: none; } .tv-dugme { min-width: 50px; }
+      .tv-gosterge { margin-bottom: 13px; padding: 5px; } .tv-gosterge, #colorStatsContainer { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } #colorStatsContainer { flex-wrap: nowrap; overflow-y: hidden; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); padding-right: 20px; } .tv-kisi { min-height: 42px; padding: 0 9px; } #tvOsd { font-size: 24px; }
     }
     .cam-ekran { position: relative; border-radius: 12px; overflow: hidden; background: #04060e; box-shadow: 0 0 0 2px #000; }
     .cam-ic { position: relative; contain: content; overscroll-behavior-x: contain; }
@@ -702,20 +705,11 @@
         <div id="tabloBar"></div>
         <div id="tabloAraclar">
           <div class="tp-satir tp-arac">
-            <div class="tp-seg" role="group" aria-label="Görünüm">
-              <button type="button" data-filter="all" class="filter-btn active">Tümü</button>
-              <button type="button" data-filter="empty" class="filter-btn">Boş</button>
-              <button type="button" data-filter="filled" class="filter-btn">Dolu</button>
-            </div>
             <form id="jumpForm" class="tp-git" novalidate>
               <label for="jumpTimeInput">Dakikaya git</label>
               <input id="jumpTimeInput" type="text" inputmode="numeric" placeholder="14:23" maxlength="5" autocomplete="off" />
               <button id="jumpTimeBtn" type="submit">Git</button>
             </form>
-          </div>
-          <div class="tp-satir tp-renkler">
-            <button type="button" id="resetColorFilterBtn" class="hidden tp-renk tp-sifir">× Tüm renkler</button>
-            <div id="colorStatsContainer" class="tp-kay"></div>
           </div>
         </div>
       </div>
@@ -724,6 +718,12 @@
       <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
       <!-- Tüplü TV (tv.js): #tvCam bükülen cam. .cam-isik ve .cam-on sadece WebGL olmayan cihazda görünen düz hal içindir -->
       <div class="mt-3 cam-kasa">
+      <!-- Dijital gösterge: kim kaç kutu doldurmuş, dokununca sadece onun kutuları görünür -->
+      <div class="tv-gosterge" role="group" aria-label="Kim kaç kutu doldurdu">
+        <button type="button" id="tvFiltreNot" class="tv-kisi tv-temiz hidden"></button>
+        <button type="button" id="resetColorFilterBtn" class="hidden tv-kisi tv-temiz">× Herkesi göster</button>
+        <div id="colorStatsContainer"></div>
+      </div>
       <div class="cam-ekran">
       <div class="cam-ic p-3 sm:p-4 overflow-x-auto">
         <div class="cam-tuval min-w-[860px]">
@@ -747,6 +747,7 @@
         <div class="tv-marka" aria-hidden="true">PISSPOST</div>
         <button type="button" id="tvGuc" class="tv-dugme tv-tus" aria-pressed="true" title="Ekranı aç / kapat"><i></i>Güç</button>
         <button type="button" id="tvMod" class="tv-dugme tv-tus" title="Renkli, siyah beyaz, yeşil ekran"><i></i>Görüntü</button>
+        <button type="button" id="tvKutular" class="tv-dugme tv-yuvar" title="Tümü, sadece boş, sadece dolu kutular"><i></i>Kutular</button>
         <button type="button" id="tvKanal" class="tv-dugme tv-yuvar" title="Sonraki tablo"><i></i>Kanal</button>
         <button type="button" id="tvSes" class="tv-dugme tv-yuvar" title="Sifon FM sesi"><i></i>Ses</button>
       </div>
@@ -1585,7 +1586,7 @@
   <script src="blackjack.js?v=3"></script>
   <script src="rulet.js?v=4"></script>
   <script src="pinball.js?v=4"></script>
-  <script src="tv.js?v=1"></script>
+  <script src="tv.js?v=2"></script>
   <script src="renk.js?v=1"></script>
   <script src="tablolar.js?v=10"></script>
   <script type="module">
@@ -2855,7 +2856,7 @@
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
       "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
-      "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd"].join(",");
+      "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd", "#tvFiltreNot"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
     let textsTagged = false;
 
@@ -3214,9 +3215,9 @@
 
       const entries = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]);
       const kay = container.scrollLeft; // yeniden çizince kaydırma başa dönmesin
-      container.innerHTML = entries.length === 0 ? `<span class="p-1.5 text-gray-700">Henüz dolu kutu yok.</span>` : entries.map(([hex, count]) => {
+      container.innerHTML = entries.length === 0 ? `<span>Henüz dolu kutu yok.</span>` : entries.map(([hex, count]) => {
         const sec = selectedColorFilter === hex, ad = escapeHtml(getColorLabel(hex));
-        return `<button type="button" data-filter-color="${hex}" class="tp-renk ${sec ? "secili" : ""}" aria-pressed="${sec}" title="${ad}: ${count} kutu, %${((count / filledCount) * 100).toFixed(0)}"><i style="background:${hex}"></i>${ad} <b>${count}</b></button>`;
+        return `<button type="button" data-filter-color="${hex}" class="tv-kisi ${sec ? "secili" : ""}" aria-pressed="${sec}" title="${ad}: ${count} kutu, %${((count / filledCount) * 100).toFixed(0)}"><i style="background:${hex};color:${hex}"></i>${ad} <b>${count}</b></button>`;
       }).join("");
       container.scrollLeft = kay;
 
@@ -3805,15 +3806,18 @@
       viewModal.classList.add("hidden");
     });
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        playSfx("click");
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        refreshAllCells();
-      });
-    });
+    // Tümü / Boş / Dolu: sadece TV'deki "Kutular" düğmesinden değişir. Açık kalan seçim göstergede hatırlatılır, oradan da kapatılır.
+    const GORUNUM = [["all", "TÜM KUTULAR"], ["empty", "SADECE BOŞ"], ["filled", "SADECE DOLU"]];
+    function gorunumAyarla(i) {
+      currentFilter = GORUNUM[i][0];
+      const not = document.getElementById("tvFiltreNot");
+      not.textContent = "× " + GORUNUM[i][1]; not.classList.toggle("hidden", !i);
+      document.getElementById("tvKutular").setAttribute("aria-label", "Kutular: " + GORUNUM[i][1].toLocaleLowerCase("tr"));
+      refreshAllCells();
+      return { i, ad: GORUNUM[i][1] };
+    }
+    const gorunumSirasi = () => GORUNUM.findIndex(g => g[0] === currentFilter);
+    document.getElementById("tvFiltreNot").addEventListener("click", () => { playSfx("click"); gorunumAyarla(0); window.Tv?.kutularYaz(0); });
 
     // Dakikaya git: rakam yazınca ":" kendiliğinden gelir
     const jumpInput = document.getElementById("jumpTimeInput");
@@ -8587,7 +8591,7 @@
     const SES_AYAR = (() => { const a = new Audio(); a.volume = .5; return Math.abs(a.volume - .5) < .01; })(), SES_EN = SES_AYAR ? 4 : 1;
     const sesKademe = () => ({ en: SES_EN, kademe: !isPlaying ? 0 : SES_AYAR ? Math.max(1, Math.round(htmlAudio.volume * SES_EN)) : 1 });
     window.Tv?.init({
-      cells: cellElements, playSfx, goster: showTooltip, gizle: hideTooltip, duz: () => { isikImza = ""; refreshAllCells(); }, kanal: () => Tablolar.sonraki(), ses: sesKademe,
+      cells: cellElements, playSfx, goster: showTooltip, gizle: hideTooltip, duz: () => { isikImza = ""; refreshAllCells(); }, kanal: () => Tablolar.sonraki(), kutular: () => gorunumAyarla((gorunumSirasi() + 1) % 3), ses: sesKademe,
       sesDegis() {
         const k = (sesKademe().kademe + 1) % (SES_EN + 1);
         if (!k) pauseTrack();

@@ -4,11 +4,31 @@
   const HEDIYELER = [
     { id: "uur_20261226", kime: "uur", rulo: 2000 } // kime: users.nameKey (küçük harf kullanıcı adı)
   ];
+  // Tek seferlik pinball rekoru düzeltmesi: rulo vermez, son olaylara yazmaz, sonraki oyunlarda rekor normal işler
+  const REKORLAR = [
+    { id: "pinball_yeis_20261227", kime: "dVPPLBzSNtRPPaCHtblaVaFCnc93", best: 78321760 } // kime: uid (Yeis)
+  ];
+  let rekorCalisiyor = false, rekorDeneme = 0;
+  async function rekorDuzelt(u) {
+    const r = REKORLAR.find(x => x.kime === u.uid && api.profile && !api.profile.hediyeler?.[x.id]);
+    if (!r || rekorCalisiyor || rekorDeneme >= 3) return;
+    rekorCalisiyor = true; rekorDeneme++;
+    try {
+      await api.fs.runTransaction(api.db, async (tx) => {
+        const ref = api.fs.doc(api.db, "users", u.uid), s = await tx.get(ref);
+        if (!s.exists() || s.data().hediyeler?.[r.id]) return;
+        tx.update(ref, { "pinball.best": r.best, ["hediyeler." + r.id]: Date.now() });
+      });
+    } catch (e) { console.warn("Rekor düzeltilemedi:", e); }
+    finally { rekorCalisiyor = false; }
+  }
+
   let api = null, calisiyor = false, deneme = 0;
   const bekleyen = (d) => HEDIYELER.filter(h => h.kime === d?.nameKey && !d.hediyeler?.[h.id]);
 
   async function onProfileChanged() {
     const u = api?.user;
+    if (u) rekorDuzelt(u);
     if (!u || calisiyor || deneme >= 3 || !bekleyen(api.profile).length) return;
     calisiyor = true; deneme++;
     try {

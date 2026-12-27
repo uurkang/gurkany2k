@@ -9,22 +9,32 @@ def sarik(t):
         o=[(round((1-u)**2*a[0]+2*u*(1-u)*b[0]+u*u*c[0]),round((1-u)**2*a[1]+2*u*(1-u)*b[1]+u*u*c[1])) for u in [k/30 for k in range(31)]]; t.ekle(o,p,1); t.ekle([(x,y+1) for x,y in o],p,4); t.ekle([(x,y+2) for x,y in o[:18]],p,5)
     S=R(t,{-10:(21,24),-9:(20,26),-6:(20,26),-5:(21,25)},p); t.ekle(yol((22,-9),(21,-6)),p,5); t.ekle(yol((24,-9),(24,-6)),p,1)
 MAV2=pal('2c6c98 58b0dc 9cdcfc d8f4ff')
-def bone(t):                                             # düz siperli siyah şapka
-    p=GEC; S=R(t,{-3:(19,26),-2:(16,29),0:(14,31),3:(12,32),8:(12,33)},p); t.ekle(cz((18,-1,15,6),(19,-1,17,4)),p,4); t.ekle(cz((24,-2,25,7),(29,0,31,7)),p,0); t.ekle(cz((25,-2,26,7)),p,3); R(t,{-4:(21,24),-3:(20,25)},p)
-    t.koy([(x,7) for x in range(14,32,2)],K('8c8ca4')); S=R(t,{6:(3,18),7:(1,20),8:(1,20)},p,duz=True); t.ekle([(x,7) for x in range(3,16)],p,5); t.koy([(x,8) for x in range(3,19,2)],K('8c8ca4'))
-def kenar(t,p,y,x0,x1,kal=3,kiv=2):                       # geniş siperlik: önü aşağı bombeli, uçları hafif kalkık
-    cx=(x0+x1)/2; S=set()
-    for x in range(x0,x1+1):
-        u=(x-cx)/((x1-x0)/2); yy=y+round(kiv*(1-u*u))-round(max(0,abs(u)-.7)*4); k=max(1,round((kal+.4)*(1-u**4)**.6)); S|={(x,yy+j) for j in range(k+1)}
-    R(t,S,p); ust={}
-    for x,yy in S: ust[x]=min(ust.get(x,99),yy)
-    t.ekle([(x,ust[x]+1) for x in ust if x<cx+4],p,5); t.ekle([(x,ust[x]+1) for x in ust if x>=cx+4],p,4); t.ekle([(x,ust[x]+k) for x in ust for k in (3,4)],p,1); return S
+def bone(t):                                             # siyah kep, siperi oval
+    p=GEC; S=R(t,{-3:(19,26),-2:(16,29),0:(14,31),3:(13,32),7:(12,32),8:(14,31)},p); t.ekle(cz((18,-1,15,5),(19,-1,16,5)),p,5); t.ekle(cz((24,-2,25,6),(29,0,31,6)),p,0); t.ekle(cz((25,-2,26,6)),p,4); R(t,{-4:(21,24),-3:(21,24)},p)
+    S=R(t,{(x,y) for x,y in elips(11.5,8.5,9,2.9) if x<=20},p); t.ekle(S,p,3); t.ekle(cz((4,8,13,6),(5,8,14,7)),p,5); t.koy([(x,10+(8<x<15)-(x<6)) for x in range(5,19,2)],K('8c8ca4'))
+def alt_y(x,cy=6,cx=22,rx=10,ry=2.6): u=max(-1,min(1,(x-cx)/rx)); return cy+round(ry*(1-u*u)**.5)
+def siper(t,p,cx=21.5,cy=6,rx=16,ry=4.6,kiv=0):          # hafif yukarıdan görünen oval siperlik; kiv: yanların kalkıklığı
+    S=set(); U={}
+    for x in range(int(cx-rx),int(cx+rx)+2):
+        u=(x-cx)/rx
+        if abs(u)>1: continue
+        h=ry*(1-u*u)**.5; k=round(kiv*abs(u)**3); a,b=round(cy-h)-k,round(cy+h)-k; b=max(b,a+1); U[x]=(a,b); S|={(x,y) for y in range(a,b+1)}
+    S|={(x,b+1) for x,(a,b) in U.items()}; R(t,S,p); t.ekle(S,p,3)
+    for x,(a,b) in U.items():
+        t.ekle([(x,b)],p,1); t.ekle([(x,b-1)],p,5 if x<cx+2 else 4)
+        if x<cx-4: t.ekle([(x,b-2)],p,4)
+        if x>cx+6: t.ekle([(x,y) for y in range(a,b-1)],p,2)
+    return S
+def govde_sap(t,p,k,cy=6,rx=10,cx=22,ry=2.6):            # şapkanın tepesi: altı kafaya oval oturur
+    S={q for q in ala(k) if q[1]<=cy}|{(x,y) for x in range(int(cx-rx),int(cx+rx)+1) for y in range(cy-1,alt_y(x,cy,cx,rx,ry)+1)}; R(t,S,p); return S
+def serit_sap(t,p,kal=3,cy=6,rx=10,cx=22,ry=2.6):
+    S={(x,alt_y(x,cy,cx,rx,ry)-j) for x in range(int(cx-rx),int(cx+rx)+1) for j in range(kal+1)}; R(t,S,p); t.ekle([(x,alt_y(x,cy,cx,rx,ry)-kal+1) for x in range(int(cx-rx)+1,cx+2)],p,5); return S
 def kovboy(t):
-    p=AHS; S=R(t,{-9:(16,20),-8:(15,22),-7:(15,28),-6:(14,30),0:(13,31),5:(12,32)}|{},p); R(t,{-9:(25,28),-8:(23,29),-7:(22,30)},p); t.ekle(cz((22,-6,22,-1),(21,-7,21,-3),(28,-5,30,1)),p,1); t.ekle(cz((17,-7,16,0)),p,5); t.ekle(cz((18,-7,17,0)),p,4)
-    R(t,{2:(12,32),5:(12,32)},DRI); t.koy([(x,3) for x in range(14,31,3)],K('f8c830')); R(t,{2:(17,20),5:(17,20)},ALT); kenar(t,p,4,3,41,3,3)
+    p=AHS; siper(t,p,21.5,6,16.5,4.4,4); S=govde_sap(t,p,{-6:(16,21),-5:(15,29),-4:(14,30),0:(13,31),6:(12,32)}); R(t,{-6:(24,28),-5:(23,29),-4:(22,30)},p)
+    t.ekle(cz((22,-4,22,-1),(21,-5,21,-3),(23,-3,24,0)),p,1); t.ekle(cz((17,-5,15,2),(18,-5,16,1)),p,5); t.ekle(cz((28,-3,30,2),(29,-3,31,3)),p,1); serit_sap(t,DRI,3); t.koy([(x,alt_y(x)-2) for x in range(17,31,4)],ALT.r[4]); t.koy([(x,alt_y(x)-1) for x in range(17,31,4)],ALT.r[1])
 def silindir(t):
-    p=GEC; R(t,{-13:(13,32),-12:(12,33),-6:(13,32),1:(13,32),5:(12,33)},p); t.ekle(cz((15,-11,15,0),(16,-11,16,0)),p,4); t.ekle(cz((15,-10,15,-3)),p,5); t.ekle(cz((30,-11,30,0)),p,0); t.ekle([(x,-12) for x in range(14,32)],p,4)
-    S=R(t,{0:(12,33),4:(12,33)},KIR); t.ekle([(x,1) for x in range(14,24)],KIR,5); R(t,ala({4:(8,37),6:(8,37),7:(11,34)})|{(7,3),(8,3),(7,4),(37,3),(38,3),(38,4),(7,5),(38,5)},p); t.ekle([(x,5) for x in range(9,30)],p,5)
+    p=GEC; siper(t,p,21.5,7,14.5,4.2,2); S=govde_sap(t,p,{-6:(13,31),-2:(13,31),7:(12,32)},7); t.ekle(cz((15,-4,15,4),(16,-4,16,4)),p,5); t.ekle(cz((17,-4,17,4)),p,4); t.ekle(cz((29,-4,29,5),(30,-4,30,5)),p,0)
+    T_=elips(22,-6,9.4,2.3); R(t,T_,p); t.ekle(T_,p,4); t.ekle([q for q in T_ if q[0]<20 and q[1]<-5],p,5); serit_sap(t,KIR,3,7)
 def asci(t):
     p=BEY; S=elips(15,-4,6,5)|elips(29,-4,6.5,5)|elips(22,-8,7,5)|ala({-4:(12,32),3:(13,31)}); R(t,S,p); t.ekle(cz((16,-2,17,2),(20,-3,20,2),(24,-3,24,2),(28,-2,27,2)),p,1); t.ekle(cz((17,-1,18,2),(21,-2,21,2),(25,-2,25,2)),p,2); t.ekle(cz((20,-9,17,-7),(26,-7,28,-5),(11,-3,13,1)),p,2)
     S=R(t,{2:(12,32),3:(12,32),9:(12,32)},p); t.ekle([(x,3) for x in range(13,32)],p,5); t.ekle([(x,8) for x in range(13,32)],p,1); t.ekle([(x,y) for x in range(14,32,4) for y in range(4,8)],p,2)
@@ -32,13 +42,18 @@ def ruloS(t):
     p=BEY; R(t,{4:(28,33),17:(28,33),18:(29,32)},p); t.koy([(x,11) for x in range(29,33,2)],p.r[1]); t.ekle([(32,y) for y in range(5,17)],p,1)
     S=elips(22,5,11,3.4)|ala({-10:(11,33),5:(11,33)}); R(t,S,p); t.ekle([(x,y) for x in (13,14) for y in range(-7,6)],p,5); t.ekle([(x,y) for x in range(28,33) for y in range(-7,8)],p,2); t.ekle([(x,y) for x in (31,32) for y in range(-7,8)],p,1); t.koy([(x,0+round(1.6*(1-((x-22)/11)**2))) for x in range(13,32,2)],p.r[1])
     S=elips(22,-10,11,3.6); R(t,S,p); t.ekle(S,p,4); t.ekle(elips(22,-10,7.5,2.4)-elips(22,-10,6,1.8),p,2); R(t,elips(22,-10,4.5,1.8),KAR); t.koy(elips(22,-10,3,.9),K('3a2410'))
-def tesisat(t):                                          # kırmızı iş kepi, su damlalı (özgün)
-    p=KIR; R(t,{-4:(18,28),-3:(15,31),-1:(13,33),2:(12,34),5:(12,33),8:(12,32)},p); t.ekle(cz((17,-2,15,3),(18,-2,17,2)),p,5); t.ekle(cz((19,-2,18,2)),p,4); t.ekle(cz((25,-3,28,4),(30,-1,32,4)),p,1); R(t,{5:(12,33),8:(12,32)},p); t.ekle([(x,6) for x in range(13,32)],p,2)
-    R(t,{6:(6,17),7:(3,20),8:(2,20),9:(4,12)},p); t.ekle(cz((5,8,15,8)),p,5); t.koy([(19,-1),(18,0),(19,0),(20,0),(17,1),(18,1),(19,1),(20,1),(21,1),(17,2),(18,2),(19,2),(20,2),(21,2),(18,3),(19,3),(20,3)],K('58c0f4')); t.koy([(18,1),(18,2)],K('e0f6ff')); t.koy([(21,2),(20,3),(19,3)],K('2078c0'))
+def tesisat(t):                                          # kabarık, düz kırmızı işçi kepi (amblem YOK)
+    p=KIR; S=R(t,{-5:(20,28),-4:(16,31),-3:(14,33),-1:(12,34),3:(12,34),5:(13,33),6:(13,32)},p)
+    t.ekle(cz((18,-3,14,2),(19,-3,15,2),(17,-2,14,1)),p,5); t.ekle(cz((20,-3,17,2)),p,4); t.ekle(cz((26,-4,28,3),(30,-2,32,3),(31,-2,33,2)),p,1); t.ekle(cz((27,-4,29,3)),p,2); t.ekle([(x,4) for x in range(13,34)],p,1)
+    S={(x,y) for x in range(12,33) for y in range(5,alt_y(x,7,22,10,1.6)+1)}; R(t,S,p); t.ekle(S,p,2); t.ekle([(x,6) for x in range(13,24)],p,4)
+    S={(x,y) for x,y in elips(12.5,9,8.5,2.9) if x<=20}; R(t,S,p); t.ekle(S,p,3); t.ekle(cz((6,8,14,7),(5,9,13,8)),p,5); t.ekle([(x,11) for x in range(6,19)],p,1)
+    t.ekle(cz((23,-4,22,3)),p,2); R(t,{-6:(22,25),-5:(22,25)},p)
 def kahraman(t):                                         # tüylü avcı şapkası (özgün)
-    p=CIM; R(t,{-9:(24,26),-7:(21,28),-4:(17,30),0:(14,32),4:(12,33),7:(12,33)},p); t.ekle(cz((22,-6,16,3),(22,-5,17,3)),p,5); t.ekle(cz((26,-7,29,4)),p,1); t.ekle(cz((25,-7,27,4)),p,2)
-    S=R(t,cok((0,9),(14,4),(34,1),(38,-2),(36,6),(30,9),(12,10)),p); t.ekle(cz((4,8,15,5),(15,5,32,3)),p,5); t.ekle(cz((6,9,28,8)),p,1)
-    R(t,cok((26,4),(30,-6),(38,-13),(40,-12),(36,-3),(29,5)),KIR); t.ekle(cz((28,3,38,-11)),KIR,5); t.ekle(cz((31,2,37,-6)),KIR,1); t.koy([(33,-5),(35,-3)],K('6c0c14'))
+    p=CIM; R(t,{-4:(24,28),-3:(20,30),-1:(16,31),2:(13,32),6:(12,32),8:(13,31)},p); t.ekle(cz((21,-2,15,4),(22,-2,16,4)),p,5); t.ekle(cz((26,-3,29,4),(28,-2,31,4)),p,1)
+    S={(x,y) for x in range(3,36) for y in range(-4,14) if (6.5-(x-3)*.02)-(0 if x>12 else (x-3)*.12)<=y+ (max(0,x-29)*.9) <= 8+(x-3)*.12-(max(0,x-13)*.06)+1.2}; R(t,S,p); u={}
+    for x,y in S: u[x]=min(u.get(x,99),y)
+    t.ekle([(x,u[x]+1) for x in u if x<26],p,5); t.ekle([(x,u[x]+2) for x in u if x<18],p,4)
+    R(t,cok((26,5),(28,-2),(34,-9),(36,-8),(34,-2),(29,6)),KIR); t.ekle(cz((28,4,35,-7)),KIR,5); t.ekle(cz((30,3,34,-2)),KIR,1); t.koy([(31,-2),(33,1)],KIR[0])
 def sogan(t):                                            # soğan gibi yuvarlak çelik kask, tepede yeşil filiz (özgün)
     p=CEL; R(t,cok((22,-7),(17,-15),(18,-16),(23,-9)),YES); R(t,cok((22,-7),(23,-18),(25,-17),(24,-7)),YES); R(t,cok((23,-7),(30,-14),(31,-13),(25,-6)),YES); t.ekle(cz((23,-15,23,-9),(18,-14,21,-9)),YES,5)
     S=ala({-8:(20,25),-6:(17,28),-4:(13,31),0:(10,34),6:(8,36),12:(8,36),17:(10,34),21:(13,31),23:(15,29)}); R(t,S,p)
@@ -50,10 +65,11 @@ def kare(t):                                             # karton kutu kafa, ke�
     for x in (12,21): t.koy([(x+i,y) for i in range(3) for y in range(7,11)],k); t.koy([(x,7)],K('ffffff'))
     t.koy(cz((12,14,12,15),(13,16,22,16),(23,14,23,15)),k); t.koy([(10,13),(11,13),(25,13),(26,13)],K('e88070')); t.koy(cz((31,4,33,3),(31,6,33,5)),p.r[0])
 KAR2=pal('6c4820 a47840 cca064 e8c890')
-def uzay(t):
+def uzay_(t):
     p=BEY; S=elips(22,8.5,14,13.5); R(t,S,p); t.ekle(cz((14,-2,11,4),(15,-3,12,3),(16,-3,13,1)),p,5); t.ekle([q for q in S if (q[0]-20)**2+(q[1]-6)**2>165],p,1)
     V_=elips(18,9,10,7.6); R(t,V_,GSA); C=elips(18,9,8.4,6.1); t.koy(C,K('2468b8')); t.koy([q for q in C if q[1]<8],K('3c90dc')); t.koy([q for q in C if q[1]<5],K('70c4f8')); t.koy(cz((12,6,14,4),(13,6,15,4),(12,8,12,9)),K('ffffff')); t.koy([(22,12),(23,11),(24,10)],K('70c4f8'))
     R(t,{20:(13,32),21:(12,33),23:(12,33),24:(14,31)},GSA); t.ekle([(x,21) for x in range(14,26)],GSA,5); R(t,disk(32,9,2.6),KIR); t.koy([(31,8)],KIR.r[5]); R(t,{-9:(31,32),-3:(31,32)},GSA); R(t,disk(31.5,-10,1.6),KIR)
+def uzay(t): kay(t,uzay_,2)
 def ninja(t):
     p=LAC; R(t,cok((31,8),(36,10),(41,17),(38,18),(33,12)),p); R(t,cok((31,9),(34,14),(35,23),(32,22),(30,12)),p); t.ekle(cz((33,10,38,16),(32,13,33,20)),p,4)
     R(t,{4:(16,28),5:(13,31),6:(11,33),10:(11,33),11:(13,31)},p); t.ekle([(x,6) for x in range(12,32)],p,4); t.ekle([(x,10) for x in range(12,32)],p,1); R(t,disk(32,8,2),p)
@@ -61,42 +77,50 @@ def ninja(t):
 def orgu_s(t,S,p):
     t.ekle([(x,y) for x,y in S if (x+2*y)%6==0],p,2); t.ekle([(x,y) for x,y in S if (x-2*y)%6==0],p,4)
 def hasir(t):
-    p=HAS; S=R(t,{-7:(18,27),-6:(15,30),-4:(13,32),1:(12,33),5:(12,33)},p); orgu_s(t,S,p); R(t,{0:(12,33),4:(12,33)},LAC); t.ekle([(x,1) for x in range(14,24)],LAC,5); S=kenar(t,p,3,2,42,3,3); t.koy([(x,min(y for xx,y in S if xx==x)+2) for x in range(5,40,3)],p.r[1])
+    p=HAS; S=siper(t,p,21.5,6,17,4.8,0); t.koy([q for q in S if not t.k[q] and (q[0]+2*q[1])%5==0 and q[1]>5],p.r[2]); S=govde_sap(t,p,{-5:(17,27),-4:(15,29),-2:(13,31),6:(12,32)}); orgu_s(t,S,p); serit_sap(t,LAC,3)
 def buyucu(t):
-    p=GRB; R(t,{-18:(33,35),-17:(31,36),-15:(28,36),-13:(25,34),-10:(22,31),-6:(19,30),-2:(16,31),2:(13,32),5:(12,33)},p); t.ekle(cz((29,-14,22,-6),(22,-6,16,3)),p,5); t.ekle(cz((30,-14,23,-6),(23,-6,17,3)),p,4); t.ekle(cz((31,-12,28,-5),(28,-5,30,3),(24,-9,28,-7),(20,-3,26,-1)),p,1)
-    R(t,{1:(13,32),4:(12,33)},MOR); t.ekle([(x,2) for x in range(14,24)],MOR,5); R(t,{0:(17,21),1:(17,21),5:(17,21)},ALT); t.koy([(18,2),(19,2),(20,2),(18,3),(19,3),(20,3)],GRB.r[0])
-    for x,y in ((21,-3),(27,-11)): t.koy([(x,y-1),(x-1,y),(x,y),(x+1,y),(x,y+1)],K('ffe060')); t.koy([(x,y)],K('ffffff'))
-    kenar(t,p,4,2,42,3,3)
-def dedektif(t):
-    p=TWD; R(t,{9:(28,33),17:(28,33),19:(29,32)},p); t.ekle([(x,y) for x in range(28,34) for y in range(10,20) if x%3==0 or y%4==0],p,1)
-    S=R(t,{-4:(19,26),-3:(16,29),-1:(13,31),3:(12,33),8:(12,33)},p); kare_=[(x,y) for x,y in S if (x+1)%5==0 or y%4==0]; t.ekle(kare_,p,1); t.ekle([(x,y) for x,y in S if (x+1)%5==0 and y%4==0],p,0); t.ekle([(x,y) for x,y in S if (x+1)%5 in(1,2) and y%4 in(1,2) and x<24],p,5)
-    for B in ({7:(4,16),8:(2,19),9:(2,18),10:(4,10)},{7:(31,37),8:(30,40),9:(33,41),10:(37,41)}): S=R(t,B,p); t.ekle([q for q in S if q[1]==8],p,5)
-    for c in ((15,-8),(20,-5),(17,-3)),((29,-8),(24,-5),(27,-3)): R(t,cok(*c),KIR)
-    R(t,disk(22,-5,1.6),KIR); t.koy([(21,-6)],KIR.r[5])
+    p=GRB; siper(t,p,21.5,6,17.5,4.8,2); govde_sap(t,p,{-15:(32,34),-14:(29,35),-12:(26,34),-10:(23,31),-6:(19,30),-2:(16,31),2:(14,32),6:(12,32)}); t.ekle(cz((28,-11,22,-6),(22,-6,16,3)),p,5); t.ekle(cz((29,-11,23,-6),(23,-6,17,3)),p,4); t.ekle(cz((30,-10,28,-5),(28,-5,30,3),(24,-8,28,-6),(20,-3,26,-1)),p,1)
+    serit_sap(t,MOR,3); R(t,{4:(17,21),8:(17,21)},ALT); t.koy([(18,6),(19,6),(20,6)],GRB.r[0]); t.koy([(18,5)],ALT.r[5])
+    for x,y in ((21,-2),(27,-9)): t.koy([(x,y-1),(x-1,y),(x,y),(x+1,y),(x,y+1)],K('ffe060')); t.koy([(x,y)],K('ffffff'))
+def dedektif(t):                                         # ekose kasket: önde ve ensede küçük siper, kulaklıklar yukarı bağlı
+    p=TWD
+    def ekose(S): t.ekle([(x,y) for x,y in S if (x+1)%5==0 or y%4==0],p,1); t.ekle([(x,y) for x,y in S if (x+1)%5 in(2,3) and y%4==2 and x<25],p,5)
+    S=R(t,cok((29,6),(33,7),(37,11),(35,13),(29,10)),p); t.ekle(S,p,2)
+    S=govde_sap(t,p,{-4:(19,26),-3:(17,28),-1:(14,30),2:(13,31),8:(12,32)},8,ry=1.4); ekose(S)
+    S=R(t,cok((22,-3),(28,0),(32,4),(32,9),(25,9),(20,2)),p); t.ekle(S,p,4); ekose(S); t.ekle(yol((23,-1),(26,8)),p,1)
+    S=R(t,{(x,y) for x,y in elips(12.5,10,6.5,2.6) if x<=19},p); t.ekle(S,p,4); t.ekle(cz((8,9,14,8)),p,5); t.ekle([(x,12) for x in range(8,18)],p,1)
+    R(t,cok((19,-6),(22,-4),(19,-3)),KIR); R(t,cok((26,-6),(23,-4),(26,-3)),KIR); t.koy([(22,-5),(23,-5),(22,-4),(23,-4)],KIR.r[2])
 def balikci(t):
     p=HAK; S=R(t,{-4:(17,28),-3:(15,30),0:(13,31),4:(12,33)},p); t.ekle(cz((17,-2,15,3),(18,-2,16,3)),p,4); t.ekle(cz((26,-3,28,3)),p,1); t.koy([(x,-2) for x in range(17,29,2)],p.r[1]); R(t,{2:(12,33),4:(12,33)},DRI); S=R(t,{4:(11,34),6:(8,36),8:(6,38),9:(6,38),10:(9,35)},p); t.ekle(cz((10,6,33,6)),p,4); t.koy([(x,8) for x in range(8,38,2)],p.r[1])
     t.koy([(17,0),(18,0),(19,1),(18,2)],K('dfe6f0')); t.koy([(16,1),(16,2),(17,3)],K('ff4838')); t.koy([(17,2)],K('ffd428')); t.koy([(27,0),(28,1),(28,2),(27,3)],K('dfe6f0')); t.koy([(29,0),(29,1),(30,1)],K('30b8ff')); t.koy([(30,2)],K('ffffff'))
-def korsan(t):
-    p=GEC; S=R(t,{-9:(18,27),-8:(14,31),-6:(10,34),-3:(7,37),1:(4,40),3:(3,41),5:(5,39),7:(9,35),8:(13,31)},p); t.ekle(cz((14,-6,8,1),(15,-6,10,1)),p,4); t.ekle(cz((33,-4,38,3)),p,0)
-    al={};
-    for x,y in S: al[x]=max(al.get(x,-99),y)
-    t.koy([(x,al[x]-1) for x in al if 4<x<40],ALT.r[3]); t.koy([(x,al[x]-1) for x in al if 8<x<22],ALT.r[5]); t.koy([(x,al[x]) for x in al if 4<x<40],ALT.r[1])
-    w=BEY; t.koy(ala({-5:(19,24),-4:(18,25),-1:(18,25),0:(19,24)}),w.r[4]); t.koy([(20,1),(21,1),(22,1),(23,1)],w.r[3]); t.koy([(25,-3),(25,-2),(24,0),(24,-1)],w.r[1]); t.koy([(19,-3),(20,-3),(19,-2),(20,-2),(23,-3),(24,-3),(23,-2),(24,-2),(21,0),(22,0)],K('14141e')); t.koy(cz((15,-3,17,-1),(26,-1,28,-3),(15,3,18,1),(25,1,28,3)),w.r[4]); t.koy([(14,-3),(15,-4),(29,-3),(28,-4),(14,3),(29,3)],w.r[4])
-def klozet(t):
-    p=ALT; R(t,{-16:(17,28),-15:(14,31),-13:(12,33),-7:(12,33),-5:(13,32)},p); t.ekle(cz((15,-13,14,-7),(16,-13,15,-7)),p,5); t.ekle(cz((30,-13,30,-7),(31,-12,31,-7)),p,1); t.ekle(cz((18,-14,26,-14)),p,5); R(t,{-6:(15,18),-3:(15,18)},p); R(t,{-6:(27,30),-3:(27,30)},p)
-    S=elips(22,3,15,6.5); D=elips(21.5,2,9.5,3.2); R(t,S-D,p); t.ekle([q for q in elips(22,3,13,5.2)-elips(22,3,11.8,4.4) if q[0]<27],p,5); t.ekle([q for q in S-elips(22,2,14.6,5.9)],p,1); t.koy([(9,2),(9,3),(10,1)],K('ffffff'))
-def parti(t):
-    p=PMZ; S={(x,y) for y in range(-12,6) for x in range(8,38) if abs(x-22.5)<=.6+(y+12)*.5}; R(t,S,p); des(t,[q for q in S if (q[1]*2+q[0])//5%3==0],ALT); t.ekle(cz((20,-4,17,3)),p,5)
-    for x,y in ((21,-3),(26,1),(18,2),(23,-7)): t.koy([(x,y),(x+1,y),(x,y+1),(x+1,y+1)],K('48d8ff')); t.koy([(x,y)],K('d8f8ff'))
-    q_=pal('1c84a8 34b8e0 78e4ff d0f8ff'); S=R(t,elips(22.5,-14,4,3.4)|{(18,-15),(27,-15),(22,-18),(19,-11),(26,-11)},q_); t.ekle([(20,-15),(21,-16),(23,-15),(20,-13)],q_,5); t.ekle([(25,-13),(24,-12),(22,-13)],q_,1); t.koy(cz((13,8,14,14),(14,14,16,21)),K('f0f2f8')); R(t,{5:(13,32),6:(12,33),7:(13,32)},ALT)
-def samuray(t):
-    p=GEC; 
-    for i,y in enumerate((8,11,14)): S=R(t,{y:(27-i*0,35+i*2),y+3:(27,37+i*2)},KIR); t.ekle([q for q in S if q[1]==y+1],KIR,5); t.koy([(x,y+2) for x in range(29,36+i*2,3)],ALT.r[3])
-    for c in ((19,0),(12,-6),(9,-16),(11,-17),(16,-8),(22,-2)),((25,0),(32,-6),(35,-16),(33,-17),(28,-8),(22,-2)): R(t,cok(*c),ALT)
-    t.ekle(cz((11,-14,14,-7),(33,-14,30,-7)),ALT,5)
-    S=R(t,{-5:(18,27),-4:(15,30),-2:(13,32),2:(11,34),7:(11,34)},p)
-    for x0,x1 in ((17,14),(20,18),(24,24),(27,29),(30,32)): t.ekle(yol((x0,-3),(x1,5)),p,5); t.ekle(yol((x0+1,-3),(x1+1,5)),p,0)
-    R(t,cok((10,5),(34,5),(35,8),(8,10),(7,9)),KIR); t.ekle(cz((10,7,30,6)),KIR,5); R(t,disk(21,1,3),ALT); t.koy([(20,0),(20,1)],ALT.r[5]); t.koy([(21,1),(22,1),(21,2)],KIR.r[3])
+def korsan(t):                                           # üç köşeli şapka: kıvrık ön kanat, altın şerit
+    p=GEC; R(t,{-6:(17,27),-5:(15,29),0:(14,31)},p); t.ekle(cz((18,-5,16,-2)),p,4)
+    S=set(); us={}
+    for x in range(7,38):
+        u=(x-21.5)/15.2; a=round(-3.4+5.4*abs(u)**1.6) if abs(u)<.86 else round(-3.4+5.4*.8-(abs(u)-.86)*8); b=round(9.4-3.6*abs(u)**1.8)
+        us[x]=a; S|={(x,y) for y in range(a,b+1)}
+    R(t,S,p); t.ekle(S,p,3); t.ekle([q for q in S if q[1]>5],p,2); t.ekle([q for q in S if q[0]>29],p,1); t.ekle(cz((10,3,14,0),(11,4,15,1)),p,5)
+    t.koy([(x,us[x]) for x in us],ALT.r[3]); t.koy([(x,us[x]+1) for x in us if 7<x<37],ALT.r[1]); t.koy([(x,us[x]) for x in us if 9<x<19],ALT.r[5])
+    w=BEY; t.koy(ala({0:(18,22),1:(17,23),2:(17,23),3:(18,22),4:(19,21)}),w.r[4]); t.koy([(18,1),(18,2),(19,2),(21,2),(22,2),(22,1)],K('14141e')); t.koy([(20,3)],w.r[1]); t.koy([(19,5),(21,5)],w.r[3]); t.koy([(15,3),(16,4),(24,4),(25,3),(15,6),(16,5),(24,5),(25,6)],w.r[4])
+def klozet_arka(t):                                      # kapak kafanın arkasında dik: kişi klozetten çıkmış gibi
+    p=ALT; K1=elips(21.5,3,15,17)|ala({3:(7,36),23:(9,34)}); S=R(t,K1,p); t.ekle(S,p,3); I=elips(21.5,3,12,14)|ala({3:(10,33),23:(12,31)}); t.ekle(I,p,2); t.ekle([q for q in elips(21.5,3,12.6,14.6)-elips(21.5,3,11.6,13.6) if q[1]<3 or q[0]<12 or q[0]>31],p,1); t.ekle([q for q in elips(21.5,3,14,16)-elips(21.5,3,13,15) if q[0]<24 and q[1]<6],p,5); t.ekle(cz((14,-6,12,2),(15,-7,13,1)),p,4)
+def klozet(t):                                           # oturak halkası boyunda, ön yarısı göğsün önünde
+    p=ALT; D=elips(21.5,26,16.5,5.6); H=elips(21.5,24.6,12,3); S={q for q in D-H if q[1]>=25 or q[0]<9 or q[0]>34}; R(t,S,p); t.ekle(S,p,3); d={}
+    for x,y in S: d.setdefault(x,[]).append(y)
+    for x,l in d.items(): t.ekle([(x,max(l)-1)],p,1); t.ekle([(x,min(l)+1)],p,5 if x<26 else 4)
+    t.koy([(10,28),(11,29),(12,29)],K('ffffff'))
+def parti(t):                                            # hafif yana eğik küçük külah
+    p=PMZ; S=cok((16,3),(30,1),(26,-12),(25,-12))|elips(23,2.4,7.4,2); R(t,S,p); des(t,[q for q in S if (q[1]*2+q[0]+40)//4%3==0],ALT); t.ekle(cz((23,-6,19,1)),p,5); t.ekle(cz((27,-6,29,0)),p,1)
+    q_=pal('1c84a8 34b8e0 78e4ff d0f8ff'); R(t,elips(25.5,-13,2.6,2.4)|{(22,-14),(29,-14),(25,-16),(23,-11),(28,-11)},q_); t.ekle([(24,-14),(25,-14)],q_,5); t.ekle([(27,-12),(26,-12)],q_,1)
+    t.koy([(16,4),(18,5),(20,5),(22,5),(24,5),(26,4),(28,4),(30,2)],ALT.r[4]); t.koy([(17,4),(19,4),(21,5),(23,4),(25,4),(27,3),(29,3)],ALT.r[2])
+def samuray(t):                                          # kafaya oturan tas + ensede iki kat koruma + küçük hilal
+    p=GEC
+    for c,yy in (((28,11),(33,11),(37,18),(29,18)),17),(((28,6),(32,6),(36,13),(28,13)),12): S=R(t,cok(*c),KIR); t.ekle([q for q in S if q[1]<yy-3],KIR,4); t.koy([(x,yy-1) for x in range(30,37,2) if (x,yy-1) in S and not t.k[x,yy-1]],ALT.r[4])
+    S=govde_sap(t,p,{-3:(19,26),-2:(16,28),0:(14,30),2:(13,31),7:(12,32)},7,ry=1.6)
+    for a,b in (((19,-1),(15,6)),((22,-2),(21,6)),((25,-1),(27,6)),((28,1),(30,6))): t.ekle(yol(a,b),p,0); t.ekle([(x-1,y) for x,y in yol(a,b)],p,5)
+    R(t,elips(22.5,-3.4,2,1.2),ALT)
+    S={(x,alt_y(x,8,22,11,1.8)-j) for x in range(11,34) for j in range(3)}; R(t,S,KIR); t.ekle([(x,alt_y(x,8,22,11,1.8)-1) for x in range(12,33)],KIR,4)
+    R(t,cok((17,4),(13,0),(12,-6),(13,-6),(15,-2),(18,1)),ALT); R(t,cok((19,4),(23,0),(25,-6),(24,-6),(21,-2),(18,1)),ALT); R(t,disk(18,4,2),ALT); t.koy([(18,4)],KIR.r[3]); t.koy([(17,3)],ALT.r[5])
 def agac(t):
     p=YES
     for a,b,w0,w1 in ((-1,8,9,16),(-6,1,6,12),(-11,-4,3,8.5),(-15,-9,.6,6)):

@@ -126,7 +126,7 @@ for _a,_f in ES.BOYUN.items(): parca('neck',_a,boyunluk=kup(_f))
 parca('face','noelSakal',yuzust=kup(ES.sakal))
 for _a,_f in ES.AYAK.items(): parca('feet',_a,{'ten':ACIK},ayak=(lambda g:lambda t,e:(g(t,e),None)[1])(_f))
 import sapkalar as SK
-for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(_f))
+for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(_f),**({'arka':kup(SK.klozet_arka)} if _a=='altinKlozet' else {}))
 import kostumler as KS
 for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- beden katmanları (her avatarda)

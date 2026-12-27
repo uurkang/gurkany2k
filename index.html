@@ -6087,11 +6087,6 @@
         r(6, 24, 7, 10, v); r(17, 24, 7, 10, v); r(6, 24, 1, 10, vd); r(23, 24, 1, 10, vd);
         [26, 29, 32].forEach(y => set(12, y, "#e0b84a")); r(13, 22, 4, 1, skin); span(33, 6, 23, vd);
       } },
-      { id: "tuyluAyak", name: "Tüylü Çıplak Ayaklar", slot: "feet", price: 1000, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, set, skin }) => {
-        const sd = shade(skin, -30), hair = "#6b4423";
-        r(6, 45, 8, 4, skin); r(16, 45, 8, 4, skin); r(6, 48, 8, 1, sd); r(16, 48, 8, 1, sd);
-        [8, 10, 12, 18, 20, 22].forEach(x => { set(x, 44, hair); set(x - 1, 45, hair); });
-      } },
       { id: "altinYuzuk", name: "Altın Yüzük", slot: "hand", price: 1500, acc: true, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ set }) => {
         [[27, 31], [28, 31], [29, 31], [26, 32], [30, 32], [26, 33], [30, 33], [27, 34], [28, 34], [29, 34]].forEach(([x, y]) => set(x, y, "#ffcc00"));
         set(28, 31, "#fff2a8"); set(31, 29, "#fff2a8"); set(30, 30, "#fff2a8");
@@ -6582,7 +6577,7 @@
       }
     }
     // Yeni avatar önizlemesi: dosyalar sadece yönetici butona basınca yüklenir (avatar-yeni.js)
-    const AV_YENI_V = 11;
+    const AV_YENI_V = 12;
     const betikYukle = (src) => new Promise((ok, hata) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); hata(); }; document.head.appendChild(s); });
     document.getElementById("avOnizleBtn").addEventListener("click", async (e) => {
       if (!isAdmin) return;

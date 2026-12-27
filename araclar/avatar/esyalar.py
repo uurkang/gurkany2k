@@ -24,21 +24,23 @@ def kahve(t):
     t.koy([(21,49),(20,48),(20,47),(21,46),(21,45)],K('f4f8ff')); t.koy([(25,50),(25,49),(24,48),(24,47)],K('d8e6f4'))
 def pompa_(p,q_):
     def f(t):
-        R(t,cubuk((42,52),(16,64),3),q_); t.ekle(yol((41,52),(17,63)),q_,4)
-        d=(-.91,.41); o=(18,63.2); B={}; D={}                 # çan biçimli lastik: sapta dar, ağızda geniş
-        for x in range(-2,30):
+        R(t,cubuk((42,52),(18,63),3),q_); t.ekle(yol((41,52),(19,62)),q_,4)
+        d=(-.91,.41); o=(19,62.8); B={}; A_={}; I={}         # ağzı bize dönük lastik kubbe
+        for x in range(-4,30):
             for y in range(48,82):
                 a=(x-o[0])*d[0]+(y-o[1])*d[1]; b=-(x-o[0])*d[1]+(y-o[1])*d[0]
-                if 0<=a<=9 and abs(b)<=2.2+4*(1-(1-min(1,a/3))**2)**.5: B[x,y]=(a,b)
-                if 8.4<=a<=10.8 and abs(b)<=7.2: D[x,y]=(a,b)
-        S=R(t,set(B),p); t.ekle(S,p,3)
-        for q,(a,b) in B.items(): t.ekle([q],p,5 if 2.5<b<4.2 and 2<a<7 else 4 if b>1 else 2 if b<-2.5 else 1 if b<-4.5 else 3)
-        S=R(t,set(D),p); [t.ekle([q],p,4 if D[q][1]>3 else 1 if D[q][1]<-3 else 2) for q in S]
-        S=R(t,{q for q in cubuk((22,61),(18,63),5)},p); t.ekle(S,p,1)
+                if 0<=a<=8.5 and abs(b)<=2.4+4.6*(1-(1-min(1,a/6))**2)**.5: B[x,y]=(a,b)
+                k=((a-8.5)/3.9)**2+(b/7.6)**2; m=((a-8.7)/2.5)**2+(b/5.7)**2
+                if k<=1: A_[x,y]=(a,b)
+                if m<=1: I[x,y]=(a,b)
+        S=R(t,set(B),p)
+        for q,(a,b) in B.items(): t.ekle([q],p,5 if 2.6<b<4.4 and 1.5<a<6 else 4 if b>.8 else 1 if b<-3.4 else 2 if b<-1 else 3)
+        R(t,cubuk((22,60),(18,62),5),p); S=R(t,set(A_),p); t.ekle(S,p,4); t.ekle([q for q in S if A_[q][1]>2],p,5); t.ekle([q for q in S if A_[q][1]<-4],p,2)
+        for q,(a,b) in I.items(): t.koy([q],p[0] if a<8.6 else p.r[0] if a<9.8 else p.r[1])
     return f
 def mikrofon(t):
-    R(t,cubuk((42,52),(20,63),4),GEC); t.ekle(yol((41,52),(21,62)),GEC,5); t.koy([(26,59),(26,60)],K('ff3c50'))
-    S=R(t,disk(16.5,64.5,4.6),CEL); t.ekle([q for q in S if q[0]%2==q[1]%2],CEL,2); t.ekle([q for q in S if q[0]%2==q[1]%2 and q[0]+q[1]>82],CEL,1); t.koy([(14,62),(15,62),(14,63)],K('ffffff')); R(t,cubuk((19,59),(23,67),2),ALT)
+    R(t,cubuk((40,53),(23,61),3),GEC); t.ekle(yol((38,54),(25,60)),GEC,5); t.koy([(28,59)],K('ff3c50'))
+    S=R(t,disk(20.5,62.5,3.4),CEL); t.ekle([(20,63),(22,61),(22,63),(23,62),(21,64),(23,64)],CEL,1); t.koy([(20,61),(21,61),(20,62)],K('ffffff')); R(t,{(24,60),(24,61),(25,62)},ALT)
 def baston(t):
     import math; P_=[]
     for i in range(160): y=99-i*.5; P_.append((25+(99-y)*.2,y))
@@ -62,7 +64,12 @@ def zincir_(p,uc):
         t.koy([(x,y+1) for x,y in o],p.r[1]); t.koy(o,p.r[3]); t.koy(o[::2],p.r[5]); uc(t)
     return f
 def madalyon(t): S=R(t,{35:(21,23),36:(20,24),39:(20,24),40:(21,23)},ALT); t.koy([(21,37)],ALT.r[5]); t.koy([(22,37),(22,38)],ALT.r[1])
-def elmasU(t): R(t,{35:(20,24),36:(19,25),37:(19,25),38:(20,24),39:(21,23),40:(22,22)},BUZ); t.koy([(20,36),(21,36),(21,37)],K('ffffff')); t.koy([(23,37),(23,38),(22,38)],BUZ.r[1])
+def elmasZ(t):                                           # ince gümüş zincir + kesme elmas
+    o=yol((17,27),(18,30))+yol((18,30),(21,33))+yol((23,33),(26,30))+yol((26,30),(28,26)); o=list(dict.fromkeys(o)); t.koy([(x,y+1) for x,y in o],K('6c7890')); t.koy(o,K('dce4f0')); t.koy(o[1::3],K('ffffff'))
+    r={'o':'1c6498','w':'ffffff','a':'d4f6ff','c':'8ce0fc','b':'40acE0'}
+    for j,l in enumerate(('..ooooo..','.owaccbo.','owwaccbbo','.owaccbo.','..oacbo..','...obo...','....o....')):
+        for i,h in enumerate(l): h!='.' and t.koy([(18+i,34+j)],K(r[h]))
+    t.koy([(22,33),(21,33),(23,33)],K('dce4f0'))
 def papyon(t):
     for c in ((14,25),(20,28),(20,29),(14,33)),((29,25),(24,28),(24,29),(29,33)): S=R(t,cok(*c),KIR); t.ekle([q for q in S if q[1]<28],KIR,4)
     t.ekle([(19,29),(18,29),(17,30),(25,29),(26,29),(27,30)],KIR,1); R(t,{27:(20,24),30:(20,24)},KIR); t.koy([(21,28),(22,28)],KIR.r[5]); t.koy([(23,29),(23,28)],KIR.r[1])
@@ -98,12 +105,7 @@ def hiz(t,e):                                            # kırmızı koşu ayak
     y0=AL.Y; AL.Y=KIR; AL.spor_a(t,e); AL.Y=y0
     S={(13,92),(14,91),(15,90),(16,90),(12,93),(13,93),(14,93),(15,93),(14,94),(13,95),(12,96)}; t.koy(S,K('ffd428')); t.koy([(16,90),(15,90),(13,92)],K('fff4b0')); t.koy([(13,95),(12,96)],K('d89410'))
     t.koy([(x,100-(x>8)-(x>13)-(x>18)) for x in range(4,20)]+[(x,100) for x in range(27,36)],K('ffd428'))
-def tuylu(t,e):
-    B=ERK if e else KF; bacak_a(t,e); h=K('6b4423'); h2=K('9c6c3c')
-    A_=ala({90:(10,18),92:(8,18),94:(6,18),96:(4,19),98:(3,19),100:(3,18),101:(4,12)}); C=ala({90:(28,34),93:(27,35),96:(26,36),100:(26,36),101:(27,35)}); R(t,A_,ACIK); R(t,C,ACIK)
-    t.koy([(5,99),(5,100),(8,99),(8,100),(28,99),(28,100),(30,99),(30,100),(32,99),(32,100),(34,99),(34,100)],ACIK[1]); t.koy([(4,98),(7,98),(10,98),(29,98),(31,98),(33,98)],ACIK[3])
-    for x,y in ((9,92),(12,91),(15,90),(8,95),(11,94),(14,93),(29,91),(32,91),(28,94),(31,94),(33,94)): t.koy([(x,y),(x+1,y-1),(x+2,y),(x+2,y+1)],h); t.koy([(x+1,y-1)],h2)
 EL={'kilic':(kilic2,'yatay'),'telefon':(telefon,'yatay'),'gazete':(gazete,'yatay'),'kahve':(kahve,'yatay'),'pompa':(pompa_(KIR,AHS),'yatay'),'altinPompa':(pompa_(ALT,ALT),'yatay'),'mikrofon':(mikrofon,'yatay'),'sekerBaston':(baston,'dik')}
 KUPE={'elmasKupe':elmasK,'yildizKupe':yildizK,'susKupe':susK}
-BOYUN={'zincir':zincir_(ALT,madalyon),'elmasZincir':zincir_(CEL,elmasU),'papyon':papyon,'isikKolye':isikK}
-AYAK={'terlik':terlik,'cizme':lastik_c,'hizAyakkabi':hiz,'tuyluAyak':tuylu}
+BOYUN={'zincir':zincir_(ALT,madalyon),'elmasZincir':elmasZ,'papyon':papyon,'isikKolye':isikK}
+AYAK={'terlik':terlik,'cizme':lastik_c,'hizAyakkabi':hiz}

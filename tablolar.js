@@ -335,7 +335,7 @@
     } catch (e) { api.playSfx("error"); api.dialog({ title: "HENÜZ DEĞİL", message: izinYok(e) ? "Davet kodu, veritabanı izinleri yayınlanınca çalışacak." : "Bağlantı sorunu, tekrar dene." }); }
   }
 
-  let profilIz = "";
+  let profilIz = "", barAcik = ""; // barAcik: tablo başlığında açık bölüm ("sec" | "yonet" | "")
   function ciz() {
     if (!api) return;
     // Üyelik değişince profildeki listeyi güncelle
@@ -353,31 +353,35 @@
     const gizli = (x) => $(x).classList.contains("hidden");
     if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
     const v = vitrin(), t = aktif && liste[aktif], bar = $("tabloBar");
-    const kay = bar.querySelector(".tp-kay")?.scrollLeft || 0;
-    const sekme = (id, ad, acik) => `<button type="button" data-tb-sec="${esc(id)}" class="tp-sec ${acik ? "secili" : ""}" aria-pressed="${acik}"><span>${ad}</span></button>`;
+    // Başlık = açık olan tablo. Dokununca liste açılır; yönetim işleri "Yönet" arkasında durur.
+    const diger = Object.keys(liste).length, yonet = aktif ? !izle : api.isAdmin();
+    if (barAcik === "yonet" && !yonet) barAcik = "";
+    const durum = (id) => id === uid && uid ? "Senin tablon" : (id ? uyelik[id] : anaDurum === "acik") ? "Üyesin" : "Sadece renkler";
+    const satir = (id, ad) => { const s = (aktif || "") === id; return `<button type="button" data-tb-sec="${esc(id)}" class="tb-satir ${s ? "secili" : ""}" aria-pressed="${s}"><b>${ad}</b><span>${s ? "Şu an açık" : durum(id)}</span></button>`; };
+    const altYazi = t ? "Kurucu: " + esc(adOf(aktif)) : diger ? `${diger} tablo daha var` : "Tablo kur ya da katıl";
     bar.innerHTML = `
-      <div class="tp-satir">
-        <div class="tp-kay" role="group" aria-label="Tablo seç">
-          ${sekme("", esc(anaAd()), !aktif)}
-          ${secenekler().map(id => sekme(id, (id === uid ? "👑 " : uyelik[id] ? "" : "👀 ") + esc(liste[id].name), aktif === id)).join("")}
-          ${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tp-sec">Tüm tablolar</button>` : ""}
-        </div>
-        <button type="button" data-tb-sunucu class="tp-sec tp-kur">+ Kur / katıl</button>
+      <div class="tb-bas">
+        <button type="button" data-tb-ac="sec" class="tb-ad" aria-expanded="${barAcik === "sec"}" aria-controls="tbSecim">
+          <span class="tb-isim"><b>${t ? esc(t.name) : esc(anaAd())}</b><i aria-hidden="true">${barAcik === "sec" ? "▴" : "▾"}</i></span><small>${altYazi}</small>
+        </button>
+        ${yonet ? `<button type="button" data-tb-ac="yonet" class="tb-yonet" aria-expanded="${barAcik === "yonet"}">${aktif && aktif !== uid ? "Seçenekler" : "Yönet"}</button>` : ""}
       </div>
-      ${t ? `<div class="tp-ek">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0"><b class="text-sm break-words">${esc(t.name)}</b> <span class="text-gray-700">Kurucu: ${esc(adOf(aktif))}</span></div>
-          <div class="flex flex-wrap gap-1.5">${aktif === uid ? btn("data-tb-panel", "👑 Tabloyu yönet", "", "background:#ffe600;color:#000;") : izle ? "" : btn("data-tb-ayril", "Ayrıl")}</div>
-        </div>
-        ${mesaj ? `<div class="mt-1.5 bg-[#ffffcc] border border-gray-600 p-2 whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
-        ${sure() && !izle ? `<div class="mt-1.5 font-bold text-[#000080]">⏱ Süre kuralı: her kutu, kendi saatinden sonraki ${sure() === 60 ? "1 saat" : sure() + " dakika"} içinde kilitlenebilir. Şu an açık olanlar yeşil çerçeveli. ${btn("data-tb-git", "Açık kutuya git")}</div>` : ""}
+      ${barAcik === "sec" ? `<div id="tbSecim" class="tb-acilan">
+        <div class="tb-liste">${satir("", esc(anaAd()))}${secenekler().map(id => satir(id, esc(liste[id].name))).join("")}</div>
+        <div class="tb-alt"><button type="button" data-tb-sunucu class="tb-kur">+ Tablo kur ya da katıl</button>${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tb-duz">Tüm tablolar</button>` : ""}</div>
       </div>` : ""}
-      ${!aktif && api.isAdmin() ? `<div class="tp-ek flex flex-wrap items-center gap-1.5">
-        ${anaKod ? `<span>👑 Davet kodu: <b style="font-size:16px;letter-spacing:.06em;">${kodYaz(anaKod)}</b></span>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Kodu yenile")}` : btn("data-tb-anakod", "👑 Davet kodu")}${btn("data-tb-anaad", "✎ Tablo adını değiştir")}</div>` : ""}
-      ${v ? `<div class="tp-ek bg-[#ffffcc] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex-1" style="min-width:170px;"><b>🔒 Notlar üyelere özel.</b> Okumak için bu tabloya üye ol.</div>
-        ${!uid ? btn("data-tb-giris", "Giriş yap") : btn("data-tb-sunucu", "Kodla katıl")}</div>` : ""}`;
-    bar.querySelector(".tp-kay").scrollLeft = kay;
+      ${barAcik === "yonet" ? `<div class="tb-acilan tb-isler">
+        ${aktif ? (aktif === uid ? `<button type="button" data-tb-panel class="tb-satir"><b>Tablo ayarları</b><span>Ad, davet, üyeler</span></button>` : `<button type="button" data-tb-ayril class="tb-satir"><b>Tablodan ayrıl</b></button>`)
+          : `${anaKod ? `<div class="tb-kod"><span>Davet kodu</span><b>${kodYaz(anaKod)}</b>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Yenile")}</div>` : `<button type="button" data-tb-anakod class="tb-satir"><b>Davet kodunu göster</b></button>`}
+             <button type="button" data-tb-anaad class="tb-satir"><b>Tablo adını değiştir</b></button>`}
+      </div>` : ""}
+      ${t && (mesaj || (sure() && !izle)) ? `<div class="tp-ek">
+        ${mesaj ? `<div class="whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
+        ${sure() && !izle ? `<div class="flex items-center justify-between gap-2 ${mesaj ? "mt-2" : ""}"><span>⏱ Kutular kendi saatinden sonraki <b>${sure() === 60 ? "1 saat" : sure() + " dakika"}</b> içinde kilitlenir. Açık olanlar yeşil çerçeveli.</span>${btn("data-tb-git", "Açık kutu", "shrink-0")}</div>` : ""}
+      </div>` : ""}
+      ${v ? `<div class="tp-ek bg-[#ffffcc] flex items-center justify-between gap-2">
+        <div class="flex-1 min-w-0"><b>🔒 Notlar üyelere özel.</b> Okumak için üye ol.</div>
+        ${!uid ? btn("data-tb-giris", "Giriş yap", "shrink-0") : btn("data-tb-sunucu", "Kodla katıl", "shrink-0")}</div>` : ""}`;
     const kapali = !aktif && anaDurum !== "acik" && !v;
     $("tabloNotlar").style.display = v || izle ? "none" : "";
     $("tabloIcerik").style.display = kapali ? "none" : "";
@@ -615,19 +619,22 @@
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
+      const b = e.target.closest("[data-tb-ac],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
-      if ("tbSec" in d) sec(d.tbSec || null);
+      if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; ciz(); $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
+      if (["tbSec", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad"].some(x => x in d)) barAcik = "";
+      if ("tbSec" in d) { const h = d.tbSec || null; if (h === (aktif || null)) ciz(); else sec(h); }
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
       else if ("tbSunucu" in d) document.querySelector('.y2k-tab[data-tab="servers"]').click();
       else if ("tbGiris" in d) api.openLogin();
-      else if ("tbPanel" in d) panelAc();
-      else if ("tbAyril" in d) ayril();
+      else if ("tbPanel" in d) { ciz(); panelAc(); }
+      else if ("tbAyril" in d) { ciz(); ayril(); }
       else if ("tbAnakod" in d) anaKodAc(false);
       else if ("tbAnayeni" in d) anaKodAc(true);
       else if ("tbAnakopya" in d) { try { await navigator.clipboard.writeText(kodYaz(anaKod)); b.textContent = "Kopyalandı"; } catch { b.textContent = "Elle seç"; } }
       else if ("tbGit" in d) api.cells[dkYaz(simdiDk())].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
       else if ("tbAnaad" in d && api.isAdmin()) {
+        ciz();
         const ad = await api.dialog({ title: "TABLO ADI", message: `"${anaAd()}" tablosunun yeni adı (en fazla 24 harf):`, isPrompt: true, value: anaAd() });
         if (ad === null) return;
         const y = (ad || "").trim().replace(/\s+/g, " ").slice(0, 24);

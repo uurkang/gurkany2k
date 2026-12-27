@@ -15,7 +15,7 @@ def kardan_u(t,e): uzak(t,KW,e); R(t,{52:(7,14),55:(7,14)},UST)
 def kardan_y(t,e): S=R(t,YK[e],KW); kiv_kol(t,KW,e); R(t,[q for q in S if q[1]>50],UST)
 parca('body','kardanAdam',{'ust':UST},uzak=kardan_u,govde=kardan_g,boyunluk=kardan_n,yakin=kardan_y)
 def pel_g(t,e): U=R(t,{q for q in ala({17:(12,33),20:(13,33),26:(13,32)}) if not 20<=q[0]<=25+e},PEL); t.ekle(U,PEL,3)
-def pel_t(t,e): R(t,{27:(16,19),28:(16,20),30:(16,19)},ALT); R(t,{27:(23,26),28:(22,26),30:(23,26)},ALT); R(t,{27:(19,23),30:(19,23)},ALT)
+def pel_t(t,e): t.koy([(18,27),(19,28),(20,28),(23,28),(24,28),(25+e,27)],K('8a6a1c')); t.koy([(21,28),(22,28)],K('f8d048'))   # bağ: tek piksel ince zincir (Gürkan: olabildiğince küçük)
 parca('body','gecePelerin',arka=lambda t,e:pel(t),el=lambda t,e:(pel_g(t,e),pel_t(t,e)))
 # --- üstler
 def bluz_g(t,e):

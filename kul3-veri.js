@@ -17,7 +17,7 @@
   const ALT = {};
   for (const [id, c, a, ac] of [["warrior", "knight", "Savaşçı/Warrior", "Zırh kırar, dostunu korur./Breaks armor and protects allies."], ["duelist", "knight", "Düellocu/Duelist", "Karşılık verir, zırhı kırılana çok vurur./Counters, punishes broken armor."],
     ["sorcerer", "mage", "Efsuncu/Sorcerer", "Bütün düşmanlara birden vurur./Blasts every enemy at once."], ["necromancer", "mage", "Ölüçağıran/Necromancer", "Kemik nöbetçi çağırır, ruh emer./Raises a bone sentry and drains souls."],
-    ["trapper", "rogue", "Tuzakçı/Trapper", "Kanatır, köklendirir, çeker./Bleeds, roots and pulls."], ["bowman", "rogue", "Okçu/Bowman", "En arkadan çok sert vurur./Hits very hard from the back row."],
+    ["trapper", "rogue", "Tuzakçı/Trapper", "Kanatır, köklendirir, çeker./Bleeds, roots and pulls."], ["bowman", "rogue", "Okçu/Archer", "En arkadan çok sert vurur./Hits very hard from the back row."],
     ["rahip", "healer", "Rahip/Priest", "Bütün partiyi iyileştirir, düşeni diriltir./Heals the whole party and revives the fallen."], ["kesis", "healer", "Keşiş/Monk", "Önde dövüşen şifacı./A healer who fights up front."],
     ["occultist", "damned", "Okültist/Occultist", "Kanatır, mühür kırar, kumarlı şifa verir./Bleeds, breaks seals, heals at a risk."], ["plague", "damned", "Veba Doktoru/Plague Doctor", "Zehri biriktirir, patlatır./Stacks poison, then detonates it."],
     ["robber", "assassin", "Mezar Soyguncusu/Grave Robber", "Uzaktan vurur, canı azalanı bitirir./Strikes from range, executes the weak."], ["acrobat", "assassin", "Akrobat/Acrobat", "Yer değiştirdikçe güçlenir./Grows stronger by moving."]]) ALT[id] = { sinif: c, ad: ad(a), ac: ad(ac), stat_overrides: {} };
@@ -108,7 +108,7 @@
   S("mezar_vurgunu", "assassin", "robber", "Mezar Vurgunu/Grave Shot", R, 2, "2-4", "e:1-4", 1.15, { crit: .10, syn: [["undead", .15]] });
   S("pasli_bicak", "assassin", "robber", "Paslı Bıçak/Rusty Knife", M, 2, "1-3", "e:1-3", .90, { e: [zehir(6, 2, 1.05), zayif({ prot: -.15 })] });
   S("kemik_aralayici", "assassin", "robber", "Kemik Aralayıcı/Bone Parter", M, 2, "1-2", "e:1-3", 1.10, { pen: .40 });
-  S("infaz", "assassin", "robber", "İnfaz/Execution", M, 4, "1-3", "e:1-4", 1.50, { syn: [["low_hp", .30]] });
+  S("infaz", "assassin", "robber", "İnfaz/Execute", M, 4, "1-3", "e:1-4", 1.50, { syn: [["low_hp", .30]] });
   S("kor_nokta", "assassin", "acrobat", "Kör Nokta/Blind Spot", M, 2, "2-4", "e:1-3", 1.20, { shiftCrit: .12, syn: [["shifted", .15]] });
   S("takla_kesimi", "assassin", "acrobat", "Takla Kesimi/Tumble Cut", M, 1, "1-3", "e:1-2", .95, { s: [["step", { d: 1 }], guc({ dodge: 8 }, 1)] });
   S("ruzgar_adimi", "assassin", "acrobat", "Rüzgâr Adımı/Wind Step", D, 2, "1-4", "self", 0, { s: [["choose", { d: [-1, 1] }], guc({ spd: 3, dodge: 15 }, 2)] });
@@ -245,7 +245,7 @@
   const DUSMAN = {}; for (const [r, l] of Object.entries({ undead: [35, 24, 36, 37, 17, 38], human: [3, 25, 52, 18, 19, 65], spirit: [47, 31, 8, 50, 66, 46], cursed: [63, 58, 64, 53, 67, 60] })) Object.keys(DSINIF).forEach((c, i) => { DUSMAN[r + "_" + c] = { race: r, cls: c, yaratik: l[i], normal: DSINIF[c][0], elit: DSINIF[c][1] }; });
   const PATRON = {
     miniboss: { ad: ad("Ölüm Lordu/Death Lord"), yaratik: 41, races: ["human", "undead"], cls: "knight", kits: [["keskin_darbe", "kabza_darbesi", "savas_cigligi"], ["kara_tirnak", "zayiflatici_fisilti"]] },
-    final: { ad: ad("Kül Kralı/King of Ash"), yaratik: 69, cls: "knight", kits: [[["keskin_darbe", "kabza_darbesi", "kul_firtinasi"], ["kivilcim_atisi", "ayaz_zinciri"]], [["cift_kesik", "agir_yarma", "demir_ezgi"], ["hizli_atis", "avci_isareti"]], [["kara_tirnak", "kul_firtinasi", "lanetli_cinlama"], ["kan_sizintisi", "zayiflatici_fisilti", "kul_buyusu"]]] }
+    final: { ad: ad("Kül Kralı/The Ash King"), yaratik: 69, cls: "knight", kits: [[["keskin_darbe", "kabza_darbesi", "kul_firtinasi"], ["kivilcim_atisi", "ayaz_zinciri"]], [["cift_kesik", "agir_yarma", "demir_ezgi"], ["hizli_atis", "avci_isareti"]], [["kara_tirnak", "kul_firtinasi", "lanetli_cinlama"], ["kan_sizintisi", "zayiflatici_fisilti", "kul_buyusu"]]] }
   };
   const ZOR = { kul: ad("Kül/Ash"), pas: ad("Pas/Rust"), kan: ad("Kan/Blood"), hiclik: ad("Hiçlik/Void") };
   // 20 durak. sahne = kul-cizim.js manzarası

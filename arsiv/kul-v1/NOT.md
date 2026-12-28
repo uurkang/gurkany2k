@@ -1,7 +1,7 @@
 # Kül Krallığı, ilk sürüm (arşiv)
 28 Aralık 2026'da nemo'nun tasarımı yerine geçti, Gürkan "eskisini arşivle şimdilik" dedi. Kod burada, sayfada yüklenmez.
 Kayıtlar duruyor: `users.kul2`, `localStorage kul2:{uid}`, `users.kulOdul`. SİLME.
-**Geri getirmek için:** bu klasördeki `kul.js`, `kul-motor.js`, `kul-en.js`'i köke, `dene.js`, `ilk.js`'i `araclar/kul/`'a taşı; index.html'de `kul3*.js` etiketlerinin yerine `kul-en.js`, `kul-motor.js` (kul-veri.js'ten sonra) ve `kul.js` koy; `oyun-salonu.js`'te kapak yazısını geri al.
+**Geri getirmek için:** bu klasördeki `kul.js`, `kul-en.js`'i köke (`kul-motor.js` zaten kökte, Şöhret kullanıyor), `dene.js`, `ilk.js`'i `araclar/kul/`'a taşı; index.html'de `kul3*.js` etiketlerinin yerine `kul-en.js`, `kul-motor.js` (kul-veri.js'ten sonra) ve `kul.js` koy; `oyun-salonu.js`'te kapak yazısını geri al.
 
 ## Kül Krallığı (Oyunlar, kod adı `kul`, 28 Aralık 2026)
 Sıra tabanlı, eşya düşürmeli RPG. Gürkan'ın kararları: çok uzun sürsün, silahlar ciddi (komik değil), 5 class baştan, Cubun yaratıkları kullanılmaz, **avatardan SADECE yüz ve saç görünür, gerisi oyundaki eşyalar**, ilk kıyafet ortaçağ köylüsü, her hamleyi oyuncu seçer.

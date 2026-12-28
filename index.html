@@ -5,7 +5,7 @@
   <!-- Eski GitHub Pages adresinden yeni adrese yönlendirme -->
   <script>if (location.hostname === 'uurkang.github.io') location.replace('https://www.pisspost.com/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="dil.js?v=12"></script>
+  <script src="dil.js?v=13"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -1097,6 +1097,7 @@
       <div id="pinballRoot" class="max-w-[980px] mx-auto"></div>
     </section>
 
+    <section id="tab-kul" class="tab-section hidden p-0 sm:p-4"><div id="kulRoot" class="max-w-[760px] mx-auto"></div></section>
     <section id="tab-caglar" class="tab-section hidden p-1 sm:p-4">
       <div id="caglarRoot" class="max-w-[980px] mx-auto"></div>
     </section>
@@ -1786,13 +1787,19 @@
   <script src="caglar-asker.js?v=1"></script>
   <script src="caglar-cizim.js?v=2"></script>
   <script src="caglar.js?v=3"></script>
+  <script src="kul-veri.js?v=1"></script>
+  <script src="kul-en.js?v=1"></script>
+  <script src="kul-motor.js?v=1"></script>
+  <script src="kul-yaratik.js?v=1"></script>
+  <script src="kul-cizim.js?v=1"></script>
   <script src="noel.js?v=8"></script>
   <script src="hediye.js?v=4"></script>
   <script src="rulo-konsol.js?v=1"></script>
-  <script src="oyun-salonu.js?v=6"></script>
+  <script src="oyun-salonu.js?v=7"></script>
   <script src="oyun-cam.js?v=2"></script>
   <script src="blackjack.js?v=6"></script>
   <script src="rulet.js?v=7"></script>
+  <script src="kul.js?v=1"></script>
   <script src="pinball.js?v=6"></script>
   <script src="masa-oyun.js?v=4"></script>
   <script src="tugla-motor.js?v=3"></script>
@@ -2675,15 +2682,15 @@
       currentGame = g; document.body.classList.toggle("oyunda", !!g);
       document.getElementById("gamePicker").classList.toggle("hidden", !!g);
       window.OyunSalonu?.ust(g); if (!g) window.OyunSalonu?.ciz();
-      ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball", "tugla", "yilan", "cubun"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
+      ["jumper", "fishing", "caglar", "blackjack", "rulet", "pinball", "tugla", "yilan", "kul", "cubun"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== g));
       if (g !== "caglar") window.CaglarOyun?.hide();
       if (g !== "cubun") window.CubunMacera?.hide();
       else { window.Cubun?.show(); if (!document.getElementById("maceraPanel").classList.contains("hidden")) window.CubunMacera?.show(); return; }
       // kendi dosyasındaki oyunlar: ilk açılışta kurulur, sekmeden çıkınca durur
-      for (const [id, o] of [["blackjack", window.Blackjack], ["rulet", window.Rulet], ["pinball", window.Pinball], ["tugla", window.Tugla], ["yilan", window.Yilan]]) {
+      for (const [id, o] of [["blackjack", window.Blackjack], ["rulet", window.Rulet], ["pinball", window.Pinball], ["tugla", window.Tugla], ["yilan", window.Yilan], ["kul", window.Kul]]) {
         if (g !== id) o?.hide(); else if (o) { const k = document.getElementById(`${id}Root`); if (!k.firstChild) o.mount(k); o.show(); }
       }
-      if (!g || ["blackjack", "rulet", "pinball", "tugla", "yilan"].includes(g)) return;
+      if (!g || ["blackjack", "rulet", "pinball", "tugla", "yilan", "kul"].includes(g)) return;
       if (g === "jumper") { drawJumperScene(); renderLeaderboard(); renderCharacterGallery(); } else if (g === "caglar") { if (!window._caglarMounted && window.CaglarOyun) { window.CaglarOyun.mount(document.getElementById("caglarRoot")); window._caglarMounted = 1; } window.CaglarOyun?.show(); } else openFishing();
     }
     document.getElementById("gamePicker").addEventListener("click", (e) => {
@@ -2716,7 +2723,7 @@
           const show = target === "games" ? (sec.id === "tab-games" || sec.id === `tab-${currentGame}`) : sec.id === `tab-${target}`;
           sec.classList.toggle("hidden", !show);
         });
-        if (target === "games") selectGame(currentGame); else { document.body.classList.remove("oyunda"); window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); window.Tugla?.hide(); window.Yilan?.hide(); window.CubunMacera?.hide(); }
+        if (target === "games") selectGame(currentGame); else { document.body.classList.remove("oyunda"); window.CaglarOyun?.hide(); window.Blackjack?.hide(); window.Rulet?.hide(); window.Pinball?.hide(); window.Tugla?.hide(); window.Yilan?.hide(); window.Kul?.hide(); window.CubunMacera?.hide(); }
 
         if (target === "capsule") { if (gridKirli) refreshAllCells(); Tablolar.ciz(); }
         if (target === "servers") Tablolar.ciz();
@@ -3471,7 +3478,7 @@
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; }, get ses() { return sfxEnabled; },
         openLogin: (msg) => openAccountModal("login", msg)
       };
-      window.OyunSalonu?.init(oyunApi); window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi); window.Tugla?.init(oyunApi); window.Yilan?.init(oyunApi);
+      window.OyunSalonu?.init(oyunApi); window.Blackjack?.init(oyunApi); window.Rulet?.init(oyunApi); window.Pinball?.init(oyunApi); window.Tugla?.init(oyunApi); window.Yilan?.init(oyunApi); window.Kul?.init(oyunApi);
       const tabloApi = {
         db, fs: { doc, collection, query, where, limit, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, writeBatch, deleteField, serverTimestamp },
         get user() { return currentUser; }, get profile() { return currentProfile; }, get users() { return usersById; },
@@ -8707,7 +8714,7 @@
       window.CubunArena?.onProfileChanged();
       window.Noel?.onProfileChanged();
       window.Hediye?.onProfileChanged();
-      window.Blackjack?.onProfileChanged(); window.Rulet?.onProfileChanged(); window.Pinball?.onProfileChanged(); window.Tugla?.onProfileChanged(); window.Yilan?.onProfileChanged();
+      window.Blackjack?.onProfileChanged(); window.Rulet?.onProfileChanged(); window.Pinball?.onProfileChanged(); window.Tugla?.onProfileChanged(); window.Yilan?.onProfileChanged(); window.Kul?.onProfileChanged();
       syncWatchedFromProfile();
       applyRuloAdjustment();
       tryRuloBackpay();

@@ -17,7 +17,8 @@
   };
 
   // ------------------------------------------------------------ class'lar. bedel = güç; h: tek | hepsi | rast | kendi | parti ; k = hasar çarpanı, n = vuruş sayısı, u = açıldığı ustalık
-  const Y = (id, a, ac, u, bedel, o) => ({ id, ad: ad(a), ac: ad(ac), u, bedel, ...o });
+  // Vuran yetenekler satırda yazandan 1 güç pahalıdır (28 Aralık 2026): tur başına gelen 1 güçle hep aynı tuşa basılamasın, arada Saldır / Savun gereksin
+  const Y = (id, a, ac, u, bedel, o) => ({ id, ad: ad(a), ac: ad(ac), u, bedel: bedel + (bedel && (o.k || 0) * (o.n || 1) >= .7 ? 1 : 0), ...o });
   const SINIF = {
     savasci: { ad: ad("Savaşçı/Warrior"), silah: ad("Kılıç, balta, topuz, mızrak/Sword, axe, mace, spear"), ac: ad("Dayanıklı. Kalkanla korunur, vurana karşılık verir./Tough. Shields up and strikes back."), renk: "#e8743b", can: 1.25, guc: 1, krit: .06, yet: [
       Y("yarma", "Yarma/Cleave", "Güçlü tek vuruş, zırhı iki kat hızlı kırar./A strong hit that breaks guard twice as fast.", 1, 1, { h: "tek", k: 1.65, kir: 2 }), Y("duvar", "Kalkan Duvarı/Shield Wall", "Kalkan açar, düşmanları kendine çeker./Raises a shield and draws enemies.", 1, 1, { h: "kendi", kalkan: .28, ver: [["kiskirt", 2]], cd: 2 }), Y("nara", "Savaş Narası/War Cry", "Bütün parti 3 tur %25 sert vurur./The whole party hits 25% harder for 3 turns.", 3, 2, { h: "parti", ver: [["nara", 3]], cd: 4 }),

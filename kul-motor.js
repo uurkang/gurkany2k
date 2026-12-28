@@ -53,7 +53,7 @@
   }
 
   // ------------------------------------------------------------ zorluk. SERT: seviye eğrisinin üstüne binen can ve hasar çarpanı (oyuncu ganimet ve yetenekle zaten hızlanır)
-  const SERT = [(L) => .8 + min(.7, L * .035) + max(0, L - 20) * .0155, (L) => 1.15 + min(1.85, L * .085) + max(0, L - 36) * .016];
+  const SERT = [(L) => .85 + min(.7, L * .04) + max(0, L - 21) * .0138, (L) => 1.3 + min(1.75, L * .11) + max(0, L - 34) * .0135];
   const seviye = (z, b, d) => z < 3 ? z * 60 + b * 6 + floor(d * .3) + 1 : 180 + (z - 3) * 25 + round(b * 2.5) + 1;
   const xpGerek = (lv) => round(9 * Math.pow(1.1, lv) * (1.6 + min(60, lv) * .2)), usGerek = (u) => 6 + u * 4;
   const tarih = (t = Date.now()) => new Date(t + 108e5).toISOString().slice(0, 10); // Türkiye günü
@@ -86,7 +86,7 @@
     const olay = (t, x = {}) => { o.push({ t, ...x }); }, canlilar = (l) => l.filter(u => u.canli), karsi = (a) => canlilar(a.taraf ? T.parti : T.dusman), dost = (a) => canlilar(a.taraf ? T.dusman : T.parti);
     const durumu = (u) => ({ can: u.can, kal: u.kal }), G = (u, k) => u.st.guclar.has(k);
     function niyetSec(u) {
-      const h = u.t.huy, q = r(), buyuk = u.tip !== "normal"; let n = { t: "vur", k: 1 }; if (u.sarj) { u.sarj = 0; u.niyet = { t: "agir", k: 2.8 }; return; }
+      const h = u.t.huy, q = r(), buyuk = u.tip !== "normal"; let n = { t: "vur", k: 1 }; if (u.sarj) { u.sarj = 0; u.niyet = { t: "agir", k: 3.1 }; return; }
       if (buyuk && q < .24) n = { t: "sarj" }; else if (buyuk && q < .44) n = { t: "hepsi", k: .62 }; else if ((h === "c") && q < .62 && T.dusman.filter(d => d.canli).length < 3) n = { t: "cagir" }; else if (h === "b" && q < .55) n = { t: "buyu", k: .8 }; else if (h === "i" && q < .4 && dost(u).some(d => d.can < d.max * .7)) n = { t: "iyi" }; else if (h === "z" && q < .3) n = { t: "kalkan" }; else if (!buyuk && h === "v" && q < .22) n = { t: "sarj" }; else if (h === "h" && q < .4) n = { t: "vur", k: .56, n: 2 }; u.niyet = n;
     }
     // ---- temel işlemler
@@ -140,7 +140,7 @@
       const n = u.niyet, el = u.st.el; olay("dusman", { a: u.no, n: n.t, el }); if (n.t === "sarj") u.sarj = 1; else if (n.t === "kalkan") kalkan(u, u.max * .16); else if (n.t === "iyi") dost(u).forEach(d => iyi(d, d.max * (d.tip === "patron" ? .05 : .14), u)); else if (n.t === "cagir") { if (canlilar(T.dusman).length < 3) { const d = dusmanYap((u.t.b % 10) * 7 + floor(r() * 5), "normal", .7); T.dusman.push(d); niyetSec(d); olay("cagir", { b: d.no }); } else vur(u, hedefSec(u), 1, el); }
       else if (n.t === "hepsi") karsi(u).forEach(b => vur(u, b, n.k, el)); else if (n.t === "buyu") vur(u, hedefSec(u), n.k, el, { etki: .6 }); else for (let i = 0; i < (n.n || 1); i++) { if (karsi(u).length) vur(u, hedefSec(u), n.k, el, n.t === "agir" ? { etki: .3 } : {}); } if (u.canli) niyetSec(u);
     }
-    function denetle() { if (T.bitti) return true; if (!T.ben.canli) { T.bitti = -1; olay("son", { k: 0 }); return true; } if (!canlilar(T.dusman).length) { if (T.dalga < DALGA) { T.parti = canlilar(T.parti); T.parti.forEach(u => { iyi(u, u.max * .15); }); dalgaKur(); T.yeniDalga = 1; return true; } T.bitti = 1; olay("son", { k: 1 }); return true; } return false; }
+    function denetle() { if (T.bitti) return true; if (!T.ben.canli) { T.bitti = -1; olay("son", { k: 0 }); return true; } if (!canlilar(T.dusman).length) { if (T.dalga < DALGA) { T.parti = canlilar(T.parti); T.parti.forEach(u => { iyi(u, u.max * .1); }); dalgaKur(); T.yeniDalga = 1; return true; } T.bitti = 1; olay("son", { k: 1 }); return true; } return false; }
     function turSonu() { // benim hamlemden sonra: yoldaşlar → düşmanlar → yeni tur
       T.yeniDalga = 0; for (const u of T.parti.filter(p => !p.ben)) { if (!u.canli) continue; yoldasOyna(u); if (denetle()) break; }
       if (!T.bitti && !T.yeniDalga) { for (const u of canlilar(T.dusman)) surekli(u); if (!denetle()) for (const u of canlilar(T.dusman)) { if (!u.canli) continue; dusmanOyna(u); if (denetle()) break; } }

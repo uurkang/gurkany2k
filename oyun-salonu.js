@@ -11,13 +11,14 @@
     { id: "pinball", ad: "Klozet Pinball", tur: "Topu düşürme, rekor kır", rekor: u => u.pinball?.best && `Rekorun ${tl(u.pinball.best)}` },
     { id: "tugla", ad: "Fayans Kıran", tur: "20 bölüm, fayansları kır, pulları topla", rekor: u => u.tugla?.bitirdi ? "20 bölümü de bitirdin" : u.tugla?.bolum > 1 && `${u.tugla.bolum}. bölümdesin` },
     { id: "yilan", ad: "Kâğıt Yılan", tur: "Ye, uza, kendine çarpma", rekor: u => u.yilan?.best && `Rekorun ${tl(u.yilan.best)}` },
+    { id: "ritim", ad: "Rulo Ritmi", tur: "Kâğıt akarken bas, şarkıyı sen çal", rekor: u => { const n = Math.max(0, ...["turk0", "turk1", "gnos0", "gnos1"].map(k => u.ritim?.[k] || 0)); return n && `Rekorun ${tl(n)}`; } },
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
   ].filter(o => o.id !== "kul" || window.KulVeri); // dosyaları gelmediyse kapağı da görünmez
   // Bakımda olan oyunlar: kapakta yazar, tıklayınca açılmaz. Değer = yine de girebilenlerin uid'leri. Açmak için satırı sil.
   const BAKIMDA = { cubun: [], kul: ["z5p4XArilgMO0yXGtpkuO0ILxQX2", "dVPPLBzSNtRPPaCHtblaVaFCnc93"] }; // kul: sadece nemo ve Yeis (Gürkan, 28 Aralık 2026)
   const BAKIM = { has: (id) => !!BAKIMDA[id] && !BAKIMDA[id].includes(api?.user?.uid) };
-  const LISTE = () => OYUNLAR.filter(o => o.id !== "kul" || window.KulVeri); // sayfa henüz yenilenmediyse kart çıkmasın
+  const LISTE = () => OYUNLAR.filter(o => (o.id !== "kul" || window.KulVeri) && (o.id !== "ritim" || window.Ritim)); // sayfa henüz yenilenmediyse kart çıkmasın
   const AD = Object.fromEntries(OYUNLAR.map(o => [o.id, o.ad]));
   const tl = (n) => Number(n).toLocaleString("tr-TR");
   let api = null;
@@ -127,6 +128,16 @@
       const del = (x, y, u) => { for (let i = -4; i < 4; i += 2) u ? p(x, y + i, 1, 1, "#98a2bd") : p(x + i, y, 1, 1, "#98a2bd"); }; [6, 18, 30].forEach(x => del(x, 18, 1)); del(40, 30, 0); del(28, 42, 1); del(16, 51, 0);[28, 40, 52, 64].forEach(x => del(x, 60, 1)); del(74, 48, 0);
       daire(74, 26, 12, "#1a1626"); daire(74, 26, 11, "#fff"); daire(74, 26, 8, "#d5dbea"); daire(74, 26, 7, "#fff"); daire(74, 30, 3, "#b07a45"); daire(74, 30, 1, "#5e3716"); p(67, 19, 4, 5, "#14172a"); p(77, 19, 4, 5, "#14172a"); p(68, 19, 2, 2, "#fff"); p(78, 19, 2, 2, "#fff"); p(74, 8, 1, 7, "#ff3b5c"); p(72, 6, 2, 2, "#ff3b5c"); p(75, 6, 2, 2, "#ff3b5c");
       const K = ["....kk.....", "...kbbk....", "...kbbbk...", "..kbbabbk..", "..kbbbbbk..", ".kbbbbbbbk.", ".kbwkbwkbk.", "kbbkkbkkbbk", "kbbbbbbbbbk", "kbbbkkkbbbk", ".kkkkkkkkk."]; resim(94, 8, K, { k: "#2a1206", b: "#9a5a2c", a: "#d59a60", w: "#fff" }, 2); resim(98, 48, K, { k: "#5e3a00", b: "#ffc31f", a: "#fff3b0", w: "#fff" });
+    },
+    ritim({ p, daire, resim }) {
+      p(0, 0, W, H, "#d9738d"); for (let i = 0; i < W; i += 12) p(i, 0, 1, H, "#ea93a8"); for (let i = 0; i < H; i += 12) p(0, i, W, 1, "#ea93a8");
+      p(28, 14, 68, 58, "#b0506a"); p(24, 14, 68, 58, "#fffaf0"); for (let y = 18; y < H; y += 6) for (let x = 27 + y % 4; x < 90; x += 7) p(x, y, 2, 1, "#efe3d2"); [41, 58, 75].forEach(x => p(x, 14, 1, 58, "#dccbb5")); for (let x = 24; x < 92; x += 5) p(x, 29, 3, 1, "#b9a288");
+      const R = [["#1f6fd6", "#124a96"], ["#e0314f", "#98162e"], ["#0e9a86", "#07665a"], ["#8a3fd1", "#5b2592"]], M = [["..x..", "..x..", ".xxx.", "xxxxx", "xxxxx", ".xxx."], [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."], [".xx..", "xxxx.", "xx.xx", ".xxxx", "..xx."], ["..x..", "xxxxx", ".xxx.", ".xxx.", "x...x"]];
+      const kare = (l, y) => { const x = 25 + l * 17; p(x, y, 15, 17, "#1a1626"); p(x + 1, y + 1, 13, 15, R[l][1]); p(x + 1, y + 1, 13, 13, R[l][0]); p(x + 2, y + 2, 11, 1, "#ffffff66"); resim(x + 5, y + 5, M[l], { x: "#fffaf0" }); };
+      kare(2, 22); kare(3, 35); kare(1, 41); kare(0, 55); p(20, 64, 77, 2, "#3b1030"); [[43, 60], [52, 57], [38, 69], [60, 68]].forEach(([x, y], i) => p(x, y, 2, 2, i % 2 ? "#e0314f" : "#ffd23f"));
+      p(0, 8, W, 3, "#8d97a8"); p(18, 1, 82, 18, "#1a1626"); p(19, 2, 80, 16, "#ffffff"); p(19, 13, 80, 3, "#f0dcc4"); p(19, 16, 80, 2, "#d9bfa4"); p(21, 5, 76, 1, "#e6dac8");
+      daire(50, 9, 5, "#1a1626"); daire(50, 9, 4, "#fff"); daire(51, 11, 2, "#1a1626"); daire(68, 9, 5, "#1a1626"); daire(68, 9, 4, "#fff"); daire(69, 11, 2, "#1a1626"); p(57, 13, 5, 1, "#1a1626"); p(58, 14, 3, 1, "#1a1626");
+      const nota = (x, y, r) => { daire(x, y, 3, "#1a1626"); daire(x, y, 2, r); p(x + 2, y - 11, 2, 11, "#1a1626"); p(x + 4, y - 11, 4, 3, "#1a1626"); }; nota(9, 44, "#ffd23f"); nota(105, 36, "#00f0ff"); nota(108, 62, "#ffd23f");
     },
     blackjack({ p, daire, cizgi, gok, resim }) {
       gok(0, 72, "#0f7a4c", "#0a5a3a", "#063826"); for (let a = 0; a < 60; a++) { const t = Math.PI * (a / 59); p(60 + Math.cos(t) * 56, 12 + Math.sin(t) * 50, 1, 1, "#e8c95a"); }

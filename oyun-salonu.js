@@ -3,7 +3,7 @@
 (() => {
   const W = 120, H = 72;
   const OYUNLAR = [
-    { id: "kul", ad: "Kül Krallığı", tur: "Yaratık avla, eşya topla, class seç", rekor: u => u.kul?.lv && `${tl(u.kul.lv)}. seviyedesin` },
+    { id: "kul", ad: "Kül Krallığı", tur: "4 kişilik ekip kur, 20 durağı geç", rekor: u => u.kul3?.sf && `${tl(u.kul3.sf)} sefere çıktın` },
     { id: "caglar", ad: "Taht Savaşları", tur: "Asker sür, kule dik, çağ atla" },
     { id: "jumper", ad: "Lağımdan Uzaya", tur: "Zıpla, kat kat yüksel", rekor: u => u.boingBest && `Rekorun ${tl(u.boingBest)}` },
     { id: "fishing", ad: "Rezervuar", tur: "Olta at, balık ve hazine çıkar", rekor: u => u.fishCaught && `${tl(u.fishCaught)} balık tuttun` },

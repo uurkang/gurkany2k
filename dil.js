@@ -79,6 +79,7 @@
     return r;
   }
   window.ceviri = cevir;
+  Dil.ekle = (o) => { Object.assign(window.DIL_EN = window.DIL_EN || {}, o); tam = null; kalip = []; bellek.clear(); }; // büyük oyunların kendi sözlüğü (kul-en.js)
 
   // ---- sayfa
   const HAM = "[data-ham],script,style,textarea,[contenteditable]", OZ = ["title", "placeholder", "aria-label", "alt"];

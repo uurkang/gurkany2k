@@ -3,6 +3,7 @@
 (() => {
   const W = 120, H = 72;
   const OYUNLAR = [
+    { id: "kul", ad: "Kül Krallığı", tur: "Yaratık avla, eşya topla, class seç", rekor: u => u.kul?.lv && `${tl(u.kul.lv)}. seviyedesin` },
     { id: "caglar", ad: "Taht Savaşları", tur: "Asker sür, kule dik, çağ atla" },
     { id: "jumper", ad: "Lağımdan Uzaya", tur: "Zıpla, kat kat yüksel", rekor: u => u.boingBest && `Rekorun ${tl(u.boingBest)}` },
     { id: "fishing", ad: "Rezervuar", tur: "Olta at, balık ve hazine çıkar", rekor: u => u.fishCaught && `${tl(u.fishCaught)} balık tuttun` },
@@ -12,8 +13,9 @@
     { id: "yilan", ad: "Kâğıt Yılan", tur: "Ye, uza, kendine çarpma", rekor: u => u.yilan?.best && `Rekorun ${tl(u.yilan.best)}` },
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
-  ];
+  ].filter(o => o.id !== "kul" || window.KulVeri); // dosyaları gelmediyse kapağı da görünmez
   const BAKIM = new Set(["cubun"]); // bakımda olan oyunlar: kapakta yazar, tıklayınca açılmaz. Açmak için listeden çıkar.
+  const LISTE = () => OYUNLAR.filter(o => o.id !== "kul" || window.KulVeri); // sayfa henüz yenilenmediyse kart çıkmasın
   const AD = Object.fromEntries(OYUNLAR.map(o => [o.id, o.ad]));
   const tl = (n) => Number(n).toLocaleString("tr-TR");
   let api = null;
@@ -36,6 +38,15 @@
   const ASKER = ["..kkk...", ".kmmmk.y", ".kttk..y", ".kkkk.y.", "kmmmmky.", "kmmmmk..", ".kmmk...", ".k..k..."];
 
   const KAPAK = {
+    kul({ p, daire, cizgi, gok }) {
+      gok(0, 54, "#0c0a12", "#3a1a24", "#8a3420", "#e8752a"); daire(60, 26, 19, "#ff9a3c"); daire(60, 26, 16, "#17111a");
+      for (let x = 0; x < W; x++) { const h = Math.round(9 + 6 * Math.abs(Math.sin(x / 9)) + 4 * Math.sin(x / 4)); p(x, 54 - h, 1, h, "#2a1a22"); }
+      p(0, 53, W, 19, "#241a20"); p(0, 53, W, 1, "#6a4a48"); for (let i = 0; i < 40; i++) p((i * 37) % W, 56 + (i * 13) % 15, 3, 1, i % 4 ? "#33262c" : "#ff7a2e");
+      const y = window.KulYaratik && window.KulCizim; if (!y) return; const c = document.querySelector('[data-kapak="kul"]').getContext("2d"); c.imageSmoothingEnabled = true;
+      const koy = (r, x, y0, k, ters) => { if (!r) return; c.save(); c.translate(x, y0); c.scale(ters ? -k : k, k); c.drawImage(r.cv, -r.ox, -r.oy); c.restore(); };
+      koy(window.KulYaratik.ciz(55), 98, 66, .33); koy(window.KulYaratik.ciz(69), 72, 67, .33); koy(window.KulCizim.kahraman({ skin: "#f9d0b9", hair: "kisa", hairColor: "#3a2418", eyes: "normal", brows: "normal", mouth: "gulumseme", govde: "erkek" }, { zirh: "z70", pant: "p70", bot: "c71", silah: "k72" }), 27, 69, .52, 1);
+      for (let i = 0; i < 26; i++) p((i * 53) % W, (i * 31) % 60, 1, 1, i % 2 ? "#ffb03a" : "#ff6a2e");
+    },
     caglar({ p, daire, cizgi, gok, resim }) {
       gok(0, 50, "#3b1d5e", "#a52f63", "#f2704a", "#ffc85a"); daire(60, 40, 17, "#ffe08a"); daire(60, 40, 14, "#fff1b8");
       [[0, 34], [9, 30], [22, 36], [38, 41], [72, 41], [88, 35], [102, 29], [113, 34]].forEach(([x, y]) => p(x, y, 14, 60 - y, "#7a2a56"));
@@ -162,14 +173,14 @@
   const kart = (o) => `<button type="button" data-game="${o.id}" class="os-kart${BAKIM.has(o.id) ? " bakim" : ""}"><span class="os-ekran"><canvas width="${W}" height="${H}" data-kapak="${o.id}" aria-hidden="true"></canvas>${BAKIM.has(o.id) ? `<b class="os-bakim">BAKIMDA</b>` : ""}</span><span class="os-ad">${o.ad}</span><span class="os-tur">${o.tur}</span><span class="os-rekor" data-rekor="${o.id}" hidden></span></button>`;
   function kur() {
     const el = document.getElementById("gamePicker"); if (el.firstChild) return;
-    el.innerHTML = `<style>${CSS}</style><div class="os-izgara">${OYUNLAR.filter(o => !o.sans).map(kart).join("")}</div>
-      <div data-sans style="margin-top:22px"><h2 class="os-baslik">Şans oyunları (rulo ile)</h2><div class="os-izgara">${OYUNLAR.filter(o => o.sans).map(kart).join("")}</div></div>`;
+    el.innerHTML = `<style>${CSS}</style><div class="os-izgara">${LISTE().filter(o => !o.sans).map(kart).join("")}</div>
+      <div data-sans style="margin-top:22px"><h2 class="os-baslik">Şans oyunları (rulo ile)</h2><div class="os-izgara">${LISTE().filter(o => o.sans).map(kart).join("")}</div></div>`;
     el.querySelectorAll("[data-kapak]").forEach(k => KAPAK[k.dataset.kapak](fircala(k.getContext("2d"))));
   }
   function ciz() {
     kur();
     const u = api?.profile || {};
-    OYUNLAR.forEach(o => { const e = document.querySelector(`[data-rekor="${o.id}"]`), y = !BAKIM.has(o.id) && o.rekor?.(u); e.hidden = !y; e.textContent = y || ""; });
+    LISTE().forEach(o => { const e = document.querySelector(`[data-rekor="${o.id}"]`), y = !BAKIM.has(o.id) && o.rekor?.(u); e.hidden = !y; e.textContent = y || ""; });
   }
   window.OyunSalonu = { AD, BAKIM, init: (a) => { api = a; ciz(); }, ciz, ust: (id) => { document.getElementById("oyunUst").classList.toggle("hidden", !id); if (id) document.getElementById("oyunUstAd").textContent = AD[id]; } };
 })();

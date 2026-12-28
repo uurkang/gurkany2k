@@ -3,6 +3,7 @@
 // Hız: her şey bir kez resme çizilir (bake), karede sadece kopyalanır. Dokunmatikte cam düz (glassDraw), bilgisayarda oyun-cam.js'teki gibi bükülür (glassGL).
 (function () {
 "use strict";
+if(!window.RitimNota)return; // nota dosyası gelmediyse oyun kartı da görünmez (oyun-salonu.js)
 const NOTA=window.RitimNota,DESEN=5,EN_RULO=150,tl=n=>Number(n).toLocaleString('tr-TR');
 let api=null,root=null,oyun=null,acik=false;
 const gorunur=()=>acik,girisli=()=>!!(api?.user&&api?.profile),yerel=()=>{try{return JSON.parse(localStorage.getItem('masa:ritim'))||{}}catch{return{}}};

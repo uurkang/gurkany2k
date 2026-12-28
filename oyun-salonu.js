@@ -15,7 +15,7 @@
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
   ].filter(o => o.id !== "kul" || window.KulVeri); // dosyaları gelmediyse kapağı da görünmez
   // Bakımda olan oyunlar: kapakta yazar, tıklayınca açılmaz. Değer = yine de girebilenlerin uid'leri. Açmak için satırı sil.
-  const BAKIMDA = { cubun: [], kul: ["z5p4XArilgMO0yXGtpkuO0ILxQX2"] }; // kul: sadece nemo (Gürkan, 28 Aralık 2026)
+  const BAKIMDA = { cubun: [], kul: ["z5p4XArilgMO0yXGtpkuO0ILxQX2", "dVPPLBzSNtRPPaCHtblaVaFCnc93"] }; // kul: sadece nemo ve Yeis (Gürkan, 28 Aralık 2026)
   const BAKIM = { has: (id) => !!BAKIMDA[id] && !BAKIMDA[id].includes(api?.user?.uid) };
   const LISTE = () => OYUNLAR.filter(o => o.id !== "kul" || window.KulVeri); // sayfa henüz yenilenmediyse kart çıkmasın
   const AD = Object.fromEntries(OYUNLAR.map(o => [o.id, o.ad]));

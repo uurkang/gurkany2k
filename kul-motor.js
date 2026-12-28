@@ -4,7 +4,7 @@
   "use strict";
   const V = typeof module !== "undefined" ? require("./kul-veri.js") : kok.KulVeri, { max, min, floor, ceil, round, random: _r } = Math;
   let r = _r; const KAT = (l) => Math.pow(1.06, l), sec = (l) => l[floor(r() * l.length)], sans = (p) => r() < p;
-  const YUVALAR = ["silah", "silah2", "zirh", "baslik", "pant", "bot", "yuzuk", "kolye"], DURAK = ["savas", "savas", "sandik", "savas", "olay", "savas", "elit", "kamp", "savas", "savas", "sandik", "savas", "elit", "olay", "savas", "kamp", "savas", "sandik", "elit", "patron"], SON = DURAK.length - 1, CANTA = 150;
+  const YUVALAR = ["silah", "silah2", "zirh", "baslik", "pant", "bot", "yuzuk", "kolye"], DURAK = ["savas", "savas", "sandik", "savas", "olay", "savas", "elit", "kamp", "savas", "savas", "sandik", "savas", "elit", "olay", "savas", "kamp", "savas", "sandik", "elit", "patron"], SON = DURAK.length - 1, CANTA = 150, IKSIR = 2;
   const YETENEK = { kuvvet: { guc: 1.5 }, dayanik: { can: 2, zirh: 1 }, ceviklik: { krit: .35, krith: 1 }, irade: { etki: .5, surekli: 2.5 }, onder: { yoldas: 2.5, kalkan: 1 }, talih: { sans: 1, altin: 2, xp: .5 } };
 
   // ------------------------------------------------------------ eşya
@@ -12,8 +12,10 @@
   const ozDeger = (k, n) => { const o = V.OZ[k], t = min(1, .12 * n + r() * .55); return max(1, round(o.alt + (o.ust - o.alt) * t)); };
   function ozSec(yuva, var_) { const l = Object.keys(V.OZ).filter(k => !var_.includes(k) && (!V.OZ[k].y || V.OZ[k].y.includes(yuva))); return sec(l); }
   function esyaYap(id, s, n) { const t = V.ESYA[id], e = { u: kimlik(), id, s: max(1, round(s)), n, o: [], p: 0 }; for (let i = 0; i < V.NADIR[n].n; i++) { const k = ozSec(t.yuva, e.o.map(o => o[0])); e.o.push([k, ozDeger(k, n)]); } if (n === 4 || n === 5) e.g = sec(Object.keys(V.GUC)); return e; }
+  // Nadirlik oyuncunun seviyesiyle açılır: Nadir 3, Destansı 10, Efsanevi 18, Set 24, Mitik 60. alt = garanti edilen en düşük nadirlik (o derece daha açılmamış olsa bile verilir)
+  const ORAN = [(L) => max(28, 64 - L * .45), () => 30, (L) => L < 3 ? 0 : min(15, 2.5 + L * .3), (L) => L < 10 ? 0 : min(4.5, .5 + (L - 10) * .07), (L) => L < 18 ? 0 : min(1.3, .15 + (L - 18) * .01), (L) => L < 60 ? 0 : .03 + min(.22, L / 1400), (L) => L < 24 ? 0 : min(1.1, .15 + (L - 24) * .01)];
   function nadirSec(L, sansi, alt = 0) { // sansi: 0 = normal, 1 = iki kat
-    const a = [52, 31, 13, 3.4, L > 5 ? .3 + min(1.1, L / 140) : 0, L > 40 ? .03 + min(.22, L / 1400) : 0, L > 12 ? .35 + min(.9, L / 160) : 0].map((v, i) => i < alt && i < 6 ? 0 : i > 1 ? v * (1 + sansi * (i > 2 ? 1 : .6)) : v); let t = r() * a.reduce((x, y) => x + y, 0); for (let i = 0; i < 7; i++) { t -= a[i]; if (t < 0) return i; } return alt; }
+    const a = ORAN.map((f, i) => { const v = i < 6 && i < alt ? 0 : i === alt ? max(1, f(L)) : f(L); return i > 1 ? v * (1 + sansi * (i > 2 ? 1 : .6)) : v; }); let t = r() * a.reduce((x, y) => x + y, 0); for (let i = 0; i < 7; i++) { t -= a[i]; if (t < 0) return i; } return alt; }
   function ganimet(L, sansi = 0, sinif = null, alt = 0) {
     const n = nadirSec(L, sansi, alt), ust = min(9, floor((L - 1) / 6)), b = max(0, ust - (sans(.3) ? 1 : 0) - (L > 60 ? floor(r() * 6) : 0));
     if (n === 6) { const l = Object.values(V.ESYA).filter(e => e.set !== undefined && e.set <= ust); return esyaYap(sec(l).id, L + round(r() * 2 - 1), 6); }
@@ -51,7 +53,7 @@
   }
 
   // ------------------------------------------------------------ zorluk. SERT: seviye eğrisinin üstüne binen can ve hasar çarpanı (oyuncu ganimet ve yetenekle zaten hızlanır)
-  const SERT = [(L) => .6 + min(.6, L * .035) + max(0, L - 12) * .019, (L) => .75 + min(1.4, L * .06) + max(0, L - 20) * .02];
+  const SERT = [(L) => .8 + min(.7, L * .035) + max(0, L - 20) * .0155, (L) => 1.15 + min(1.85, L * .085) + max(0, L - 36) * .016];
   const seviye = (z, b, d) => z < 3 ? z * 60 + b * 6 + floor(d * .3) + 1 : 180 + (z - 3) * 25 + round(b * 2.5) + 1;
   const xpGerek = (lv) => round(9 * Math.pow(1.1, lv) * (1.6 + min(60, lv) * .2)), usGerek = (u) => 6 + u * 4;
   const tarih = (t = Date.now()) => new Date(t + 108e5).toISOString().slice(0, 10); // Türkiye günü
@@ -59,7 +61,7 @@
   // ------------------------------------------------------------ savaş
   // ayar: {tur: yol|yarik|gunluk|duello, z, b, d, kat, yoldas: [{ad, uid, c, el, id...}]}
   function savasYap(S, ayar) {
-    const o = [], T = { S, ayar, o, tur: 1, dalga: 0, bitti: 0, ben: null, parti: [], dusman: [], ganimet: null, yv: "silah", degisti: false, vurus: 0, ilk: true, iksir: 3, vurgun: 0, oldurulen: [], no: 0, hakTekrar: false };
+    const o = [], T = { S, ayar, o, tur: 1, dalga: 0, bitti: 0, ben: null, parti: [], dusman: [], ganimet: null, yv: "silah", degisti: false, vurus: 0, ilk: true, iksir: IKSIR, vurgun: 0, oldurulen: [], no: 0, hakTekrar: false };
     const L = T.L = ayar.tur === "yarik" ? 8 + ayar.kat * 2 : ayar.tur === "gunluk" ? max(5, S.lv) : seviye(ayar.z, ayar.b, ayar.d), y = hesap(S);
     const birim = (x) => ({ no: T.no++, dur: {}, kal: 0, cd: {}, guc: 1, ...x });
     T.ben = birim({ taraf: 0, ben: 1, ad: "", st: y, can: y.maxCan, max: y.maxCan, gu: 3, kombo: 0, canli: 1 }); T.parti = [T.ben];
@@ -84,7 +86,7 @@
     const olay = (t, x = {}) => { o.push({ t, ...x }); }, canlilar = (l) => l.filter(u => u.canli), karsi = (a) => canlilar(a.taraf ? T.parti : T.dusman), dost = (a) => canlilar(a.taraf ? T.dusman : T.parti);
     const durumu = (u) => ({ can: u.can, kal: u.kal }), G = (u, k) => u.st.guclar.has(k);
     function niyetSec(u) {
-      const h = u.t.huy, q = r(), buyuk = u.tip !== "normal"; let n = { t: "vur", k: 1 }; if (u.sarj) { u.sarj = 0; u.niyet = { t: "agir", k: 2.3 }; return; }
+      const h = u.t.huy, q = r(), buyuk = u.tip !== "normal"; let n = { t: "vur", k: 1 }; if (u.sarj) { u.sarj = 0; u.niyet = { t: "agir", k: 2.8 }; return; }
       if (buyuk && q < .24) n = { t: "sarj" }; else if (buyuk && q < .44) n = { t: "hepsi", k: .62 }; else if ((h === "c") && q < .62 && T.dusman.filter(d => d.canli).length < 3) n = { t: "cagir" }; else if (h === "b" && q < .55) n = { t: "buyu", k: .8 }; else if (h === "i" && q < .4 && dost(u).some(d => d.can < d.max * .7)) n = { t: "iyi" }; else if (h === "z" && q < .3) n = { t: "kalkan" }; else if (!buyuk && h === "v" && q < .22) n = { t: "sarj" }; else if (h === "h" && q < .4) n = { t: "vur", k: .56, n: 2 }; u.niyet = n;
     }
     // ---- temel işlemler
@@ -168,8 +170,8 @@
   function odul(S, T) { // S'yi günceller → özet
     const L = T.L, k = Math.pow(1.045, L), y = hesap(S, T.yv), c = y.c, sn = y.x.sans / 100, a = T.ayar, R = { altin: 0, xp: 0, esya: [], sandik: [], ruh: [], oz: 0, seviye: 0, ustalik: 0, acilan: [] }; let ganSay = 0;
     for (const d of T.oldurulen) { S.av[d.tn] = (S.av[d.tn] || 0) + 1; S.yener++; const m = { normal: 1, elit: 4, patron: 9, kadim: 11 }[d.tip] * (d.tur === "altin" ? 3 : d.tur ? 1.6 : 1); R.altin += (5 + r() * 4) * k * m; R.xp += 1.7 * Math.pow(1.1, min(L, S.lv + 4)) * m; if (d.tur === "altin" || d.tur === "kadimt") ganSay++; if (!S.ruh[d.tn] && sans(({ normal: .14, elit: .3, patron: .4, kadim: .3 }[d.tip]) * (c === "cagirici" ? 1.6 : 1))) { S.ruh[d.tn] = 1; R.ruh.push(d.tn); } }
-    const tip = a.tur === "yol" ? DURAK[a.d] : a.tur === "yarik" ? (a.kat % 5 ? "elit" : "patron") : "elit"; ganSay += { savas: 1 + sans(.45), elit: 2, patron: 3 }[tip] + T.vurgun; const alt = tip === "patron" ? 1 : 0; for (let i = 0; i < ganSay; i++) R.esya.push(ganimet(L, sn + (tip === "savas" ? 0 : .7), c, alt));
-    if (tip === "patron") R.sandik.push(a.tur === "yarik" ? 3 : a.b > 5 || a.z ? 2 + sans(.25) : 2); else if (tip === "elit") R.sandik.push(1 + sans(.2)); else if (sans(.28)) R.sandik.push(sans(.8) ? 0 : 1); if (a.tur === "gunluk") { R.sandik = [3]; S.gun = tarih(); }
+    const tip = a.tur === "yol" ? DURAK[a.d] : a.tur === "yarik" ? (a.kat % 5 ? "elit" : "patron") : "elit"; ganSay += { savas: +sans(.6), elit: 1 + sans(.4), patron: 2 }[tip] + T.vurgun; const alt = tip === "patron" ? 1 : 0; for (let i = 0; i < ganSay; i++) R.esya.push(ganimet(L, sn + (tip === "savas" ? 0 : .7), c, alt));
+    if (tip === "patron") R.sandik.push(a.tur === "yarik" ? 3 : a.b > 5 || a.z ? 2 + sans(.25) : 2); else if (tip === "elit") R.sandik.push(1 + sans(.2)); else if (sans(.12)) R.sandik.push(sans(.8) ? 0 : 1); if (a.tur === "gunluk") { R.sandik = [3]; S.gun = tarih(); }
     R.altin = round(R.altin * (1 + y.x.altin / 100)); R.xp = round(R.xp * (1 + y.x.xp / 100)); R.oz = tip === "patron" ? 8 : tip === "elit" ? 3 : 1; S.altin += R.altin; S.oz += R.oz; R.sandik.forEach(i => S.sandik[i]++); R.esya.forEach(e => al(S, e, R)); Object.assign(R, xpVer(S, R.xp)); R.sinif = c; R.ustalik = ustalikVer(S, c, T.oldurulen.length + (tip === "patron" ? 8 : tip === "elit" ? 3 : 1), R);
     if (a.tur === "yarik") { if (a.kat > S.yarik) { S.yarik = a.kat; R.rekor = 1; } } else if (a.tur === "yol") R.ilerleme = ilerle(S, a); return R;
   }

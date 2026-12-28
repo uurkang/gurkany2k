@@ -1866,6 +1866,7 @@ window.DIL_EN = {
   "Mitik": "Mythic",
   "Unvanım": "My title",
   "BAKIMDA": "UNDER MAINTENANCE",
+  "Bu oyun şu an bakımda. Kısa süre sonra geri dönecek.": "This game is under maintenance. It will be back soon.",
   "Bu oyun şu an bakımda. Yakında bambaşka bir halde geri dönecek!": "This game is under maintenance. It will be back soon as something completely different!",
   "Bir tablo kur, arkadaşlarını çağır, 1440 dakikayı birlikte doldurun.": "Start a board, invite your friends and fill the 1440 minutes together.",
   "+ Tablo kur": "+ Start a board",

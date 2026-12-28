@@ -14,7 +14,9 @@
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
   ].filter(o => o.id !== "kul" || window.KulVeri); // dosyaları gelmediyse kapağı da görünmez
-  const BAKIM = new Set(["cubun"]); // bakımda olan oyunlar: kapakta yazar, tıklayınca açılmaz. Açmak için listeden çıkar.
+  // Bakımda olan oyunlar: kapakta yazar, tıklayınca açılmaz. Değer = yine de girebilenlerin uid'leri. Açmak için satırı sil.
+  const BAKIMDA = { cubun: [], kul: ["z5p4XArilgMO0yXGtpkuO0ILxQX2"] }; // kul: sadece nemo (Gürkan, 28 Aralık 2026)
+  const BAKIM = { has: (id) => !!BAKIMDA[id] && !BAKIMDA[id].includes(api?.user?.uid) };
   const LISTE = () => OYUNLAR.filter(o => o.id !== "kul" || window.KulVeri); // sayfa henüz yenilenmediyse kart çıkmasın
   const AD = Object.fromEntries(OYUNLAR.map(o => [o.id, o.ad]));
   const tl = (n) => Number(n).toLocaleString("tr-TR");
@@ -170,7 +172,7 @@
       .os-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .os-kart { padding: 4px; }
       .os-ekran { margin: 4px; box-shadow: 0 0 0 2px #000, 0 0 0 4px #23252f; } .os-ad { font-size: 14px; margin-top: 8px; } .os-tur { font-size: 12px; } .os-rekor { font-size: 11px; padding: 2px 5px; }
     }`;
-  const kart = (o) => `<button type="button" data-game="${o.id}" class="os-kart${BAKIM.has(o.id) ? " bakim" : ""}"><span class="os-ekran"><canvas width="${W}" height="${H}" data-kapak="${o.id}" aria-hidden="true"></canvas>${BAKIM.has(o.id) ? `<b class="os-bakim">BAKIMDA</b>` : ""}</span><span class="os-ad">${o.ad}</span><span class="os-tur">${o.tur}</span><span class="os-rekor" data-rekor="${o.id}" hidden></span></button>`;
+  const kart = (o) => `<button type="button" data-game="${o.id}" class="os-kart"><span class="os-ekran"><canvas width="${W}" height="${H}" data-kapak="${o.id}" aria-hidden="true"></canvas><b class="os-bakim" hidden>BAKIMDA</b></span><span class="os-ad">${o.ad}</span><span class="os-tur">${o.tur}</span><span class="os-rekor" data-rekor="${o.id}" hidden></span></button>`;
   function kur() {
     const el = document.getElementById("gamePicker"); if (el.firstChild) return;
     el.innerHTML = `<style>${CSS}</style><div class="os-izgara">${LISTE().filter(o => !o.sans).map(kart).join("")}</div>
@@ -180,6 +182,7 @@
   function ciz() {
     kur();
     const u = api?.profile || {};
+    document.querySelectorAll("#gamePicker .os-kart").forEach(k => { const b = BAKIM.has(k.dataset.game); k.classList.toggle("bakim", b); k.querySelector(".os-bakim").hidden = !b; });
     LISTE().forEach(o => { const e = document.querySelector(`[data-rekor="${o.id}"]`), y = !BAKIM.has(o.id) && o.rekor?.(u); e.hidden = !y; e.textContent = y || ""; });
   }
   window.OyunSalonu = { AD, BAKIM, init: (a) => { api = a; ciz(); }, ciz, ust: (id) => { document.getElementById("oyunUst").classList.toggle("hidden", !id); if (id) document.getElementById("oyunUstAd").textContent = AD[id]; } };

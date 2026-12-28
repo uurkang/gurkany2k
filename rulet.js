@@ -37,7 +37,7 @@
   const sec = (a) => a[O.rast(a.length)];
 
   // ------------------------------------------------------------ çark
-  const DOKUNMA = matchMedia("(pointer: coarse)").matches; // telefon/tablet: çark daha küçük resimle, boştayken saniyede 30 kare
+  const DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches; // telefon/tablet: çark daha küçük resimle, boştayken saniyede 30 kare
   const R = 150, EGIM = .58, CX = 200, CY = 216;
   function carkYap() { // üstten görünüş, bir kez çizilir
     const Q = DOKUNMA ? 1.8 : 3, k = document.createElement("canvas"); k.width = k.height = R * 2 * Q; const x = k.getContext("2d"); x.scale(Q, Q); x.translate(R, R);
@@ -82,7 +82,7 @@
   }
   function konfeti(n) { if (sakin) return; const r = ["#ffe07a", "#e0263f", "#fff", "#16a34a", "#3a8dff"]; for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), v = 90 + Math.random() * 330; parca.push({ x: CX, y: 200, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, va: (Math.random() - .5) * 14, o: .9 + Math.random() * 1.1, b: 4 + Math.random() * 6, c: r[i % 5] }); } }
   function kare(now) {
-    raf = requestAnimationFrame(kare); if (DOKUNMA && !donus && !parca.length && krT >= 1 && now - son < 30) return; const dt = Math.min(.05, (now - son) / 1000 || 0); son = now; const s = $("rlSahne"); if (!s.clientWidth) return;
+    raf = requestAnimationFrame(kare); if (now - son < 10) return; if (DOKUNMA && !donus && !parca.length && krT >= 1 && now - son < 30) return; const dt = Math.min(.05, (now - son) / 1000 || 0); son = now; const s = $("rlSahne"); if (!s.clientWidth) return;
     zemin?.(s.clientWidth, s.clientHeight, sakin ? 8 : now / 1000, cosku); cosku = Math.max(0, cosku - dt * .22);
     aci = (aci + hiz * dt) % TAU; hiz += ((donus ? 1.5 : .22) - hiz) * Math.min(1, dt * 1.4);
     if (donus) { const o = donus.t / donus.T; donus.t += dt * (donus.hizli ? 3.5 : 1); const u = Math.min(1, donus.t / donus.T), a = donus.pa - donus.D * Math.pow(1 - u, 2.3);

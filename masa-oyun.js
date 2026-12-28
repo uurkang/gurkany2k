@@ -2,7 +2,7 @@
 // MasaOyun.yap(ayar) → {init, mount, show, hide, onProfileChanged}. blackjack.js'teki OyunOrtak'ı kullanır.
 (function () {
   "use strict";
-  const O = window.OyunOrtak, tl = (n) => Math.round(n).toLocaleString("tr-TR"), TAU = Math.PI * 2, DOKUNMA = matchMedia("(pointer: coarse)").matches;
+  const O = window.OyunOrtak, tl = (n) => Math.round(n).toLocaleString("tr-TR"), TAU = Math.PI * 2, DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches;
   const CSS = `.mo-sahne{position:relative;overflow:hidden;overflow:clip;border:3px solid #10131f;border-radius:10px;background:#0c2b2e;color:#fff;font-family:'Space Mono',monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mo-zemin{position:absolute;inset:0;width:100%;height:100%}
   .mo-ic{position:relative;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:9px}.mo-ust{display:flex;gap:6px;width:var(--en);max-width:100%;font-size:12px}.mo-ust>div,.mo-dur{background:rgba(12,16,30,.86);border:2px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 9px;min-width:0}.mo-ust>div:first-child{flex:1}.mo-ust b{display:block;font-size:18px;line-height:1.2;color:#ffe07a;font-variant-numeric:tabular-nums;white-space:nowrap}
   .mo-dur{flex:none;width:46px;color:#fff;font:700 15px 'Space Mono',monospace;cursor:pointer}.mo-cerceve{position:relative;box-sizing:border-box;width:var(--en);max-width:100%;padding:9px;border-radius:14px;box-shadow:0 0 0 2px #2a1208,0 8px 0 rgba(0,0,0,.35)}
@@ -26,7 +26,7 @@
 
     function boyut() { if (!cv) return; const w = cv.clientWidth; if (!w) return; const o = Math.min(2.4, w * Math.min(DOKUNMA ? 1.5 : 2, devicePixelRatio || 1) / A.W) * [1, .75, .55][hafif]; if (Math.abs(o - olcek) > .01 || cv.width !== Math.round(A.W * o)) { olcek = o; cv.width = Math.round(A.W * o); cv.height = Math.round(A.H * o); A.olcekDegisti?.(o); } }
     function kare(now) {
-      raf = requestAnimationFrame(kare); const ms = now - son, dt = Math.min(.05, ms / 1000 || 0); son = now; const s = q(".mo-sahne"); if (!s.clientWidth) return;
+      raf = requestAnimationFrame(kare); if (now - son < 10) return; const ms = now - son, dt = Math.min(.05, ms / 1000 || 0); son = now; const s = q(".mo-sahne"); if (!s.clientWidth) return;
       const oynuyor = A.canli() && !dur; if (oynuyor && ms < 200) { ort += (ms - ort) * .05; agir = ort > 22 ? agir + ms : 0; if (agir > 1500 && hafif < 2) { hafif++; agir = 0; ort = 16; boyut(); } } // yavaş cihazda çözünürlük düşer
       const hedef = A.palet(); pal = pal ? pal.map((r, i) => r.map((v, j) => v + (hedef[i][j] - v) * Math.min(1, dt * 1.6))) : hedef.map(r => [...r]); zemin?.(s.clientWidth, s.clientHeight, e.sakin ? 8 : now / 1000, e.cosku, pal); e.cosku = Math.max(0, e.cosku - dt * .35);
       if (oynuyor) A.guncelle(dt); A.olaylar(e);

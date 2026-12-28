@@ -94,7 +94,8 @@
   if (typeof module !== "undefined") { module.exports = M; return; }
 
   // ============================================================ arayüz
-  let api = null, root = null, cv, pn, c, g = null, raf = 0, son = 0, gorunur = false, dur = false, sakin = false, taban = null, olcek = 1;
+  const DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches;
+  let api = null, root = null, cv, pn, sb, sabitIz = "", c, g = null, raf = 0, son = 0, gorunur = false, dur = false, sakin = false, taban = null, olcek = 1;
   let par = [], halka = [], yazi = [], dmd = null, sars = 0, ton = 190, parla = 0, bulT = 0, sonOdul = null, sarj = 0, dokunus = {}, yavas = 0, gosterSkor = 0;
   const $ = (id) => document.getElementById(id), tl = (n) => Math.round(n).toLocaleString("tr-TR"), UST = 74;
 
@@ -107,7 +108,9 @@
 
   // ışık lekesi
   const leke = {};
-  function isikLeke(renk) { if (leke[renk]) return leke[renk]; const k = document.createElement("canvas"); k.width = k.height = 64; const x = k.getContext("2d"), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, renk); r.addColorStop(.35, renk); r.addColorStop(1, "transparent"); x.globalAlpha = .9; x.fillStyle = r; x.fillRect(0, 0, 64, 64); return leke[renk] = k; }
+  // Safari'de tuvalden tuvale çizim her seferinde kopya çıkarır; hazır resim (ImageBitmap) çok daha ucuz. Hazır olana kadar tuval kullanılır.
+  const hizliResim = (k, f) => { try { createImageBitmap(k).then(f, () => { }); } catch (e) { } return k; };
+  function isikLeke(renk) { if (leke[renk]) return leke[renk]; const k = document.createElement("canvas"); k.width = k.height = 64; const x = k.getContext("2d"), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, renk); r.addColorStop(.35, renk); r.addColorStop(1, "transparent"); x.globalAlpha = .9; x.fillStyle = r; x.fillRect(0, 0, 64, 64); return leke[renk] = hizliResim(k, b => { leke[renk] = b; }); }
   const isiklar = []; // [x, y, r, renk, a, ...]
   function isi(x, y, r, renk, a = 1) { if (a > .02) isiklar.push(x, y, r, renk, a); }
   function isikBas() { // birikenleri tek karışım kipinde çizer
@@ -174,11 +177,31 @@
       for (const [q, y, i] of am) { const on = (i + f) % 4 === 0; x.fillStyle = on ? GOK[i % 5] : "#2b3563"; x.beginPath(); x.arc(q, y, 3, 0, TAU); x.fill(); if (on) { x.globalCompositeOperation = "lighter"; x.globalAlpha = .7; x.drawImage(isikLeke(GOK[i % 5]), q - 13, y - 13, 26, 26); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; } }
       return t;
     }); duzen = -1;
-    topR = resimYap(R * 2, R * 2, (x) => { const r = x.createRadialGradient(R - 3, R - 3, 1, R, R, R); r.addColorStop(0, "#fff"); r.addColorStop(.5, "#c3cde8"); r.addColorStop(1, "#5b6a94"); x.fillStyle = r; x.beginPath(); x.arc(R, R, R, 0, TAU); x.fill(); });
+    topR = resimYap(R * 2, R * 2, (x) => { const r = x.createRadialGradient(R - 3, R - 3, 1, R, R, R); r.addColorStop(0, "#fff"); r.addColorStop(.5, "#c3cde8"); r.addColorStop(1, "#5b6a94"); x.fillStyle = r; x.beginPath(); x.arc(R, R, R, 0, TAU); x.fill(); }); hizliResim(topR, b => { topR = b; }); sabitIz = "";
     yaziR.clear();
   }
 
-  function lamba(x, y, r, renk, acik) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = acik ? renk : "rgba(255,255,255,.13)"; c.fill(); if (acik) isi(x, y, r * 3.6, renk, .75); }
+  // Duran parçalar (lambalar, hedefler, tamponlar, sapanlar) ayrı tuvalde: sadece durumları değişince yeniden çizilir.
+  // Oyun tuvaline her karede sadece oynayan ve parlayan şeyler çizilir (28 Aralık 2026, iPad'de kasıyordu).
+  const TAMPON_RENK = ["#ff4d8d", "#4db8ff", "#ffcf3a"];
+  function tamponCiz(x, b, i, v) { const k = b.r + v * 4, d = (r, f, y = 0) => { x.fillStyle = f; x.beginPath(); x.arc(b.x, b.y + y, r, 0, TAU); x.fill(); }; d(k, "rgba(0,0,0,.4)", 6); d(k, "#f4f6ff"); d(k * .78, TAMPON_RENK[i]); d(k * .46, v > .2 ? "#fff" : "#fff6"); d(k * .2, "#a8703a"); }
+  function sapanCiz(x, i, v) { x.strokeStyle = v ? "#fff" : "#4dffb8"; x.lineWidth = 6 + v * 4; x.lineCap = "round"; x.beginPath(); x.moveTo(i ? 306 : 84, 532); x.lineTo(i ? 268 : 122, 632); x.stroke(); }
+  function sabitKatman(t, ck) {
+    const kurt = g.kurtar > 0, kurtA = kurt && (g.kurtar > 3 || Math.floor(t * 4) % 2 === 1), kl = [0, 1, 2].map(i => ck ? Math.floor(t * 5) % 3 === i : g.kilit > i);
+    const iz = [g.serit, g.carpan, kl, kurt, kurtA, g.hedef, g.dur, olcek].join("|"); if (iz === sabitIz) return; sabitIz = iz;
+    const x = sb.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, sb.width, sb.height); x.setTransform(olcek, 0, 0, olcek, 0, 0); x.textAlign = "center";
+    const isik = (q, y, r, renk, a) => { x.globalCompositeOperation = "lighter"; x.globalAlpha = a; x.drawImage(isikLeke(renk), q - r, y - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; };
+    const lamba = (q, y, r, renk, acik) => { x.beginPath(); x.arc(q, y, r, 0, TAU); x.fillStyle = acik ? renk : "rgba(255,255,255,.13)"; x.fill(); if (acik) isik(q, y, r * 3.6, renk, .75); };
+    const yaz = (m, q, y, b, f) => { x.fillStyle = f; x.font = `700 ${b}px 'Space Mono',monospace`; x.fillText(m, q, y); };
+    SERIT.forEach((q, i) => lamba(q, 107, 7, "#4dffb8", g.serit[i]));
+    for (let i = 0; i < 5; i++) { const q = 195 + (i - 2) * 26, a = g.carpan > i + 1; lamba(q, 486, 9, "#ffcf3a", a); yaz(i + 2 + "x", q, 490, 10, a ? "#3a2600" : "rgba(255,255,255,.65)"); }
+    kl.forEach((a, i) => lamba(292 - i * 17, 344 + i * 13, 6, "#c77dff", a));
+    lamba(195, 664, 8, "#4dffb8", kurtA); if (kurt) yaz("KURTARMA", 195, 650, 11, "#fff");
+    HEDEF.forEach((h, i) => { const a = g.hedef[i]; x.fillStyle = a ? "#1b2a55" : "#ff4d8d"; x.fillRect(h.x - 5, h.y1 - 3, a ? 3 : 9, h.y2 - h.y1 + 6); if (!a) { x.fillStyle = "#ffd0e0"; x.fillRect(h.x + 1, h.y1 - 1, 2, h.y2 - h.y1 + 2); } lamba(56, h.y1 + 12, 9, "#ff4d8d", a); yaz(h.h, 56, h.y1 + 16, 12, "#fff"); });
+    DUR.forEach((h, i) => { x.fillStyle = g.dur[i] ? "#4db8ff" : "#2c5c92"; x.fillRect(h.x - 4, h.y1 - 3, 9, h.y2 - h.y1 + 6); if (g.dur[i]) isik(h.x, h.y1 + 12, 26, "#4db8ff", .6); });
+    TAMPON.forEach((b, i) => { isik(b.x, b.y, 48, TAMPON_RENK[i], .32); tamponCiz(x, b, i, 0); });
+    sapanCiz(x, 0, 0); sapanCiz(x, 1, 0);
+  }
   // Skor ekranı ayrı küçük tuval: sadece yazısı değişince çizilir
   let panelYazi = "";
   function panelCiz(sf, ck) {
@@ -199,7 +222,7 @@
     const d = Math.floor(t * (sf || ck ? 14 : 5)) % 4; if (d !== duzen) { taban.forEach((k, i) => { k.style.visibility = i === d ? "visible" : "hidden"; }); duzen = d; }
     const h = Math.round(ton / 20) * 20 % 360; if (h !== ortamIz) { ortamIz = h; $("pbOrtam").style.background = `radial-gradient(circle farthest-side at 46.4% 52.6%, hsl(${h} 90% 55%), hsl(${h} 90% 55% / 0) 100%)`; }
     const a = (.1 + parla * .22 + (sf || ck ? .12 : 0)).toFixed(2); if (a !== ortamA) { ortamA = a; $("pbOrtam").style.opacity = a; }
-    const is = !!(sf && !sakin && !hafif); if (is !== isinAcik) { isinAcik = is; $("pbIsin").style.display = is ? "block" : "none"; }
+    const is = !!(sf && !sakin && !hafif && !DOKUNMA); if (is !== isinAcik) { isinAcik = is; $("pbIsin").style.display = is ? "block" : "none"; }
     const z = sx || sy ? `translate(${(sx * cv.clientWidth / W).toFixed(1)}px,${(sy * cv.clientWidth / W).toFixed(1)}px)` : ""; if (z !== sarsIz) { sarsIz = z; $("pbSahne").style.transform = z; }
   }
   function ciz(now) {
@@ -210,20 +233,16 @@
     katmanlar(t, sf, ck, sx, sy);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(olcek, 0, 0, olcek, sx * olcek, sy * olcek);
     if (g) {
-      SERIT.forEach((x, i) => lamba(x, 107, 7, "#4dffb8", g.serit[i]));
-      for (let i = 0; i < 5; i++) { const x = 195 + (i - 2) * 26, y = 486; lamba(x, y, 9, "#ffcf3a", g.carpan > i + 1); c.fillStyle = g.carpan > i + 1 ? "#3a2600" : "rgba(255,255,255,.65)"; c.font = "700 10px 'Space Mono',monospace"; c.textAlign = "center"; c.fillText(i + 2 + "x", x, y + 4); }
-      for (let i = 0; i < 3; i++) lamba(292 - i * 17, 344 + i * 13, 6, "#c77dff", ck ? Math.floor(t * 5) % 3 === i : g.kilit > i);
-      lamba(195, 664, 8, "#4dffb8", g.kurtar > 0 && (g.kurtar > 3 || Math.floor(t * 4) % 2)); if (g.kurtar > 0) { c.fillStyle = "#fff"; c.font = "700 11px 'Space Mono',monospace"; c.textAlign = "center"; c.fillText("KURTARMA", 195, 650); }
-      HEDEF.forEach((h, i) => { const a = g.hedef[i]; c.fillStyle = a ? "#1b2a55" : "#ff4d8d"; c.fillRect(h.x - 5, h.y1 - 3, a ? 3 : 9, h.y2 - h.y1 + 6); if (!a) { c.fillStyle = "#ffd0e0"; c.fillRect(h.x + 1, h.y1 - 1, 2, h.y2 - h.y1 + 2); } lamba(56, h.y1 + 12, 9, "#ff4d8d", a); c.fillStyle = "#fff"; c.font = "700 12px 'Space Mono',monospace"; c.textAlign = "center"; c.fillText(h.h, 56, h.y1 + 16); });
-      DUR.forEach((h, i) => { c.fillStyle = g.dur[i] ? "#4db8ff" : "#2c5c92"; c.fillRect(h.x - 4, h.y1 - 3, 9, h.y2 - h.y1 + 6); if (g.dur[i]) isi(h.x, h.y1 + 12, 26, "#4db8ff", .6); if (g.isik["dur" + i]) isi(h.x, h.y1 + 12, 44, "#ffffff", g.isik["dur" + i]); });
+      sabitKatman(t, ck);
+      DUR.forEach((h, i) => { if (g.isik["dur" + i]) isi(h.x, h.y1 + 12, 44, "#ffffff", g.isik["dur" + i]); });
       // fırıldak
       const fh = Math.abs(Math.cos(g.fir)) * 13 + 1.5; c.strokeStyle = "#dfe8ff"; c.lineWidth = 2; c.beginPath(); c.moveTo(24, FIR.y); c.lineTo(72, FIR.y); c.stroke(); c.fillStyle = Math.cos(g.fir) > 0 ? "#ffcf3a" : "#ff4d8d"; c.fillRect(32, FIR.y - fh, 32, fh * 2); if (g.firV > 3) isi(48, FIR.y, 40, "#ffcf3a", .5);
       // klozet girdabı
       c.save(); c.translate(KLOZET.x, KLOZET.y); c.rotate(-t * (ck ? 9 : 3)); c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.rotate(TAU / 3); c.strokeStyle = "rgba(160,220,255,.75)"; c.beginPath(); c.arc(4, 0, 9, 0, 1.7); c.stroke(); } c.restore(); isi(KLOZET.x, KLOZET.y, ck ? 52 : 34, ck ? "#ffcf3a" : "#4db8ff", .35 + .2 * Math.sin(t * 5));
       // tamponlar
-      TAMPON.forEach((b, i) => { const v = Math.max(0, g.isik["tampon" + i] || 0); isi(b.x, b.y, 48 + v * 44, ["#ff4d8d", "#4db8ff", "#ffcf3a"][i], .32 + v * .7); }); isikBas(); // ışık tamponun arkasında kalsın
-      TAMPON.forEach((b, i) => { const v = Math.max(0, g.isik["tampon" + i] || 0), k = b.r + v * 4, q = ["#ff4d8d", "#4db8ff", "#ffcf3a"][i]; c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.arc(b.x, b.y + 6, k, 0, TAU); c.fill(); c.fillStyle = "#f4f6ff"; c.beginPath(); c.arc(b.x, b.y, k, 0, TAU); c.fill(); c.fillStyle = q; c.beginPath(); c.arc(b.x, b.y, k * .78, 0, TAU); c.fill(); c.fillStyle = v > .2 ? "#fff" : "#fff6"; c.beginPath(); c.arc(b.x, b.y, k * .46, 0, TAU); c.fill(); c.fillStyle = "#a8703a"; c.beginPath(); c.arc(b.x, b.y, k * .2, 0, TAU); c.fill(); });
-      for (let i = 0; i < 2; i++) { const v = g.isik["sapan" + i] || 0; c.strokeStyle = v ? "#fff" : "#4dffb8"; c.lineWidth = 6 + v * 4; c.lineCap = "round"; c.beginPath(); c.moveTo(i ? 306 : 84, 532); c.lineTo(i ? 268 : 122, 632); c.stroke(); if (v) isi(i ? 287 : 103, 582, 70, "#4dffb8", v); }
+      TAMPON.forEach((b, i) => { const v = g.isik["tampon" + i] || 0; if (v > 0) isi(b.x, b.y, 48 + v * 44, TAMPON_RENK[i], v * .7); }); isikBas(); // ışık tamponun arkasında kalsın
+      TAMPON.forEach((b, i) => { const v = g.isik["tampon" + i] || 0; if (v > 0) tamponCiz(c, b, i, v); });
+      for (let i = 0; i < 2; i++) { const v = g.isik["sapan" + i] || 0; if (v > 0) { sapanCiz(c, i, v); isi(i ? 287 : 103, 582, 70, "#4dffb8", v); } }
       // yay
       const by = 727 - 0, yk = sarj * 22; c.strokeStyle = "#cfd8f5"; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 7; i++) c.lineTo(i % 2 ? 394 : 378, by + yk + i * (30 - yk) / 6 - 2); c.stroke(); c.fillStyle = "#ff4d8d"; c.fillRect(376, by + yk - 4, 20, 5); if (sarj) { c.fillStyle = `hsl(${140 - sarj * 140} 90% 55%)`; c.fillRect(374, 690 - sarj * 200, 5, sarj * 200); }
       isikBas(); // toplardan önceki bütün ışıklar
@@ -245,7 +264,8 @@
     if (agir > 1500 && hafif < 2) { hafif++; agir = 0; ortKare = 16; boyut(); }
   }
   function kare(now) {
-    raf = requestAnimationFrame(kare); hizBak(now - son); let dt = Math.min(.05, (now - son) / 1000 || 0); son = now;
+    raf = requestAnimationFrame(kare); if (now - son < 10) return; // 120 Hz ekranda (iPad Pro) saniyede 60 kare yeter
+    hizBak(now - son); let dt = Math.min(.05, (now - son) / 1000 || 0); son = now;
     if (yavas > 0) { yavas -= dt; dt *= .35; }
     if (g && !dur && !g.bitti) { if (g.yayBas) sarj = Math.min(1, sarj + dt * 1.1); guncelle(g, dt); olaylar(); }
     sars = Math.max(0, sars - dt * 26); parla = Math.max(0, parla - dt * .8); ton += dt * (g?.sifon > 0 ? 70 : 12);
@@ -289,7 +309,7 @@
     const b = $("pbTablo"); if (!b || !api) return; const l = Object.values(api.users || {}).filter(u => u.pinball?.best).sort((x, y) => y.pinball.best - x.pinball.best).slice(0, 10);
     b.innerHTML = l.length ? l.map((u, i) => `<div class="flex justify-between gap-2 win-inset px-2 py-1"><span class="truncate"><b>${i + 1}.</b> ${api.escapeHtml(u.name || "?")}</span><b>${tl(u.pinball.best)}</b></div>`).join("") : "Henüz rekor yok, ilk sen kır.";
   }
-  function boyut() { if (!cv) return; const w = cv.clientWidth; if (!w) return; const o = Math.min(1.8, w * Math.min(matchMedia("(pointer: coarse)").matches ? 1.4 : 2, devicePixelRatio || 1) / W) * [1, .75, .55][hafif]; if (Math.abs(o - olcek) > .02 || cv.width !== Math.round(W * o)) { olcek = o; cv.width = Math.round(W * o); cv.height = Math.round(H * o); pn.width = cv.width; pn.height = Math.round(UST * o); panelYazi = ""; taban = null; } }
+  function boyut() { if (!cv) return; const w = cv.clientWidth; if (!w) return; const o = Math.min(1.8, w * Math.min(DOKUNMA ? 1.4 : 2, devicePixelRatio || 1) / W) * [1, .75, .55][hafif]; if (Math.abs(o - olcek) > .02 || cv.width !== Math.round(W * o)) { olcek = o; cv.width = Math.round(W * o); cv.height = Math.round(H * o); pn.width = cv.width; pn.height = Math.round(UST * o); sb.width = cv.width; sb.height = cv.height; sabitIz = ""; panelYazi = ""; taban = null; } }
   function mount(el) {
     root = el; sakin = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.innerHTML = `<div class="flex flex-wrap gap-3 justify-center items-start">
@@ -297,13 +317,13 @@
         <style>.pb-kat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} @keyframes pbDon{to{transform:rotate(360deg)}}</style>
         <canvas id="pbPanel" style="display:block;width:100%;aspect-ratio:${W}/${UST}"></canvas>
         <div style="position:relative;width:100%;aspect-ratio:${W}/${H};overflow:hidden"><div id="pbSahne" class="pb-kat">${[0, 1, 2, 3].map(i => `<canvas id="pbZemin${i}" class="pb-kat" style="visibility:hidden"></canvas>`).join("")}<div id="pbOrtam" class="pb-kat" style="will-change:opacity"></div>
-          <div id="pbIsin" style="display:none;position:absolute;pointer-events:none;left:-53.6%;top:2.6%;width:200%;aspect-ratio:1;border-radius:50%;background:conic-gradient(${[0, 60, 120, 180, 240, 300].map(d => `hsl(${d} 90% 60% / .13) ${d}deg ${d + 26}deg,transparent ${d + 26}deg ${d + 60}deg`).join(",")});animation:pbDon 3.5s linear infinite;will-change:transform"></div></div>
+          <div id="pbIsin" style="display:none;position:absolute;pointer-events:none;left:-53.6%;top:2.6%;width:200%;aspect-ratio:1;border-radius:50%;background:conic-gradient(${[0, 60, 120, 180, 240, 300].map(d => `hsl(${d} 90% 60% / .13) ${d}deg ${d + 26}deg,transparent ${d + 26}deg ${d + 60}deg`).join(",")});animation:pbDon 3.5s linear infinite;will-change:transform"></div><canvas id="pbSabit" class="pb-kat"></canvas></div>
         <canvas id="pbCanvas" class="pb-kat" style="pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"></canvas></div>
         <div id="pbKapak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,22,.78);padding:16px;font-family:'Space Mono',monospace"></div>
         <button type="button" id="pbDur" class="win-btn" aria-label="Duraklat" style="position:absolute;right:12px;top:10.5%;width:34px;height:30px;font-weight:700">II</button></div>
       <div class="space-y-3 text-black text-xs" style="flex:1 1 240px;max-width:420px"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Rekorlar</div><div id="pbTablo" class="space-y-1"></div></div>
         <div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul style="list-style:disc;padding-left:18px;line-height:1.6"><li><b>Telefon:</b> sol yarı sol kol, sağ yarı sağ kol. Fırlatmak için basılı tut, bırak.</li><li><b>Bilgisayar:</b> ← ve → kollar, boşluk fırlatma.</li><li>Soldaki <b>P-I-S-S</b> hedefleri: 20 saniye 2 kat puan.</li><li>Sağdaki <b>klozete</b> 3 kez gir: üç top birden, klozet jackpot olur.</li><li>Üstteki 3 ışığı yak: çarpan artar. Kolla ışıkların yerini kaydırabilirsin.</li><li>Oyun sonunda skoruna göre rulo kazanırsın: 1 milyon ${oduler(1e6)}, 10 milyon ${oduler(1e7)}, 20 milyon ve üstü ${oduler(2e7).toLocaleString("tr-TR")} rulo.</li></ul></div></div></div>`;
-    cv = $("pbCanvas"); pn = $("pbPanel"); c = cv.getContext("2d"); cv.addEventListener("pointerdown", e => isaret(e, 1)); for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => isaret(e, 0)); cv.addEventListener("contextmenu", e => e.preventDefault()); cv.addEventListener("touchstart", e => { if (g && !g.bitti && !dur) e.preventDefault(); }, { passive: false });
+    cv = $("pbCanvas"); pn = $("pbPanel"); sb = $("pbSabit"); c = cv.getContext("2d"); cv.addEventListener("pointerdown", e => isaret(e, 1)); for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => isaret(e, 0)); cv.addEventListener("contextmenu", e => e.preventDefault()); cv.addEventListener("touchstart", e => { if (g && !g.bitti && !dur) e.preventDefault(); }, { passive: false });
     $("pbDur").addEventListener("click", () => { if (g && !g.bitti) { dur = !dur; kapak(); } }); $("pbKapak").addEventListener("click", e => { const b = e.target.closest("[data-pb]"); if (!b) return; if (b.dataset.pb === "devam") { dur = false; kapak(); } else basla(); });
     document.addEventListener("keydown", e => tus(e, 1)); document.addEventListener("keyup", e => tus(e, 0)); new ResizeObserver(boyut).observe(cv); document.addEventListener("visibilitychange", () => { if (document.hidden && gorunur && g && !g.bitti) { dur = true; g.bas = [0, 0]; kapak(); } });
   }

@@ -36,7 +36,7 @@ void main(){
 }`;
   function tak(id, bolum, renk) {
     const kaynak = document.getElementById(id), ekran = kaynak?.closest(".oc-ekran"); if (!ekran) return;
-    if (matchMedia("(pointer: coarse)").matches) { ekran.classList.add("oc-duz"); return; }
+    if (window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches) { ekran.classList.add("oc-duz"); return; }
     const cam = document.createElement("canvas"); cam.className = "oc-cam"; cam.setAttribute("aria-hidden", "true");
     const gl = cam.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!gl) return;
     const kucuk = document.createElement("canvas"); kucuk.width = 24; kucuk.height = 24; const kc = kucuk.getContext("2d");

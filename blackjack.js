@@ -134,7 +134,7 @@
 
   // arka plan: dönen boya girdabı (WebGL, olmazsa düz renk)
   let zemin = null, ex = null, son = 0;
-  const DOKUNMA = matchMedia("(pointer: coarse)").matches; // telefon/tablet: zemin çeyrek boyda ve saniyede ~15 kare (yavaş dönen bulanık desen, fark edilmez)
+  const DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches; // telefon/tablet: zemin çeyrek boyda ve saniyede ~15 kare (yavaş dönen bulanık desen, fark edilmez)
   function zeminYap(c, ilk) { // renkler: sakin A, coşkulu A, sakin B, coşkulu B, koyu (çizerken 5. değerle değiştirilebilir)
     try {
       const gl = c.getContext("webgl", { antialias: false }); if (!gl) return null;
@@ -155,7 +155,7 @@
   }
   function zeminKur() { ex = root.querySelector(".efekt").getContext("2d"); zemin = zeminYap(root.querySelector(".zemin"), [[.05, .26, .24], [.42, .08, .2], [.09, .42, .36], [.86, .35, .12], [.04, .12, .17]]); }
   function kare(now) {
-    raf = requestAnimationFrame(kare); const dt = Math.min(.05, (now - son) / 1000 || 0); son = now;
+    raf = requestAnimationFrame(kare); if (now - son < 10) return; const dt = Math.min(.05, (now - son) / 1000 || 0); son = now;
     const s = $("bjSahne"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
     cosku = Math.max(0, cosku - dt * .28);
     zemin?.(W, H, sakin ? 8 : now / 1000, cosku);

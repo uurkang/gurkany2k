@@ -3,7 +3,7 @@
 // Kamera: "takip" açıkken cepheyi izler; sahne sürüklenince, ok tuşuyla ya da küçük haritadan gezilir, "Cepheye dön" takibi geri açar.
 (function () {
   "use strict";
-  const M = window.CaglarMotor, C = window.CaglarCizim, SAVE = "caglarSave1", STATS = "caglarStats1", TUR = ["Yakın", "Uzak", "Tank", "Özel"], DOKUNMA = matchMedia("(pointer: coarse)").matches;
+  const M = window.CaglarMotor, C = window.CaglarCizim, SAVE = "caglarSave1", STATS = "caglarStats1", TUR = ["Yakın", "Uzak", "Tank", "Özel"], DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches;
   let root, cv, x, hr, hx, g = null, gorunur = false, dur = false, hiz = 1, raf = 0, son = 0, birikim = 0, saveT = 0, uiT = 0, pankart = null, resimAge = -1, sessiz = false;
   let vw = 900, olcek = 1, kam = 0, kv = 0, takip = true, tut = null, tusYon = 0, saldiri = 0, satOnay = -1, satT = 0, sonUyari = "";
   const $ = (id) => document.getElementById(id), kis = (v, a, b) => Math.max(a, Math.min(b, v)), enK = () => C.GW - vw;
@@ -162,7 +162,7 @@
 
   // ------------------------------------------------------------ döngü
   function kare(now) {
-    raf = requestAnimationFrame(kare); const dt = Math.min(.1, (now - son) / 1000 || 0); son = now; if (!root.clientWidth) return;
+    raf = requestAnimationFrame(kare); if (now - son < 10) return; const dt = Math.min(.1, (now - son) / 1000 || 0); son = now; if (!root.clientWidth) return;
     if (g && !dur && !g.over) { birikim += dt * hiz; let n = 0; while (birikim >= 1 / 30 && n < 8) { for (const u of g.units) u.ox = u.x; M.update(g, 1 / 30); for (const u of g.units) u.yur = u.ox !== undefined && Math.abs(u.x - u.ox) > .01 ? 1 : 0; birikim -= 1 / 30; n++; } if (n === 8) birikim = 0; if ((saveT += dt) > 5) { saveT = 0; ls.yaz(SAVE, g); } }
     else if (g && g.over) M.update(g, dt);
     if (g) for (const e of g.events.splice(0)) {

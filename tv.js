@@ -79,7 +79,7 @@ void main(){
     camBoy();
   }
   // Telefon/tablet: yana kaydırırken cam daha az pikselle çizilir, durunca netleşir (kaydırma kasmasın)
-  const DOKUNMA = matchMedia("(pointer: coarse)").matches; let kayiyor = 0;
+  const DOKUNMA = window.DOKUNMATIK ?? matchMedia("(pointer: coarse)").matches; let kayiyor = 0;
   function camBoy() {
     const d = Math.min(kayiyor ? 1 : 2, devicePixelRatio || 1), w = Math.round(S.w * d), h = Math.round(S.h * d);
     if (cam.width !== w || cam.height !== h) { cam.width = w; cam.height = h; }

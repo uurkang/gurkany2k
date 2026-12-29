@@ -19,7 +19,7 @@ async function bitirdi(k){const b=kayit().bitti||{};if(b[k])return;
 /* şarkı plağı: rulonun yandan görünüşü, ortasında şarkının işareti */
 const ISARET={turk:'<path d="M20 31a4 3.4 0 1 1-3-3.3V15l13-3v14a4 3.4 0 1 1-3-3.3v-6.5l-7 1.600z"/>',gnos:'<path d="M28.5 29A11 11 0 0 1 21 12a11 11 0 1 0 10 15.5q-1.200 1-2.5 1.5z"/>',ari:'<g><ellipse cx="19" cy="15" rx="4" ry="6" transform="rotate(-25 19 15)" opacity=".75"/><ellipse cx="26" cy="15" rx="4" ry="6" transform="rotate(20 26 15)" opacity=".75"/><ellipse cx="22" cy="25" rx="10" ry="6.5"/><path d="M18 19.5v11M23 19v12M28 20.5v9" stroke="#3b1030" stroke-width="2.6"/></g>'};
 const plak=k=>`<svg class="rt-plak" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="23" r="20.5" fill="#3b103033"/><circle cx="22" cy="21.5" r="20.5" fill="#fff" stroke="#3b1030" stroke-width="2"/><circle cx="22" cy="21.5" r="17.5" fill="none" stroke="#e6d8c2" stroke-width="1.5"/><circle cx="22" cy="21.5" r="15" fill="${NOTA[k].renk||'#e0314f'}"/><g fill="#fffaf0">${ISARET[k]||ISARET.turk}</g></svg>`;
-const sure=k=>{const x=NOTA[k],n=Math.round(x.sira.reduce((a,b)=>a+x.bolum[b][0],0)*15/x.bpm);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const sure=(k,z)=>{const x=NOTA[k],n=Math.round(x.sira.reduce((a,b)=>a+x.bolum[b][0],0)*15/(x.bpm*(z?x.zor:1)));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
 const seviye=(k,z)=>`<span class="rt-sev" role="img" aria-label="Zorluk ${(NOTA[k].sev||[3,4])[z]}/5">${[1,2,3,4,5].map(i=>`<i${i<=(NOTA[k].sev||[3,4])[z]?' class="d"':''}></i>`).join('')}</span>`;
 function tablo(k){const b=root?.querySelector('#rt-tablo');if(!b)return;root.querySelector('#rt-hangi').innerHTML=`<b>${NOTA[k.slice(0,-1)].ad}</b> · <span>${k.endsWith('1')?'Zor':'Normal'}</span>`;
   const l=Object.entries(api.users||{}).filter(([,u])=>u.ritim?.[k]>0).sort((x,y)=>y[1].ritim[k]-x[1].ritim[k]).slice(0,10);
@@ -52,7 +52,7 @@ function mount(el){root=el;el.innerHTML=`<style>${CSS}</style><div class="rt"><d
       <div id="rt-songs"></div>
       <div class="rt-lalt"><div class="rt-sec" id="rt-diff"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div><div class="rt-sec" id="rt-keys"><button type="button" data-v="0" data-ham>D F J K</button><button type="button" data-v="1" data-ham>A S D F</button></div><button type="button" class="rt-go" id="rt-lgo">Oyna</button></div></div></div></div>
       <div class="rt-yan"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Skor tablosu</div><div class="text-xs mb-1" id="rt-hangi"></div><div class="space-y-1" id="rt-tablo"></div></div><div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul>
-      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li><li>Arının Uçuşu'nu bir kez bitirene <b>Arı Kovanı</b> rozeti.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0.</p></div></div></div>`;oyun=kur()}
+      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li><li>Arının Uçuşu'nu bir kez bitirene <b>Arı Kovanı</b> rozeti.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0. Arının Uçuşu: MuseScore / Nicolas, CC0.</p></div></div></div>`;oyun=kur()}
 function kur(){
 const $=i=>root.querySelector('#rt-'+i),cv=$('c'),g=cv.getContext('2d',{alpha:false}),T=window.DOKUNMATIK??matchMedia('(pointer:coarse)').matches;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ritim-'+k))??d}catch{return d}};
@@ -101,7 +101,7 @@ let hard=load('hard',0),keyset=load('keys',0),best=()=>kayit()[sarki+hard]||0;
 const KEYS=[['KeyD','KeyF','KeyJ','KeyK'],['KeyA','KeyS','KeyD','KeyF']];
 const S={mode:'demo'};
 let seg,tiles,bk,ch,loops,t0,est,lastP,bits=[],pops=[],down=[0,0,0,0],face=0;
-function reset(){S.bitti=false;S.kuy=[];seg=[];tiles=[];bk=[];loops=0;sarkiKur();ch=chart(hard);addLoop();S.score=0;S.hits=0;S.head=0;S.bh=0;S.hold=[null,null,null,null];S.loop=0;S.tear=0;S.pend=[];bits=[];pops=[]}
+function reset(){S.bitti=false;S.son=null;S.oran=1;S.kuy=[];seg=[];tiles=[];bk=[];loops=0;sarkiKur();ch=chart(hard);addLoop();S.score=0;S.hits=0;S.head=0;S.bh=0;S.hold=[null,null,null,null];S.loop=0;S.tear=0;S.pend=[];bits=[];pops=[]}
 function addLoop(){const k=loops++,s=15/(bilgi.bpm*(hard?bilgi.zor:1)*(1+bilgi.artis*k)),t=k?seg[k-1].t+LEN*seg[k-1].s:0;seg.push({t,s});
   for(const c of ch)tiles.push({p:k*LEN+c.p,t:t+c.p*s,s,lane:c.lane,ns:c.ns,hold:c.hold,end:t+(c.p+c.hold)*s});
   for(const b of back)bk.push({...b,t:t+b.p*s,s});if(k)bk.push({t,p:0,s,drum:'f'});bk.sort((a,b)=>a.t-b.t)}
@@ -143,9 +143,12 @@ function follow(x){S.pend.length=0;const i=tiles.indexOf(x,S.head),end=tiles[i+1
   while(S.bh<bk.length&&bk[S.bh].t<end){const b=bk[S.bh++];if(b.t>x.t-.002)S.pend.push({w:ac.currentTime+b.t-x.t,b})}}
 function backing(b,w){if(b.drum==='k')hiss(w,.09,.55,120);else if(b.drum==='s')hiss(w,.07,.16,3400);else if(b.drum==='f')flush(w);
   else tone(b.n,w,b.d*b.s*(b.d>2?.95:1.4),b.bass?.3:.12,'triangle',bus)}
-function hit(x,t){const base=S.touch?t:x.t;if(S.touch){const c=ac.currentTime;for(const k of S.kuy)if(k.w>c+.02)try{k.v.o.stop(c)}catch{}S.kuy.length=0;/* erken basınca önceki desenin kalan notaları üst üste binmesin */follow(x);x.end=t+x.hold*x.s}x.hit=true;S.hits++;const good=Math.abs(x.t-t)<.065;S.score+=good?3:1;
-  x.ns.forEach((n,i)=>{const w=i?Math.max(ac.currentTime+.03,at(base+(n.p-x.ns[0].p)*x.s)):ac.currentTime;
-    const v=tone(n.n,w,n.d*x.s*.85,.3,'p');if(S.touch&&i)S.kuy.push({w,v});if(n.oct)tone(n.n-12,w,n.d*x.s*.8,.14,'square');if(x.hold)x.v=v});
+function hit(x,t){const base=S.touch?t:x.t;
+  /* dokunmatikte desenin içindeki notalar oyuncunun basış hızına uyar: yavaş basınca aceleyle dökülmez, hızlı basınca kesilmez */
+  let h=x.s;if(S.touch){if(S.son&&x.p>S.son.p){const o=(t-S.son.t)/(x.p-S.son.p);S.oran=Math.max(.6,Math.min(1.4,(S.oran||1)*.4+o/x.s*.6))}S.son={p:x.p,t};h=x.s*(S.oran||1)}
+  if(S.touch){const c=ac.currentTime;for(const k of S.kuy)if(k.w>c+.02)try{k.v.o.stop(c)}catch{}S.kuy.length=0;/* erken basınca önceki desenin kalan notaları üst üste binmesin */follow(x);x.end=t+x.hold*x.s}x.hit=true;S.hits++;const good=Math.abs(x.t-t)<.065;S.score+=good?3:1;
+  x.ns.forEach((n,i)=>{const w=i?Math.max(ac.currentTime+.03,at(base+(n.p-x.ns[0].p)*h)):ac.currentTime;
+    const v=tone(n.n,w,n.d*h*.85,.3,'p');if(S.touch&&i)S.kuy.push({w,v});if(n.oct)tone(n.n-12,w,n.d*x.s*.8,.14,'square');if(x.hold)x.v=v});
   if(x.hold)S.hold[x.lane]=x;
   face=good?1:0;burst(x.lane,good?12:6,x.fy);if(good||!S.touch)pops.push({l:x.lane,a:1,s:good?'Tam!':'İyi'});hud()}
 function release(l){down[l]=0;const x=S.hold[l];if(!x)return;S.hold[l]=null;
@@ -319,7 +322,7 @@ $('mute').onclick=e=>{e.currentTarget.blur();mute()};
 const rek=(k,z)=>kayit()[k+z]||0,ZOR=['Normal','Zor'];
 function segs(){
   $('kart').innerHTML=`${plak(sarki)}<span class="rt-yz"><b>${NOTA[sarki].ad}</b><small>${ZOR[hard]}</small>${seviye(sarki,hard)}</span><em>Değiştir</em>`;
-  const l=$('songs'),y=l.scrollTop;l.innerHTML=Object.entries(NOTA).map(([k,x])=>`<button type="button" data-v="${k}" aria-pressed="${k===sarki}">${plak(k)}<span class="rt-yz"><b>${x.ad}</b><small data-ham>${x.kim} · ${sure(k)}</small>${seviye(k,hard)}</span><span class="rt-sag"><span>Rekor</span><b>${rek(k,hard)?tl(rek(k,hard)):'–'}</b>${kayit().bitti?.[k]?'<span class="rt-tamam">Bitirdin</span>':''}</span></button>`).join('');l.scrollTop=y;
+  const l=$('songs'),y=l.scrollTop;l.innerHTML=Object.entries(NOTA).map(([k,x])=>`<button type="button" data-v="${k}" aria-pressed="${k===sarki}">${plak(k)}<span class="rt-yz"><b>${x.ad}</b><small data-ham>${x.kim} · ${sure(k,hard)}</small>${seviye(k,hard)}</span><span class="rt-sag"><span>Rekor</span><b>${rek(k,hard)?tl(rek(k,hard)):'–'}</b>${kayit().bitti?.[k]?'<span class="rt-tamam">Bitirdin</span>':''}</span></button>`).join('');l.scrollTop=y;
   [...$('diff').children].forEach((b,z)=>{b.innerHTML=ZOR[z];b.setAttribute('aria-pressed',z===hard)});[...$('keys').children].forEach((b,z)=>b.setAttribute('aria-pressed',z===keyset));tablo(sarki+hard)}
 function liste(a){$('liste').hidden=!a;$('menu').hidden=a;if(a){segs();$('songs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}else segs()}
 /* listede başka şarkı ya da zorluk seçilince son oyunun sonucu kapanır */

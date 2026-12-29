@@ -52,7 +52,7 @@ function mount(el){root=el;el.innerHTML=`<style>${CSS}</style><div class="rt"><d
       <div id="rt-songs"></div>
       <div class="rt-lalt"><div class="rt-sec" id="rt-diff"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div><div class="rt-sec" id="rt-keys"><button type="button" data-v="0" data-ham>D F J K</button><button type="button" data-v="1" data-ham>A S D F</button></div><button type="button" class="rt-go" id="rt-lgo">Oyna</button></div></div></div></div>
       <div class="rt-yan"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Skor tablosu</div><div class="text-xs mb-1" id="rt-hangi"></div><div class="space-y-1" id="rt-tablo"></div></div><div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul>
-      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li><li>Arının Uçuşu'nu bir kez bitirene <b>Arı Kovanı</b> rozeti.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0. Arının Uçuşu: MuseScore / Nicolas, CC0.</p></div></div></div>`;oyun=kur()}
+      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Desen kutuya değince basabilirsin. Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li><li>Arının Uçuşu'nu bir kez bitirene <b>Arı Kovanı</b> rozeti.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0. Arının Uçuşu: MuseScore / Nicolas, CC0.</p></div></div></div>`;oyun=kur()}
 function kur(){
 const $=i=>root.querySelector('#rt-'+i),cv=$('c'),g=cv.getContext('2d',{alpha:false}),T=window.DOKUNMATIK??matchMedia('(pointer:coarse)').matches;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ritim-'+k))??d}catch{return d}};
@@ -109,7 +109,8 @@ function clock(p){const d=Math.max(0,Math.min(.1,p-lastP));lastP=p;
   if(S.mode!=='play'||ac.state!=='running')return;
   if(p-latT>2){latT=p;lat=ac.outputLatency||0}
   est+=d;const e=ac.currentTime-t0-lat-est;est+=Math.abs(e)>.15?e:e*.015}
-const win=()=>hard?.12:.16;
+/* basış penceresi ekranda görünene uyar: desen kutuya değdiği andan (biraz öncesi dahil) kutudan çıkana kadar */
+const degme=x=>(thick()/2+lw()*.3)/PPB()*x.s,erken=x=>Math.max(.14,Math.min(.28,degme(x)+.05)),gec=x=>Math.max(.12,Math.min(.2,degme(x)));
 
 let lastPtr=T?'touch':'mouse';
 addEventListener('pointerdown',e=>lastPtr=e.pointerType||lastPtr,true);
@@ -120,9 +121,10 @@ function demo(){reset();S.mode='demo';est=0;lastP=performance.now()/1000}
 function hud(){$('score').textContent=S.score;$('best').textContent=best()}
 
 function press(l){down[l]=1;if(S.mode!=='play'||ac.state!=='running')return;
-  const t=now(),w=win();let near=false;
+  const t=now();let near=false;
   for(let i=S.head;i<tiles.length;i++){const x=tiles[i];if(x.t-t>.3)break;if(x.hit)continue;near=true;
-    if(x.lane===l){if(Math.abs(x.t-t)<=w)hit(x,t);return}}
+    if(x.lane===l){if(x.t-t<=erken(x)&&t-x.t<=gec(x))hit(x,t);else if(x.t>t)pops.push({l,a:1,s:'Erken!'});return}}
+  if(!near){const x=tiles.find((x,i)=>i>=S.head&&!x.hit);if(x&&x.lane===l&&x.t-t<.7)pops.push({l,a:1,s:'Erken!'})}
   if(near)die(l)}
 /* dokunmatik: desenin kendisine basmak yeter, sıra bozulmaz; eşlik oyuncunun temposunu izler */
 function tap(l,mx,my){down[l]=1;if(S.mode!=='play'||ac.state!=='running')return;
@@ -194,7 +196,7 @@ function bake(){if(!W||!H)return;const w=pw(),x0=px(),L=lw(),h=rh(),th=thick(),t
     g.fillStyle='#3b103044';rr(g,x+5,y-h/2+9,w2-5,h,h*.34);g.fill();const q=g.createLinearGradient(0,y-h/2,0,y+h/2);q.addColorStop(0,'#fff');q.addColorStop(.55,'#fff3e0');q.addColorStop(1,'#d9bfa4');g.fillStyle=q;rr(g,x,y-h/2,w2,h,h*.34);g.fill()});
   o.bowl=mk(W,H-by()+6,g=>{const y=4,k=H-by(),bw=T?W:w+Math.min(20,x0*1.6),x=(W-bw)/2;g.fillStyle='#c9d6e4';rr(g,x+6,y,bw-12,k*2,40);g.fill();g.fillStyle='#fff';rr(g,x,y-4,bw,H*.055,H*.028);g.fill();g.fillStyle='#dfe8f1';rr(g,x+10,y+H*.028,bw-20,H*.014,6);g.fill();
     if(!T){g.fillStyle='#3b1030';g.font=F(H*.034);g.textAlign='center';g.textBaseline='middle';KEYS[keyset].forEach((c,l)=>g.fillText(c[3],x0+(l+.5)*L,y+H*.021))}});
-  o.pop={};for(const t of['Tam!','İyi','+5'])o.pop[t]=INK.map((_,l)=>mk(90,36,g=>{g.font=F(24);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#fffaf0';g.strokeText(t,45,19);g.fillStyle=DARK[l];g.fillText(t,45,19)}));
+  o.pop={};for(const t of['Tam!','İyi','+5','Erken!'])o.pop[t]=INK.map((_,l)=>mk(110,36,g=>{g.font=F(24);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#fffaf0';g.strokeText(t,55,19);g.fillStyle=DARK[l];g.fillText(t,55,19)}));
   sp=o}
 function size(){D=Math.min(cap,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=Math.round(W*D);cv.height=Math.round(H*D);bake();glassDraw();uyan()}
 let raf=0;function uyan(){if(!raf&&gorunur()&&sp){fp=performance.now();lastP=fp/1000;raf=requestAnimationFrame(frame)}}
@@ -269,7 +271,7 @@ function step(){const t=now();
   if(!S.bitti&&S.head>=ch.length){S.bitti=true;bitirdi(sarki)}
   for(let l=0;l<4;l++){const x=S.hold[l];if(x&&t>=x.end-.1){S.hold[l]=null;bonus(x)}}
   while(tiles[S.head].hit)S.head++;
-  if(S.touch?ly()+(posAt(t)-tiles[S.head].p)*PPB()>by()+H*.02:t-tiles[S.head].t>win())die(tiles[S.head].lane)}
+  if(S.touch?ly()+(posAt(t)-tiles[S.head].p)*PPB()>by()+H*.02:t-tiles[S.head].t>gec(tiles[S.head]))die(tiles[S.head].lane)}
 let fp=performance.now(),avg=16,slow=0;
 function frame(p){raf=0;if(!gorunur())return;raf=requestAnimationFrame(frame);if(p-fp<10&&p>fp)return;const raw=p-fp,dt=Math.max(0,Math.min(.05,raw/1000));fp=p;clock(p/1000);
   if(raw<200)avg+=(raw-avg)*.05;
@@ -287,7 +289,7 @@ function frame(p){raf=0;if(!gorunur())return;raf=requestAnimationFrame(frame);if
   else{paper(pos,ppb);line()}
   put(sp.bowl,0,by()-4);{const q=sp.wall,h=Math.ceil(ry()*D);g.drawImage(q.c,0,0,q.c.width,h,0,0,q.w,h/D)}roll(pos,ppb);
   if(bits.length){bits=bits.filter(b=>(b.a-=dt*1.6)>0);for(const b of bits){b.vy+=1100*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=dt*8;const c=Math.cos(b.r)*D,s=Math.sin(b.r)*D;g.setTransform(c,s,-s,c,b.x*D,b.y*D);g.globalAlpha=Math.min(1,b.a*2);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/2,b.s,b.s*.7)}g.setTransform(D,0,0,D,0,0)}
-  if(pops.length){pops=pops.filter(o=>(o.a-=dt*2.4)>0);for(const o of pops){g.globalAlpha=Math.min(1,o.a*2);put(sp.pop[o.s][o.l],px()+(o.l+.5)*lw()-45,Math.min(by()-34,L+(T?14:lw()*.35))-(1-o.a)*10)}}
+  if(pops.length){pops=pops.filter(o=>(o.a-=dt*2.4)>0);for(const o of pops){g.globalAlpha=Math.min(1,o.a*2);put(sp.pop[o.s][o.l],px()+(o.l+.5)*lw()-55,Math.min(by()-34,L+(T?14:lw()*.35))-(1-o.a)*10)}}
   g.globalAlpha=1;
   if(S.mode==='play'&&now()<0){const n=Math.ceil(-now()/(seg[0].s*4));if(n<=3)big(n)}
   if(S.mode==='wait')big(Math.max(1,Math.ceil((cd-p)/1000)));
@@ -305,7 +307,7 @@ document.addEventListener('keydown',e=>{if(!gorunur()||yazi()||e.repeat||e.ctrlK
   if(e.code==='Escape'&&!$('liste').hidden)liste(false);
   else if(e.code==='Escape'||e.code==='KeyP')S.mode==='pause'?resume():pause();
   else if(e.code==='KeyM')mute();
-  else if((e.code==='Space'||e.code==='Enter')&&S.mode!=='demo'&&!$('menu').hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();go()}});
+  else if((e.code==='Space'||e.code==='Enter')&&S.mode!=='demo'&&(S.mode==='play'||S.mode==='wait'||document.activeElement?.tagName!=='BUTTON')){e.preventDefault();/* sayfa kaymasın; kağıt yırtılırken de hemen baştan başlar */if($('liste').hidden&&(S.mode==='dead'||S.mode==='pause'))go()}});
 document.addEventListener('keyup',e=>{if(!gorunur())return;const l=KEYS[keyset].indexOf(e.code);if(l>=0)release(l)});
 cv.addEventListener('touchstart',e=>{if(S.mode!=='demo')e.preventDefault()},{passive:false});
 const hide=()=>{if(S.mode==='wait'){S.mode='play'}pause()};

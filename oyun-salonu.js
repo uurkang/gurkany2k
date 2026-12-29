@@ -11,7 +11,7 @@
     { id: "pinball", ad: "Klozet Pinball", tur: "Topu düşürme, rekor kır", rekor: u => u.pinball?.best && `Rekorun ${tl(u.pinball.best)}` },
     { id: "tugla", ad: "Fayans Kıran", tur: "20 bölüm, fayansları kır, pulları topla", rekor: u => u.tugla?.bitirdi ? "20 bölümü de bitirdin" : u.tugla?.bolum > 1 && `${u.tugla.bolum}. bölümdesin` },
     { id: "yilan", ad: "Kâğıt Yılan", tur: "Ye, uza, kendine çarpma", rekor: u => u.yilan?.best && `Rekorun ${tl(u.yilan.best)}` },
-    { id: "ritim", ad: "Rulo Ritmi", tur: "Kâğıt akarken bas, şarkıyı sen çal", rekor: u => { const n = Math.max(0, ...["turk0", "turk1", "gnos0", "gnos1"].map(k => u.ritim?.[k] || 0)); return n && `Rekorun ${tl(n)}`; } },
+    { id: "ritim", ad: "Rulo Ritmi", tur: "Kâğıt akarken bas, şarkıyı sen çal", rekor: u => { const n = Math.max(0, ...Object.entries(u.ritim || {}).map(([k, v]) => /[01]$/.test(k) && v || 0)); return n && `Rekorun ${tl(n)}`; } },
     { id: "blackjack", ad: "Rulo 21", tur: "Blackjack: 21'e yaklaş", sans: 1, rekor: u => u.bj?.el && `${tl(u.bj.el)} el oynadın` },
     { id: "rulet", ad: "Şans Sifonu", tur: "Rulet: sayını seç, çevir", sans: 1, rekor: u => u.rulet?.el && `${tl(u.rulet.el)} el oynadın` }
   ].filter(o => o.id !== "kul" || window.KulVeri); // dosyaları gelmediyse kapağı da görünmez

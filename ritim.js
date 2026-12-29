@@ -1,5 +1,5 @@
 // RULO RİTMİ (Oyunlar, kod adı ritim) — açılan tuvalet kâğıdında 4 şeritli ritim oyunu. Notalar ritim-nota.js. window.Ritim {init, mount, show, hide, onProfileChanged}
-// Kayıt: users.ritim {oyun, turk0, turk1, gnos0, ...} (şarkı + zorluk: 0 Normal, 1 Zor); girişsizken localStorage masa:ritim. Rulo: her DESEN desende 1, oyun başına en çok EN_RULO.
+// Kayıt: users.ritim {oyun, turk0, turk1, gnos0, ..., bitti: {şarkı: true}} (şarkı + zorluk: 0 Normal, 1 Zor; bitti = bir kez sonuna kadar çalındı, "Arı Kovanı" rozeti bitti.ari); girişsizken localStorage masa:ritim. Rulo: her DESEN desende 1, oyun başına en çok EN_RULO.
 // Hız: her şey bir kez resme çizilir (bake), karede sadece kopyalanır. Dokunmatikte cam düz (glassDraw), bilgisayarda oyun-cam.js'teki gibi bükülür (glassGL).
 (function () {
 "use strict";
@@ -12,12 +12,21 @@ async function kaydet(k,skor,rec,rulo){
   if(!girisli()){if(rec)try{localStorage.setItem('masa:ritim',JSON.stringify({...yerel(),[k]:skor}))}catch{}return}
   const u={'ritim.oyun':api.fs.increment(1)};if(rec)u['ritim.'+k]=skor;if(rulo)u.rulo=api.fs.increment(rulo);
   try{await api.fs.updateDoc(api.fs.doc(api.db,'users',api.user.uid),u);if(rec&&skor>=300)api.postActivity?.('rekor',`Rulo Ritmi'nde yeni rekor kırdı: ${tl(skor)} puan!`)}catch(e){console.warn('Rulo Ritmi',e)}}
+/* şarkı ilk kez sonuna kadar çalındı */
+async function bitirdi(k){const b=kayit().bitti||{};if(b[k])return;
+  if(!girisli()){try{localStorage.setItem('masa:ritim',JSON.stringify({...yerel(),bitti:{...b,[k]:true}}))}catch{}return}
+  try{await api.fs.updateDoc(api.fs.doc(api.db,'users',api.user.uid),{['ritim.bitti.'+k]:true})}catch(e){console.warn('Rulo Ritmi',e)}}
+/* şarkı plağı: rulonun yandan görünüşü, ortasında şarkının işareti */
+const ISARET={turk:'<path d="M20 31a4 3.4 0 1 1-3-3.3V15l13-3v14a4 3.4 0 1 1-3-3.3v-6.5l-7 1.600z"/>',gnos:'<path d="M28.5 29A11 11 0 0 1 21 12a11 11 0 1 0 10 15.5q-1.200 1-2.5 1.5z"/>',ari:'<g><ellipse cx="19" cy="15" rx="4" ry="6" transform="rotate(-25 19 15)" opacity=".75"/><ellipse cx="26" cy="15" rx="4" ry="6" transform="rotate(20 26 15)" opacity=".75"/><ellipse cx="22" cy="25" rx="10" ry="6.5"/><path d="M18 19.5v11M23 19v12M28 20.5v9" stroke="#3b1030" stroke-width="2.6"/></g>'};
+const plak=k=>`<svg class="rt-plak" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="23" r="20.5" fill="#3b103033"/><circle cx="22" cy="21.5" r="20.5" fill="#fff" stroke="#3b1030" stroke-width="2"/><circle cx="22" cy="21.5" r="17.5" fill="none" stroke="#e6d8c2" stroke-width="1.5"/><circle cx="22" cy="21.5" r="15" fill="${NOTA[k].renk||'#e0314f'}"/><g fill="#fffaf0">${ISARET[k]||ISARET.turk}</g></svg>`;
+const sure=k=>{const x=NOTA[k],n=Math.round(x.sira.reduce((a,b)=>a+x.bolum[b][0],0)*15/x.bpm);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const seviye=(k,z)=>`<span class="rt-sev" role="img" aria-label="Zorluk ${(NOTA[k].sev||[3,4])[z]}/5">${[1,2,3,4,5].map(i=>`<i${i<=(NOTA[k].sev||[3,4])[z]?' class="d"':''}></i>`).join('')}</span>`;
 function tablo(k){const b=root?.querySelector('#rt-tablo');if(!b)return;root.querySelector('#rt-hangi').innerHTML=`<b>${NOTA[k.slice(0,-1)].ad}</b> · <span>${k.endsWith('1')?'Zor':'Normal'}</span>`;
   const l=Object.entries(api.users||{}).filter(([,u])=>u.ritim?.[k]>0).sort((x,y)=>y[1].ritim[k]-x[1].ritim[k]).slice(0,10);
   b.innerHTML=l.length?l.map(([id,u],i)=>`<div class="rt-kayit win-inset${id===api.user?.uid?' ben':''}"><span class="truncate"><b>${i+1}.</b> <span data-ham>${api.escapeHtml(u.name||'?')}</span></span><b>${tl(u.ritim[k])}</b></div>`).join(''):'Henüz rekor yok, ilk sen kır.'}
 const CSS=`@font-face{font-family:"Paytone One";src:url(fonts/PaytoneOne-latin.woff2) format("woff2");font-display:swap}@font-face{font-family:"Paytone One";src:url(fonts/PaytoneOne-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
   .rt{--ink:#3b1030;--case:#f5bd3a;--case2:#cf8a12;--hot:#e0314f;--paper:#fffaf0;color:var(--ink);font-family:'Space Mono',monospace}
-  .rt [hidden]{display:none!important}.rt button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}.rt button:focus-visible{outline:3px solid #000;outline-offset:2px}
+  .rt [hidden]{display:none!important}#rt-mp:empty{display:none}.rt button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}.rt button:focus-visible{outline:3px solid #000;outline-offset:2px}
   #rt-case{box-sizing:border-box;width:100%;max-width:500px;height:calc(100vh - 230px);min-height:560px;max-height:860px;margin:0 auto;display:flex;flex-direction:column;padding:9px 12px 13px;border-radius:20px;background:var(--case);box-shadow:inset 5px 0 #ffd96b,inset -7px 0 var(--case2),0 0 0 3px var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #rt-case{scroll-margin:76px 0 72px}@media(min-width:768px){#rt-case{height:calc(100vh - 100px);min-height:480px}}
   .dokunmatik #rt-case{max-width:680px;padding:5px 6px 7px;height:calc(100vh - 200px);height:calc(100dvh - 200px)}
@@ -27,17 +36,23 @@ const CSS=`@font-face{font-family:"Paytone One";src:url(fonts/PaytoneOne-latin.w
   #rt-screen{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;border:4px solid var(--ink);background:#d9738d}#rt-screen.gl{border:0;box-shadow:0 0 0 4px var(--ink)}
   #rt-screen canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}#rt-c{touch-action:none}.gl #rt-c{opacity:0}#rt-cam,#rt-glass{pointer-events:none}#rt-glass{will-change:transform;border-radius:18px}
   #rt-menu{position:absolute;inset:auto 0 0;max-height:100%;overflow:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;background:var(--paper);border-top:5px solid var(--ink)}#rt-mt{font:400 29px/1.1 "Paytone One",sans-serif;margin:0}#rt-mp{margin:0;font-size:14px;line-height:1.4}#rt-mp b{font-size:20px}
-  #rt-secim{display:flex;flex-direction:column;gap:8px}.rt-sec{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:13px;overflow:hidden}.rt .rt-sec button{min-height:44px;padding:4px 6px;background:none;font-weight:700;font-size:14px;line-height:1.25}.rt-sec small{display:block;font-size:12px;font-weight:400}.rt .rt-sec button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.dokunmatik #rt-keys{display:none}
+  .rt #rt-kart{display:flex;align-items:center;gap:11px;min-height:66px;padding:7px 12px 7px 9px;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:15px;line-height:1.25}.rt-plak{flex:none;width:46px;height:46px}.rt-yz{flex:1;min-width:0}.rt-yz b{display:block;font:400 17px/1.2 "Paytone One",sans-serif}.rt-yz small{display:block;font-size:12px}#rt-kart em{flex:none;font-style:normal;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+  #rt-liste{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}.rt-lbas{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--case);border-bottom:4px solid var(--ink)}.rt-lbas h3{margin:0;font:400 23px/1.1 "Paytone One",sans-serif}
+  #rt-songs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.rt #rt-songs button{flex:none;display:flex;align-items:center;gap:11px;min-height:68px;padding:8px 11px 8px 9px;text-align:left;background:#fff;border:3px solid #d9c3aa;border-radius:15px;line-height:1.25}.rt #rt-songs button[aria-pressed=true]{border-color:var(--ink);background:#ffe9a8}.rt-sag{flex:none;text-align:right;font-size:12px}.rt-sag b{display:block;font:400 17px/1.2 "Paytone One",sans-serif;font-variant-numeric:tabular-nums}
+  .rt-sev{display:inline-flex;gap:3px;margin-top:4px}.rt-sev i{width:11px;height:7px;border-radius:2px;background:#3b103026}.rt-sev i.d{background:var(--hot)}.rt-tamam{color:#07665a;font-weight:700}.rt-lalt{display:flex;flex-direction:column;gap:9px;padding:10px 12px 15px;border-top:4px solid var(--ink);background:#fff3d6}.rt .rt-lalt .rt-go{flex:none}
+  .rt-sec{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:13px;overflow:hidden}.rt .rt-sec button{min-height:44px;padding:4px 6px;background:none;font-weight:700;font-size:14px;line-height:1.25}.rt-sec small{display:block;font-size:12px;font-weight:400}.rt .rt-sec button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.dokunmatik #rt-keys{display:none}
   .rt-alt{display:flex;gap:10px}.rt .rt-go{flex:2;min-height:52px;border-radius:14px;background:var(--hot);color:#fff;font:400 21px/1 "Paytone One",sans-serif;box-shadow:0 5px 0 #8e1230}.rt .rt-go.iki{flex:1;background:#fff;color:var(--ink);box-shadow:0 5px 0 #b9a288,inset 0 0 0 3px var(--ink)}.rt-go:active{transform:translateY(4px)}
   .rt-yan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-top:14px;color:#000;font-size:13px}.rt-yan ul{list-style:disc;padding-left:18px;line-height:1.6}.rt-kayit{display:flex;justify-content:space-between;gap:8px;padding:5px 8px}.rt-kayit.ben{background:#ffffcc}`;
 function mount(el){root=el;el.innerHTML=`<style>${CSS}</style><div class="rt"><div id="rt-case"><div class="rt-ust"><div>Skor<b id="rt-score">0</b></div><div>Rekor<b id="rt-best">0</b></div>
       <button type="button" class="rt-ic" id="rt-mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="rt-wave" d="M17 9a4 4 0 0 1 0 6"/></svg></button><button type="button" class="rt-ic" id="rt-pause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
       <div id="rt-screen"><canvas id="rt-c" role="img" aria-label="Rulo Ritmi"></canvas><canvas id="rt-glass" aria-hidden="true"></canvas>
-      <div id="rt-menu"><h3 id="rt-mt"></h3><p id="rt-mp"></p><div id="rt-secim"><div class="rt-sec" id="rt-songs">${Object.entries(NOTA).map(([k,x])=>`<button type="button" data-v="${k}">${x.ad}<small data-ham>${x.kim}</small></button>`).join('')}</div>
-      <div class="rt-sec" id="rt-diff"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Zor</button></div><div class="rt-sec" id="rt-keys"><button type="button" data-v="0" data-ham>D F J K</button><button type="button" data-v="1" data-ham>A S D F</button></div></div>
-      <div class="rt-alt"><button type="button" class="rt-go" id="rt-go"></button><button type="button" class="rt-go iki" id="rt-cik">Çık</button></div></div></div></div>
+      <div id="rt-menu"><h3 id="rt-mt"></h3><p id="rt-mp"></p><button type="button" id="rt-kart"></button>
+      <div class="rt-alt"><button type="button" class="rt-go" id="rt-go"></button><button type="button" class="rt-go iki" id="rt-cik">Çık</button></div></div>
+      <div id="rt-liste" hidden><div class="rt-lbas"><button type="button" class="rt-ic" id="rt-geri" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Şarkı seç</h3></div>
+      <div id="rt-songs"></div>
+      <div class="rt-lalt"><div class="rt-sec" id="rt-diff"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div><div class="rt-sec" id="rt-keys"><button type="button" data-v="0" data-ham>D F J K</button><button type="button" data-v="1" data-ham>A S D F</button></div><button type="button" class="rt-go" id="rt-lgo">Oyna</button></div></div></div></div>
       <div class="rt-yan"><div class="win-window p-3"><div class="font-bold text-sm mb-1">Skor tablosu</div><div class="text-xs mb-1" id="rt-hangi"></div><div class="space-y-1" id="rt-tablo"></div></div><div class="win-window p-3"><div class="font-bold text-sm mb-1">Nasıl oynanır</div><ul>
-      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0.</p></div></div></div>`;oyun=kur()}
+      <li>Her desen melodinin bir parçası. Doğru basarsan şarkıyı sen çalarsın.</li><li><b>Telefon:</b> desenin üstüne dokunman yeter, sırayı bozma.</li><li><b>Bilgisayar:</b> D F J K ya da A S D F. P duraklatır, M sesi kapatır.</li><li>Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.</li><li>Her ${DESEN} desen 1 rulo, bir oyunda en çok ${EN_RULO}.</li><li>Şarkı bitince sifon çekilir, daha hızlı başa döner.</li><li>Arının Uçuşu'nu bir kez bitirene <b>Arı Kovanı</b> rozeti.</li></ul><p class="text-xs mt-2" data-ham>Notalar: Mutopia Project. Gnossienne No. 1: Knute Snortum, CC BY-SA 4.0.</p></div></div></div>`;oyun=kur()}
 function kur(){
 const $=i=>root.querySelector('#rt-'+i),cv=$('c'),g=cv.getContext('2d',{alpha:false}),T=window.DOKUNMATIK??matchMedia('(pointer:coarse)').matches;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ritim-'+k))??d}catch{return d}};
@@ -52,9 +67,10 @@ function sarkiKur(){bilgi=NOTA[sarki];mel=[];back=[];LEN=0;
     if(bilgi.davul.includes(k))for(let p=k==='F'?0:4;p<u-4;p+=2)back.push({p:LEN+p,drum:p%4?'s':'k'});
     LEN+=u}
   back.sort((a,b)=>a.p-b.p)}
-/* melodiden kağıt desenleri: Normal = sekizlik gruplar, Zor = her nota */
-function chart(hard){const o=[];
-  for(const m of mel){const l=o.at(-1);if(!hard&&l&&m.p%2&&l.p===m.p-1&&!l.hold)l.ns.push(m);else o.push({p:m.p,ns:m.g?[{p:m.p,n:m.g,d:.6},{...m,p:m.p+.5}]:[m],hold:m.d>=4?Math.min(m.d,12):0})}
+/* melodiden kağıt desenleri: bir desen en çok grup kadar onaltılık taşır (varsayılan Normal 2, Zor 1) */
+const grup=()=>(bilgi.grup||[2,1])[hard?1:0];
+function chart(hard){const o=[],G=grup();
+  for(const m of mel){const l=o.at(-1);if(G>1&&l&&m.p%G&&!l.hold&&m.d<4&&Math.floor(l.p/G)===Math.floor(m.p/G)&&m.p-l.ns.at(-1).p===1)l.ns.push(m);else o.push({p:m.p,ns:m.g?[{p:m.p,n:m.g,d:.6},{...m,p:m.p+.5}]:[m],hold:m.d>=4?Math.min(m.d,12):0})}
   let lane=1,prev=70;
   for(const t of o){const n=(t.ns[0].d<1?t.ns[1]:t.ns[0]).n,s=n-prev;let k=lane+(s<0?-1:1)*(Math.abs(s)>4?2:1);
     if(k<0||k>3)k=k<0?(lane+1):(lane-1);t.lane=lane=k;prev=n}
@@ -85,7 +101,7 @@ let hard=load('hard',0),keyset=load('keys',0),best=()=>kayit()[sarki+hard]||0;
 const KEYS=[['KeyD','KeyF','KeyJ','KeyK'],['KeyA','KeyS','KeyD','KeyF']];
 const S={mode:'demo'};
 let seg,tiles,bk,ch,loops,t0,est,lastP,bits=[],pops=[],down=[0,0,0,0],face=0;
-function reset(){seg=[];tiles=[];bk=[];loops=0;sarkiKur();ch=chart(hard);addLoop();S.score=0;S.hits=0;S.head=0;S.bh=0;S.hold=[null,null,null,null];S.loop=0;S.tear=0;S.pend=[];bits=[];pops=[]}
+function reset(){S.bitti=false;S.kuy=[];seg=[];tiles=[];bk=[];loops=0;sarkiKur();ch=chart(hard);addLoop();S.score=0;S.hits=0;S.head=0;S.bh=0;S.hold=[null,null,null,null];S.loop=0;S.tear=0;S.pend=[];bits=[];pops=[]}
 function addLoop(){const k=loops++,s=15/(bilgi.bpm*(hard?bilgi.zor:1)*(1+bilgi.artis*k)),t=k?seg[k-1].t+LEN*seg[k-1].s:0;seg.push({t,s});
   for(const c of ch)tiles.push({p:k*LEN+c.p,t:t+c.p*s,s,lane:c.lane,ns:c.ns,hold:c.hold,end:t+(c.p+c.hold)*s});
   for(const b of back)bk.push({...b,t:t+b.p*s,s});if(k)bk.push({t,p:0,s,drum:'f'});bk.sort((a,b)=>a.t-b.t)}
@@ -102,7 +118,7 @@ const win=()=>hard?.12:.16;
 
 let lastPtr=T?'touch':'mouse';
 addEventListener('pointerdown',e=>lastPtr=e.pointerType||lastPtr,true);
-function start(){api.muzikDur?.();audio();ac.resume();tam(true);if(!T)yerles();S.touch=lastPtr==='touch';const g0=bus.gain;g0.cancelScheduledValues(0);g0.value=1;reset();S.mode='play';$('menu').hidden=true;
+function start(){api.muzikDur?.();audio();ac.resume();tam(true);if(!T)yerles();S.touch=lastPtr==='touch';const g0=bus.gain;g0.cancelScheduledValues(0);g0.value=1;reset();S.mode='play';$('menu').hidden=$('liste').hidden=true;
   const s=seg[0].s;t0=ac.currentTime+s*16+.15;est=-(s*16+.15);lastP=performance.now()/1000;
   for(let i=0;i<4;i++)tone(i===3?81:69,at(-s*4*(4-i)),.06,.25,'square');S.count=true;hud()}
 function demo(){reset();S.mode='demo';est=0;lastP=performance.now()/1000}
@@ -127,9 +143,9 @@ function follow(x){S.pend.length=0;const i=tiles.indexOf(x,S.head),end=tiles[i+1
   while(S.bh<bk.length&&bk[S.bh].t<end){const b=bk[S.bh++];if(b.t>x.t-.002)S.pend.push({w:ac.currentTime+b.t-x.t,b})}}
 function backing(b,w){if(b.drum==='k')hiss(w,.09,.55,120);else if(b.drum==='s')hiss(w,.07,.16,3400);else if(b.drum==='f')flush(w);
   else tone(b.n,w,b.d*b.s*(b.d>2?.95:1.4),b.bass?.3:.12,'triangle',bus)}
-function hit(x,t){const base=S.touch?t:x.t;if(S.touch){follow(x);x.end=t+x.hold*x.s}x.hit=true;S.hits++;const good=Math.abs(x.t-t)<.065;S.score+=good?3:1;
+function hit(x,t){const base=S.touch?t:x.t;if(S.touch){const c=ac.currentTime;for(const k of S.kuy)if(k.w>c+.02)try{k.v.o.stop(c)}catch{}S.kuy.length=0;/* erken basınca önceki desenin kalan notaları üst üste binmesin */follow(x);x.end=t+x.hold*x.s}x.hit=true;S.hits++;const good=Math.abs(x.t-t)<.065;S.score+=good?3:1;
   x.ns.forEach((n,i)=>{const w=i?Math.max(ac.currentTime+.03,at(base+(n.p-x.ns[0].p)*x.s)):ac.currentTime;
-    const v=tone(n.n,w,n.d*x.s*.85,.3,'p');if(n.oct)tone(n.n-12,w,n.d*x.s*.8,.14,'square');if(x.hold)x.v=v});
+    const v=tone(n.n,w,n.d*x.s*.85,.3,'p');if(S.touch&&i)S.kuy.push({w,v});if(n.oct)tone(n.n-12,w,n.d*x.s*.8,.14,'square');if(x.hold)x.v=v});
   if(x.hold)S.hold[x.lane]=x;
   face=good?1:0;burst(x.lane,good?12:6,x.fy);if(good||!S.touch)pops.push({l:x.lane,a:1,s:good?'Tam!':'İyi'});hud()}
 function release(l){down[l]=0;const x=S.hold[l];if(!x)return;S.hold[l]=null;
@@ -143,7 +159,7 @@ function bitir(){const rec=S.score>best(),rulo=Math.min(EN_RULO,Math.floor(S.hit
 function menu(tur,x){const son=tur==='son',dur=tur==='dur';
   $('mt').textContent=son?(x.rec&&x.skor?'Yeni rekorun!':'Kağıt koptu!'):dur?'Durakladı':'Rulo Ritmi';
   $('mp').innerHTML=son?`<b>${tl(x.skor)}</b> <span>puan</span>${x.rulo?girisli()?` <span>· +${tl(x.rulo)} rulo kazandın</span>`:`<br><span>Giriş yapmış olsaydın ${tl(x.rulo)} rulo kazanırdın.</span>`:''}`:dur?'<span>Devam edince 3 saniye sayar.</span>':T?'<span>Gelen desenlere sırayla dokun, uzunlarda basılı tut. Tek hatada kağıt kopar.</span>':'<span>Desen çizgiye gelince o tuşa bas, uzunlarda basılı tut. Tek hatada kağıt kopar.</span>';
-  $('go').textContent=son?'Tekrar oyna':dur?'Devam et':'Oyna';$('secim').hidden=dur;$('cik').hidden=tur==='ilk';$('menu').hidden=false;segs()}
+  $('go').textContent=son?'Tekrar oyna':dur?'Devam et':'Oyna';$('kart').hidden=dur;$('cik').hidden=tur==='ilk';$('liste').hidden=true;$('menu').hidden=false;segs()}
 /* telefonda oynarken bütün ekranı kaplar */
 function yerles(){$('case').scrollIntoView({block:T?'end':'start',behavior:'auto'})}
 function tam(a){if(T)$('case').classList.toggle('rt-tam',a)}
@@ -158,7 +174,7 @@ function go(){if(S.mode==='pause'){tam(true);resume()}else if(S.mode==='demo'||S
 const INK=['#1f6fd6','#e0314f','#0e9a86','#8a3fd1'],DARK=['#124a96','#98162e','#07665a','#5b2592'];
 let W=400,H=600,cap=T?1.5:2,D=1,sp=null;
 const pw=()=>W-(T?10:Math.max(24,W*.09)),px=()=>(W-pw())/2,lw=()=>pw()/4,ly=()=>H*(T?.84:.78),ry=()=>H*(T?.06:.115),rh=()=>H*(T?.085:.1),by=()=>H*(T?.935:.9);
-const PPB=()=>H*(T?(hard?.15:.108):(hard?.118:.09)),thick=()=>Math.min(lw()*(T?1.6:1),PPB()*(hard?.9:1.8)),gap=()=>T?2:5;
+const PPB=()=>H*(bilgi.akis||[.108,.15,.09,.118])[(T?0:2)+(hard?1:0)],thick=()=>Math.min(lw()*(T?1.6:1),PPB()*.9*grup()),gap=()=>T?2:5;
 const F=n=>'400 '+Math.round(n)+'px "Paytone One",sans-serif';
 function rr(g,x,y,w,h,r){g.beginPath();if(!g.roundRect){g.rect(x,y,w,h);return}g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))}
 function motif(g,l,x,y,s,c){g.fillStyle=c;g.beginPath();
@@ -169,7 +185,7 @@ function motif(g,l,x,y,s,c){g.fillStyle=c;g.beginPath();
   g.fill();if(l===2){g.fillStyle=DARK[2];g.beginPath();g.arc(x,y,s*.24,0,7);g.fill()}}
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=Math.ceil(w*D);c.height=Math.ceil(h*D);const q=c.getContext('2d');q.scale(D,D);fn(q);return{c,w:c.width/D,h:c.height/D}}
 const put=(s,x,y)=>g.drawImage(s.c,x,y,s.w,s.h);
-function bake(){if(!W||!H)return;const w=pw(),x0=px(),L=lw(),h=rh(),th=thick(),tw=L-gap()*2,o={hard};
+function bake(){if(!W||!H)return;const w=pw(),x0=px(),L=lw(),h=rh(),th=thick(),tw=L-gap()*2,o={ne:sarki+hard};
   o.wall=mk(W,H,g=>{g.fillStyle='#d9738d';g.fillRect(0,0,W,H);const s=W/6;g.strokeStyle='#ea93a8';g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=s){g.moveTo(x,0);g.lineTo(x,H)}for(let y=0;y<=H;y+=s){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()});
   o.paper=mk(w,H+32,g=>{g.fillStyle='#fffaf0';g.fillRect(0,0,w,H+32);g.strokeStyle='#efe3d2';g.lineWidth=1.6;g.beginPath();
     for(let y=0;y<H+32;y+=32)for(let x=0;x<w;x+=32){g.moveTo(x,y+16);g.quadraticCurveTo(x+10,y+10,x+16,y);g.quadraticCurveTo(x+22,y+10,x+32,y+16);g.quadraticCurveTo(x+22,y+22,x+16,y+32);g.quadraticCurveTo(x+10,y+22,x,y+16)}g.stroke();
@@ -252,6 +268,7 @@ function step(){const t=now();
   if(S.touch){while(S.pend.length&&S.pend[0].w<ac.currentTime+.05){const o=S.pend.shift();backing(o.b,o.w)}}
   else while(S.bh<bk.length&&bk[S.bh].t<t+.18){const b=bk[S.bh++];backing(b,at(b.t))}
   const L=Math.floor(posAt(t)/LEN);if(L>S.loop){S.loop=L;S.msg={s:'Hızlan!',a:1.4}}
+  if(!S.bitti&&S.head>=ch.length){S.bitti=true;bitirdi(sarki)}
   for(let l=0;l<4;l++){const x=S.hold[l];if(x&&t>=x.end-.1){S.hold[l]=null;bonus(x)}}
   while(tiles[S.head].hit)S.head++;
   if(S.touch?ly()+(posAt(t)-tiles[S.head].p)*PPB()>by()+H*.02:t-tiles[S.head].t>win())die(tiles[S.head].lane)}
@@ -262,7 +279,7 @@ function frame(p){raf=0;if(!gorunur())return;raf=requestAnimationFrame(frame);if
   if(S.mode==='play'&&avg>20){if(++slow>70&&D>1){cap=D>1.5?1.5:D>1.25?1.25:1;slow=0;avg=16;size()}}else slow=0;
   step();
   if(S.mode==='wait'&&p>cd){S.mode='play';lastP=p/1000;ac.resume()}
-  if(!sp)return;if(sp.hard!==hard)bake();
+  if(!sp)return;if(sp.ne!==sarki+hard)bake();
   g.setTransform(D,0,0,D,0,0);put(sp.wall,0,0);
   const ppb=PPB(),pos=S.mode==='dead'?S.tp:posAt(now()),L=ly();
   if(S.mode==='dead'){S.tear=Math.min(1,S.tear+dt*1.3);const f=S.tear**2*H*.9,x=px(),n=18;
@@ -287,7 +304,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const yazi=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 document.addEventListener('keydown',e=>{if(!gorunur()||yazi()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const l=KEYS[keyset].indexOf(e.code);
   if(l>=0){press(l);return}
-  if(e.code==='Escape'||e.code==='KeyP')S.mode==='pause'?resume():pause();
+  if(e.code==='Escape'&&!$('liste').hidden)liste(false);
+  else if(e.code==='Escape'||e.code==='KeyP')S.mode==='pause'?resume():pause();
   else if(e.code==='KeyM')mute();
   else if((e.code==='Space'||e.code==='Enter')&&S.mode!=='demo'&&!$('menu').hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();go()}});
 document.addEventListener('keyup',e=>{if(!gorunur())return;const l=KEYS[keyset].indexOf(e.code);if(l>=0)release(l)});
@@ -298,13 +316,20 @@ $('go').onclick=()=>{$('go').blur();go()};$('cik').onclick=cik;$('pause').onclic
 function mute(){muted=!muted;save('mute',muted);if(master)master.gain.value=muted?0:.8;showMute()}
 function showMute(){$('mute').setAttribute('aria-pressed',muted);$('mute').setAttribute('aria-label',muted?'Sesi aç':'Sesi kapat');$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9a4 4 0 0 1 0 6')}
 $('mute').onclick=e=>{e.currentTarget.blur();mute()};
-const segs=()=>{for(const[i,v]of[['diff',hard],['keys',keyset],['songs',sarki]])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.v===String(v));tablo(sarki+hard)};
-$('diff').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;hard=+v;save('hard',hard);segs();e.target.blur();secildi()};
-function secildi(){if(S.mode==='dead'){S.mode='demo'}demo();hud()}
-$('songs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sarki=b.dataset.v;save('sarki',sarki);segs();b.blur();secildi()};
-$('keys').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;keyset=+v;save('keys',keyset);segs();bake();e.target.blur()};
+const rek=(k,z)=>kayit()[k+z]||0,ZOR=['Normal','Zor'];
+function segs(){
+  $('kart').innerHTML=`${plak(sarki)}<span class="rt-yz"><b>${NOTA[sarki].ad}</b><small>${ZOR[hard]}</small>${seviye(sarki,hard)}</span><em>Değiştir</em>`;
+  const l=$('songs'),y=l.scrollTop;l.innerHTML=Object.entries(NOTA).map(([k,x])=>`<button type="button" data-v="${k}" aria-pressed="${k===sarki}">${plak(k)}<span class="rt-yz"><b>${x.ad}</b><small data-ham>${x.kim} · ${sure(k)}</small>${seviye(k,hard)}</span><span class="rt-sag"><span>Rekor</span><b>${rek(k,hard)?tl(rek(k,hard)):'–'}</b>${kayit().bitti?.[k]?'<span class="rt-tamam">Bitirdin</span>':''}</span></button>`).join('');l.scrollTop=y;
+  [...$('diff').children].forEach((b,z)=>{b.innerHTML=ZOR[z];b.setAttribute('aria-pressed',z===hard)});[...$('keys').children].forEach((b,z)=>b.setAttribute('aria-pressed',z===keyset));tablo(sarki+hard)}
+function liste(a){$('liste').hidden=!a;$('menu').hidden=a;if(a){segs();$('songs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}else segs()}
+/* listede başka şarkı ya da zorluk seçilince son oyunun sonucu kapanır */
+function secildi(){demo();hud();$('mt').textContent='Rulo Ritmi';$('mp').innerHTML='';$('go').textContent='Oyna';segs()}
+$('kart').onclick=()=>liste(true);$('geri').onclick=()=>liste(false);$('lgo').onclick=()=>{$('lgo').blur();start()};
+$('diff').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v===undefined||+v===hard)return;hard=+v;save('hard',hard);secildi()};
+$('songs').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v||v===sarki)return;sarki=v;save('sarki',sarki);secildi()};
+$('keys').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v===undefined)return;keyset=+v;save('keys',keyset);segs();bake()};
 segs();showMute();demo();hud();glassGL();menu('ilk');ro.observe(cv);
-return{S,get tiles(){return tiles},now:()=>est,at:x=>[px()+(x.lane+.5)*lw(),ly()-(x.p-posAt(est))*PPB()],keys:()=>KEYS[keyset],goster(){uyan();if(S.mode==='demo')menu('ilk');hud();if(T)setTimeout(yerles,0)},gizle(){hide();if(S.mode==='pause')tam(false)},yenile(){hud();tablo(sarki+hard)}}
+return{S,get tiles(){return tiles},now:()=>est,at:x=>[px()+(x.lane+.5)*lw(),ly()-(x.p-posAt(est))*PPB()],keys:()=>KEYS[keyset],goster(){uyan();if(S.mode==='demo')menu('ilk');hud();if(T)setTimeout(yerles,0)},gizle(){hide();if(S.mode==='pause')tam(false)},yenile(){hud();segs()}}
 }
 window.Ritim={init(a){api=a},mount,show(){acik=true;oyun?.goster()},hide(){if(!acik)return;oyun?.gizle();acik=false},onProfileChanged(){if(acik&&oyun?.S.mode!=='play')oyun?.yenile()},_t:{get o(){return oyun}}};
 })();

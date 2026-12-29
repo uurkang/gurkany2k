@@ -2314,5 +2314,13 @@ window.DIL_EN = {
   "Çizgide tam vuruş 3, diğerleri 1 puan. Uzun deseni sonuna kadar tutarsan +5.": "A perfect hit on the line is 3 points, others 1. Hold a long pattern to the end for +5.",
   "Her {} desen 1 rulo, bir oyunda en çok {}.": "1 roll per {} patterns, at most {} per game.",
   "Şarkı bitince sifon çekilir, daha hızlı başa döner.": "When the song ends it flushes and starts over faster.",
-  "Rulo Ritmi'nde yeni rekor kırdı: {} puan!": "set a new Roll Rhythm record: {} points!"
+  "Rulo Ritmi'nde yeni rekor kırdı: {} puan!": "set a new Roll Rhythm record: {} points!",
+  "Arının Uçuşu": "Flight of the Bumblebee",
+  "Şarkı seç": "Pick a song",
+  "Geri": "Back",
+  "Bitirdin": "Finished",
+  "Zorluk {}/5": "Difficulty {}/5",
+  "Arı Kovanı": "Beehive",
+  "Arının Uçuşu'nu bir kez bitirene": "Finish Flight of the Bumblebee once to get the",
+  "Rulo Ritmi'nde Arının Uçuşu'nu sonuna kadar çal.": "Play Flight of the Bumblebee to the end in Roll Rhythm."
 };

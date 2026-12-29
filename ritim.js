@@ -3,7 +3,7 @@
 // Hız: her şey bir kez resme çizilir (bake), karede sadece kopyalanır. Dokunmatikte cam düz (glassDraw), bilgisayarda oyun-cam.js'teki gibi bükülür (glassGL).
 (function () {
 "use strict";
-if(!window.RitimNota)return; // nota dosyası gelmediyse oyun kartı da görünmez (oyun-salonu.js)
+if(!window.RitimNota||!window.RitimSes)return; // nota dosyası gelmediyse oyun kartı da görünmez (oyun-salonu.js)
 const NOTA=window.RitimNota,DESEN=5,EN_RULO=150,tl=n=>Number(n).toLocaleString('tr-TR');
 let api=null,root=null,oyun=null,acik=false;
 const gorunur=()=>acik,girisli=()=>!!(api?.user&&api?.profile),yerel=()=>{try{return JSON.parse(localStorage.getItem('masa:ritim'))||{}}catch{return{}}};
@@ -66,6 +66,7 @@ function sarkiKur(){bilgi=NOTA[sarki];mel=[];back=[];LEN=0;
     for(const w of e.split(' ')){const[p,n,d]=w.split('.').map(Number);back.push({p:LEN+p,n,d,bass:n<53})}
     if(bilgi.davul.includes(k))for(let p=k==='F'?0:4;p<u-4;p+=2)back.push({p:LEN+p,drum:p%4?'s':'k'});
     LEN+=u}
+  if(bilgi.kirik)for(let p=bilgi.kirik[0];p<bilgi.kirik[1];p+=2){const q=p%16;back.push({p,drum:'h'});if(q===0||q===10)back.push({p,drum:'k'});if(q===4||q===12)back.push({p,drum:'s'})}
   back.sort((a,b)=>a.p-b.p)}
 /* melodiden kağıt desenleri: bir desen en çok grup kadar onaltılık taşır (varsayılan Normal 2, Zor 1) */
 const grup=()=>(bilgi.grup||[2,1])[hard?1:0];
@@ -77,17 +78,11 @@ function chart(hard){const o=[],G=grup();
   return o}
 
 /* ---------- Ses ---------- */
-let ac,master,bus,pulse,noise,muted=load('mute',api.ses===false);
+let ac,master,bus,melo,ses,noise,muted=load('mute',api.ses===false);
 function audio(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   master=ac.createGain();master.gain.value=muted?0:.8;const cp=ac.createDynamicsCompressor();master.connect(cp).connect(ac.destination);
-  bus=ac.createGain();bus.connect(master);
-  const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let i=1;i<N;i++)re[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*.25);pulse=ac.createPeriodicWave(re,im);
+  ses=window.RitimSes(ac,master);bus=ses.yol(.22);melo=ses.yol(.2);ses.davullar();
   noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noise.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(i%3===0)v=Math.random()*2-1;d[i]=v}}
-const hz=n=>440*2**((n-69)/12);
-function tone(n,at,dur,vol,type,out=master){const o=ac.createOscillator(),e=ac.createGain();at=Math.max(at,ac.currentTime);
-  type==='p'?o.setPeriodicWave(pulse):o.type=type;o.frequency.value=hz(n);
-  e.gain.setValueAtTime(vol,at);e.gain.setTargetAtTime(vol*.45,at,.09);e.gain.setTargetAtTime(0,at+dur,.025);
-  o.connect(e).connect(out);o.start(at);o.stop(at+dur+.2);return{o,e}}
 function hiss(at,dur,vol,f,out=bus){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();at=Math.max(at,ac.currentTime);s.buffer=noise;s.loop=true;q.type='bandpass';q.frequency.value=f;q.Q.value=.6;
   e.gain.setValueAtTime(vol,at);e.gain.exponentialRampToValueAtTime(.001,at+dur);s.connect(q).connect(e).connect(out);s.start(at);s.stop(at+dur);return q}
 function flush(at){const q=hiss(at,1.1,.35,1800,master);q.frequency.setValueAtTime(2200,at);q.frequency.exponentialRampToValueAtTime(260,at+1.1)}
@@ -118,9 +113,9 @@ const win=()=>hard?.12:.16;
 
 let lastPtr=T?'touch':'mouse';
 addEventListener('pointerdown',e=>lastPtr=e.pointerType||lastPtr,true);
-function start(){api.muzikDur?.();audio();ac.resume();tam(true);if(!T)yerles();S.touch=lastPtr==='touch';const g0=bus.gain;g0.cancelScheduledValues(0);g0.value=1;reset();S.mode='play';$('menu').hidden=$('liste').hidden=true;
+function start(){api.muzikDur?.();audio();ac.resume();{const c=bilgi.ses,h=[['marimba',69],['marimba',81]];for(const m of mel){h.push([c[0],m.n]);if(m.oct)h.push([c[0],m.n-12])}for(const b of back)if(!b.drum)h.push([b.bass?'bas':b.d>2?c[2]:c[1],b.n]);ses.hazirla(h)}tam(true);if(!T)yerles();S.touch=lastPtr==='touch';const g0=bus.gain;g0.cancelScheduledValues(0);g0.value=1;reset();S.mode='play';$('menu').hidden=$('liste').hidden=true;
   const s=seg[0].s;t0=ac.currentTime+s*16+.15;est=-(s*16+.15);lastP=performance.now()/1000;
-  for(let i=0;i<4;i++)tone(i===3?81:69,at(-s*4*(4-i)),.06,.25,'square');S.count=true;hud()}
+  for(let i=0;i<4;i++)ses.cal('marimba',i===3?81:69,at(-s*4*(4-i)),.1,.4,melo);S.count=true;hud()}
 function demo(){reset();S.mode='demo';est=0;lastP=performance.now()/1000}
 function hud(){$('score').textContent=S.score;$('best').textContent=best()}
 
@@ -141,14 +136,14 @@ function tap(l,mx,my){down[l]=1;if(S.mode!=='play'||ac.state!=='running')return;
   if(S.hits&&l!==a.lane&&l!==b.lane&&!S.hold[l])die(l)}
 function follow(x){S.pend.length=0;const i=tiles.indexOf(x,S.head),end=tiles[i+1].t-.002;
   while(S.bh<bk.length&&bk[S.bh].t<end){const b=bk[S.bh++];if(b.t>x.t-.002)S.pend.push({w:ac.currentTime+b.t-x.t,b})}}
-function backing(b,w){if(b.drum==='k')hiss(w,.09,.55,120);else if(b.drum==='s')hiss(w,.07,.16,3400);else if(b.drum==='f')flush(w);
-  else tone(b.n,w,b.d*b.s*(b.d>2?.95:1.4),b.bass?.3:.12,'triangle',bus)}
+function backing(b,w){const c=bilgi.ses;if(b.drum==='f')flush(w);else if(b.drum)ses.vur(b.drum,w,{k:.5,s:.3,h:.1}[b.drum],bus);else if(b.bass)ses.cal('bas',b.n,w,Math.max(.12,b.d*b.s*(b.d>2?.95:1.5)),.42,bus);
+  else if(b.d>2)ses.cal(c[2],b.n,w,b.d*b.s*.95,.11,bus);else ses.cal(c[1],b.n,w,Math.max(.12,b.d*b.s*1.6),.2,bus)}
 function hit(x,t){const base=S.touch?t:x.t;
   /* dokunmatikte desenin içindeki notalar oyuncunun basış hızına uyar: yavaş basınca aceleyle dökülmez, hızlı basınca kesilmez */
   let h=x.s;if(S.touch){if(S.son&&x.p>S.son.p){const o=(t-S.son.t)/(x.p-S.son.p);S.oran=Math.max(.6,Math.min(1.4,(S.oran||1)*.4+o/x.s*.6))}S.son={p:x.p,t};h=x.s*(S.oran||1)}
   if(S.touch){const c=ac.currentTime;for(const k of S.kuy)if(k.w>c+.02)try{k.v.o.stop(c)}catch{}S.kuy.length=0;/* erken basınca önceki desenin kalan notaları üst üste binmesin */follow(x);x.end=t+x.hold*x.s}x.hit=true;S.hits++;const good=Math.abs(x.t-t)<.065;S.score+=good?3:1;
   x.ns.forEach((n,i)=>{const w=i?Math.max(ac.currentTime+.03,at(base+(n.p-x.ns[0].p)*h)):ac.currentTime;
-    const v=tone(n.n,w,n.d*h*.85,.3,'p');if(S.touch&&i)S.kuy.push({w,v});if(n.oct)tone(n.n-12,w,n.d*x.s*.8,.14,'square');if(x.hold)x.v=v});
+    const v=ses.cal(bilgi.ses[0],n.n,w,Math.max(.1,n.d*h*1.05),.5,melo);if(S.touch&&i)S.kuy.push({w,v});if(n.oct)ses.cal(bilgi.ses[0],n.n-12,w,Math.max(.1,n.d*x.s),.26,melo);if(x.hold)x.v=v});
   if(x.hold)S.hold[x.lane]=x;
   face=good?1:0;burst(x.lane,good?12:6,x.fy);if(good||!S.touch)pops.push({l:x.lane,a:1,s:good?'Tam!':'İyi'});hud()}
 function release(l){down[l]=0;const x=S.hold[l];if(!x)return;S.hold[l]=null;

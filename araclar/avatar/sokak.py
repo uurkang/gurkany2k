@@ -70,7 +70,7 @@ def yel_y(t,e):                                          # kol evi saçağı: al
 def yel_u(t,e): S=R(t,{27:(14,17),28:(12,17),30:(12,16)},PKT); t.ekle(S,PKT,2); t.koy([(12,31),(14,31),(14,32),(16,31)],PKT.r[1])
 # ---- sopalar: sap yumrukta, ucu öne ve aşağı (kılıçlarla aynı tutuş)
 def sopa_(p,sap,metal):                                   # tek düz eksen: sap yumrukta ince, uca doğru azar azar ve eşit kalınlaşır (şişkinlik yok)
-    A,B_=(41,53.4),(2,73.4); n=((B_[0]-A[0])**2+(B_[1]-A[1])**2)**.5; dx,dy=(B_[0]-A[0])/n,(B_[1]-A[1])/n
+    A,B_=(41,53.4),(-2.8,75.9); n=((B_[0]-A[0])**2+(B_[1]-A[1])**2)**.5; dx,dy=(B_[0]-A[0])/n,(B_[1]-A[1])/n
     def f(t):
         N={}
         for x in range(-5,46):

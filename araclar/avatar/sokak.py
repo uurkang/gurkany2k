@@ -22,19 +22,18 @@ def horoz(t):
     G=R(t,cok((15,6),(18,6),(22,13),(19,16),(14,19),(12,17),(11,12)),GAG); t.ekle(yol((15,8),(13,16)),GAG,5); t.ekle(yol((16,8),(14,16)),GAG,4); t.ekle(yol((20,11),(17,16)),GAG,1); t.koy([(13,11),(19,11)],GAG[0])
     t.koy(ala({6:(12,13),7:(11,13),9:(11,13),10:(12,13)}),K('08060c')); t.koy(ala({6:(24,26),7:(23,27),9:(23,27),10:(24,26)}),K('08060c'))
 # ---- motorcu kaskı: DESENSİZ, rengi avatar.kaskRenk; tentürdiyot lekeli. Küçültülmeden, gerçek pikselle çizilir ki kenarı pürüzsüz dönsün
-def kask(t):                                             # köşeli yarış kaskı: basık tepe, düz arka, öne çıkan çene (yuvarlak hali Gürkan beğenmedi, 30 Aralık)
-    p=KSK; S=R(t,ala({-4:(17,28),-3:(14,30),-2:(12,32),-1:(11,33),1:(10,34),3:(10,35),14:(10,35),15:(9,35),17:(9,34),20:(9,33),21:(10,33),22:(11,32),23:(12,32)}),p,duz=True); I={q for q in S if not t.k[q]}
+def kask(t):                                             # küçük, ince hatlı yarış kaskı: basık tepe, öne çıkan ince çene, enseye doğru daralır (yuvarlak hali Gürkan beğenmedi, 30 Aralık)
+    p=KSK; S=R(t,ala({-2:(17,26),-1:(14,28),0:(13,30),1:(12,31),3:(11,32),11:(11,32),13:(10,32),15:(10,31),17:(10,30),18:(11,29),19:(11,29),20:(12,28),21:(14,27)}),p,duz=True); I={q for q in S if not t.k[q]}
     E=lambda f,n:t.ekle([q for q in I if f(*q)],p,n)
-    E(lambda x,y:x>29-(y>14)*2,2); E(lambda x,y:x>32-(y>14)*2,1); E(lambda x,y:y<1 and x<25-y,4); E(lambda x,y:y==-2 and 15<x<23 or y==-1 and 13<x<19,5)          # düz yüzeyler: tepe açık, arka koyu
-    V_=cok((9,4),(26,4),(30,8),(28,13),(25,14),(9,14))&S
+    E(lambda x,y:x>28-max(0,y-12)//2,2); E(lambda x,y:x>30-max(0,y-12)//2,1); E(lambda x,y:y<2 and x<24-y,4); E(lambda x,y:y==0 and 15<x<22 or y==1 and 13<x<17,5)
+    V_=ala({5:(9,25),6:(9,27),7:(9,27),8:(9,27),9:(9,26),10:(9,26),11:(9,25),12:(9,22)})&S
     E(lambda x,y:(x,y) not in V_ and (x,y+1) in V_,1); E(lambda x,y:(x,y) not in V_ and (x,y-1) in V_,5)
     R(t,V_,SDR,duz=True); C={q for q in V_ if not t.k[q]}
-    for q in C: t.koy([q],CAMK.r[4] if q[1]<7 else CAMK.r[2] if q[1]<11 else CAMK.r[1])
-    t.koy([q for q in yol((16,5),(12,12)) if q in C],K('8ca4c4')); t.koy([q for q in yol((17,5),(13,12)) if q in C],K('5c7494')); t.koy([q for q in ((16,5),(16,6)) if q in C],K('e4f0ff')); t.koy([q for q in yol((26,6),(24,10)) if q in C],K('445a78'))
-    t.koy(ala({8:(31,32),9:(31,32)}),p.r[0]); t.koy([(31,8)],p.r[5])                                         # menteşe vidası
-    t.koy([q for q in yol((28,16),(23,21)) if q in I],p.r[1]); t.koy([q for q in yol((27,16),(22,21)) if q in I],p.r[5])        # çene kırığı
-    t.koy(ala({17:(13,19),18:(13,19)}),p.r[1]); t.koy(ala({18:(14,18)}),p.r[0]); t.koy([(16,17),(16,18)],p.r[3]); t.koy([(x,22) for x in range(12,32)],p.r[1])
-    for (x,y),l in (((24,-3),('.aa.','abba','.aba','..a.')),((30,3),('a.','ba','a.','a.')),((28,17),('.a.','aba','.aa')),((11,16),('a','b')),((20,0),('a',)),((28,1),('a',)),((22,20),('a',))):
+    for q in C: t.koy([q],CAMK.r[4] if q[1]<7 else CAMK.r[2] if q[1]<10 else CAMK.r[1])
+    t.koy([q for q in yol((15,6),(13,10)) if q in C],K('8ca4c4')); t.koy([(15,6)],K('e4f0ff')); t.koy([q for q in yol((23,6),(22,9)) if q in C],K('445a78'))
+    t.koy([(29,8)],p.r[0]); t.koy([(29,7)],p.r[5])                                                          # menteşe vidası
+    t.koy([q for q in yol((26,14),(22,18)) if q in I],p.r[1]); t.koy([(13,16),(14,16),(16,16),(17,16)],p.r[1]); t.koy([(x,20) for x in range(13,28) if (x,20) in I],p.r[1])     # çene kırığı, hava kanalı, alt bant
+    for (x,y),l in (((22,-1),('.aa','abb','.a.')),((28,3),('a.','ba','a.')),((25,16),('.a','ab')),((11,14),('a',)),((19,1),('a',)),((20,18),('a',))):
         for i_,r_ in enumerate(l):
             for k,c in enumerate(r_):
                 q=(x+k,y+i_)

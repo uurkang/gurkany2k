@@ -2345,5 +2345,22 @@ window.DIL_EN = {
   "Zorluk {}/5": "Difficulty {}/5",
   "Arı Kovanı": "Beehive",
   "Arının Uçuşu'nu bir kez bitirene": "Finish Flight of the Bumblebee once to get the",
-  "Rulo Ritmi'nde Arının Uçuşu'nu sonuna kadar çal.": "Play Flight of the Bumblebee to the end in Roll Rhythm."
+  "Rulo Ritmi'nde Arının Uçuşu'nu sonuna kadar çal.": "Play Flight of the Bumblebee to the end in Roll Rhythm.",
+  "Kutu bu renkle senin adına kilitlenir.": "The box gets locked in your name with this colour.",
+  "Notun": "Your note",
+  "Kilitlenen kutuyu başkası alamaz. Notunu sonra düzenleyebilirsin.": "Nobody else can take a locked box. You can edit your note later.",
+  "Kilitle ve kaydet": "Lock and save",
+  "Not": "Note",
+  "Notu düzenle": "Edit note",
+  "Tepkiler": "Reactions",
+  "Yönetici: kutuyu düzenle": "Admin: edit box",
+  "Yazar": "Author",
+  "Renk": "Colour",
+  "Değişikliği kaydet": "Save changes",
+  "Tamam": "OK",
+  "Kilitle": "Lock",
+  "Önce notunu yaz": "Write your note first",
+  "Hazır, sifonu çek!": "Ready, flush it!",
+  "Sifon çekiliyor...": "Flushing...",
+  "Kilitlendi!": "Locked!"
 };

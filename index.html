@@ -352,6 +352,7 @@
     .dj-tus:hover, #profileModal .win-btn:hover { background: linear-gradient(#70737d, #44474f 55%, #383a41); }
     #profileModal .win-btn-primary { color: #04130c; background: linear-gradient(#d2ff6e, #aaff00 50%, #82c800); box-shadow: inset 0 1px 0 #f0ffc8, 0 0 0 1px #08090a, 0 2px 2px #000, 0 0 12px -2px rgba(170,255,0,.55); } #profileModal .win-btn-primary:hover { background: linear-gradient(#e2ff9c, #baff2c 50%, #93dc0a); }
     #profileModal .win-btn:active, #profileModal .win-btn.secili { background: #14262b; color: var(--isik); box-shadow: inset 0 2px 4px #000, 0 0 0 1px #08090a, 0 0 0 2px var(--isik); }
+    #profileModal #profileLogoutBtn { color: #fff; background: linear-gradient(#e8434b, #c01c26 55%, #a0141d); box-shadow: inset 0 1px 0 #ff9a9f, 0 0 0 1px #08090a, 0 2px 2px #000; } #profileModal #profileLogoutBtn:hover { background: linear-gradient(#f45d64, #d42832 55%, #b01a24); } #profileModal #profileLogoutBtn:active { background: #6e0d14; box-shadow: inset 0 2px 4px #000, 0 0 0 1px #08090a; }
     .dj :is(button, input, summary):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
     .dj .ilerle { height: 8px; border: 0; border-radius: 2px; background: #030b0f; box-shadow: inset 0 1px 3px #000, 0 1px 0 #4d5058; } .dj .ilerle > div { -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
     .dj .title-chip { font-size: 9px !important; padding: 4px 6px; }
@@ -1776,7 +1777,7 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="avatar-parca.js?v=22"></script>
+  <script src="avatar-parca.js?v=23"></script>
   <script src="avatar-yeni.js?v=18"></script>
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
@@ -7485,7 +7486,7 @@
     function avRenkSatirlari() {
       const giyili = Object.values(avatarDraft.shop || {}), satir = (k) => document.querySelector(`#avatarOptions [data-av-satir="${k}"]`);
       AVATAR_PARTS.filter(p => p.esya).forEach(p => { if (satir(p.key)) satir(p.key).hidden = !giyili.includes(p.esya); });
-      if (satir("topColor")) satir("topColor").hidden = !!ortenEsya("top");
+      Object.entries({ topColor: "top", headColor: "head", shoes: "shoeStyle" }).forEach(([renk, yer]) => { if (satir(renk)) satir(renk).hidden = !!ortenEsya(yer); });
     }
     function avDugme(key, v, ad, esya) {
       const on = avSecili(key, v, esya), [, , w, h, k] = avKirp(key), veri = `data-av-key="${key}" data-av-val="${v}" ${esya ? `data-av-shop="${esya}"` : ""} aria-pressed="${on}" title="${escapeHtml(ad)}"`;

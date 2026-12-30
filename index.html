@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=23"></script>
+  <script src="dil.js?v=24"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -921,14 +921,6 @@
             <input id="editMarqueeInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
-            <label class="block font-bold mb-1">2. Sekme Başlığı (South Park Çarkı):</label>
-            <input id="editSpTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
-          </div>
-          <div>
-            <label class="block font-bold mb-1">2. Sekme Açıklaması:</label>
-            <input id="editSpSubtitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
-          </div>
-          <div>
             <label class="block font-bold mb-1">Zıplama Oyunu Başlığı (artık görünmüyor):</label>
             <input id="editGameTitleInput" type="text" class="w-full win-inset px-2 py-1.5 text-xs focus:outline-none" />
           </div>
@@ -1048,71 +1040,6 @@
         </div>
       </div>
       <p class="mt-2.5 text-[11px] text-gray-800">Boş bir kutuya dokunup o dakikayı sahiplen. Dolu kutuya dokununca notu açılır. Her kutu bir kez doldurulur.</p>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- SEKME 2: SOUTH PARK RASTGELE BÖLÜM ÇARKI (S01 - S26)       -->
-    <!-- ========================================================= -->
-    <section id="tab-southpark" class="tab-section hidden p-3 sm:p-4">
-      <div class="win-inset-dark p-4 text-white mb-4">
-        <div class="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-pixel bg-[#ffe600] text-black">
-          SOUTH PARK // RANDOM EPISODE ROULETTE (S01 - S26)
-        </div>
-        <h2 id="spTitleDisplay" class="font-pixel text-sm sm:text-lg text-[#00f0ff] drop-shadow-[2px_2px_0px_#ff00aa]">
-          SOUTH PARK RASTGELE BÖLÜM ÇARKI
-        </h2>
-        <p id="spSubtitleDisplay" class="text-xs text-gray-300 mt-1">
-          Son sezon hariç Sezon 1'den Sezon 26'ya kadar tüm bölümler arasından veya sadece seçtiğin tek bir sezon içinden rastgele bölüm seç!
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-7 win-window p-3 flex flex-col items-center">
-          <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#d4d4d4] p-2 border border-gray-500 mb-3">
-            <label for="spSeasonSelect" class="text-xs font-bold text-black">ÇARK HAVUZU:</label>
-            <select id="spSeasonSelect" class="win-inset px-2.5 py-1 text-xs font-bold flex-1 min-w-[200px] focus:outline-none">
-              <option value="all">TÜM SEZONLAR (S01–S26)</option>
-            </select>
-          </div>
-
-          <div class="relative flex items-center justify-center my-2 w-full max-w-[390px]">
-            <div class="absolute -top-2 z-20 flex flex-col items-center pointer-events-none">
-              <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[26px] border-t-[#ff00aa] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]"></div>
-            </div>
-            <canvas id="spWheelCanvas" width="380" height="380" class="w-full h-auto rounded-full border-4 border-black shadow-[0_0_20px_rgba(0,240,255,0.35)] bg-[#111]"></canvas>
-          </div>
-
-          <button id="spinWheelBtn" class="win-btn-primary mt-2 px-6 py-2.5 font-pixel text-xs sm:text-sm cursor-pointer">
-            ★ ÇARKI ÇEVİR ★
-          </button>
-        </div>
-
-        <div class="lg:col-span-5 space-y-3">
-          <div class="win-window p-3">
-            <div class="win-titlebar px-2 py-1 font-pixel text-[10px] mb-2">
-              SEÇİLEN BÖLÜM KARTI
-            </div>
-            <div id="spResultBox" class="win-inset-dark p-4 text-center text-white min-h-[175px] flex flex-col items-center justify-center">
-              <div class="text-xs text-gray-400 font-vt text-lg">Çarkı çevir ve ne izleyeceğini belirle!</div>
-            </div>
-            <div class="mt-2 flex justify-end">
-              <button id="spMarkWatchedBtn" disabled class="win-btn px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed">
-                ✓ İzlenenlere Ekle
-              </button>
-            </div>
-          </div>
-
-          <div class="win-window p-3">
-            <div class="flex items-center justify-between border-b border-gray-500 pb-1.5 mb-2">
-              <span class="font-bold text-xs">İZLENEN BÖLÜMLER (<span id="spWatchedCount">0</span>) <span id="spWatchedHint" class="font-normal text-[10px] text-gray-600 block">Giriş yaparsan liste hesabında kalıcı olur</span></span>
-              <button id="spClearWatchedBtn" class="win-btn px-2 py-0.5 text-[10px] font-bold">Temizle</button>
-            </div>
-            <div id="spWatchedList" class="win-inset p-2 max-h-[210px] overflow-y-auto space-y-1 text-xs">
-              <div class="text-gray-500 italic text-[11px]">Henüz işaretlenen bölüm yok.</div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1670,7 +1597,7 @@
             <input id="profileCurrentPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
-            <label id="profilePasswordLabel" class="block font-bold mb-1">Şifre <span class="font-normal text-gray-600">(en az 6 karakter)</span>:</label>
+            <label id="profilePasswordLabel" class="block font-bold mb-1">Şifre <span class="font-normal text-gray-600">(en az 8 karakter)</span>:</label>
             <input id="profilePassword" type="password" autocomplete="new-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
 
@@ -1782,9 +1709,9 @@
   <script src="cubun-data.js?v=7"></script>
   <script src="cubun.js?v=15"></script>
   <script src="cubun-chibi.js?v=8"></script>
-  <script src="cubun-savas.js?v=14"></script>
+  <script src="cubun-savas.js?v=15"></script>
   <script src="cubun-macera.js?v=9"></script>
-  <script src="cubun-arena.js?v=12"></script>
+  <script src="cubun-arena.js?v=13"></script>
   <script src="caglar-motor.js?v=2"></script>
   <script src="caglar-piksel.js?v=1"></script>
   <script src="caglar-asker.js?v=1"></script>
@@ -1849,7 +1776,8 @@
       deleteField,
       increment,
       getDocs,
-      where
+      where,
+      DocumentSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth,
@@ -1861,6 +1789,27 @@
       reauthenticateWithCredential,
       EmailAuthProvider
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // ---------- GÜVENLİK: veritabanından gelen her şey burada temizlenir ----------
+    // Herkes kendi kaydına istediğini yazabilir; bu yüzden serbest metinler dışındaki yazılardan (renk, kimlik, emoji...)
+    // HTML karakterleri atılır. SERBEST'teki alanlar olduğu gibi gelir, ekrana basarken escapeHtml ŞART.
+    const SERBEST = new Set(["note", "not", "author", "name", "nameKey", "motto", "nick", "text", "ad", "dName", "aName", "summary", "title", "code"]);
+    const HTML_KR = /[<>"'`&]/g;
+    function temizVeri(v, alan, ust) {
+      if (typeof v === "string") return SERBEST.has(alan) || (alan === "s" && /^kul/.test(ust)) ? v : v.replace(HTML_KR, "");
+      if (Array.isArray(v)) return v.map(x => temizVeri(x, alan, ust));
+      if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+        const o = {};
+        for (const k in v) o[k.replace(HTML_KR, "")] = temizVeri(v[k], k, alan);
+        return o;
+      }
+      return v; // sayı, tarih...
+    }
+    const hamData = DocumentSnapshot.prototype.data;
+    DocumentSnapshot.prototype.data = function (...a) {
+      const v = hamData.apply(this, a);
+      return !v || /^(settings|updates)\//.test(this.ref?.path || "") ? v : temizVeri(v); // bu ikisini sadece yönetici yazar
+    };
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCRPc1UvA4PHDWhfslhoQ54YzsrW_fvCOY",
@@ -1879,388 +1828,7 @@
     const BUILT_IN_TRACKS = [
       { title: "01. Sifon FM", src: "sifon_fm.mp3", synthPreset: "chiptune" }
     ];
-    // Eski şarkılar 26 Aralık 2026'da kaldırıldı: bu andan önce yüklenenler ve eski kayıtlı liste çalınmaz.
-    const MUZIK_BASLANGIC = 1798313146000, MUZIK_SURUM = 2;
-    const muzikGecerli = (t) => (t.createdAt || 0) >= MUZIK_BASLANGIC;
-
-    /**
-     * SOUTH PARK VERİ SETİ (SEZON 1 - SEZON 26 / SON SEZON HARİÇ)
-     */
-    const SOUTH_PARK_SEASONS = {
-      1: [
-        ["Cartman Gets an Anal Probe", "Uzaylılar Cartman'a alıcı yerleştirir ve Kyle'ın kardeşi Ike'ı kaçırır."],
-        ["Weight Gain 4000", "Cartman çevre yarışmasını kazanınca Kathie Lee Gifford kasabaya gelir."],
-        ["Volcano", "Stan'in amcası Jimbo çocukları ava götürür ama yanardağ patlamak üzeredir."],
-        ["Big Gay Al's Big Gay Boat Ride", "Stan'in köpeği Sparky evden kaçıp Big Gay Al'ın sığınağına gider."],
-        ["An Elephant Makes Love to a Pig", "Çocuklar genetik deneyle minyatür bir fil-domuz melezi üretmeye çalışır."],
-        ["Death", "Stan'in 102 yaşındaki büyükbabası hayatını sonlandırmak için Stan'den yardım ister."],
-        ["Pinkeye", "Morgdaki bir kaza sonucu kasabada zombi salgını başlar."],
-        ["Damien", "Şeytan'ın oğlu Damien kasabaya taşınır ve İsa ile boks maçı ayarlanır."],
-        ["Starvin' Marvin", "Çocuklar spor saati yerine yanlışlıkla Etiyopyalı aç bir çocuğu evlat edinir."],
-        ["Mr. Hankey, the Christmas Poo", "Kyle Noel'de konuşan neşeli yılbaşı karakteri Mr. Hankey ile tanışır."],
-        ["Tom's Rhinoplasty", "Mr. Garrison estetik ameliyat olur ve yerine gelen yedek öğretmen tüm erkekleri büyüler."],
-        ["Mecha-Streisand", "Barbra Streisand kadim bir üçgeni ele geçirip dev bir mekanik canavara dönüşür."],
-        ["Cartman's Mom Is a Dirty Slut", "Cartman gerçek babasının kim olduğunu bulmak için kasabayı araştırır."]
-      ],
-      2: [
-        ["Terrance and Phillip in Not Without My Anus", "Kanadalı ikili Terrance ve Phillip'in özel 1 Nisan macerası."],
-        ["Cartman's Mom Is Still a Dirty Slut", "Cartman'ın babasının kim olduğu fırtınalı bir gecede açıklanır."],
-        ["Chickenlover", "Okuma yazma bilmeyen Memur Barbrady kasabadaki kitap hırsızının peşine düşer."],
-        ["Ike's Wee Wee", "Kyle, Ike'ın sünnet törenini yanlış anlayıp onu kurtarmaya çalışır."],
-        ["Conjoined Fetus Lady", "Hemşire Gollum'un durumu için kasabada farkındalık haftası düzenlenir."],
-        ["The Mexican Staring Frog of Southern Sri Lanka", "Jimbo ile çocukların televizyon şovları reyting savaşına girer."],
-        ["City on the Edge of Forever", "Okul otobüsü uçurumun kenarında asılı kalınca çocuklar geçmiş anılarını anlatır."],
-        ["Summer Sucks", "Havai fişekler yasaklanınca kasaba dev bir yılan fişeği yakmaya karar verir."],
-        ["Chef's Chocolate Salty Balls", "Bağımsız film festivali kasabanın kanalizasyon sistemini çökertir."],
-        ["Chickenpox", "Ebeveynler çocuklara suçiçeği bulaştırmak için gizli pijama partisi düzenler."],
-        ["Roger Ebert Should Lay Off the Fatty Foods", "Planetarium gösterisi kasaba halkının beynini yıkamaya başlar."],
-        ["Clubhouses", "Stan ve Kyle kızları etkilemek için kendi ağaç evlerini inşa eder."],
-        ["Cow Days", "Çocuklar panayırdaki hileli oyundan Terrance & Phillip bebekleri kazanmaya çalışır."],
-        ["Chef Aid", "Chef'in yazdığı şarkıyı çalan plak şirketine karşı dev bir yardım konseri düzenlenir."],
-        ["Spookyfish", "Paralel evrenden gelen şeytani ikizler ve katil bir japon balığı kasabaya karışır."],
-        ["Merry Christmas, Charlie Manson!", "Cartman'ın akrabalarını ziyarete giden çocuklar hapisten kaçan Charles Manson ile karşılaşır."],
-        ["Gnomes", "Tweek ve çocuklar kahve dükkanı ödevi yaparken iç çamaşırı cüceleriyle tanışır."],
-        ["Prehistoric Ice Man", "Buzulda donmuş 1996 yılından kalma bir adam bulunur ve sergilenir."]
-      ],
-      3: [
-        ["Rainforest Shmainforest", "Koro gezisiyle Kosta Rika yağmur ormanlarına giden çocuklar kaybolur."],
-        ["Spontaneous Combustion", "Randy Marsh kasabadaki ani yanma vakalarının sırrını çözmeye çalışır."],
-        ["The Succubus", "Chef'in yeni nişanlısı çocuklara gizemli ve tehlikeli görünür."],
-        ["Jakovasaurs", "Nesli tükendiği sanılan aşırı gürültücü bir tür kasabaya yerleşir."],
-        ["Tweek vs. Craig", "Çocuklar sınıftaki en gergin iki öğrenciyi dövüştürmek için kışkırtır."],
-        ["Sexual Harassment Panda", "Okula gelen maskot panda dava furyası başlatır."],
-        ["Cat Orgy", "Meteor yağmuru gecesinde Cartman'a bakıcılık yapan Shelley'nin partisi kontrolden çıkar."],
-        ["Two Guys Naked in a Hot Tub", "Randy ve Gerald aynı jakuzide kalınca tuhaf bir gerginlik yaşanır."],
-        ["Jewbilee", "Kenny, Kyle ile birlikte Yahudi izci kampına katılır."],
-        ["Korn's Groovy Pirate Ghost Mystery", "Cadılar Bayramı'nda Korn grubu korsan hayalet gizemini çözer."],
-        ["Chinpokomon", "Japon oyuncak çılgınlığı tüm çocukları etkisi altına alır."],
-        ["Hooked on Monkey Fonics", "Cartman heceleme yarışması için davul çalan bir maymun alır."],
-        ["Starvin' Marvin in Space", "Starvin' Marvin uzaylı gemisi bulup halkı için yeni bir gezegen arar."],
-        ["The Red Badge of Gayness", "Cartman İç Savaş canlandırmasını gerçek bir isyana dönüştürür."],
-        ["Mr. Hankey's Christmas Classics", "South Park karakterlerinden unutulmaz yılbaşı şarkıları."],
-        ["Are You There God? It's Me, Jesus", "Milenyum gecesinde kasaba halkı Tanrı'nın görünmesini bekler."],
-        ["World Wide Recorder Concert", "4 milyon çocuk aynı anda flüt çalarken kahverengi nota krizi çıkar."]
-      ],
-      4: [
-        ["The Tooth Fairy's Tats 2000", "Çocuklar diş perisi efsanesini kullanarak para kazanma ağı kurar."],
-        ["Cartman's Silly Hate Crime 2000", "Cartman nefret suçu yasası yüzünden çocuk hapishanesine gönderilir."],
-        ["Timmy 2000", "Yeni öğrenci Timmy kasabanın en ünlü rock grubunun solisti olur."],
-        ["Quintuplets 2000", "Romanyalı beşiz sirk cambazları Stan'in evine sığınır."],
-        ["Cartman Joins NAMBLA", "Cartman kendine olgun arkadaşlar ararken yanlış gruba katılır."],
-        ["Cherokee Hair Tampons", "Kyle böbrek yetmezliği geçirince Cartman tek uyumlu donör çıkar."],
-        ["Chef Goes Nanners", "Kasaba bayrağının değiştirilip değiştirilmemesi büyük tartışma yaratır."],
-        ["Something You Can Do with Your Finger", "Cartman alışveriş merkezinde konser vermek için erkek müzik grubu kurar."],
-        ["Do the Handicapped Go to Hell?", "Çocuklar günah çıkarma ve cehennem korkusuyla paniğe kapılır."],
-        ["Probably", "Cartman kendi kilisesini kurar, cehennemde ise Saddam geri döner."],
-        ["4th Grade", "4. sınıfa geçen çocuklar eski 3. sınıf günlerine dönmek için zaman makinesi yaptırır."],
-        ["Trapper Keeper", "Cartman'ın süper bilgisayara dönüşen okul dosyası dünyayı tehdit eder."],
-        ["Helen Keller! The Musical", "4. sınıf öğrencileri Şükran Günü müzikali için canlı hindi arar."],
-        ["Pip", "Charles Dickens'ın Büyük Umutlar romanının Pip başrollü absürt uyarlaması."],
-        ["Fat Camp", "Cartman zayıflama kampına gönderilir ama gizlice abur cubur satar."],
-        ["The Wacky Molestation Adventure", "Çocuklar kasabadaki tüm yetişkinleri polise ihbar edip şehri ele geçirir."],
-        ["A Very Crappy Christmas", "Noel ruhu kaybolunca çocuklar kendi yılbaşı çizgi filmlerini çeker."]
-      ],
-      5: [
-        ["It Hits the Fan", "Televizyonda sansürsüz yasaklı bir kelime söylenince kasabada veba yayılır."],
-        ["Cripple Fight", "Timmy ile yeni izci Jimmy arasında epik bir kavga çıkar."],
-        ["Super Best Friends", "Stan, David Blaine tarikatını durdurmak için Süper En İyi Arkadaşlar'ı çağırır."],
-        ["Scott Tenorman Must Die", "Cartman kendisine sahte kıl satan Scott Tenorman'dan korkunç bir intikam alır."],
-        ["Terrance and Phillip: Behind the Blow", "Dağılan Terrance ve Phillip ikilisini çocuklar yeniden birleştirmeye çalışır."],
-        ["Cartmanland", "Cartman miras parasıyla kendi lunaparkını satın alır ve kimseyi içeri almaz."],
-        ["Proper Condom Use", "Okulda yanlış verilen cinsel eğitim kızlarla erkekleri savaşa sürükler."],
-        ["Towelie", "Çocukların oyun konsolunu geri almak için konuşan havlu Towelie ile yolu kesişir."],
-        ["Osama bin Laden Has Farty Pants", "Çocuklar yanlışlıkla Afganistan'a kargolanır ve mağarada Bin Ladin'le karşılaşır."],
-        ["How to Eat with Your Butt", "Kenny'nin arka yüzü süt kutusundaki kayıp çocuk ilanına basılır."],
-        ["The Entity", "Kyle'ın aşırı mızmız kuzeni Kyle kasabaya taşınır; Mr. Garrison ise yeni araç icat eder."],
-        ["Here Comes the Neighborhood", "Tolkien zengin komşuları kasabaya davet edince sınıf farkı krizi çıkar."],
-        ["Kenny Dies", "Kenny ölümcül bir hastalığa yakalanır ve Stan onu kurtarmak için kök hücre yasasını zorlar."],
-        ["Butters' Very Own Episode", "Butters ailesinin evlilik yıldönümü sırrını yanlışlıkla ortaya çıkarır."]
-      ],
-      6: [
-        ["Jared Has Aides", "Restoran reklamıyla zayıflayan Jared kasabada yanlış anlaşılır."],
-        ["Asspen", "Aileler kayak tatiline gider; Stan ise zorba bir kayakçıyla yarışmak zorunda kalır."],
-        ["Freak Strike", "Çocuklar talk-show ödülü kazanmak için Butters'ı kılık değiştirip yayına çıkarır."],
-        ["Fun with Veal", "Çocuklar dana etinin ne olduğunu öğrenince buzağıları Stan'in odasına kaçırır."],
-        ["The New Terrance and Phillip Movie Trailer", "Çocuklar yeni fragmanı izlemek için tüm kasabada çalışan televizyon arar."],
-        ["Professor Chaos", "Gruptan atılan Butters süper kötü karakter Profesör Kaos'a dönüşür."],
-        ["Simpsons Already Did It", "Profesör Kaos'un her şeytani planını daha önce Simpsonlar yapmıştır."],
-        ["Red Hot Catholic Love", "Kasabadaki yetişkinler inançlarını sorgulayıp ateist olmaya karar verir."],
-        ["Free Hat", "Çocuklar klasik filmlerin dijital olarak değiştirilmesini durdurmak için kampanya başlatır."],
-        ["Bebe's Boobs Destroy Society", "Bebe'nin ergenliğe girmesi sınıftaki tüm erkekleri ilkel mağara adamlarına çevirir."],
-        ["Child Abduction Is Not Funny", "Ebeveynler çocuk kaçırma haberlerinden korkup kasabanın etrafına Çin Seddi ördürür."],
-        ["A Ladder to Heaven", "Çocuklar şeker kuponunu almak için cennete uzanan bir merdiven inşa eder."],
-        ["The Return of the Fellowship of the Ring to the Two Towers", "Çocuklar yanlış video kasetini Butters'a götürmek için Yüzüklerin Efendisi macerasına çıkar."],
-        ["The Death Camp of Tolerance", "Mr. Garrison kovulmak için elinden geleni yapar ama hoşgörü ödülü kazanır."],
-        ["The Biggest Douche in the Universe", "Chef, Cartman'ın içindeki Kenny ruhunu çıkarmak için İskoçya'ya götürür."],
-        ["My Future Self 'n' Me", "Stan'in kapısına gelecekteki perişan hali olduğunu iddia eden bir adam gelir."],
-        ["Red Sleigh Down", "Cartman uslu listesine girmek için Noel Baba'yı Irak'a götürür ama kızak düşer."]
-      ],
-      7: [
-        ["Cancelled", "Dünyanın aslında uzaylılar tarafından çekilen bir reality şov olduğu ortaya çıkar."],
-        ["Krazy Kripples", "Jimmy ve Timmy kendi kulüplerini kurarken yanlışlıkla gerçek çeteye katılır."],
-        ["Toilet Paper", "Çocuklar sanat öğretmeninin evini tuvalet kağıdıyla kapladıktan sonra vicdan azabı çeker."],
-        ["I'm a Little Bit Country", "Kasaba savaş karşıtları ve destekçileri olarak ikiye bölünür; Cartman 1776'ya gider."],
-        ["Fat Butt and Pancake Head", "Cartman'ın el kuklası Jennifer Lopez müzik dünyasını sallamaya başlar."],
-        ["Lil' Crime Stoppers", "Çocuklar dedektiflik oynarken kendilerini gerçek bir uyuşturucu baskınında bulur."],
-        ["Red Man's Greed", "Yerli kumarhanesi kasabayı satın alıp otoyol yapmak ister."],
-        ["South Park Is Gay!", "Metroseksüel modası kasabadaki tüm erkekleri ele geçirir."],
-        ["Christian Rock Hard", "Cartman platin plak kazanmak için Hristiyan rock grubu Faith + 1'ı kurar."],
-        ["Grey Dawn", "Yaşlı sürücülerin ehliyetleri iptal edilince emekliler ayaklanır."],
-        ["Casa Bonita", "Cartman, Kyle'ın doğum günü partisine gidebilmek için Butters'ı sığınağa kilitler."],
-        ["All About Mormons", "Kasabaya taşınan aşırı nazik Mormon aile herkesi şaşırtır."],
-        ["Butt Out", "Sigara karşıtı tiyatro grubu okula gelir ve çocuklar yanlışlıkla okulu yakar."],
-        ["Raisins", "Wendy tarafından terk edilen Stan gotik çocuklara katılır; Butters ise Raisins garsonuna aşık olur."],
-        ["It's Christmas in Canada", "Ike'ın biyolojik ailesi onu Kanada'ya geri götürünce çocuklar kurtarmaya gider."]
-      ],
-      8: [
-        ["Good Times with Weapons", "Panayırdan ninja silahları alan çocuklar anime kahramanlarına dönüşür."],
-        ["Up the Down Steroid", "Cartman özel olimpiyatları kazanmak için engelli taklidi yapar; Jimmy steroid kullanır."],
-        ["The Passion of the Jew", "Cartman filmi bahane ederek yürüyüş düzenler; Stan ve Kyle bilet parasını geri ister."],
-        ["You Got F'd in the A", "Stan sokak dansı yarışması için kasabanın en iyi dansçılarını toplar."],
-        ["AWESOM-O", "Cartman, Butters'ın sırlarını öğrenmek için karton robot kılığına girer."],
-        ["The Jeffersons", "Kasabaya taşınan gizemli Mr. Jefferson tüm çocukları malikanesine davet eder."],
-        ["Goobacks", "3045 yılından gelen zaman yolcuları kasabadaki işleri ucuza yapmaya başlar."],
-        ["Douche and Turd", "Okul maskotu seçimi için kasabada hararetli bir seçim kampanyası başlar."],
-        ["Something Wall-Mart This Way Comes", "Dev süpermarket Wall-Mart kasabadaki tüm dükkanları bitirir."],
-        ["Pre-School", "Çocukların anaokulunda yaktığı zorba Trent Boyett hapisten çıkar."],
-        ["Quest for Ratings", "Çocukların sabah haber programı Craig'in hayvan videolarına yenilince format değiştirirler."],
-        ["Stupid Spoiled Whore Video Playset", "Paris Hilton kasabaya gelir ve Butters'ı evcil hayvanı olarak satın almak ister."],
-        ["Cartman's Incredible Gift", "Çatıdan düşen Cartman medyum olduğunu iddia edip polis soruşturmalarına karışır."],
-        ["Woodland Critter Christmas", "Ormandaki sevimli hayvanlar Stan'den doğacak kurtarıcıları için yardım ister."]
-      ],
-      9: [
-        ["Mr. Garrison's Fancy New Vagina", "Mr. Garrison ve Kyle estetik operasyonlarla bambaşka görünümlere kavuşur."],
-        ["Die Hippie, Die", "Kasabayı dev bir hippi müzik festivali sarınca Cartman dev bir matkapla müdahale eder."],
-        ["Wing", "Çocuklar yetenek ajansı kurup Çin mafyasının karısını şarkıcı yapar."],
-        ["Best Friends Forever", "Kenny cennet ile cehennem arasındaki savaşta altın PSP ile ordu yönetir."],
-        ["The Losing Edge", "Çocuklar yaz tatilini kurtarmak için beyzbol maçlarını bilerek kaybetmeye çalışır."],
-        ["The Death of Eric Cartman", "Çocuklar Cartman'ı tamamen görmezden gelince Cartman öldüğünü ve hayalet olduğunu sanır."],
-        ["Erection Day", "Jimmy yetenek yarışması öncesi yaşadığı fiziksel sorunu çözmeye çalışır."],
-        ["Two Days Before the Day After Tomorrow", "Stan ve Cartman yanlışlıkla kunduz barajını yıkınca küresel ısınma paniği başlar."],
-        ["Marjorine", "Erkekler kızların gelecek tahmin cihazını ele geçirmek için Butters'ı kız kılığına sokar."],
-        ["Follow That Egg!", "Mrs. Garrison eşcinsel evliliği engellemek için çocuklara yumurta bakma ödevi verir."],
-        ["Ginger Kids", "Cartman kızıl saçlı çocuklarla dalga geçince bir gece uykusunda kızıl saçlıya dönüşür."],
-        ["Trapped in the Closet", "Stan Scientology tarikatının yeni lideri ilan edilir; Tom Cruise dolaba kilitlenir."],
-        ["Free Willzyx", "Çocuklar akvaryumdaki katil balinanın aydan geldiğine inanıp onu aya göndermeye çalışır."],
-        ["Bloody Mary", "Meryem Ana heykeli mucizesi Randy'nin alkol sorununa çare gibi görünür."]
-      ],
-      10: [
-        ["The Return of Chef", "Chef kasabaya geri döner ama katıldığı gizli kulüp onu tamamen değiştirmiştir."],
-        ["Smug Alert!", "Kyle'ın ailesi San Francisco'ya taşınır; hibrit araç sahiplerinin kibri fırtına yaratır."],
-        ["Cartoon Wars Part I", "Family Guy'ın sansürsüz bölümü yayınlanmadan Cartman yayını durdurmak için yola çıkar."],
-        ["Cartoon Wars Part II", "Cartman ile Kyle televizyon binasında sansür ve ifade özgürlüğü için karşı karşıya gelir."],
-        ["A Million Little Fibers", "Towelie şapka takıp kılık değiştirerek kendi anı kitabını yayınlar."],
-        ["ManBearPig", "Al Gore çocukları yarı ayı yarı domuz yarı insan canavara karşı uyarır."],
-        ["Tsst", "Ünlü köpek eğitmeni Cesar Millan, Cartman'ı disipline sokmak için eve çağrılır."],
-        ["Make Love, Not Warcraft", "World of Warcraft'taki yenilmez oyuncuyu durdurmak için çocuklar aylarca seviye kasar."],
-        ["Mystery of the Urinal Deuce", "Okul tuvaletindeki gizemli olayı çözmek için Hardy Kardeşler göreve çağrılır."],
-        ["Miss Teacher Bangs a Boy", "Cartman okul koridoru devriyesi olur; Ike ise anaokulu öğretmeniyle kaçar."],
-        ["Hell on Earth 2006", "Şeytan dünyanın en büyük Cadılar Bayramı partisini düzenler."],
-        ["Go God Go", "Cartman Nintendo Wii çıkışını bekleyemeyince kendini dağda dondurur."],
-        ["Go God Go XII", "500 yıl gelecekte uyanan Cartman ateist gruplar arasındaki savaşın ortasına düşer."],
-        ["Stanley's Cup", "Stan minikler buz hokeyi takımının koçu olur ve takım profesyonel lige çıkar."]
-      ],
-      11: [
-        ["With Apologies to Jesse Jackson", "Randy yarışma programında yanlış kelime söyleyince kasabada dışlanır."],
-        ["Cartman Sucks", "Butters dönüşüm kampına gönderilir; Cartman ise şaka fotoğrafını arar."],
-        ["Lice Capades", "Sınıfta bit salgını çıkar ve saç derisindeki bitlerin hayatta kalma mücadelesi başlar."],
-        ["The Snuke", "Yeni Müslüman öğrenci kasabaya gelince Cartman terör komplosu kurar."],
-        ["Fantastic Easter Special", "Stan Paskalya tavşanlarının kadim sırrını keşfeder."],
-        ["D-Yikes!", "Mrs. Garrison yeni açılan lezbiyen barını korumak için 300 Spartalı tarzı savunma yapar."],
-        ["Night of the Living Homeless", "Kasaba evsiz akınına uğrayınca yetişkinler zombi filmindeki gibi mahsur kalır."],
-        ["Le Petit Tourette", "Cartman Tourette sendromu taklidi yaparak istediğini sansürsüz söylemeye başlar."],
-        ["More Crap", "Randy dünyanın en büyük rekorunu kırmak için Bono ile yarışa girer."],
-        ["Imaginationland Episode I", "Çocuklar hayal dünyasına gider ama teröristler hayal ülkesine saldırır."],
-        ["Imaginationland Episode II", "Pentagon hayal dünyasına portal açar; Cartman ise Kyle ile girdiği iddiayı kovalar."],
-        ["Imaginationland Episode III", "Butters hayal gücünü kullanarak kötü hayali karakterlere karşı ordu kurar."],
-        ["Guitar Queer-O", "Stan ve Kyle Guitar Hero oyununda 1 milyon puana ulaşmaya çalışır."],
-        ["The List", "Kızların sınıftaki erkekleri yakışıklılık sırasına dizdiği gizli liste çalınır."]
-      ],
-      12: [
-        ["Tonsil Trouble", "Bademcik ameliyatı sırasında Cartman'a yanlışlıkla HIV bulaşır."],
-        ["Britney's New Look", "Çocuklar Britney Spears'ı paparazzilerden kaçırıp Kuzey Kutbu'na götürmeye çalışır."],
-        ["Major Boobage", "Kediler yasaklanınca Kenny gizli bir boyut yolculuğuna çıkar."],
-        ["Canada on Strike", "Kanada daha fazla internet parası istemek için greve gider."],
-        ["Eek, a Penis!", "Cartman lise sınıfında hile yapmayı öğretir; Mr. Garrison ise eski bedenini geri ister."],
-        ["Over Logging", "Tüm dünyada internet kesilince Marsh ailesi Kaliforniya'ya göç eder."],
-        ["Super Fun Time", "1864 kasabası müzesine giden sınıf gerçek soyguncular tarafından rehin alınır."],
-        ["The China Probrem", "Cartman Çin'in dünyayı ele geçireceğinden korkup Butters ile gizli operasyona çıkar."],
-        ["Breast Cancer Show Ever", "Wendy ile Cartman okul çıkışı yumruk yumruğa kavga için sözleşir."],
-        ["Pandemic", "Perulu pan flüt grupları her köşeyi sarınca devlet hepsini Guantanamo'ya kapatır."],
-        ["Pandemic 2: The Startling", "Pan flüt grupları gidince kasabaya dev kobaylar saldırır; Randy el kamerasıyla kaydeder."],
-        ["About Last Night...", "2008 başkanlık seçimi gecesinde Obama ve McCain aslında elmas soygunu planlamaktadır."],
-        ["Elementary School Musical", "Okulda herkes bir anda şarkı söyleyip dans etmeye başlayınca çocuklar dışlanır."],
-        ["The Ungroundable", "Butters vampir çocuklara katılır; gotik çocuklar ise vampirlerle savaşa girer."]
-      ],
-      13: [
-        ["The Ring", "Kenny kız arkadaşıyla Jonas Brothers konserine gider ve saflık yüzüğü takar."],
-        ["The Coon", "Cartman süper kahraman Rakun kılığına girer ama gizemli Mysterion rolünü çalar."],
-        ["Margaritaville", "Ekonomik krizde Randy lüks tüketimi yasaklar; Kyle ise tüm borçları üstlenir."],
-        ["Eat, Pray, Queef", "Kanada televizyonundaki şaka kasabadaki kadınlar ve erkekler arasında gerilim yaratır."],
-        ["Fishsticks", "Jimmy ve Cartman'ın bulduğu kelime şakası Kanye West'i çileden çıkarır."],
-        ["Pinewood Derby", "Randy oğlunun oyuncak yarış arabasına süper iletken parça takınca uzaylılar gelir."],
-        ["Fatbeard", "Cartman kendi korsan tayfasını toplayıp Somali'ye yelken açar."],
-        ["Dead Celebrities", "Ike ölen ünlülerin hayaletlerini görmeye başlar; Michael Jackson Ike'ın bedenini ele geçirir."],
-        ["Butters' Bottom Bitch", "İlk öpücüğünü alan Butters okul bahçesinde öpücük şirketi kurar."],
-        ["W.T.F.", "Güreş kulübünden atılan çocuklar kendi dramatik güreş federasyonlarını kurar."],
-        ["Whale Whores", "Stan Japon balina avcılarını durdurmak için korsan televizyon ekibine katılır."],
-        ["The F Word", "Çocuklar gürültücü Harley motorcularını protesto etmek için kelimenin anlamını değiştirir."],
-        ["Dances with Smurfs", "Cartman okul anons sistemini ele geçirip Wendy'ye karşı komplo teorileri yayar."],
-        ["Pee", "Su parkındaki havuz suyu seviyesi yükselince felaket filmi senaryosu yaşanır."]
-      ],
-      14: [
-        ["Sexual Healing", "Ünlülerin garip davranışları bilimsel bir bağımlılık testiyle araştırılır."],
-        ["The Tale of Scrotie McBoogerballs", "Çocuklar yasaklı bir kitap okumak ister ama yazdıkları iğrenç roman başyapıt ilan edilir."],
-        ["Medicinal Fried Chicken", "Randy tıbbi izin alabilmek için mikrodalgayla kendine garip bir yöntem uygular."],
-        ["You Have 0 Friends", "Stan Facebook hesabı açmak istemez ama arkadaşları onu zorla profil içine çeker."],
-        ["200", "Kasabanın dalga geçtiği tüm ünlüler birleşip South Park'a toplu dava açar."],
-        ["201", "Mecha-Streisand saldırırken Cartman gerçek babasının kim olduğunu nihayet öğrenir."],
-        ["Crippled Summer", "Jimmy ve Timmy yaz kampında yarışır; Towelie ise müdahale programına alınır."],
-        ["Poor and Stupid", "Cartman NASCAR pilotu olabilmek için fakir ve aptal olmaya çalışır."],
-        ["It's a Jersey Thing", "New Jersey kültürü batıya doğru yayılıp kasabayı işgal etmeye başlar."],
-        ["Insheeption", "Stan ve Mr. Mackey'nin biriktirme takıntısını çözmek için rüya katmanlarına inilir."],
-        ["Coon 2: Hindsight", "Meksika Körfezi'ndeki petrol sızıntısı karanlık bir boyutu uyandırır."],
-        ["Mysterion Rises", "Mysterion ölümsüzlüğünün lanetini ve güçlerinin kaynağını açıklar."],
-        ["Coon vs. Coon and Friends", "Cartman karanlık tanrı Cthulhu ile işbirliği yapıp eski takım arkadaşlarına saldırır."],
-        ["Crème Fraîche", "Randy yemek kanallarına bağımlı olunca okul kantininde şeflik yapmaya başlar."]
-      ],
-      15: [
-        ["HUMANCENTiPAD", "Kyle sözleşmeyi okumadan onaylayınca Apple'ın yeni deneysel cihazına dönüştürülür."],
-        ["Funnybot", "Almanların ürettiği komedi robotu tüm komedyenleri işsiz bırakır."],
-        ["Royal Pudding", "Kanada kraliyet düğününde prenses kaçırılınca Ike kurtarma görevine çağrılır."],
-        ["T.M.I.", "Cartman boy ölçüm tablosu yüzünden öfke kontrolü terapisine gönderilir."],
-        ["Crack Baby Athletic Association", "Cartman ve Kyle bebek basketbolu ligi kurup büyük paralar kazanır."],
-        ["City Sushi", "City Wok'un yanına Japon restoranı açılınca iki dükkan sahibi savaşa girer."],
-        ["You're Getting Old", "10 yaşına basan Stan'e her şey eskisi gibi keyifli gelmemeye başlar."],
-        ["Ass Burgers", "Stan'in depresyonunu gizli bir direniş örgütü Matrix sanır; Cartman ise özel burger satar."],
-        ["The Last of the Meheecans", "Sınır kovalamaca oyununda Butters yanlışlıkla Meksika'ya gidip halk kahramanı olur."],
-        ["Bass to Mouth", "Okuldaki dedikodu sitesi herkesin utanç verici sırlarını ifşa etmeye başlar."],
-        ["Broadway Bro Down", "Randy müzikallerin gizli alt metnini keşfedip kendi Broadway oyununu yazar."],
-        ["1%", "Cartman'ın düşük fiziksel test puanı tüm okulun not ortalamasını düşürür."],
-        ["A History Channel Thanksgiving", "Şükran Günü ödevi için History Channel izleyen çocuklar uzaylı teorilerine inanır."],
-        ["The Poor Kid", "Kenny'nin ailesi tutuklanınca Kenny koruyucu aileye verilir ve okulun en fakiri Cartman kalır."]
-      ],
-      16: [
-        ["Reverse Cowgirl", "Tuvalet kapağını açık bırakma tartışması güvenlik dairesi kurallarına dönüşür."],
-        ["Cash for Gold", "Stan büyükbabasının hediye ettiği kolyenin değersiz olduğunu öğrenince televizyon satış kanalını hedef alır."],
-        ["Faith Hilling", "İnternet meme akımları yüzünden gençler tren raylarında poz vermeye başlar."],
-        ["Jewpacabra", "Cartman Paskalya yumurtası avını sabote etmek için canavar efsanesi uydurur."],
-        ["Butterballs", "Stan zorbalık karşıtı bir müzik videosu çeker ve Hollywood'a açılır."],
-        ["I Should Have Never Gone Ziplining", "Çocukların dağda katıldığı zipline turu bitmek bilmeyen bir işkenceye dönüşür."],
-        ["Cartman Finds Love", "Cartman okula yeni gelen siyahi kızı Tolkien ile eşleştirmek için aşk tanrısı kesilir."],
-        ["Sarcastaball", "Randy Amerikan futbolunu güvenli hale getirmek için alaycı bir yeni spor icat eder."],
-        ["Raising the Bar", "Cartman obeziteyi hastalık ilan edip mobilite scooter kullanmaya başlar."],
-        ["Insecurity", "Kargo görevlileri kasabadaki evlilikleri tehdit edince erkekler güvenlik sistemi kurar."],
-        ["Going Native", "Butters öfke nöbetleri geçirince kökenlerini öğrenmek için Hawaii'ye gönderilir."],
-        ["A Nightmare on FaceTime", "Randy batmakta olan video kaset dükkanı satın alır ve ailece Cinnet filmine dönerler."],
-        ["A Scause for Applause", "İsa'nın sahtekarlıkla suçlanması üzerine bileklik akımı çöker."],
-        ["Obama Wins!", "Cartman başkanlık seçimi oy pusulalarını çalıp Star Wars hakları için pazarlık yapar."]
-      ],
-      17: [
-        ["Let Go, Let Gov", "Cartman devletin kendisini izlediğine inanıp NSA merkezine sızar."],
-        ["Informative Murder Porn", "Çocuklar ebeveynlerinin suç belgesellerini izlemesini engellemek için Minecraft şifresi koyar."],
-        ["World War Zimmerman", "Cartman, Tolkien'den korkup zombi istilası paniği çıkarır."],
-        ["Goth Kids 3: Dawn of the Posers", "Gotik çocuklar emo akımına dönüşen arkadaşlarını kurtarmak için birleşir."],
-        ["Taming Strange", "Ike erken ergenliğe girince Kyle kardeşini geri kazanmaya çalışır."],
-        ["Ginger Cow", "Cartman bir ineği kızıla boyayınca Orta Doğu'da barış sağlanır."],
-        ["Black Friday", "Kara Cuma indirimleri yaklaşırken çocuklar PS4 ve Xbox One kamplarına bölünür."],
-        ["A Song of Ass and Fire", "Konsol savaşları Game of Thrones ihanetleriyle kızışır."],
-        ["Titties and Dragons", "Kara Cuma kapıları açılır ve iki konsol ordusu alışveriş merkezinde çarpışır."],
-        ["The Hobbit", "Wendy photoshop gerçeğini anlatmaya çalışır ama Kanye West kendi hikayesini savunur."]
-      ],
-      18: [
-        ["Go Fund Yourself", "Çocuklar okuldan ayrılıp hiçbir iş yapmadan bağış toplayan şirket kurar."],
-        ["Gluten Free Ebola", "Glutenin tehlikeli olduğu ortaya çıkınca kasaba glutensiz diyete geçer."],
-        ["The Cissy", "Cartman özel tuvalet kullanabilmek için cinsiyet beyanında bulunur; Randy ise Lorde çıkar."],
-        ["Handicar", "Timmy engelli ulaşım servisi kurar ve taksicilerle Wacky Races yarışına girer."],
-        ["The Magic Bush", "Çocuklar drone uçururken mahalledeki gizli görüntüleri kaydeder."],
-        ["Freemium Isn't Free", "Stan ücretsiz görünümlü Kanada mobil oyununa bağımlı olup servet harcar."],
-        ["Grounded Vindaloop", "Butters sanal gerçeklik gözlüğü taktığını sanıp gerçek hayatta çılgınlıklar yapar."],
-        ["Cock Magic", "Kenny'nin gizli kart oyunu turnuvası kasabada yeraltı bahislerine dönüşür."],
-        ["#REHASH", "Kyle kardeşiyle oyun oynamak ister ama Ike sadece YouTube yayıncısı PewDiePie izler."],
-        ["#HappyHolograms", "Hologram ünlüler gerçek dünyaya sızar ve yılbaşı yayını kontrolden çıkar."]
-      ],
-      19: [
-        ["Stunning and Brave", "Okula atanan yeni PC Müdür politik doğruculuk kurallarını sertçe uygular."],
-        ["Where My Country Gone?", "Mr. Garrison sınır duvarı vaatleriyle başkanlık yarışına katılır."],
-        ["The City Part of Town", "Kasaba imajını yenilemek için Kenny'nin fakir mahallesine lüks bölge kurar."],
-        ["You're Not Yelping", "Cartman kendini yemek eleştirmeni ilan edip restoranlardan bedava yemek ister."],
-        ["Safe Space", "Cartman sosyal medyadaki olumsuz yorumları filtrelemesi için Butters'ı görevlendirir."],
-        ["Tweek x Craig", "Asyalı öğrenciler Tweek ve Craig'in çizimlerini yapınca ikili sevgili rolü yapar."],
-        ["Naughty Ninjas", "Polis teşkilatı kovulunca kasabada kaos çıkar; çocuklar ninja kostümleri giyer."],
-        ["Sponsored Content", "Okul gazetesindeki haberler gizli reklamlarla dolunca Jimmy gerçeğin peşine düşer."],
-        ["Truth and Advertising", "Reklamların insan formuna bürünüp kasabayı ele geçirdiği ortaya çıkar."],
-        ["PC Principal Final Justice", "Kasaba halkı reklam istilasına karşı silahlanıp son savaşa hazırlanır."]
-      ],
-      20: [
-        ["Member Berries", "Nostalji üzümleri kasaba halkını geçmişe bağımlı hale getirir."],
-        ["Skank Hunt", "Gerald internet trolü olarak okulda büyük bir kriz başlatır."],
-        ["The Damned", "Cartman sosyal medyasını kapatınca bambaşka, sakin bir insana dönüşür."],
-        ["Wieners Out", "Erkekler kızların toplu ayrılığına karşı kendi protestolarını başlatır."],
-        ["Douche and a Danish", "Danimarka trol avcısı sistemi kurunca Gerald paniğe kapılır."],
-        ["Fort Collins", "Danimarka sistemi bir şehrin tüm internet geçmişini halka açar."],
-        ["Oh, Jeez", "Mr. Garrison başkan seçilir; Gerald ise Danimarka'ya gizli göreve gönderilir."],
-        ["Members Only", "Nostalji üzümleri Pentagon'u ele geçirir; Cartman sevgilisiyle Mars projesine katılır."],
-        ["Not Funny", "Cartman Mars kolonisinde kadınların espri anlayışından şüphe etmeye başlar."],
-        ["The End of Serialization as We Know It", "İnternet sıfırlanır ve dünya dijital geçmişinden kurtulur."]
-      ],
-      21: [
-        ["White People Renovating Houses", "Akıllı hoparlörler kasabadaki işçilerin yerini alınca ev tadilat şovu başlar."],
-        ["Put It Down", "Tweek nükleer savaş korkusuyla panik atak geçirir; Cartman dikkat çekmeye çalışır."],
-        ["Holiday Special", "Randy Kolomb Günü tatilini kurtarmak için kendi DNA testini yaptırır."],
-        ["Franchise Prequel", "Çocukların süper kahraman franchise planını Mark Zuckerberg sabote eder."],
-        ["Hummels & Heroin", "Stan'in büyükbabası huzurevindeki Hummel figürü mafyasına karşı yardım ister."],
-        ["Sons a Witches", "Cadılar Bayramı kampında yetişkinler büyücü ayini yaparken biri kaybolur."],
-        ["Doubling Down", "Kyle, Heidi'yi Cartman'dan kurtarmaya çalışır ama Heidi Cartman'a dönüşür."],
-        ["Moss Piglets", "Timmy ve Jimmy bilim fuarı için su ayıları üzerinde deney yapar."],
-        ["Super Hard PCness", "Terrance ve Phillip'in yeni dizisi PC Müdür ve Strong Woman arasında yasak aşk başlatır."],
-        ["Splatty Tomato", "Başkan Garrison kasabada korku saçarken çocuklar onu yakalamaya çalışır."]
-      ],
-      22: [
-        ["Dead Kids", "Okulda silahlı saldırı haberleri sıradanlaşırken Sharon hariç kimse umursamaz."],
-        ["A Boy and a Priest", "Peder Maxi ile Butters arasında beklenmedik bir dostluk kurulur."],
-        ["The Problem with a Poo", "Mr. Hankey attığı tweetler yüzünden kasabadan sürgün edilir."],
-        ["Tegridy Farms", "Randy şehir hayatını bırakıp ailesiyle çiftlik kurar."],
-        ["The Scoots", "Cadılar Bayramı'nda elektrikli scooterlar şeker toplama dengesini bozar."],
-        ["Time to Get Cereal", "ManBearPig'in gerçek olduğu ortaya çıkar ve kasabaya saldırır."],
-        ["Nobody Got Cereal?", "Kasaba halkı yıllar önce ManBearPig ile yaptıkları anlaşmanın bedelini öder."],
-        ["Buddha Box", "Cartman insanlarla iletişim kurmamak için kafasına karton kutu geçirir."],
-        ["Unfulfilled", "Kasabaya dev Amazon deposu açılır ama işçiler greve gider."],
-        ["Bike Parade", "Bisiklet geçit töreni için kargo gelmeyince çocuklar Amazon deposuna yürür."]
-      ],
-      23: [
-        ["Mexican Joker", "Randy çiftlik ürünlerini satabilmek için ICE baskınlarıyla işbirliği yapar."],
-        ["Band in China", "Randy ürünlerini Çin'de satmaya çalışır; çocuklar ise Çin sansürüne uygun film çeker."],
-        ["Shots!!!", "Cartman aşı iğnesinden kaçmak için domuz gibi kaçmaya başlar."],
-        ["Let Them Eat Goo", "Okul kantini bitki bazlı ete geçince Cartman kalp krizi geçirir."],
-        ["Tegridy Farms Halloween Special", "Cadılar Bayramı partisinde Butters mumya lanetiyle karşılaşır."],
-        ["Season Finale", "Randy hapse girer ama avukatı Başkan Garrison olur."],
-        ["Board Girls", "Strong Woman kadınlar spor yarışmasında beklenmedik bir rakiple karşılaşır."],
-        ["Turd Burglars", "Kasabadaki kadınlar sağlıklı bağırsak florası için gizli operasyon düzenler."],
-        ["Basic Cable", "Scott Malkinson şeker hastası yeni kıza hava atmak için kablo TV bağlatmaya çalışır."],
-        ["Christmas Snow", "Randy yılbaşı ruhunu canlandırmak için özel beyaz karışımlı kar satar."]
-      ],
-      24: [
-        ["The Pandemic Special", "Karantina günlerinde Randy salgının başlangıcındaki gizli rolünü fark eder."],
-        ["South ParQ Vaccination Special", "Kasaba aşı sırası için ikiye bölünür; çocuklar öğretmenlerine aşı bulmaya çalışır."]
-      ],
-      25: [
-        ["Pajama Day", "Pijama günü iptal edilince okulda özgürlük direnişi başlar."],
-        ["The Big Fix", "Randy çiftliğine siyahi ortak ararken Tolkien'in gerçek adını öğrenir."],
-        ["City People", "Cartman'ın annesi emlakçı olunca Cartman kendi emlak şirketini kurar."],
-        ["Back to the Cold War", "Soğuk Savaş gerilimi geri dönünce Mr. Mackey nükleer sığınak tatbikatı başlatır."],
-        ["Help, My Teenager Hates Me!", "Çocuklar airsoft silahlarıyla ergenlerle takım olup savaşır."],
-        ["Credigree Weed St. Patrick's Day Special", "Aziz Patrick Günü'nde Randy ve Steve karşı karşıya gelir."]
-      ],
-      26: [
-        ["Cupid Ye", "Cartman'ın hayali aşk meleği okulda komplo teorileri yaymaya başlar."],
-        ["The Worldwide Privacy Tour", "Kanada prensi ve eşi mahremiyet istemek için dünya turuna çıkıp South Park'a taşınır."],
-        ["Japanese Toilet", "Randy akıllı Japon tuvaleti satın alınca kasabanın statü sembolü değişir."],
-        ["Deep Learning", "Stan ödevlerini ve kız arkadaşına mesajlarını ChatGPT'ye yazdırmaya başlar."],
-        ["DikinBaus Hot Dogs", "Butters maaşıyla Cartman'ın eski sosisli dükkanını satın alıp başarılı bir işletmeye çevirir."],
-        ["Spring Break", "Bahar tatilinde Randy eski parti günlerine döner; Garrison ise eski alışkanlıklarıyla sınanır."]
-      ]
-    };
+    const MUZIK_SURUM = 2; // bundan eski kayıtlı liste çalınmaz
 
     const Y2K_SWATCHES = [
       "#00f0ff", "#ff00aa", "#aaff00", "#ffe600",
@@ -2352,8 +1920,6 @@
       title: "1440 DAKİKA // ZAMAN KAPSÜLÜ",
       subtitle: "Günün 1440 dakikasından birini seç, rengini belirle ve kalıcı notunu bırak. Doldurulan her dakika sonsuza dek kilitlenir!",
       marquee: "★ 24 SAAT = 1440 DAKİKA ★ KENDİ RENGİNİ SEÇ, BİR DAKİKAYI SAHİPLEN VE GELECEĞE NOT BIRAK! ★ HER DAKİKA SADECE BİR KEZ DOLDURULABİLİR ★",
-      spTitle: "SOUTH PARK RASTGELE BÖLÜM ÇARKI",
-      spSubtitle: "Son sezon hariç Sezon 1'den Sezon 26'ya kadar tüm bölümler arasından veya sadece seçtiğin tek bir sezon içinden rastgele bölüm seç!",
       gameTitle: "BOING! ZIPLAMA OYUNU",
       gameSubtitle: "Yön tuşları (← →) veya A / D ile hareket et. Her 50 katta yeni bir dünya: Yeraltı → Okyanus → Yeryüzü → Gökyüzü → Uzay!",
       customPlaylist: null
@@ -2388,25 +1954,12 @@
     let selectedColor = "#00f0ff";
     let isFirebaseReady = false;
     let db = null;
-    let cloudUploadedTracks = [];
     let currentLeaderboardData = [];
-    let currentCrossyLeaderboardData = [];
     let sfxEnabled = true;
     let audioCtx = null;
-    let deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [] };
 
-    try {
-      const savedDel = localStorage.getItem("y2k_deleted_ids_v1");
-      if (savedDel) deletedIds = { characters: [], scores: [], tracks: [], crossyScores: [], ...JSON.parse(savedDel) };
-    } catch (e) {}
-
-    function markAsDeleted(type, id) {
-      if (!id) return;
-      if (!deletedIds[type].includes(id)) {
-        deletedIds[type].push(id);
-        try { localStorage.setItem("y2k_deleted_ids_v1", JSON.stringify(deletedIds)); } catch (e) {}
-      }
-    }
+    // Kaldırılan bölümlerin tarayıcıda yer kaplayan eski kayıtları
+    try { ["y2k_1440_minutes_v2", "y2k_saved_characters_v1", "y2k_uploaded_tracks_v1", "y2k_deleted_ids_v1", "y2k_sp_watched_v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
     function ensureAudioCtx() {
       if (!audioCtx) {
@@ -2686,22 +2239,9 @@
         ? siteSettings.customPlaylist.map(t => ({ ...t }))
         : BUILT_IN_TRACKS.map(t => ({ ...t }));
 
-      let localTracks = [];
-      try {
-        const rawLocal = localStorage.getItem("y2k_uploaded_tracks_v1");
-        if (rawLocal) localTracks = JSON.parse(rawLocal).filter(muzikGecerli);
-      } catch (e) {}
-
-      const mergedUploaded = cloudUploadedTracks.filter(t => !base.some(b => b.id && b.id === t.id));
-      localTracks.forEach(lt => {
-        if (!deletedIds.tracks.includes(lt.id) && ![...base, ...mergedUploaded].some(ct => ct.id === lt.id)) {
-          mergedUploaded.push(lt);
-        }
-      });
-
       const prevTitle = playlist[currentTrackIdx]?.title;
-      playlist = [...base, ...mergedUploaded];
-      adminDraftPlaylist = [...base, ...mergedUploaded];
+      playlist = [...base];
+      adminDraftPlaylist = [...base];
 
       const foundIdx = playlist.findIndex(t => t.title === prevTitle);
       currentTrackIdx = foundIdx >= 0 ? foundIdx : 0;
@@ -2765,7 +2305,6 @@
         if (target === "capsule") { if (gridKirli) refreshAllCells(); Tablolar.ciz(); }
         if (target === "servers") Tablolar.ciz();
         window.Noel?.serit(target !== "games");
-        if (target === "southpark") drawSpWheel();
         if (target === "players") renderPlayersTab();
         if (target === "enler") window.Enler?.ac();
         if (target === "shop") renderShop();
@@ -2839,7 +2378,6 @@
     // =========================================================================
     function loadLocalBackup() {
       try {
-        localStorage.removeItem("y2k_1440_minutes_v2"); // tablo artık gizli: eski düz kopya silinir
         const savedSet = localStorage.getItem("y2k_1440_settings_v2");
         if (savedSet) {
           siteSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSet) };
@@ -2885,25 +2423,11 @@
             }
           }, handleSnapshotError("settings"));
 
-          onSnapshot(collection(db, "tracks"), (snap) => {
-            const list = [];
-            snap.forEach(d => {
-              if (!deletedIds.tracks.includes(d.id) && muzikGecerli(d.data())) {
-                list.push({ id: d.id, ...d.data() });
-              }
-            });
-            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            cloudUploadedTracks = list;
-            rebuildMergedPlaylist();
-          }, handleSnapshotError("tracks"));
-
           const qScores = query(collection(db, "boing_scores"), orderBy("score", "desc"), limit(25));
           onSnapshot(qScores, (snap) => {
             const list = [];
             snap.forEach(d => {
-              if (!deletedIds.scores.includes(d.id)) {
-                list.push({ id: d.id, ...d.data() });
-              }
+              list.push({ id: d.id, ...d.data() });
             });
             currentLeaderboardData = list;
             renderLeaderboard(list);
@@ -2911,24 +2435,6 @@
           onSnapshot(doc(db, "settings", "boing"), (d) => { boingSil = (d.exists() && d.data().sil) || {}; renderLeaderboard(); window.Enler?.ciz(); }, () => {});
 
 
-          onSnapshot(collection(db, "characters"), (snap) => {
-            const cloudChars = [];
-            snap.forEach(d => {
-              if (!deletedIds.characters.includes(d.id)) {
-                cloudChars.push({ id: d.id, ...d.data() });
-              }
-            });
-            const localOnly = savedCharacters.filter(
-              lc => !deletedIds.characters.includes(lc.id) && !cloudChars.some(cc => cc.id === lc.id)
-            );
-            const merged = [...cloudChars, ...localOnly].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            savedCharacters = merged;
-            try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (e) {}
-            renderCharacterGallery();
-            if (selectedCharacterId !== "default" && selectedCharacterId !== "avatar" && !savedCharacters.some(c => c.id === selectedCharacterId)) {
-              applySelectedCharacter("default");
-            }
-          }, handleSnapshotError("characters"));
           return;
         } catch (err) {
           console.error("Firebase hatası:", err);
@@ -3021,8 +2527,6 @@
       document.getElementById("siteTitleDisplay").textContent = baslik;
       document.getElementById("siteSubtitleDisplay").textContent = duyuruGizli ? DEFAULT_SETTINGS.subtitle : siteSettings.subtitle;
       document.getElementById("marqueeDisplay").textContent = sansGizli(siteSettings.marquee) ? DEFAULT_SETTINGS.marquee : siteSettings.marquee;
-      document.getElementById("spTitleDisplay").textContent = siteSettings.spTitle || DEFAULT_SETTINGS.spTitle;
-      document.getElementById("spSubtitleDisplay").textContent = siteSettings.spSubtitle || DEFAULT_SETTINGS.spSubtitle;
       document.getElementById("gameTitleDisplay").textContent = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
       document.getElementById("gameSubtitleDisplay").textContent = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
       document.title = baslik;
@@ -3039,11 +2543,11 @@
     // =========================================================================
     const SETTINGS_TEXT_IDS = {
       windowHeaderTitle: "winTitle", siteTitleDisplay: "title", siteSubtitleDisplay: "subtitle", marqueeDisplay: "marquee",
-      spTitleDisplay: "spTitle", spSubtitleDisplay: "spSubtitle", gameTitleDisplay: "gameTitle", gameSubtitleDisplay: "gameSubtitle"
+      gameTitleDisplay: "gameTitle", gameSubtitleDisplay: "gameSubtitle"
     };
     const TXT_DYNAMIC_ROOTS = ["#tab-enler", "#seriSerit", "#gridContainer", "#minuteHeaderRow", "#chronologicalNotesList", "#colorStatsContainer", "#playersGrid",
       "#badgeCatalog", "#updatesList", "#leaderboardBody", "#characterGalleryGrid", "#gameGuideBody", "#profileBadges", "#profileTablolar", "#profileStats",
-      "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel", "#spResultBox", "#spWatchedList",
+      "#profileTitlePicker", "#profileUye", "#profileStats", "#profileBadgeDetail", "#avatarOptions", "#viewReactions", "#adminPanel",
       "#accountNotice", "#txtEditBar", "#achievementToasts", "#rarityLegend", "#profileTags", "#viewAuthorTags", "#swatchContainer",
       "#tabloBar", "#tabloKilit", "#tab-servers", "#promptModal", "#visualizerBox", "#hoverTooltip", "#gamePicker", "#oyunUst", "#tvOsd", "#tvFiltreNot", ".tp"].join(",");
     const TXT_INLINE = new Set(["STRONG", "B", "EM", "I", "BR", "SMALL", "U"]);
@@ -3174,21 +2678,9 @@
       `).join("");
 
       box.querySelectorAll("[data-del-track]").forEach(btn => {
-        btn.addEventListener("click", async () => {
+        btn.addEventListener("click", () => {
           playSfx("click");
-          const idx = Number(btn.dataset.delTrack);
-          const removed = adminDraftPlaylist.splice(idx, 1)[0];
-          if (removed && removed.id) {
-            markAsDeleted("tracks", removed.id);
-            cloudUploadedTracks = cloudUploadedTracks.filter(t => t.id !== removed.id);
-            try {
-              const loc = JSON.parse(localStorage.getItem("y2k_uploaded_tracks_v1") || "[]").filter(t => t.id !== removed.id);
-              localStorage.setItem("y2k_uploaded_tracks_v1", JSON.stringify(loc));
-            } catch (e) {}
-            if (isFirebaseReady && db) {
-              try { await deleteDoc(doc(db, "tracks", removed.id)); } catch (e) {}
-            }
-          }
+          adminDraftPlaylist.splice(Number(btn.dataset.delTrack), 1);
           renderAdminPlaylistEditor();
         });
       });
@@ -3478,7 +2970,7 @@
     function authErrorText(err) {
       const code = err?.code || err?.message || "";
       if (code.includes("wrong-password") || code.includes("invalid-credential")) return "Şifre yanlış.";
-      if (code.includes("weak-password")) return "Şifre en az 6 karakter olmalı.";
+      if (code.includes("weak-password")) return "Şifre en az 8 karakter olmalı.";
       if (code.includes("too-many-requests")) return "Çok fazla deneme yapıldı, biraz bekle.";
       if (code.includes("operation-not-allowed") || code.includes("configuration-not-found")) return "Firebase'de E-posta/Şifre girişi henüz açılmamış.";
       if (code.includes("permission-denied")) return "Veritabanı kuralları bu işleme izin vermedi.";
@@ -3534,7 +3026,7 @@
       Tablolar.init(tabloApi); window.Sosyal?.init(tabloApi); window.Seri?.init(tabloApi); window.Enler?.init(tabloApi); window.Kart?.init(tabloApi); window.Olcum?.init(tabloApi);
       onSnapshot(collection(db, "users"), (snap) => {
         const map = {};
-        snap.forEach(d => { map[d.id] = d.data(); });
+        snap.forEach(d => { const u = map[d.id] = d.data(); if (u.nameKey && nameKey(u.name) !== u.nameKey) u.name = u.nameKey; }); // başkasının adını takınan, kendi kayıtlı adıyla görünür
         const adDegisti = !usersGeldi || Object.keys(map).some(id => map[id].name !== usersById[id]?.name);
         usersById = map; usersGeldi = true; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
         if (adDegisti) { renderActivityTicker(); renderLeaderboard(); if (suggestionsStarted) renderSuggestions(); } // yeni isim her listeye hemen yansısın
@@ -3615,7 +3107,7 @@
       document.getElementById("profileSubmitBtn").textContent = isEdit ? "KAYDET" : "KAYIT OL";
       document.getElementById("profilePasswordLabel").innerHTML = isEdit
         ? 'Yeni Şifre <span class="font-normal text-gray-600">(değiştirmeyeceksen boş bırak)</span>:'
-        : 'Şifre <span class="font-normal text-gray-600">(en az 6 karakter)</span>:';
+        : 'Şifre <span class="font-normal text-gray-600">(en az 8 karakter)</span>:';
 
       document.getElementById("profilePassword").value = "";
       document.getElementById("profileCurrentPassword").value = "";
@@ -3755,8 +3247,8 @@
       const currentPw = document.getElementById("profileCurrentPassword").value;
       const nameErr = validateName(name);
       if (nameErr) return setAccountNotice(nameErr, true);
-      if (accountMode === "register" && pw.length < 6) return setAccountNotice("Şifre en az 6 karakter olmalı.", true);
-      if (accountMode === "edit" && pw && pw.length < 6) return setAccountNotice("Yeni şifre en az 6 karakter olmalı.", true);
+      if (accountMode === "register" && pw.length < 8) return setAccountNotice("Şifre en az 8 karakter olmalı.", true);
+      if (accountMode === "edit" && pw && pw.length < 8) return setAccountNotice("Yeni şifre en az 8 karakter olmalı.", true);
 
       const submitBtn = document.getElementById("profileSubmitBtn");
       submitBtn.disabled = true;
@@ -4062,16 +3554,13 @@
       }
     });
 
-    let savedCharacters = [];
     let selectedCharacterId = "default";
     let customIdleImg = null;
     let customJumpImg = null;
 
     try {
-      const rawChars = localStorage.getItem("y2k_saved_characters_v1");
-      if (rawChars) savedCharacters = JSON.parse(rawChars).filter(c => !deletedIds.characters.includes(c.id));
       const rawSel = localStorage.getItem("y2k_selected_char_v1");
-      if (rawSel) selectedCharacterId = rawSel;
+      if (rawSel === "avatar") selectedCharacterId = rawSel;
     } catch (e) {}
 
     function applySelectedCharacter(charId) {
@@ -4080,8 +3569,6 @@
       if (charId === "default") {
         customIdleImg = null;
         customJumpImg = null;
-        const badge = document.getElementById("crossyActiveCharBadge");
-        if (badge) badge.textContent = "Varsayılan Chibi";
         drawJumperScene();
         renderCharacterGallery();
         return;
@@ -4093,52 +3580,7 @@
         const done = () => { customIdleImg = img; customJumpImg = img; drawJumperScene(); };
         if (img.complete) done(); else img.onload = done;
         renderCharacterGallery();
-        return;
       }
-
-      const found = savedCharacters.find(c => c.id === charId);
-      if (!found) {
-        selectedCharacterId = "default";
-        customIdleImg = null;
-        customJumpImg = null;
-        const badge = document.getElementById("crossyActiveCharBadge");
-        if (badge) badge.textContent = "Varsayılan Chibi";
-        drawJumperScene();
-        renderCharacterGallery();
-        return;
-      }
-
-      const badge = document.getElementById("crossyActiveCharBadge");
-      if (badge) badge.textContent = found.name;
-
-      let loadedCount = 0;
-      const totalToLoad = found.jumpDataUrl && found.jumpDataUrl !== found.idleDataUrl ? 2 : 1;
-      const checkDone = () => {
-        loadedCount++;
-        if (loadedCount >= totalToLoad) {
-          drawJumperScene();
-          renderCharPreview();
-          }
-      };
-
-      const idleObj = new Image();
-      idleObj.onload = () => {
-        customIdleImg = idleObj;
-        if (totalToLoad === 1) customJumpImg = idleObj;
-        checkDone();
-      };
-      idleObj.src = found.idleDataUrl;
-
-      if (totalToLoad === 2) {
-        const jumpObj = new Image();
-        jumpObj.onload = () => {
-          customJumpImg = jumpObj;
-          checkDone();
-        };
-        jumpObj.src = found.jumpDataUrl;
-      }
-
-      renderCharacterGallery();
     }
 
     function renderCharacterGallery() {
@@ -4161,20 +3603,7 @@
             <div class="font-bold text-[10px] truncate mt-1">Avatarım</div>
           </div>` : "";
 
-        const customCards = savedCharacters.map(ch => {
-          const isSel = selectedCharacterId === ch.id;
-          return `
-            <div class="relative border-2 p-1.5 text-center transition-colors ${isSel ? 'border-[#ff00aa] bg-[#ffffcc]' : 'border-gray-400 bg-white hover:border-[#000080]'}">
-              ${isAdmin ? `<button type="button" data-del-char="${escapeHtml(ch.id)}" class="absolute top-0.5 right-0.5 bg-red-600 text-white w-4 h-4 text-[10px] font-bold flex items-center justify-center border border-black" title="Karakteri Sil">×</button>` : ''}
-              <div data-select-char="${escapeHtml(ch.id)}" class="cursor-pointer">
-                <img src="${ch.idleDataUrl}" alt="${escapeHtml(ch.name)}" class="w-10 h-10 mx-auto object-contain border border-gray-300 bg-[#f8f8f8]" />
-                <div class="font-bold text-[10px] truncate mt-1">${escapeHtml(ch.name)}</div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        grid.innerHTML = defaultCard + avatarCard + customCards;
+        grid.innerHTML = defaultCard + avatarCard;
         paintAvatarCanvases(grid);
         setTimeout(renderCharPreview, 0);
 
@@ -4185,26 +3614,6 @@
           });
         });
 
-        if (isAdmin) {
-          grid.querySelectorAll("[data-del-char]").forEach(btn => {
-            btn.addEventListener("click", async (e) => {
-              e.stopPropagation();
-              const charId = btn.dataset.delChar;
-              markAsDeleted("characters", charId);
-              savedCharacters = savedCharacters.filter(c => c.id !== charId);
-              try { localStorage.setItem("y2k_saved_characters_v1", JSON.stringify(savedCharacters)); } catch (err) {}
-              if (selectedCharacterId === charId) {
-                applySelectedCharacter("default");
-              } else {
-                renderCharacterGallery();
-              }
-              playSfx("lock");
-              if (isFirebaseReady && db) {
-                try { await deleteDoc(doc(db, "characters", charId)); } catch (err) {}
-              }
-            });
-          });
-        }
       });
     }
 
@@ -4293,9 +3702,6 @@
         nameEl.textContent = "AVATARIM";
         const img = avatarImage(avatarOf(currentUser.uid));
         if (img.complete && img.width) fit(img, AV_YENI); else img.onload = () => fit(img, AV_YENI);
-      } else if (selectedCharacterId !== "default" && customIdleImg) {
-        nameEl.textContent = (savedCharacters.find(c => c.id === selectedCharacterId)?.name || "KARAKTER").toUpperCase();
-        if (customIdleImg.complete && customIdleImg.width) fit(customIdleImg, true); else customIdleImg.addEventListener("load", renderCharPreview, { once: true });
       } else {
         nameEl.textContent = "VARSAYILAN CHIBI";
         drawDefaultChibi(ctx, 12, 14, 60, 70, false, 1);
@@ -4413,8 +3819,6 @@
       document.getElementById("editTitleInput").value = siteSettings.title;
       document.getElementById("editSubtitleInput").value = siteSettings.subtitle;
       document.getElementById("editMarqueeInput").value = siteSettings.marquee;
-      document.getElementById("editSpTitleInput").value = siteSettings.spTitle || DEFAULT_SETTINGS.spTitle;
-      document.getElementById("editSpSubtitleInput").value = siteSettings.spSubtitle || DEFAULT_SETTINGS.spSubtitle;
       document.getElementById("editGameTitleInput").value = siteSettings.gameTitle || DEFAULT_SETTINGS.gameTitle;
       document.getElementById("editGameSubtitleInput").value = siteSettings.gameSubtitle || DEFAULT_SETTINGS.gameSubtitle;
       adminDraftPlaylist = playlist.map(t => ({ ...t }));
@@ -4443,8 +3847,6 @@
       const newTitle = document.getElementById("editTitleInput").value.trim() || DEFAULT_SETTINGS.title;
       const newSubtitle = document.getElementById("editSubtitleInput").value.trim() || DEFAULT_SETTINGS.subtitle;
       const newMarquee = document.getElementById("editMarqueeInput").value.trim() || DEFAULT_SETTINGS.marquee;
-      const newSpTitle = document.getElementById("editSpTitleInput").value.trim() || DEFAULT_SETTINGS.spTitle;
-      const newSpSubtitle = document.getElementById("editSpSubtitleInput").value.trim() || DEFAULT_SETTINGS.spSubtitle;
       const newGameTitle = document.getElementById("editGameTitleInput").value.trim() || DEFAULT_SETTINGS.gameTitle;
       const newGameSubtitle = document.getElementById("editGameSubtitleInput").value.trim() || DEFAULT_SETTINGS.gameSubtitle;
 
@@ -4453,8 +3855,6 @@
         title: newTitle,
         subtitle: newSubtitle,
         marquee: newMarquee,
-        spTitle: newSpTitle,
-        spSubtitle: newSpSubtitle,
         gameTitle: newGameTitle,
         gameSubtitle: newGameSubtitle,
         customPlaylist: adminDraftPlaylist.length > 0 ? adminDraftPlaylist.map(t => ({ ...t })) : [...BUILT_IN_TRACKS],
@@ -4469,248 +3869,6 @@
         message: "Sitedeki tüm başlıklar, metinler ve ayarlar başarıyla güncellendi!"
       });
     });
-
-    // =========================================================================
-    // SEKME 2: SOUTH PARK RASTGELE BÖLÜM ÇARKI (S01 - S26)
-    // =========================================================================
-    const spSeasonSelect = document.getElementById("spSeasonSelect");
-    const spWheelCanvas = document.getElementById("spWheelCanvas");
-    const spCtx = spWheelCanvas.getContext("2d");
-    const spResultBox = document.getElementById("spResultBox");
-    const spMarkWatchedBtn = document.getElementById("spMarkWatchedBtn");
-    const spWatchedList = document.getElementById("spWatchedList");
-    const spWatchedCount = document.getElementById("spWatchedCount");
-
-    let spWheelAngle = 0;
-    let spIsSpinning = false;
-    let lastSelectedEpisode = null;
-    let watchedEpisodes = [];
-
-    try {
-      const savedWatched = localStorage.getItem("y2k_sp_watched_v1");
-      if (savedWatched) watchedEpisodes = JSON.parse(savedWatched);
-    } catch (e) {}
-
-    function populateSouthParkDropdown() {
-      let totalCount = 0;
-      Object.keys(SOUTH_PARK_SEASONS).forEach(s => {
-        totalCount += SOUTH_PARK_SEASONS[s].length;
-      });
-      spSeasonSelect.options[0].textContent = `TÜM SEZONLAR (Sezon 1 – Sezon 26 / ${totalCount} Bölüm)`;
-
-      Object.keys(SOUTH_PARK_SEASONS).forEach(seasonNum => {
-        const opt = document.createElement("option");
-        opt.value = seasonNum;
-        opt.textContent = `Sadece Sezon ${pad2(seasonNum)} (${SOUTH_PARK_SEASONS[seasonNum].length} Bölüm)`;
-        spSeasonSelect.appendChild(opt);
-      });
-    }
-
-    function getActiveEpisodePool() {
-      const val = spSeasonSelect.value;
-      const pool = [];
-      if (val === "all") {
-        Object.keys(SOUTH_PARK_SEASONS).forEach(s => {
-          SOUTH_PARK_SEASONS[s].forEach((ep, idx) => {
-            pool.push({
-              season: Number(s),
-              episode: idx + 1,
-              code: `S${pad2(s)}E${pad2(idx + 1)}`,
-              title: ep[0],
-              summary: ep[1]
-            });
-          });
-        });
-      } else {
-        const s = Number(val);
-        (SOUTH_PARK_SEASONS[s] || []).forEach((ep, idx) => {
-          pool.push({
-            season: s,
-            episode: idx + 1,
-            code: `S${pad2(s)}E${pad2(idx + 1)}`,
-            title: ep[0],
-            summary: ep[1]
-          });
-        });
-      }
-      return pool;
-    }
-
-    function drawSpWheel() {
-      const w = spWheelCanvas.width;
-      const h = spWheelCanvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const radius = cx - 10;
-
-      spCtx.clearRect(0, 0, w, h);
-
-      const mode = spSeasonSelect.value;
-      let items = [];
-      if (mode === "all") {
-        for (let s = 1; s <= 26; s++) items.push(`S${pad2(s)}`);
-      } else {
-        const eps = SOUTH_PARK_SEASONS[Number(mode)] || [];
-        items = eps.map((_, i) => `E${pad2(i + 1)}`);
-      }
-
-      const sliceAngle = (Math.PI * 2) / items.length;
-      const wheelColors = ["#00f0ff", "#ff00aa", "#aaff00", "#ffe600", "#ff5e00", "#9d4edd"];
-
-      items.forEach((label, i) => {
-        const start = spWheelAngle + i * sliceAngle;
-        const end = start + sliceAngle;
-
-        spCtx.beginPath();
-        spCtx.moveTo(cx, cy);
-        spCtx.arc(cx, cy, radius, start, end);
-        spCtx.closePath();
-        spCtx.fillStyle = wheelColors[i % wheelColors.length];
-        spCtx.fill();
-        spCtx.lineWidth = 2;
-        spCtx.strokeStyle = "#080b1a";
-        spCtx.stroke();
-
-        spCtx.save();
-        spCtx.translate(cx, cy);
-        spCtx.rotate(start + sliceAngle / 2);
-        spCtx.textAlign = "right";
-        spCtx.fillStyle = "#080b1a";
-        spCtx.font = "bold 11px 'Press Start 2P', monospace";
-        spCtx.fillText(label, radius - 14, 4);
-        spCtx.restore();
-      });
-
-      // Merkez Göbek
-      spCtx.beginPath();
-      spCtx.arc(cx, cy, 28, 0, Math.PI * 2);
-      spCtx.fillStyle = "#080b1a";
-      spCtx.fill();
-      spCtx.lineWidth = 3;
-      spCtx.strokeStyle = "#00f0ff";
-      spCtx.stroke();
-    }
-
-    spSeasonSelect.addEventListener("change", () => {
-      playSfx("click");
-      drawSpWheel();
-    });
-
-    document.getElementById("spinWheelBtn").addEventListener("click", () => {
-      if (spIsSpinning) return;
-      const pool = getActiveEpisodePool();
-      if (!pool.length) return;
-
-      spIsSpinning = true;
-      spMarkWatchedBtn.disabled = true;
-      spMarkWatchedBtn.classList.add("opacity-50", "cursor-not-allowed");
-
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
-      const startAngle = spWheelAngle;
-      const duration = 2600;
-      const startTime = performance.now();
-      let lastTick = 0;
-
-      function animateSpin(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / duration);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        spWheelAngle = startAngle + extraSpins * ease;
-        drawSpWheel();
-
-        if (elapsed - lastTick > 110) {
-          lastTick = elapsed;
-          playSfx("tick");
-        }
-
-        if (progress < 1) {
-          requestAnimationFrame(animateSpin);
-        } else {
-          spIsSpinning = false;
-          lastSelectedEpisode = chosen;
-          playSfx("win");
-          spResultBox.innerHTML = `
-            <div class="px-2 py-0.5 bg-[#ffe600] text-black font-pixel text-[10px] mb-2">${chosen.code}</div>
-            <div class="font-pixel text-xs sm:text-sm text-[#00f0ff] mb-2 leading-relaxed">${escapeHtml(chosen.title)}</div>
-            <p class="text-xs text-gray-300 leading-relaxed">${escapeHtml(chosen.summary)}</p>
-          `;
-          spMarkWatchedBtn.disabled = false;
-          spMarkWatchedBtn.classList.remove("opacity-50", "cursor-not-allowed");
-        }
-      }
-      requestAnimationFrame(animateSpin);
-    });
-
-    // İzlenen bölümler: giriş yapan kişinin hesabında kalıcı tutulur
-    function saveWatched() {
-      if (currentUser && currentProfile && isFirebaseReady && db) {
-        updateDoc(doc(db, "users", currentUser.uid), { spWatched: watchedEpisodes.slice(0, 600) })
-          .catch(err => console.warn("İzlenenler kaydedilemedi:", err));
-      } else {
-        try { localStorage.setItem("y2k_sp_watched_v1", JSON.stringify(watchedEpisodes)); } catch (e) {}
-      }
-    }
-
-    function syncWatchedFromProfile() {
-      const hint = document.getElementById("spWatchedHint");
-      if (currentUser && currentProfile) {
-        if (Array.isArray(currentProfile.spWatched)) {
-          watchedEpisodes = currentProfile.spWatched.slice();
-        } else {
-          // İlk girişte misafir listesini hesaba taşı
-          let guest = [];
-          try { guest = JSON.parse(localStorage.getItem("y2k_sp_watched_v1") || "[]"); } catch (e) {}
-          watchedEpisodes = guest;
-          saveWatched();
-        }
-        if (hint) hint.textContent = `${currentProfile.name} hesabına kaydediliyor`;
-      } else {
-        try { watchedEpisodes = JSON.parse(localStorage.getItem("y2k_sp_watched_v1") || "[]"); } catch (e) { watchedEpisodes = []; }
-        if (hint) hint.textContent = "Giriş yaparsan liste hesabında kalıcı olur";
-      }
-      renderWatchedList();
-    }
-
-    function renderWatchedList() {
-      spWatchedCount.textContent = watchedEpisodes.length;
-      if (watchedEpisodes.length === 0) {
-        spWatchedList.innerHTML = `<div class="text-gray-500 italic text-[11px]">Henüz işaretlenen bölüm yok.</div>`;
-        return;
-      }
-      spWatchedList.innerHTML = watchedEpisodes.map((ep, idx) => `
-        <div class="flex items-center justify-between bg-[#f4f4f4] border border-gray-400 px-2 py-1">
-          <span class="truncate"><strong>${escapeHtml(ep.code)}</strong> - ${escapeHtml(ep.title)}</span>
-          <button type="button" data-del-watched="${idx}" class="text-red-600 font-bold ml-2">×</button>
-        </div>
-      `).join("");
-
-      spWatchedList.querySelectorAll("[data-del-watched]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          watchedEpisodes.splice(Number(btn.dataset.delWatched), 1);
-          saveWatched();
-          renderWatchedList();
-        });
-      });
-    }
-
-    spMarkWatchedBtn.addEventListener("click", () => {
-      if (!lastSelectedEpisode) return;
-      playSfx("lock");
-      if (!watchedEpisodes.some(w => w.code === lastSelectedEpisode.code)) {
-        watchedEpisodes.unshift(lastSelectedEpisode);
-        saveWatched();
-        renderWatchedList();
-      }
-    });
-
-    document.getElementById("spClearWatchedBtn").addEventListener("click", () => {
-      playSfx("click");
-      watchedEpisodes = [];
-      saveWatched();
-      renderWatchedList();
-    });
-
 
     // =========================================================================
     // SEKME 3: BOING! ZIPLAMA OYUNU TANIMLARI
@@ -4988,8 +4146,6 @@
       { from: 200, key: "uzay", name: "UZAY", top: "#03000c", bottom: "#1d0b44", accent: "#ff00aa",
         enemies: ["ufo", "meteor", "uzayli"] }
     ];
-    // Eski kodla uyum için
-    const FLOOR_ZONES = BIOMES.map(b => ({ minFloor: b.from, name: `KAT ${b.from}+: ${b.name}` }));
 
     function biomeIndexFor(floor) {
       let idx = 0;
@@ -5064,11 +4220,11 @@
         <tr class="${idx === 0 ? 'bg-[#ffffcc] font-bold' : 'bg-white'}">
           <td class="p-2">${idx === 0 ? "👑" : idx + 1}</td>
           <td class="p-2 text-[#000080] font-bold">${escapeHtml(guncelAd(row.uid, row.name || "Oyuncu"))}</td>
-          <td class="p-2">${row.floor}. Kat <span class="text-[10px] text-gray-500">${escapeHtml(getZoneForFloor(row.floor || 0).name.split(": ")[1] || "")}</span></td>
-          <td class="p-2 font-mono font-bold text-[#ff00aa]">${row.score}</td>
+          <td class="p-2">${Number(row.floor) || 0}. Kat <span class="text-[10px] text-gray-500">${escapeHtml(getZoneForFloor(row.floor || 0).name.split(": ")[1] || "")}</span></td>
+          <td class="p-2 font-mono font-bold text-[#ff00aa]">${Number(row.score) || 0}</td>
           ${isAdmin ? `
             <td class="p-2 text-right whitespace-nowrap">
-              <button type="button" data-del-score="${escapeHtml(row.uid || "")}" data-n="${row.score}" data-id="${escapeHtml(row.id || "")}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white" title="Skoru Sil">×</button>
+              <button type="button" data-del-score="${escapeHtml(row.uid || "")}" data-n="${Number(row.score) || 0}" data-id="${escapeHtml(row.id || "")}" class="win-btn px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white" title="Skoru Sil">×</button>
             </td>` : ''}
         </tr>`).join("");
 
@@ -6018,7 +5174,6 @@
     }
     // Slotlar: her slotta aynı anda tek eşya giyilir
     const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun", pelerin: "Sırt Süsü", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" };
-    const SHOP_CATS = [["all", "Hepsi"], ["limited", "⏳ Sınırlı"], ["head", "Başlık"], ["body", "Kıyafet"], ["feet", "Ayakkabı"], ["acc", "Aksesuar"]];
     const W_ = "#ffffff", K_ = "#141010";
 
     // d(p): p = { set, r, span, skin, hc, ec }
@@ -8810,7 +7965,6 @@
       window.Noel?.onProfileChanged();
       window.Hediye?.onProfileChanged();
       window.Blackjack?.onProfileChanged(); window.Rulet?.onProfileChanged(); window.Pinball?.onProfileChanged(); window.Tugla?.onProfileChanged(); window.Yilan?.onProfileChanged(); window.Ritim?.onProfileChanged(); window.Kul?.onProfileChanged();
-      syncWatchedFromProfile();
       applyRuloAdjustment();
       tryRuloBackpay();
       setTimeout(backfillActivityFeed, 1500);
@@ -8875,9 +8029,6 @@
     tagEditableTexts();
     build1440Grid();
     buildColorSwatches();
-    populateSouthParkDropdown();
-    drawSpWheel();
-    renderWatchedList();
     initJumperGame();
     renderCharacterGallery();
     applySelectedCharacter(selectedCharacterId);

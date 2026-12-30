@@ -79,7 +79,7 @@
           <div class="flex items-end gap-0.5 shrink-0">${team.map(m => `<img src="${C().cubunUrl(m.sp, C().stageOf(m), 1)}" alt="" style="image-rendering:pixelated;height:${20 + C().stageOf(m) * 6}px" title="${esc(m.name)} Lv${C().levelOf(m.xp)}">`).join("")}</div>
           <div class="flex-1 min-w-0"><div class="text-[12px] font-bold truncate" style="color:${esc(u.color || "#000080")}">${esc(u.name)}</div>
             <div class="text-[10px] text-gray-700">${team.map(m => `${C().ELEMENTS[C().SP[m.sp].el].emoji}Lv${C().levelOf(m.xp)}`).join(" · ")} · ${tag}</div></div>
-          <button type="button" data-arena-fight="${uid}" class="${can ? "" : "opacity-50"} win-btn px-2 py-1.5 text-[12px] font-bold" style="background:${can ? "#ff5a1f" : "#8a8a8a"};color:#fff" ${can ? "" : "disabled"}>${l.foe <= 0 ? "Yarın" : "⚔️ Meydan Oku"}</button>
+          <button type="button" data-arena-fight="${esc(uid)}" class="${can ? "" : "opacity-50"} win-btn px-2 py-1.5 text-[12px] font-bold" style="background:${can ? "#ff5a1f" : "#8a8a8a"};color:#fff" ${can ? "" : "disabled"}>${l.foe <= 0 ? "Yarın" : "⚔️ Meydan Oku"}</button>
         </div>`;
       }).join("") : `<div class="text-[11px] text-gray-500 italic">Henüz Cubun'u olan başka oyuncu yok.</div>`}`;
 

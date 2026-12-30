@@ -102,7 +102,7 @@
   function boxHtml(m, showNums) {
     const f = m.hp / m.maxHp; const E = C().ELEMENTS[m.el];
     const xpPct = (() => { if (!showNums) return 0; const a = C().xpForLevel(m.lv), b = C().xpForLevel(m.lv + 1); return Math.max(0, Math.min(100, ((m.xp - a) / Math.max(1, b - a)) * 100)); })();
-    return `<div class="flex items-center justify-between gap-1 text-[11px] sm:text-[13px] font-bold"><span class="truncate">${E.emoji} ${m.name}</span><span>Lv${m.lv}</span></div>
+    return `<div class="flex items-center justify-between gap-1 text-[11px] sm:text-[13px] font-bold"><span class="truncate">${E.emoji} ${C().api.escapeHtml(m.name)}</span><span>Lv${m.lv}</span></div>
       <div class="flex items-center gap-1 mt-0.5"><span class="text-[9px] font-bold text-[#ff9500]">CAN</span>
         <div class="flex-1 h-2 bg-[#333] border border-black"><div class="h-full transition-all duration-300" style="width:${Math.max(0, f * 100)}%;background:${hpColor(f)}"></div></div></div>
       ${showNums ? `<div class="flex justify-between text-[10px] mt-0.5"><span>${Math.ceil(m.hp)}/${m.maxHp}</span><span>${m.power < 1 ? `form %${Math.round(m.power * 100)}` : ""}</span></div>

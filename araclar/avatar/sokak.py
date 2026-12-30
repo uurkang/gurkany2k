@@ -22,19 +22,19 @@ def horoz(t):
     G=R(t,cok((15,6),(18,6),(22,13),(19,16),(14,19),(12,17),(11,12)),GAG); t.ekle(yol((15,8),(13,16)),GAG,5); t.ekle(yol((16,8),(14,16)),GAG,4); t.ekle(yol((20,11),(17,16)),GAG,1); t.koy([(13,11),(19,11)],GAG[0])
     t.koy(ala({6:(12,13),7:(11,13),9:(11,13),10:(12,13)}),K('08060c')); t.koy(ala({6:(24,26),7:(23,27),9:(23,27),10:(24,26)}),K('08060c'))
 # ---- motorcu kaskı: DESENSİZ, rengi avatar.kaskRenk; tentürdiyot lekeli. Küçültülmeden, gerçek pikselle çizilir ki kenarı pürüzsüz dönsün
-def kask(t):
-    p=KSK; S=R(t,ala({-5:(20,25),-4:(17,28),-3:(15,30),-2:(14,31),-1:(13,32),0:(12,33),2:(11,34),5:(10,35),13:(10,35),16:(10,34),18:(11,33),20:(12,32),21:(13,31),22:(14,30),23:(16,28)}),p,duz=True); I={q for q in S if not t.k[q]}
-    E=lambda f,n:t.ekle([q for q in I if f(*q)],p,n); r=lambda x,y,cx,cy,a,b:((x-cx)/a)**2+((y-cy)/b)**2
-    E(lambda x,y:r(x,y,19,7,12.5,14)>1,2); E(lambda x,y:r(x,y,17.5,6,14.5,15.5)>1,1); E(lambda x,y:r(x,y,18,0,5.5,4)<1 and y<4,4); E(lambda x,y:r(x,y,17,-.5,2.8,1.9)<1,5)
-    V_={(x,y) for x in range(9,30) for y in range(2,18) if abs((x-18.6)/10)**2.5+abs((y-9.3-.5*(1-((x-17)/9)**2))/4.9)**2.5<=1 and x>=10}
-    t.ekle([(x,y-1) for x,y in V_ if (x,y-1) not in V_ and (x,y-1) in I],p,1); t.ekle([(x,y+1) for x,y in V_ if (x,y+1) not in V_ and (x,y+1) in I],p,5)      # vizör yuvası: üstte gölge, altta ışık
+def kask(t):                                             # köşeli yarış kaskı: basık tepe, düz arka, öne çıkan çene (yuvarlak hali Gürkan beğenmedi, 30 Aralık)
+    p=KSK; S=R(t,ala({-4:(17,28),-3:(14,30),-2:(12,32),-1:(11,33),1:(10,34),3:(10,35),14:(10,35),15:(9,35),17:(9,34),20:(9,33),21:(10,33),22:(11,32),23:(12,32)}),p,duz=True); I={q for q in S if not t.k[q]}
+    E=lambda f,n:t.ekle([q for q in I if f(*q)],p,n)
+    E(lambda x,y:x>29-(y>14)*2,2); E(lambda x,y:x>32-(y>14)*2,1); E(lambda x,y:y<1 and x<25-y,4); E(lambda x,y:y==-2 and 15<x<23 or y==-1 and 13<x<19,5)          # düz yüzeyler: tepe açık, arka koyu
+    V_=cok((9,4),(26,4),(30,8),(28,13),(25,14),(9,14))&S
+    E(lambda x,y:(x,y) not in V_ and (x,y+1) in V_,1); E(lambda x,y:(x,y) not in V_ and (x,y-1) in V_,5)
     R(t,V_,SDR,duz=True); C={q for q in V_ if not t.k[q]}
     for q in C: t.koy([q],CAMK.r[4] if q[1]<7 else CAMK.r[2] if q[1]<11 else CAMK.r[1])
-    t.koy([q for q in yol((15,6),(13,11)) if q in C],K('8ca4c4')); t.koy([q for q in yol((16,6),(14,11)) if q in C],K('5c7494')); t.koy([(15,6)],K('e4f0ff')); t.koy([q for q in yol((24,6),(23,9)) if q in C],K('445a78'))
-    t.koy([(30,8),(31,8),(29,9),(32,9),(29,10),(32,10),(30,11),(31,11)],p.r[1]); t.koy([(30,9),(31,9),(30,10),(31,10)],p.r[4])                               # vizör menteşesi
-    t.koy([(15,18),(16,18),(18,18),(19,18),(15,19),(16,19),(18,19),(19,19)],p.r[0]); t.ekle([(x,20) for x in (15,16,18,19)],p,5)                         # çene hava kanalı
-    t.koy([(x,22) for x in range(15,30)],p.r[1])
-    for (x,y),l in (((24,-3),('.aa.','abba','.aba','..a.')),((30,3),('a.','ba','a.','a.')),((26,17),('.a.','aba','.aa')),((12,16),('a','b')),((21,-1),('a',)),((28,0),('a',)),((24,20),('a',))):
+    t.koy([q for q in yol((16,5),(12,12)) if q in C],K('8ca4c4')); t.koy([q for q in yol((17,5),(13,12)) if q in C],K('5c7494')); t.koy([q for q in ((16,5),(16,6)) if q in C],K('e4f0ff')); t.koy([q for q in yol((26,6),(24,10)) if q in C],K('445a78'))
+    t.koy(ala({8:(31,32),9:(31,32)}),p.r[0]); t.koy([(31,8)],p.r[5])                                         # menteşe vidası
+    t.koy([q for q in yol((28,16),(23,21)) if q in I],p.r[1]); t.koy([q for q in yol((27,16),(22,21)) if q in I],p.r[5])        # çene kırığı
+    t.koy(ala({17:(13,19),18:(13,19)}),p.r[1]); t.koy(ala({18:(14,18)}),p.r[0]); t.koy([(16,17),(16,18)],p.r[3]); t.koy([(x,22) for x in range(12,32)],p.r[1])
+    for (x,y),l in (((24,-3),('.aa.','abba','.aba','..a.')),((30,3),('a.','ba','a.','a.')),((28,17),('.a.','aba','.aa')),((11,16),('a','b')),((20,0),('a',)),((28,1),('a',)),((22,20),('a',))):
         for i_,r_ in enumerate(l):
             for k,c in enumerate(r_):
                 q=(x+k,y+i_)

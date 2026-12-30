@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=21"></script>
+  <script src="dil.js?v=22"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -258,6 +258,7 @@
       border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; box-shadow: none;
     }
     #menuPanel .y2k-tab.active-tab { background: #000080; color: #fff; }
+    #menuPanel .mn-ayrac:not(.hidden) { margin-top: 9px; } #menuPanel .mn-ayrac::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; border-top: 2px solid #808080; border-bottom: 1px solid #fff; } #menuPanel .mn-ayrac { position: relative; } /* gruplar: tablolar / kişisel / topluluk / site */
     :is(.y2k-tab, .ust-btn, .win-btn, .win-btn-primary, .minute-cell):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
 
     /* Telefon: menü altta sabit durur */
@@ -282,6 +283,7 @@
 
     /* ---- Tablo paneli: seçici, görünüm, dakikaya git, renkler ---- */
     /* Disk oynatıcı: TV'nin üstünde durur. Ekranı = açık tablo, saati = dakikaya git, altından çıkan çekmece = tablo listesi / yönetim */
+    @font-face { font-family: 'Paytone One'; font-display: swap; src: url('fonts/PaytoneOne-latin.woff2') format('woff2'); }
     @font-face { font-family: 'DSEG7'; font-weight: 700; font-display: swap; src: url('fonts/DSEG7Classic-Bold.woff2') format('woff2'); }
     .tp { --isik: #7df3ff; position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; align-items: center; gap: 0 18px; margin: 14px 10px 0; padding: 12px 18px 13px; border-radius: 9px 9px 7px 7px; color: #d5d8e0; font-size: 12px;
       background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px), linear-gradient(#50535b 0, #363840 5px, #26282d 40%, #1a1b1f); box-shadow: inset 0 1px 0 #8b8e98, inset 0 -3px 4px #0a0b0c, 0 0 0 2px #000; }
@@ -356,6 +358,42 @@
     .dj :is(button, input, summary):focus-visible { outline: 3px solid #ff00aa; outline-offset: 1px; }
     .dj .ilerle { height: 8px; border: 0; border-radius: 2px; background: #030b0f; box-shadow: inset 0 1px 3px #000, 0 1px 0 #4d5058; } .dj .ilerle > div { -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
     .dj .title-chip { font-size: 9px !important; padding: 4px 6px; }
+    /* ---- Not pencereleri (yazma + okuma): AÇIK renk (Gürkan, 30 Aralık: siyahı iç karartıyordu), not kopan rulo kâğıdı ---- */
+    .nt { max-width: 460px; padding: 0; overflow: hidden; border: 0; border-radius: 12px; font-size: 14px; line-height: 1.45; color: #23263a; background: #f5f6fc; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000080, 0 14px 34px rgba(0,0,0,.45); }
+    .nt-govde { padding: 14px; }
+    .nt-ust { display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: linear-gradient(90deg, #1b2fb0, #1084d0 55%, #ff4fb8); } .nt-saat { padding: 7px 9px 6px; border-radius: 6px; font: 400 23px/1 'DSEG7', 'VT323', monospace; color: #0b2a6b; background: #d8f6ff; box-shadow: inset 0 1px 4px rgba(0,40,90,.45), 0 0 0 1px #fff; }
+    .nt-baslik { flex: 1; min-width: 0; font: 400 25px/1 'VT323', monospace; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,60,.55); } .nt-etiket { margin-right: auto; padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 1.2; color: #14306e; background: #fff; }
+    .nt-kisi { display: flex; align-items: center; gap: 14px; } .nt-bilgi { flex: 1; min-width: 0; display: grid; gap: 7px; justify-items: start; } .nt-soluk { margin: 0; font-size: 13px; color: #555b74; }
+    .nt-cam { position: relative; flex: none; width: 132px; height: 144px; overflow: hidden; border-radius: 10px; background: #12305c linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,0) 60%); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #9aa2bd; } .nt-cam canvas { position: relative; display: block; image-rendering: pixelated; } .nt-kucuk { width: 80px; height: 80px; }
+    .nt-bilinmez { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 70px/1 'VT323', monospace; color: #fff; text-shadow: 2px 2px 0 #000; } .nt-bilinmez.hidden { display: none; }
+    .nt-ad { max-width: 100%; padding: 0; text-align: left; font: 400 30px/1 'VT323', monospace; color: #14207a; overflow-wrap: anywhere; } button.nt-ad { min-height: 38px; cursor: pointer; text-decoration-thickness: 1px; text-underline-offset: 5px; } button.nt-ad:hover { color: #c40084; }
+    .nt-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-top: 10px; font: 400 22px/1 'VT323', monospace; color: #23263a; } .nt-bas > span + span, .nt-bas > label + span { font: 400 12px/1.3 'Space Mono', monospace; color: #555b74; text-align: right; }
+    .nt-kagit { position: relative; padding: 9px 0; background: #fffdf6; border-radius: 3px; box-shadow: 0 2px 7px rgba(40,45,90,.22); } .nt-kagit::before, .nt-kagit::after { content: ""; position: absolute; left: 8px; right: 8px; border-top: 2px dashed #cfc8b4; } .nt-kagit::before { top: 7px; } .nt-kagit::after { bottom: 7px; }
+    .nt-not { min-height: 84px; max-height: 42vh; overflow-y: auto; padding: 12px 16px; font-size: 16px; line-height: 1.6; color: #1d2030; white-space: pre-wrap; overflow-wrap: anywhere; } .nt-not.hidden { display: none; }
+    .nt-yaz { display: block; width: 100%; min-height: 44px; padding: 11px 13px; border: 2px solid #a9b0c9; border-radius: 8px; font-size: 16px; line-height: 1.55; color: #1d2030; background: #fff; resize: vertical; } .nt-kagit .nt-yaz { padding: 12px 16px; border: 0; background: none; border-radius: 0; } .nt-kagit:focus-within { box-shadow: 0 0 0 2px #1084d0, 0 2px 7px rgba(40,45,90,.22); } .nt-yaz::placeholder { color: #6d7389; } .nt-yaz:focus-visible { outline: 2px solid #1084d0 !important; outline-offset: 0 !important; } .nt-kagit .nt-yaz:focus-visible { outline: 0 !important; }
+    .nt-ipucu { margin-top: 10px; } .nt-hata { margin: 8px 0 0; font-weight: 700; color: #b00020; } .nt-hata:empty { display: none; }
+    .nt-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 12px; } .nt-alt > .nt-soluk { margin-right: auto; } .nt-alt .nt-genis { flex: 1; }
+    .nt .win-btn, .nt .win-btn-primary { min-height: 42px; padding: 0 16px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 700; color: #23263a; background: #fff; box-shadow: inset 0 0 0 1px #a9b0c9, 0 2px 0 #a9b0c9; cursor: pointer; text-shadow: none; } .nt .win-btn:hover { background: #e2f4ff; } .nt :is(.win-btn, .win-btn-primary):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #a9b0c9; }
+    .nt .win-btn-primary { color: #10240a; background: #aaff00; box-shadow: inset 0 0 0 1px #6fae00, 0 2px 0 #6fae00; } .nt .win-btn-primary:hover { background: #c2ff47; } .nt .win-btn-primary:disabled { opacity: .5; }
+    .nt .nt-kapat { flex: none; width: 42px; height: 40px; min-height: 40px; margin-left: auto; padding: 0; font-size: 22px; line-height: 1; }
+    .nt .nt-bas .win-btn { min-height: 38px; padding: 0 12px; font-size: 13px; font-family: 'Space Mono', monospace; }
+    .nt .nt-sil, .nt #tbKutuSil { color: #fff !important; background: #cf1f2c !important; box-shadow: inset 0 0 0 1px #8f0f19, 0 2px 0 #8f0f19; }
+    .nt-sifon { display: grid; justify-items: center; gap: 6px; margin-top: 16px; } .sf-halka { position: relative; padding: 11px 11px 20px; border-radius: 50% / 48% 48% 52% 52%; background: linear-gradient(#fff, #c9cfdf 45%, #8f98b3); box-shadow: inset 0 2px 3px #fff, inset 0 -3px 5px rgba(40,50,90,.35), 0 0 0 1px #8b93ad, 0 5px 12px rgba(40,45,90,.3); }
+    .sf-dugme { position: relative; display: block; width: 136px; height: 136px; overflow: hidden; isolation: isolate; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #fff, #e3e9f5 75%); box-shadow: inset 0 0 0 3px #fff, inset 0 -10px 18px rgba(20,60,130,.28), 0 9px 0 #46618f, 0 11px 7px rgba(0,0,0,.4); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .09s, box-shadow .09s; } .sf-dugme::after { content: ""; position: absolute; left: 20%; right: 20%; top: 7%; height: 26%; border-radius: 50%; background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.05)); }
+    .sf-dugme:active, .akiyor .sf-dugme, .bitti .sf-dugme { transform: translateY(8px); box-shadow: inset 0 0 0 3px #fff, inset 0 -6px 14px rgba(20,60,130,.3), 0 1px 0 #46618f, 0 2px 3px rgba(0,0,0,.4); } .nt .sf-dugme:focus-visible { outline: 3px solid #ff00aa; outline-offset: 3px; }
+    .sf-dugme b { position: relative; z-index: 2; font: 400 28px/1 'Paytone One', 'Space Mono', sans-serif; color: #06205c; text-shadow: 0 1px 0 rgba(255,255,255,.75); } .sf-su { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--su, 14%); background: linear-gradient(#a9ecff, #37bdf5 70%, #1b9be0); border-top: 3px solid #e9fbff; transition: height .35s ease-out; }
+    .sf-girdap { position: absolute; z-index: 1; inset: -6px; border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.95) 0 14deg, rgba(120,218,255,.9) 30deg, rgba(27,140,220,.95) 60deg, rgba(255,255,255,.95) 72deg); -webkit-mask: radial-gradient(circle, transparent 12%, #000 45%); mask: radial-gradient(circle, transparent 12%, #000 45%); }
+    .hazir .sf-halka { animation: sfZip .32s ease-out; } .akiyor .sf-girdap { animation: sfDon 1.25s cubic-bezier(.3,.1,.5,1) forwards; } .akiyor .sf-su { height: 0; transition: height 1.15s ease-in; } .bitti .sf-dugme { background: radial-gradient(circle at 50% 30%, #f0ffcf, #aaff00 75%); } .bitti .sf-su { height: 0; } .bitti .sf-dugme b { font-size: 60px; animation: sfZip .32s ease-out; }
+    #sifonDamla i { position: absolute; left: 50%; top: 45%; width: 11px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 0; pointer-events: none; animation: sfSac .7s cubic-bezier(.15,.7,.4,1) forwards; }
+    @keyframes sfZip { 0% { transform: scale(1); } 45% { transform: scale(1.09); } 100% { transform: scale(1); } } @keyframes sfDon { 0% { opacity: 0; transform: rotate(0) scale(1.05); } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: rotate(1260deg) scale(.55); } } @keyframes sfSac { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-50px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-135px) scale(.5); } }
+    .nt .sf-vazgec { min-height: 40px; padding: 0 16px; font-size: 13px; color: #555b74; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .akiyor .sf-vazgec, .bitti .sf-vazgec { visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) { .nt-sifon *, .nt-sifon { animation: none !important; transition: none !important; } #sifonDamla { display: none; } }
+    .nt-tepki { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; } .nt .nt-tepki .win-btn { min-height: 54px; padding: 5px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 20px; line-height: 1; } .nt-tepki b { font: 400 19px/1 'VT323', monospace; color: #555b74; } .nt .nt-tepki .secili { background: #ffe3f4; box-shadow: inset 0 0 0 2px #e0008f; } .nt-tepki .secili b { color: #a8006b; }
+    .nt-kim { margin-top: 9px; overflow-wrap: anywhere; }
+    .nt-yonetici { margin-top: 14px; padding: 0 12px; border-radius: 8px; background: #fff0c9; box-shadow: inset 0 0 0 1px #d9ae3c; } .nt-yonetici.hidden { display: none; } .nt-yonetici[open] { padding-bottom: 14px; }
+    .nt-yonetici summary { display: flex; align-items: center; gap: 10px; min-height: 46px; font-weight: 700; color: #6b4700; cursor: pointer; list-style: none; } .nt-yonetici summary::-webkit-details-marker { display: none; } .nt-yonetici summary::after { content: "▾"; margin-left: auto; font-size: 18px; } .nt-yonetici[open] summary::after { content: "▴"; }
+    .nt-iki { display: grid; grid-template-columns: 1fr 92px; gap: 10px; } .nt-iki label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; } .nt-iki [type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #a9b0c9; border-radius: 8px; background: #fff; cursor: pointer; }
+    .nt-son { padding-top: 13px; border-top: 1px solid #c3c8da; } .nt-son .so-not { flex: 1 1 auto; margin-right: auto; } .nt .nt-son > .so-not > .win-btn:only-child { padding: 0 4px; background: none; box-shadow: none; font-weight: 400; color: #555b74; text-decoration: underline; text-underline-offset: 4px; } .nt .nt-son > .so-not > .win-btn:only-child:hover { color: #b00020; }
     /* VHS: avatar ekranlarının önündeki kaset görüntüsü. Karıncalanma hep hareketli, inen bant sadece tek büyük ekranda; ikisi de sadece transform (telefonu yormaz) */
     .vhs { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; font-style: normal; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.42)); }
     .vhs b { position: absolute; z-index: 0; right: 10px; top: 7px; font: 400 20px/1 'VT323', monospace; color: #fff; text-shadow: 0 1px 2px #000; }
@@ -795,13 +833,13 @@
         <button id="menuBtn" type="button" data-ac="menuPanel" aria-expanded="false" class="y2k-tab" title="Diğer sayfalar"><span class="tab-ico">☰</span><span>Menü</span><span class="menu-nokta" aria-hidden="true"></span></button>
       </div>
       <div id="menuPanel" class="acilir acilir-dar win-window p-2 hidden">
-        <button id="menuBildirim" type="button" data-so="ac" data-s="bildirim" class="hidden y2k-tab" title="Bildirimlerim"><span class="tab-ico">🔔</span><span>Bildirimlerim</span><span id="menuBildirimSayi" class="so-sayi hidden">0</span></button>
-        <button id="menuArkadas" type="button" data-so="ac" data-s="arkadas" class="hidden y2k-tab" title="Arkadaşlarım"><span class="tab-ico">🤝</span><span>Arkadaşlarım</span></button>
-        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
-        <button data-tab="enler" class="y2k-tab" title="En iyiler"><span class="tab-ico">🥇</span><span>En iyiler</span></button>
         <button data-tab="servers" class="y2k-tab" title="Tablo kur ya da kodla katıl"><span class="tab-ico">🚽</span><span>Tablolar</span></button>
+        <button id="menuBildirim" type="button" data-so="ac" data-s="bildirim" class="hidden y2k-tab mn-ayrac" title="Bildirimlerim"><span class="tab-ico">🔔</span><span>Bildirimlerim</span><span id="menuBildirimSayi" class="so-sayi hidden">0</span></button>
+        <button id="menuArkadas" type="button" data-so="ac" data-s="arkadas" class="hidden y2k-tab" title="Arkadaşlarım"><span class="tab-ico">🤝</span><span>Arkadaşlarım</span></button>
+        <button data-tab="enler" class="y2k-tab mn-ayrac" title="En iyiler"><span class="tab-ico">🥇</span><span>En iyiler</span></button>
+        <button data-tab="players" class="y2k-tab" title="Oyuncular ve Rozetler"><span class="tab-ico">🏆</span><span>Oyuncular</span></button>
+        <button data-tab="updates" class="y2k-tab mn-ayrac" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
         <button data-tab="suggest" class="y2k-tab" title="Öneriler"><span class="tab-ico">📮</span><span>Öneriler</span></button>
-        <button data-tab="updates" class="y2k-tab" title="Güncelleme Panosu"><span class="tab-ico">📰</span><span>Güncellemeler</span><span id="updatesNewBadge" class="tab-new hidden">YENİ</span></button>
       </div>
     </nav>
     <div class="px-2 pt-2 md:pt-0">
@@ -1539,22 +1577,19 @@
   <!-- MODAL 1: BOŞ DAKİKA DOLDURMA PENCERESİ                    -->
   <!-- ========================================================= -->
   <div id="claimModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="win-window w-full max-w-md">
-      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
-        <span class="font-pixel text-[10px]">DAKİKAYI SAHİPLEN // <span id="claimModalTime">00:00</span></span>
-        <button id="closeClaimModal" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+    <div class="win-window nt w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="claimBaslik">
+      <div class="nt-ust">
+        <b id="claimModalTime" class="nt-saat">00:00</b>
+        <span id="claimBaslik" class="nt-baslik">Bu dakikayı kap</span>
+        <button id="closeClaimModal" type="button" class="win-btn nt-kapat" aria-label="Kapat">×</button>
       </div>
 
-      <form id="claimForm" class="p-4 space-y-3 text-xs">
-        <div class="bg-[#ffffcc] border border-gray-600 p-2 text-[11px] text-black">
-          <strong>DİKKAT:</strong> Bu dakikayı kaydettiğinde seçtiğin renk ve not kalıcı olarak kilitlenir. Başkası veya sen daha sonra değiştiremezsin!
-        </div>
-
-        <div class="flex items-center gap-3 p-2.5 bg-white border border-gray-500">
-          <div id="claimAccountChip" class="w-10 h-10 border-2 border-black shrink-0"></div>
-          <div>
-            <div class="text-[11px] text-gray-600 font-bold">BU DAKİKA ŞUNUN ADINA KİLİTLENECEK:</div>
-            <div id="claimAccountName" class="font-bold text-sm text-[#000080]">-</div>
+      <form id="claimForm" class="nt-govde">
+        <div class="nt-kisi">
+          <div id="claimAccountChip" class="nt-cam nt-kucuk"><canvas id="claimAvatarCanvas" width="80" height="80"></canvas></div>
+          <div class="nt-bilgi">
+            <div id="claimAccountName" data-ham class="nt-ad">-</div>
+            <p class="nt-soluk">Kutu bu renkle senin adına kilitlenir.</p>
           </div>
         </div>
 
@@ -1575,19 +1610,15 @@
         </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="noteInput" class="font-bold">3. Bu Dakikaya Özel Notun (Zorunlu):</label>
-            <span id="charCounter" class="text-[11px] text-gray-600">0 / 1000</span>
-          </div>
-          <textarea id="noteInput" rows="4" maxlength="1000" required placeholder="Bu dakikaya tarihe geçecek bir not bırak..." class="w-full win-inset p-2 text-xs focus:outline-none resize-none"></textarea>
-        </div>
+        <div class="nt-bas"><label for="noteInput">Notun</label><span id="charCounter">0 / 1000</span></div>
+        <div class="nt-kagit"><textarea id="noteInput" rows="4" maxlength="1000" required placeholder="Bu dakikaya tarihe geçecek bir not bırak..." class="nt-yaz"></textarea></div>
+        <p class="nt-soluk nt-ipucu">Kilitlenen kutuyu başkası alamaz. Notunu sonra düzenleyebilirsin.</p>
 
-        <div class="pt-1 flex items-center justify-end gap-2">
-          <button type="button" id="cancelClaimBtn" class="win-btn px-3 py-1.5 text-xs font-bold">İptal</button>
-          <button type="submit" id="submitClaimBtn" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">
-            KUTUYU KİLİTLE VE KAYDET
-          </button>
+        <!-- Sifon düğmesi: yazdıkça su dolar, basınca sifon çekilir ve kutu kilitlenir (Gürkan, 30 Aralık) -->
+        <div id="sifonKutu" class="nt-sifon">
+          <div class="sf-halka"><button type="submit" id="submitClaimBtn" class="sf-dugme" aria-label="Kilitle ve kaydet"><i class="sf-su" aria-hidden="true"></i><i class="sf-girdap" aria-hidden="true"></i><b id="sifonYazi">Kilitle</b></button><span id="sifonDamla" aria-hidden="true"></span></div>
+          <p id="sifonDurum" role="status" class="nt-soluk">Önce notunu yaz</p>
+          <button type="button" id="cancelClaimBtn" class="sf-vazgec">Vazgeç</button>
         </div>
       </form>
     </div>
@@ -1657,95 +1688,62 @@
   <!-- MODAL 2: DOLU (KİLİTLİ) DAKİKA GÖRÜNTÜLEME PENCERESİ      -->
   <!-- ========================================================= -->
   <div id="viewModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="win-window w-full max-w-md">
-      <div class="win-titlebar px-3 py-1.5 flex items-center justify-between">
-        <span class="font-pixel text-[10px]">KİLİTLİ KAPSÜL // <span id="viewModalTime">00:00</span></span>
-        <button id="closeViewModal" class="win-btn w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
+    <div class="win-window nt w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="viewModalTime">
+      <div class="nt-ust">
+        <b id="viewModalTime" class="nt-saat">00:00</b>
+        <span id="viewLockTag" class="nt-etiket">SALT OKUNUR</span>
+        <button id="closeViewModal" type="button" class="win-btn nt-kapat" aria-label="Kapat">×</button>
       </div>
 
-      <div class="p-4 space-y-3 text-xs">
-        <div class="flex items-center gap-3 p-2.5 bg-white border border-gray-500">
-          <div id="viewColorBox" style="width:104px;height:134px;" class="relative border-2 border-black shrink-0 shadow-md flex items-end justify-center overflow-hidden">
-            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(0,0,0,0.35));"></div>
-            <canvas id="viewAvatarCanvas" width="100" height="130" class="relative block" style="image-rendering:pixelated"></canvas>
-            <span id="viewAvatarUnknown" class="hidden absolute inset-0 flex items-center justify-center font-pixel text-xl text-white drop-shadow-[2px_2px_0_#000]">?</span>
-          </div>
-          <div>
-            <div class="text-[11px] text-gray-600 font-bold">SAHİPLENEN KİŞİ:</div>
-            <button type="button" id="viewAuthor" class="font-bold text-sm text-[#000080] underline decoration-dotted hover:text-[#ff00aa] text-left" title="Profili aç">Anonim</button>
-            <div id="viewAuthorTags" class="flex flex-wrap gap-1 mt-0.5"></div>
-            <div class="text-[10px] font-mono text-gray-600 mt-0.5">
-              Renk Kodu: <span id="viewHex" class="font-bold">#00F0FF</span>
-            </div>
-          </div>
+      <div class="nt-govde">
+      <div class="nt-kisi">
+        <div id="viewColorBox" class="nt-cam">
+          <canvas id="viewAvatarCanvas" width="132" height="144"></canvas>
+          <span id="viewAvatarUnknown" class="nt-bilinmez hidden">?</span>
         </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-bold">BIRAKILAN NOT:</span>
-            <button type="button" id="ownEditBtn" class="hidden win-btn px-2.5 py-1 text-xs font-bold">✏️ Notu düzenle</button>
-          </div>
-          <div id="viewNote" data-ham class="win-inset p-3 text-xs sm:text-sm leading-relaxed min-h-[80px] whitespace-pre-wrap break-words bg-[#fdfdfd]"></div>
-          <form id="ownEditForm" class="hidden space-y-2">
-            <textarea id="ownEditNote" rows="5" maxlength="1000" aria-label="Notunu düzenle" class="w-full win-inset p-2 resize-y" style="font-size:16px;"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="ownEditCounter" class="font-bold text-gray-700">0 / 1000</span>
-              <span class="flex gap-1.5"><button type="button" id="ownEditCancel" class="win-btn px-3 py-2 text-xs font-bold">Vazgeç</button><button type="submit" id="ownEditSave" class="win-btn-primary px-4 py-2 text-xs font-bold cursor-pointer">KAYDET</button></span>
-            </div>
-            <p id="ownEditError" role="alert" class="text-xs font-bold" style="color:#b00020;"></p>
-          </form>
+        <div class="nt-bilgi">
+          <button type="button" id="viewAuthor" data-ham class="nt-ad" title="Profili aç">Anonim</button>
+          <div id="viewAuthorTags" class="flex flex-wrap gap-1"></div>
+          <div id="viewTimestamp" class="nt-soluk">-</div>
         </div>
+      </div>
 
-        <div class="flex items-center justify-between text-[11px] text-gray-700 pt-1">
-          <span>Kilitlenme: <strong id="viewTimestamp">-</strong></span>
-          <span id="viewLockTag" class="px-2 py-0.5 bg-black text-[#aaff00] font-bold">SALT OKUNUR</span>
+      <div class="nt-bas"><span>Not</span><button type="button" id="ownEditBtn" class="hidden win-btn">Notu düzenle</button></div>
+      <div class="nt-kagit" id="viewKagit"><div id="viewNote" data-ham class="nt-not"></div></div>
+      <form id="ownEditForm" class="hidden">
+        <div class="nt-kagit"><textarea id="ownEditNote" rows="5" maxlength="1000" aria-label="Notunu düzenle" class="nt-yaz"></textarea></div>
+        <div class="nt-alt">
+          <span id="ownEditCounter" class="nt-soluk">0 / 1000</span>
+          <button type="button" id="ownEditCancel" class="win-btn">Vazgeç</button>
+          <button type="submit" id="ownEditSave" class="win-btn-primary">Kaydet</button>
         </div>
+        <p id="ownEditError" role="alert" class="nt-hata"></p>
+      </form>
 
+      <!-- EMOJİ TEPKİLERİ -->
+      <div class="nt-bas"><span>Tepkiler</span><span id="viewReactionHint">Her hesap 1 tepki</span></div>
+      <div id="viewReactions" class="nt-tepki"></div>
+      <div id="viewReactionWho" class="nt-soluk nt-kim"></div>
+
+      <!-- SADECE YÖNETİCİDE: kapalı gelir, başlığa dokununca açılır (Gürkan, 30 Aralık) -->
+      <details id="adminCellControls" class="nt-yonetici hidden">
+        <summary>Yönetici: kutuyu düzenle</summary>
+        <div class="nt-iki">
+          <label>Yazar<input id="adminEditAuthor" type="text" maxlength="24" class="nt-yaz" /></label>
+          <label>Renk<input id="adminEditColor" type="color" /></label>
+        </div>
+        <div class="nt-bas"><label for="adminEditNote">Notu düzenle</label><span id="adminEditCharCounter">0 / 1000</span></div>
+        <textarea id="adminEditNote" rows="4" maxlength="1000" class="nt-yaz"></textarea>
+        <div class="nt-alt">
+          <button type="button" id="adminDeleteCellBtn" class="win-btn nt-sil">Kutuyu sil</button>
+          <button type="button" id="adminSaveCellBtn" class="win-btn-primary nt-genis">Değişikliği kaydet</button>
+        </div>
+      </details>
+
+      <div class="nt-alt nt-son">
         <div id="viewSosyal" class="so-not"></div>
-
-        <!-- EMOJİ TEPKİLERİ -->
-        <div class="border-t border-gray-500 pt-2">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-bold text-[11px]">TEPKİ BIRAK:</span>
-            <span id="viewReactionHint" class="text-[10px] text-gray-600">Her hesap 1 tepki</span>
-          </div>
-          <div id="viewReactions" class="flex flex-wrap gap-1.5"></div>
-          <div id="viewReactionWho" class="text-[10px] text-gray-700 mt-1.5"></div>
-        </div>
-
-        <!-- SADECE YÖNETİCİ MODUNDA GÖRÜNEN DÜZENLE / SİL PANELİ -->
-        <div id="adminCellControls" class="hidden border-t-2 border-[#ff00aa] pt-3 mt-2 space-y-2.5 bg-[#ffe6f7] p-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-pixel text-[9px] text-[#ff00aa]">ADMIN KUTU YETKİSİ</span>
-            <span id="adminEditCharCounter" class="text-[11px] font-bold text-gray-700">0 / 1000</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold text-[11px] mb-0.5">Yazarı Düzenle:</label>
-              <input id="adminEditAuthor" type="text" maxlength="24" class="w-full win-inset px-2 py-1 text-xs" />
-            </div>
-            <div>
-              <label class="block font-bold text-[11px] mb-0.5">Rengi Değiştir:</label>
-              <input id="adminEditColor" type="color" class="w-full h-7 border border-black bg-white p-0.5 cursor-pointer" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-bold text-[11px] mb-0.5">Notu Düzenle:</label>
-            <textarea id="adminEditNote" rows="3" maxlength="1000" class="w-full win-inset p-2 text-xs resize-none"></textarea>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button type="button" id="adminDeleteCellBtn" class="win-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white">
-              KUTUYU SİL / BOŞALT
-            </button>
-            <button type="button" id="adminSaveCellBtn" class="win-btn-primary px-3 py-1.5 text-xs font-bold cursor-pointer">
-              NOTU GÜNCELLE
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-1 flex justify-end">
-          <button id="okViewBtn" class="win-btn px-5 py-1.5 text-xs font-bold">TAMAM</button>
-        </div>
+        <button id="okViewBtn" type="button" class="win-btn">Tamam</button>
+      </div>
       </div>
     </div>
   </div>
@@ -2420,12 +2418,34 @@
       }
     }
 
+    // Sifon: düğmenin "tok" sesi, su patlaması, sonda gurultu
+    let sifonGurultu = null;
+    function sifonSesi(ac, t) {
+      if (!sifonGurultu) { sifonGurultu = ac.createBuffer(1, ac.sampleRate * 2.4, ac.sampleRate); const d = sifonGurultu.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const tok = ac.createOscillator(), tg = ac.createGain();
+      tok.type = "triangle"; tok.frequency.setValueAtTime(210, t); tok.frequency.exponentialRampToValueAtTime(70, t + .09);
+      tg.gain.setValueAtTime(.3, t); tg.gain.exponentialRampToValueAtTime(.001, t + .12); tok.connect(tg).connect(ac.destination); tok.start(t); tok.stop(t + .13);
+      const kat = (tip, f0, f1, q, ses) => { // aynı gürültünün iki katı: tiz fışırtı ve pes akış
+        const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        n.buffer = sifonGurultu; f.type = tip; f.Q.value = q; f.frequency.setValueAtTime(f0, t + .06); f.frequency.exponentialRampToValueAtTime(f1, t + 1.9);
+        g.gain.setValueAtTime(.0001, t + .05); g.gain.exponentialRampToValueAtTime(ses, t + .22); g.gain.setValueAtTime(ses, t + .75); g.gain.exponentialRampToValueAtTime(.0001, t + 2.1);
+        n.connect(f).connect(g).connect(ac.destination); n.start(t + .05); n.stop(t + 2.2);
+      };
+      kat("bandpass", 2300, 420, .8, .17); kat("lowpass", 620, 130, 1.2, .24);
+      for (let i = 0; i < 6; i++) { // gurul gurul
+        const b = ac.createOscillator(), bg = ac.createGain(), z = t + 1.05 + i * .15;
+        b.type = "sine"; b.frequency.setValueAtTime(150 + (i % 3) * 45, z); b.frequency.exponentialRampToValueAtTime(330 + (i % 2) * 90, z + .09);
+        bg.gain.setValueAtTime(.0001, z); bg.gain.exponentialRampToValueAtTime(.1, z + .03); bg.gain.exponentialRampToValueAtTime(.0001, z + .12); b.connect(bg).connect(ac.destination); b.start(z); b.stop(z + .13);
+      }
+    }
+
     function playSfx(type = "click") {
       if (!sfxEnabled) return;
       try {
         ensureAudioCtx();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
+        if (type === "sifon") { sifonSesi(audioCtx, now); return; }
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
@@ -3828,14 +3848,16 @@
         activeMinuteKey = key;
         document.getElementById("claimModalTime").textContent = key;
         document.getElementById("noteInput").value = "";
-        document.getElementById("charCounter").textContent = "0 / 1000";
+        document.getElementById("charCounter").textContent = "0 / 1000"; sifonDurum();
+        const yuzCv = document.getElementById("claimAvatarCanvas"), yuzG = yuzCv.getContext("2d");
+        yuzG.clearRect(0, 0, 80, 80); if (AV_YENI) drawAvatarKirp(yuzG, avatarOf(currentUser.uid), 2, -6, 2); else drawAvatarHead(yuzG, avatarOf(currentUser.uid), 10, 14, 2);
         claimModal.classList.remove("hidden");
+        if (!window.DOKUNMATIK) document.getElementById("noteInput").focus();
       } else {
         viewingMinuteKey = key;
         document.getElementById("viewModalTime").textContent = key;
         document.getElementById("viewColorBox").style.backgroundColor = entry.color || "#00f0ff";
         document.getElementById("viewAuthor").textContent = entry.author || "Anonim";
-        document.getElementById("viewHex").textContent = (entry.color || "#00f0ff").toUpperCase();
         const engelli = window.Sosyal?.engelli(entry.ownerUid);
         document.getElementById("viewNote").textContent = engelli ? ceviri("Bu kişiyi engelledin, notu gizli.") : entry.note || "";
         window.Sosyal?.notCiz(key, engelli ? null : entry);
@@ -3848,7 +3870,7 @@
         const adminControls = document.getElementById("adminCellControls");
         Tablolar.kutuPenceresi(key);
         if (isAdmin && !Tablolar.aktif) {
-          adminControls.classList.remove("hidden");
+          adminControls.classList.remove("hidden"); adminControls.open = false; // her kutuda kapalı başlar
           document.getElementById("adminEditAuthor").value = entry.author || "Anonim";
           document.getElementById("adminEditColor").value = entry.color || "#00f0ff";
           document.getElementById("adminEditNote").value = entry.note || "";
@@ -3863,7 +3885,7 @@
         const avCtx = avCv.getContext("2d");
         avCtx.clearRect(0, 0, avCv.width, avCv.height);
         const knownOwner = !!(ownerUid && usersById[ownerUid]);
-        if (knownOwner) { if (AV_YENI) drawAvatarKirp(avCtx, avatarOf(ownerUid), -3, -14, 2); else drawAvatar(avCtx, avatarOf(ownerUid), 18, 0, 2, false); }
+        if (knownOwner) { if (AV_YENI) drawAvatarKirp(avCtx, avatarOf(ownerUid), 0, -12, 3); else drawAvatar(avCtx, avatarOf(ownerUid), 18, 0, 2, false); }
         document.getElementById("viewAvatarUnknown").classList.toggle("hidden", knownOwner);
         document.getElementById("viewAuthorTags").innerHTML = knownOwner ? userTagsHtml(ownerUid, true) : "";
         authorBtn.onclick = ownerUid && usersById[ownerUid] ? () => { playSfx("click"); openProfileModal(ownerUid); } : null;
@@ -3872,7 +3894,19 @@
       }
     }
 
+    // Sifon düğmesi: bos > hazir > akiyor > bitti
+    function sifonDurum(d) {
+      const k = document.getElementById("sifonKutu"), n = document.getElementById("noteInput").value.trim().length;
+      if (!d) d = n ? "hazir" : "bos";
+      k.style.setProperty("--su", n ? Math.min(100, 45 + n) + "%" : "14%"); // yazdıkça dolar, 55 harfte ağzına kadar
+      if (!k.classList.contains(d)) { k.classList.remove("bos", "hazir", "akiyor", "bitti"); k.classList.add(d); }
+      document.getElementById("sifonYazi").textContent = d === "bitti" ? "✓" : "Kilitle";
+      document.getElementById("sifonYazi").style.visibility = d === "akiyor" ? "hidden" : "";
+      document.getElementById("sifonDurum").textContent = { bos: "Önce notunu yaz", hazir: "Hazır, sifonu çek!", akiyor: "Sifon çekiliyor...", bitti: "Kilitlendi!" }[d];
+      document.getElementById("sifonDamla").innerHTML = d === "bitti" ? Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 25.7}deg;background:${i % 2 ? "#37bdf5" : document.getElementById("claimAccountChip").style.backgroundColor}"></i>`).join("") : "";
+    }
     document.getElementById("noteInput").addEventListener("input", (e) => {
+      sifonDurum();
       document.getElementById("charCounter").textContent = `${e.target.value.length} / 1000`;
     });
     document.getElementById("adminEditNote").addEventListener("input", (e) => {
@@ -3882,7 +3916,7 @@
     // Kutu sahibi kendi notunu düzenler (Ana Tablo ve özel tablolar). Yetkiyi Firestore kuralları da kontrol eder.
     function ownEditMode(acik) {
       document.getElementById("ownEditForm").classList.toggle("hidden", !acik);
-      document.getElementById("viewNote").classList.toggle("hidden", acik);
+      document.getElementById("viewKagit").classList.toggle("hidden", acik);
       document.getElementById("ownEditBtn").classList.toggle("hidden", acik);
       document.getElementById("ownEditError").textContent = "";
     }
@@ -3932,7 +3966,9 @@
       e.preventDefault();
       if (!activeMinuteKey) return;
       const note = document.getElementById("noteInput").value.trim();
-      if (!note) return;
+      if (!note || document.getElementById("sifonKutu").matches(".akiyor, .bitti")) return; // iki kere basılmasın
+      const kutu = activeMinuteKey, bekle = ms => new Promise(r => setTimeout(r, ms));
+      const kapat = () => { if (activeMinuteKey === kutu) claimModal.classList.add("hidden"); }; // bu arada başka kutu açıldıysa ona dokunma
       if (!currentUser || !currentProfile) {
         claimModal.classList.add("hidden");
         openAccountModal("login", "Oturumun kapanmış görünüyor, tekrar giriş yap.");
@@ -3944,9 +3980,11 @@
       const now = new Date();
       const createdAtText = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
+      playSfx("sifon"); navigator.vibrate?.(35); sifonDurum("akiyor");
+      const donus = bekle(1250);
       try {
-        await claimMinuteInDB(activeMinuteKey, {
-          minute: activeMinuteKey,
+        await claimMinuteInDB(kutu, {
+          minute: kutu,
           color: claimColor,
           author,
           ownerUid: currentUser.uid,
@@ -3954,8 +3992,9 @@
           createdAt: Date.now(),
           createdAtText
         });
-        playSfx("lock");
-        claimModal.classList.add("hidden");
+        await donus;
+        if (activeMinuteKey === kutu) sifonDurum("bitti");
+        playSfx("lock"); await bekle(650); kapat();
         if (Tablolar.aktif) {
           Tablolar.odul(BOX_RULO).then(n => { if (n) showRuloToast(`+${BOX_RULO} 🧻 rulo, bugün ${n}/${Tablolar.gunlukOdul}`); }).catch(() => {});
         } else if (isFirebaseReady && db) {
@@ -3963,8 +4002,7 @@
           showRuloToast(`+${BOX_RULO} 🧻 rulo — kutu doldurdun!`);
         }
       } catch (err) {
-        playSfx("error");
-        claimModal.classList.add("hidden");
+        playSfx("error"); kapat();
         await showSystemDialog(err && err.message === "SURE"
           ? { title: "SÜRE DOLDU", message: "Bu kutunun kilitleme süresi bitti. Yeşil çerçeveli kutulardan birini seç." }
           : err && err.message === "NETWORK"
@@ -3986,7 +4024,9 @@
 
     document.getElementById("adminDeleteCellBtn").addEventListener("click", async () => {
       if (!isAdmin || !viewingMinuteKey || Tablolar.aktif) return;
-      await deleteMinuteInDB(viewingMinuteKey);
+      const silinecek = viewingMinuteKey;
+      if (!await showSystemDialog({ title: "KUTUYU SİL", confirm: true, message: `${silinecek} kutusu ve notu kalıcı olarak silinsin mi?` })) return;
+      await deleteMinuteInDB(silinecek);
       playSfx("lock");
       viewModal.classList.add("hidden");
     });
@@ -5930,8 +5970,8 @@
 
       wrap.innerHTML = REACTIONS.map(em => `
         <button type="button" data-react="${em}"
-          class="win-btn px-2 py-1 text-sm flex items-center gap-1 ${mine === em ? "ring-2 ring-[#ff00aa] bg-[#ffffcc]" : ""}">
-          <span>${em}</span><span class="text-[11px] font-bold font-mono">${counts[em] || 0}</span>
+          class="win-btn ${mine === em ? "secili" : ""}" aria-pressed="${mine === em}">
+          <span>${em}</span><b>${counts[em] || 0}</b>
         </button>`).join("");
 
       const names = Object.entries(entry.reactions || {})
@@ -7156,6 +7196,7 @@
     let toastShowing = false;
     function queueAchievementToast(item) { toastQueue.push(item); if (!toastShowing) showNextToast(); }
     function showNextToast() {
+      if (toastQueue.length && !claimModal.classList.contains("hidden") && document.getElementById("sifonKutu").matches(".akiyor, .bitti")) { toastShowing = true; setTimeout(showNextToast, 250); return; } // sifonun önünü kapatma
       const item = toastQueue.shift();
       const host = document.getElementById("achievementToasts");
       if (!item || !host) { toastShowing = false; return; }

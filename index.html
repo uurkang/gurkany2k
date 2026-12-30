@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=22"></script>
+  <script src="dil.js?v=23"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -384,10 +384,10 @@
     .sf-dugme b { position: relative; z-index: 2; font: 400 28px/1 'Paytone One', 'Space Mono', sans-serif; color: #06205c; text-shadow: 0 1px 0 rgba(255,255,255,.75); } .sf-su { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--su, 14%); background: linear-gradient(#a9ecff, #37bdf5 70%, #1b9be0); border-top: 3px solid #e9fbff; transition: height .35s ease-out; }
     .sf-girdap { position: absolute; z-index: 1; inset: -6px; border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.95) 0 14deg, rgba(120,218,255,.9) 30deg, rgba(27,140,220,.95) 60deg, rgba(255,255,255,.95) 72deg); -webkit-mask: radial-gradient(circle, transparent 12%, #000 45%); mask: radial-gradient(circle, transparent 12%, #000 45%); }
     .hazir .sf-halka { animation: sfZip .32s ease-out; } .akiyor .sf-girdap { animation: sfDon 1.25s cubic-bezier(.3,.1,.5,1) forwards; } .akiyor .sf-su { height: 0; transition: height 1.15s ease-in; } .bitti .sf-dugme { background: radial-gradient(circle at 50% 30%, #f0ffcf, #aaff00 75%); } .bitti .sf-su { height: 0; } .bitti .sf-dugme b { font-size: 60px; animation: sfZip .32s ease-out; }
-    #sifonDamla i { position: absolute; left: 50%; top: 45%; width: 11px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 0; pointer-events: none; animation: sfSac .7s cubic-bezier(.15,.7,.4,1) forwards; }
+    .sf-damla i { position: absolute; left: 50%; top: 45%; width: 11px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 0; pointer-events: none; animation: sfSac .7s cubic-bezier(.15,.7,.4,1) forwards; }
     @keyframes sfZip { 0% { transform: scale(1); } 45% { transform: scale(1.09); } 100% { transform: scale(1); } } @keyframes sfDon { 0% { opacity: 0; transform: rotate(0) scale(1.05); } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: rotate(1260deg) scale(.55); } } @keyframes sfSac { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-50px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-135px) scale(.5); } }
     .nt .sf-vazgec { min-height: 40px; padding: 0 16px; font-size: 13px; color: #555b74; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .akiyor .sf-vazgec, .bitti .sf-vazgec { visibility: hidden; }
-    @media (prefers-reduced-motion: reduce) { .nt-sifon *, .nt-sifon { animation: none !important; transition: none !important; } #sifonDamla { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .nt-sifon *, .nt-sifon { animation: none !important; transition: none !important; } .sf-damla { display: none; } }
     .nt-tepki { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; } .nt .nt-tepki .win-btn { min-height: 54px; padding: 5px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 20px; line-height: 1; } .nt-tepki b { font: 400 19px/1 'VT323', monospace; color: #555b74; } .nt .nt-tepki .secili { background: #ffe3f4; box-shadow: inset 0 0 0 2px #e0008f; } .nt-tepki .secili b { color: #a8006b; }
     .nt-kim { margin-top: 9px; overflow-wrap: anywhere; }
     .nt-yonetici { margin-top: 14px; padding: 0 12px; border-radius: 8px; background: #fff0c9; box-shadow: inset 0 0 0 1px #d9ae3c; } .nt-yonetici.hidden { display: none; } .nt-yonetici[open] { padding-bottom: 14px; }
@@ -1616,8 +1616,8 @@
 
         <!-- Sifon düğmesi: yazdıkça su dolar, basınca sifon çekilir ve kutu kilitlenir (Gürkan, 30 Aralık) -->
         <div id="sifonKutu" class="nt-sifon">
-          <div class="sf-halka"><button type="submit" id="submitClaimBtn" class="sf-dugme" aria-label="Kilitle ve kaydet"><i class="sf-su" aria-hidden="true"></i><i class="sf-girdap" aria-hidden="true"></i><b id="sifonYazi">Kilitle</b></button><span id="sifonDamla" aria-hidden="true"></span></div>
-          <p id="sifonDurum" role="status" class="nt-soluk">Önce notunu yaz</p>
+          <div class="sf-halka"><button type="submit" id="submitClaimBtn" class="sf-dugme" aria-label="Kilitle ve kaydet"><i class="sf-su" aria-hidden="true"></i><i class="sf-girdap" aria-hidden="true"></i><b>Kilitle</b></button><span class="sf-damla" aria-hidden="true"></span></div>
+          <p role="status" class="nt-soluk">Önce notunu yaz</p>
           <button type="button" id="cancelClaimBtn" class="sf-vazgec">Vazgeç</button>
         </div>
       </form>
@@ -1819,7 +1819,7 @@
   <script src="ritim.js?v=6"></script>
   <script src="tv.js?v=4"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=19"></script>
+  <script src="tablolar.js?v=20"></script>
   <script src="sosyal.js?v=2"></script>
   <script src="seri.js?v=1"></script>
   <script src="enler.js?v=5"></script>
@@ -3896,14 +3896,8 @@
 
     // Sifon düğmesi: bos > hazir > akiyor > bitti
     function sifonDurum(d) {
-      const k = document.getElementById("sifonKutu"), n = document.getElementById("noteInput").value.trim().length;
-      if (!d) d = n ? "hazir" : "bos";
-      k.style.setProperty("--su", n ? Math.min(100, 45 + n) + "%" : "14%"); // yazdıkça dolar, 55 harfte ağzına kadar
-      if (!k.classList.contains(d)) { k.classList.remove("bos", "hazir", "akiyor", "bitti"); k.classList.add(d); }
-      document.getElementById("sifonYazi").textContent = d === "bitti" ? "✓" : "Kilitle";
-      document.getElementById("sifonYazi").style.visibility = d === "akiyor" ? "hidden" : "";
-      document.getElementById("sifonDurum").textContent = { bos: "Önce notunu yaz", hazir: "Hazır, sifonu çek!", akiyor: "Sifon çekiliyor...", bitti: "Kilitlendi!" }[d];
-      document.getElementById("sifonDamla").innerHTML = d === "bitti" ? Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 25.7}deg;background:${i % 2 ? "#37bdf5" : document.getElementById("claimAccountChip").style.backgroundColor}"></i>`).join("") : "";
+      const n = document.getElementById("noteInput").value.trim().length;
+      Sifon.durum(document.getElementById("sifonKutu"), d || (n ? "hazir" : "bos"), { su: n ? Math.min(100, 45 + n) : 14, renk: document.getElementById("claimAccountChip").style.backgroundColor, bos: "Önce notunu yaz" }); // yazdıkça dolar, 55 harfte ağzına kadar
     }
     document.getElementById("noteInput").addEventListener("input", (e) => {
       sifonDurum();
@@ -7196,7 +7190,7 @@
     let toastShowing = false;
     function queueAchievementToast(item) { toastQueue.push(item); if (!toastShowing) showNextToast(); }
     function showNextToast() {
-      if (toastQueue.length && !claimModal.classList.contains("hidden") && document.getElementById("sifonKutu").matches(".akiyor, .bitti")) { toastShowing = true; setTimeout(showNextToast, 250); return; } // sifonun önünü kapatma
+      if (toastQueue.length && window.Sifon?.suruyor) { toastShowing = true; setTimeout(showNextToast, 250); return; } // sifonun önünü kapatma
       const item = toastQueue.shift();
       const host = document.getElementById("achievementToasts");
       if (!item || !host) { toastShowing = false; return; }

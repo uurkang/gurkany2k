@@ -1,11 +1,12 @@
-// Haftalık özet kartı: açık tablodaki son 7 günün paylaşılabilir görseli (1080x1350 PNG). Üç tasarım: ekran, fis, afis.
+// Paylaşım resimleri. "tablo": açık tablonun tamamı, 24 saat, gerçek renkler (1080x1920, hikâye/TikTok boyu; herkes alabilir).
+// Haftalık kart: açık tablodaki son 7 günün özeti (1080x1350). Üç tasarım: ekran, fis, afis.
 // Kartta NOT YAZMAZ ve başkasının adı geçmez, sadece kişinin kendi sayıları. Kapsüldeki #kartBtn açar.
 (() => {
   "use strict";
   const EN = 1080, BOY = 1350, HAFTA = 604800000;
-  const TASARIM = [["ekran", "Ekran"], ["fis", "Fiş"], ["afis", "Afiş"]];
+  const TASARIM = [["tablo", "Bütün tablo"], ["ekran", "Ekran"], ["fis", "Fiş"], ["afis", "Afiş"]];
   const M = "'Space Mono', monospace", V = "'VT323', monospace";
-  let api = null, w = null, tur = "ekran";
+  let api = null, w = null, tur = "tablo";
   const p2 = (n) => String(n).padStart(2, "0");
   const gunKay = (k) => ((+k.slice(0, 2) * 60 + +k.slice(3)) - 300 + 1440) % 1440; // gün 05:00'te başlar: 02:10 "en geç" sayılır, "en erken" değil
 
@@ -18,7 +19,7 @@
     const enCok = Object.entries(saat).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
     const g = (t) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
     const bas = acik ? Date.now() - ((Date.now() + 270000000) % HAFTA) : sinir;
-    return { ad: api.profile?.name || "", uid, tablo: Tablolar.adi(Tablolar.aktif), n: benim.length, benim: new Set(benim), hepsi: son, erken: benim[0], gec: benim.at(-1), saat: enCok ? `${enCok}:00` : "-",
+    return { butun: Object.entries(veri), ad: api.profile?.name || "", uid, tablo: Tablolar.adi(Tablolar.aktif), n: benim.length, benim: new Set(benim), hepsi: son, erken: benim[0], gec: benim.at(-1), saat: enCok ? `${enCok}:00` : "-",
       sira: 1 + Object.values(say).filter(x => x > benim.length).length, kisi: Object.keys(say).length, renk: veri[benim[0]]?.color || "#00f0ff", aralik: `${g(bas)} - ${g(Date.now())}` };
   }
 
@@ -95,31 +96,59 @@
     yaz(c, o.ad, 70, 1230, `700 46px ${M}`, ters, "left", 520); yaz(c, o.tablo, 70, 1284, `400 34px ${M}`, ters, "left", 520); yaz(c, "pisspost.com", 1010, 1284, `700 44px ${M}`, ters, "right");
   }
 
+  // 0) Tablo: bütün gün tek resimde. 48 satır x 30 sütun, her satır yarım saat; soldaki sayılar saat.
+  const HIKAYE = 1920;
+  function tablo(c, o) {
+    const veri = new Map(o.butun), A = 27, X = 150, Y = 440, W = 30 * A, H = 48 * A, R = "#aaff00", dolu = o.butun.length;
+    let g = c.createLinearGradient(0, 0, 0, HIKAYE); g.addColorStop(0, "#23305e"); g.addColorStop(.45, "#0f1530"); g.addColorStop(1, "#070914"); c.fillStyle = g; c.fillRect(0, 0, EN, HIKAYE);
+    c.globalAlpha = .05; c.fillStyle = "#fff"; for (let y = 0; y < HIKAYE; y += 6) c.fillRect(0, y, EN, 2); c.globalAlpha = 1;
+    // kasa ve cam
+    c.save(); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 50; c.shadowOffsetY = 18; g = c.createLinearGradient(0, Y - 40, 0, Y + H + 40); g.addColorStop(0, "#5b616d"); g.addColorStop(.5, "#2d3139"); g.addColorStop(1, "#181b20"); c.fillStyle = g; c.beginPath(); c.roundRect(X - 88, Y - 36, W + 124, H + 72, 40); c.fill(); c.restore();
+    c.save(); c.beginPath(); c.roundRect(X - 68, Y - 16, W + 84, H + 32, 24); c.fillStyle = "#04060d"; c.fill(); c.clip();
+    const renk = (m) => { const e = veri.get(`${p2(Math.floor(m / 60))}:${p2(m % 60)}`); return e && (/^#[0-9a-f]{6}$/i.test(e.color || "") ? e.color : "#8fa3c8"); };
+    // ışıma: kutular küçük tuvale çizilip büyütülür
+    const k = document.createElement("canvas"); k.width = 32; k.height = 50; const kc = k.getContext("2d");
+    for (let m = 0; m < 1440; m++) { const z = renk(m); if (z) { kc.fillStyle = z; kc.fillRect(1 + m % 30, 1 + Math.floor(m / 30), 1, 1); } }
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.globalAlpha = .5; c.drawImage(k, X - A, Y - A, W + 2 * A, H + 2 * A); c.globalAlpha = 1;
+    for (let m = 0; m < 1440; m++) { const x = X + (m % 30) * A, y = Y + Math.floor(m / 30) * A, z = renk(m); c.fillStyle = z || "#131b33"; c.fillRect(x + 1.5, y + 1.5, A - 3, A - 3); if (z) { c.fillStyle = "rgba(255,255,255,.22)"; c.fillRect(x + 1.5, y + 1.5, A - 3, 4); } }
+    for (let h = 0; h < 24; h += 2) yaz(c, p2(h), X - 14, Y + h * 2 * A + 26, `400 36px ${V}`, "#9fb3d8", "right");
+    g = c.createLinearGradient(X, Y, X + W * .7, Y + H * .6); g.addColorStop(0, "rgba(255,255,255,.12)"); g.addColorStop(.4, "rgba(255,255,255,.02)"); g.addColorStop(.41, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(X - 68, Y - 16, W + 84, H + 32); c.restore();
+    // üst: ad ve sayı; avatar kasanın üstünde durur
+    const kisi = !!(o.uid && o.ad), en = kisi ? 640 : 860;
+    yaz(c, o.tablo, 82, 190, `700 58px ${M}`, "#ffffff", "left", en);
+    yaz(c, dolu.toLocaleString("tr-TR"), 82, 318, `700 116px ${M}`, R); const gn = c.measureText(dolu.toLocaleString("tr-TR")).width;
+    yaz(c, "/ 1440", 82 + gn + 22, 318, `400 60px ${V}`, "#9fb3d8"); yaz(c, "dakika doldu", 82, 372, `700 36px ${M}`, "#ffffff", "left", en);
+    if (kisi) avatar(c, o, 806, 158, 4);
+    // alt
+    const n = o.butun.filter(([, e]) => o.uid && e.ownerUid === o.uid).length;
+    yaz(c, "pisspost.com", 540, 1880, `700 64px ${M}`, R, "center"); if (n) yaz(c, `${n} dakikası benim`, 540, 1814, `400 34px ${M}`, "#ffffff", "center");
+  }
+
   // ---------- Pencere ----------
   const kapat = () => { w?.remove(); w = null; };
-  function ciz() { const c = w.querySelector("canvas"), x = c.getContext("2d"); x.clearRect(0, 0, EN, BOY); x.save(); ({ ekran, fis, afis })[tur](x, w.ozet); x.restore(); w.querySelectorAll("[data-kart]").forEach(b => b.setAttribute("aria-pressed", b.dataset.kart === tur)); }
+  function ciz() { const c = w.querySelector("canvas"), x = c.getContext("2d"), boy = tur === "tablo" ? HIKAYE : BOY; if (c.height !== boy) c.height = boy; x.clearRect(0, 0, EN, boy); x.save(); ({ tablo, ekran, fis, afis })[tur](x, w.ozet); x.restore(); w.querySelectorAll("[data-kart]").forEach(b => b.setAttribute("aria-pressed", b.dataset.kart === tur)); }
   async function ac() {
-    if (!api.user) return api.openLogin("Haftalık kartını görmek için giriş yap.");
-    if (Tablolar.vitrin) return api.dialog({ title: "ÜYE DEĞİLSİN", message: "Kart, üyesi olduğun tablodaki kutularından hazırlanır. Önce kendi tablona geç." });
-    const o = ozet(); if (!o.n) return api.dialog({ title: "BU HAFTA KUTUN YOK", message: "Bu tabloda son 7 günde hiç dakika kapmadın. Bir tane kap, kartın hazır olsun." });
-    kapat(); w = document.createElement("div"); w.ozet = o; w.className = "so-pencere"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Haftalık kart");
-    w.innerHTML = `<div class="win-window text-black so-kutu"><div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">HAFTALIK KART</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-8 h-8 text-sm font-bold">×</button></div>
-      <div class="sn sn-panel p-3"><canvas width="${EN}" height="${BOY}" class="kart-tuval" role="img" aria-label="Haftalık özet kartın"></canvas>
-      <div class="sn-sure kart-sec">${TASARIM.map(([k, y]) => `<button type="button" data-kart="${k}">${y}</button>`).join("")}</div>
-      <button type="button" data-paylas class="sn-ana" style="width:100%">${mobil() ? "Paylaş" : "Resmi indir"}</button><p class="sn-alt" style="margin:8px 0 0">Kartta notların ve başkalarının adı yazmaz.</p></div></div>`;
+    const o = ozet(), kart = !!api.user && !!api.profile && !Tablolar.vitrin && o.n > 0; // haftalık kart sadece kendi kutusu olana
+    if (!o.butun.length) return api.dialog({ title: "TABLO BOŞ", message: "Bu tabloda henüz dolu dakika yok. İlkini sen kap, sonra resmini paylaş." });
+    if (!kart) tur = "tablo";
+    kapat(); w = document.createElement("div"); w.ozet = o; w.className = "so-pencere"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Resmini paylaş");
+    w.innerHTML = `<div class="win-window text-black so-kutu"><div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">RESMİNİ PAYLAŞ</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-8 h-8 text-sm font-bold">×</button></div>
+      <div class="sn sn-panel p-3"><canvas width="${EN}" height="${HIKAYE}" class="kart-tuval" role="img" aria-label="Paylaşım resmi"></canvas>
+      ${kart ? `<div class="sn-sure kart-sec">${TASARIM.map(([k, y]) => `<button type="button" data-kart="${k}">${y}</button>`).join("")}</div>` : ""}
+      <button type="button" data-paylas class="sn-ana" style="width:100%;margin-top:12px">${mobil() ? "Paylaş" : "Resmi indir"}</button><p class="sn-alt" style="margin:8px 0 0">Resimde notlar ve başkalarının adı yazmaz.</p></div></div>`;
     document.body.append(w); const ben = w;
     w.addEventListener("keydown", (e) => { if (e.key === "Escape") kapat(); });
     w.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (e.target === w || (b && "kapat" in b.dataset)) return kapat(); if (!b) return; api.playSfx("click");
       if (b.dataset.kart) { tur = b.dataset.kart; ciz(); } else if ("paylas" in b.dataset) paylas();
     });
-    ciz(); w.querySelector("[data-kart]").focus({ preventScroll: true });
+    ciz(); w.querySelector("[data-paylas]").focus({ preventScroll: true });
     try { await Promise.all([`700 50px ${M}`, `400 50px ${M}`, `400 50px ${V}`, "700 50px 'DSEG7'"].map(f => document.fonts.load(f, "0123 aşğ"))); } catch (e) {}
     if (w === ben) ciz();
   }
   const mobil = () => !!navigator.canShare && matchMedia("(pointer: coarse)").matches;
   async function paylas() {
-    const blob = await new Promise(r => w.querySelector("canvas").toBlob(r, "image/png")), dosya = new File([blob], "pisspost-hafta.png", { type: "image/png" });
+    const blob = await new Promise(r => w.querySelector("canvas").toBlob(r, "image/png")), dosya = new File([blob], tur === "tablo" ? "pisspost-tablo.png" : "pisspost-hafta.png", { type: "image/png" });
     if (mobil() && navigator.canShare({ files: [dosya] })) { try { await navigator.share({ files: [dosya] }); return; } catch (e) { if (e.name === "AbortError") return; } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = dosya.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }

@@ -32,7 +32,7 @@
       if (AYRILMIS.some(x => p.includes(x)) || TAM.has(p) || TAM.has(harf) || /^admin|admin$/.test(p)) return "Bu isim siteye ayrılmış, başka bir isim seç.";
     }
     if (k.some(x => MADDE.test(x))) return isim ? "Bu isim kullanılamaz." : "Uyuşturucu adı yazılamaz.";
-    return isim ? "" : metin(yazi);
+    return metin(isim ? yazi.replace(/[_.\-\d]+/g, " ") : yazi) && isim ? "Bu isim kullanılamaz." : isim ? "" : metin(yazi);
   }
 
   // --- not gibi uzun yazılar ---

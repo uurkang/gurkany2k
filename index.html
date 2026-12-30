@@ -4205,7 +4205,7 @@
         const dateText = item.createdAtText || "Kayıtlı";
         const ownerUid = ownerOfEntry(item);
         const headHtml = ownerUid && usersById[ownerUid]
-          ? `<img src="${avatarHeadUrl(ownerUid)}" alt="" class="yuz" style="background:${hex};" />`
+          ? `<img src="${avatarHeadUrl(ownerUid, 2)}" alt="" class="yuz" style="background:${hex};" />`
           : `<span class="yuz font-pixel text-base text-white" style="background:${hex};">?</span>`;
 
         return `
@@ -6733,8 +6733,8 @@
     }
     // Sadece kafa kısmı (akış ve galeride kullanılır)
     const HEAD_CROP = AV_YENI ? { x: 7, y: -6, w: 30, h: 30 } : { x: 1, y: 0, w: 30, h: 26 };
-    function drawAvatarHead(ctx, av, ox, oy, px) {
-      if (AV_YENI) { drawAvatarKirp(ctx, av, HEAD_CROP.x, HEAD_CROP.y, px); return; }
+    function drawAvatarHead(ctx, av, ox, oy, px, yukari = 0) {
+      if (AV_YENI) { drawAvatarKirp(ctx, av, HEAD_CROP.x, HEAD_CROP.y + yukari, px); return; }
       const pixels = buildAvatarPixels(av);
       for (let y = 0; y < HEAD_CROP.h; y++) for (let x = 0; x < HEAD_CROP.w; x++) {
         const c = pixels[y + HEAD_CROP.y]?.[x + HEAD_CROP.x];
@@ -6744,13 +6744,13 @@
       }
     }
     const headUrlCache = new Map();
-    function avatarHeadUrl(uid) {
+    function avatarHeadUrl(uid, yukari = 0) { // yukari: karakter çerçevede kaç çizim pikseli yukarı (loglarda 2 = ekranda 4 px, Gürkan)
       const av = avatarOf(uid);
-      const key = uid + "|" + JSON.stringify(av);
+      const key = uid + "|" + yukari + "|" + JSON.stringify(av);
       if (headUrlCache.has(key)) return headUrlCache.get(key);
       const cv = document.createElement("canvas");
       cv.width = HEAD_CROP.w * 2; cv.height = HEAD_CROP.h * 2;
-      drawAvatarHead(cv.getContext("2d"), av, 0, 0, 2);
+      drawAvatarHead(cv.getContext("2d"), av, 0, 0, 2, yukari);
       const url = cv.toDataURL("image/png");
       headUrlCache.set(key, url);
       return url;

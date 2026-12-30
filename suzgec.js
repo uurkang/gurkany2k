@@ -18,7 +18,7 @@
 
   // --- isim gibi herkesin gördüğü kısa yazılar ---
   const HERYER = L("ataturk mustafakemal hitler himmler goebbels mengele neonazi siegheil heilhitler holokost holocaust pedofil pedophil paedophil subyanci subyancilik cocukporno childporn nigger peygamber hzmuhammed hzisa hzmusa hzibrahim");
-  const KELIME = new Set(L("nazi naziler nazis fuhrer heil nigga faggot allah tanri isa mesih"));
+  const KELIME = new Set(L("nazi naziler nazis fuhrer heil nigga faggot allah tanri"));
   const AYRILMIS = L("pispost adminis yonetici moderator"), TAM = new Set(L("admin yeis mod destek support sistem system"));
   function ad(yazi, { yonetici = false, isim = true } = {}) {
     if (BAG.test(yazi)) return "Bağlantı yazılamaz.";
@@ -26,7 +26,7 @@
     const s = sade(yazi), p = tek(coz(s).replace(/[^a-z0-9]/g, "")), k = s.split(/[^a-z0-9@$!]+/).filter(Boolean).map(x => tek(coz(x)));
     if (/1488|8814/.test(s) || /(^|[^a-z])kkk([^a-z]|$)/.test(s)) return "Bu ifade kullanılamaz.";
     if (isim && /ataturk|mustafakemal/.test(p)) return "Bu ismi saygıdan dolayı kimse kullanamıyor.";
-    if (HERYER.some(x => !(!isim && /^(ataturk|mustafakemal|peygamber|hz)/.test(x)) && p.includes(x)) || k.some(x => KELIME.has(x) && (isim || !/^(alah|tanri|isa|mesih)$/.test(x)))) return isim ? "Bu isim kullanılamaz." : "Bu ifade kullanılamaz.";
+    if (HERYER.some(x => !(!isim && /^(ataturk|mustafakemal|peygamber|hz)/.test(x)) && p.includes(x)) || k.some(x => KELIME.has(x) && (isim || !/^(alah|tanri)$/.test(x)))) return isim ? "Bu isim kullanılamaz." : "Bu ifade kullanılamaz.";
     if (isim && !yonetici) {
       const harf = tek(s.replace(/[^a-z0-9]/g, "")).replace(/\d+$/, "");
       if (AYRILMIS.some(x => p.includes(x)) || TAM.has(p) || TAM.has(harf) || /^admin|admin$/.test(p)) return "Bu isim siteye ayrılmış, başka bir isim seç.";

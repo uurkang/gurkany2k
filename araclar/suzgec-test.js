@@ -2,7 +2,7 @@
 const S = require("../suzgec.js"); let hata = 0;
 const bak = (ne, f, yasak, l) => l.forEach(x => { const s = f(x); if (!!s !== yasak) { hata++; console.log("HATA", ne, JSON.stringify(x), "->", s || "(geçti)"); } });
 bak("isim yasak", x => S.ad(x), true, ["Atatürk", "ata7ürk", "ATATÜRK_1881", "ataaaturk", "A.t.a.t.ü.r.k", "Mustafa Kemal", "Hitler", "h1tler", "Nazi", "NAZİ", "admin", "4dm1n", "Admin2", "Piss Post", "pisspost_tr", "Yeis", "yeis1", "Hz. Muhammed", "Allah", "0532 123 45 67", "TR330006100519786457841326", "site.com", "pedofil", "moderatör", "xx1488", "Kokain Kralı"]);
-bak("isim serbest", x => S.ad(x), false, ["Kemal", "Mustafa", "Muhammed", "Muhammed Ali", "Nazım", "Nazife", "Nazlı", "Abdullah", "Gürkan", "İsa Can", "İsa", "Ata", "Atakan", "nemo", "Ayşe_99", "Sıçan Kral", "orospu çocuğu", "Çiş Lordu", "Salah", "1905", "Kaan2005", "Destina", "Batman", "Modest", "Badminton"].filter(x => x !== "İsa" && x !== "İsa Can"));
+bak("isim serbest", x => S.ad(x), false, ["Kemal", "Mustafa", "Muhammed", "Muhammed Ali", "Nazım", "Nazife", "Nazlı", "Abdullah", "Gürkan", "İsa Can", "İsa", "Mesih", "Ata", "Atakan", "nemo", "Ayşe_99", "Sıçan Kral", "orospu çocuğu", "Çiş Lordu", "Salah", "1905", "Kaan2005", "Destina", "Batman", "Modest", "Badminton"]);
 bak("yönetici", x => S.ad(x, { yonetici: true }), false, ["Yeis"]);
 bak("motto yasak", x => S.ad(x, { isim: false }), true, ["ara beni 05321234567", "www.x.com", "sieg heil", "nazi"]);
 bak("motto serbest", x => S.ad(x, { isim: false }), false, ["Atatürk'ün izindeyiz", "Allah büyük", "Sifonu çek, geleceği yakala", "siktir git", "7/24 tuvalet"]);

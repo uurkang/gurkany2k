@@ -2362,5 +2362,6 @@ window.DIL_EN = {
   "Önce notunu yaz": "Write your note first",
   "Hazır, sifonu çek!": "Ready, flush it!",
   "Sifon çekiliyor...": "Flushing...",
-  "Kilitlendi!": "Locked!"
+  "Kilitlendi!": "Locked!",
+  "Önce emojini seç": "Pick your emoji first"
 };

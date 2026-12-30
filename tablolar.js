@@ -7,6 +7,20 @@
 //       haritalar/{tabloId | tabloId~n (sezon) | "ana"} {k: {"10:05": uid}, son, at}  (herkese açık vitrin: kim hangi dakikayı doldurmuş; NOT YAZILMAZ)
 //       colors/{tabloId~hex} {uid} (özel tablodaki renk kaydı, aynı renk iki kişide olmasın) · colors/{hex} {uid} (Ana Tablo) · users.renkler {tabloId: "#hex"}, users.color = Ana Tablo rengi
 //       boardCodes/{KOD} {board}  ·  uyelik/{uid} {tabloId: true} (sadece sahibi okur)  ·  mainMembers/{uid} {minute | kod} (Ana Tablo üyeliği: kutusu olan ya da davet koduyla gelen), mainMembers/_kod {kod}
+// Sifon düğmesi: kutu kapılan HER pencerede aynısı (index.html #claimModal ve aşağıdaki emojiSec). bos > hazir > akiyor > bitti
+window.Sifon = {
+  bekle: (ms) => new Promise(r => setTimeout(r, ms)),
+  html: () => `<div class="nt-sifon"><div class="sf-halka"><button type="submit" class="sf-dugme" aria-label="Kilitle ve kaydet"><i class="sf-su" aria-hidden="true"></i><i class="sf-girdap" aria-hidden="true"></i><b>Kilitle</b></button><span class="sf-damla" aria-hidden="true"></span></div><p role="status" class="nt-soluk"></p><button type="button" data-kapat class="sf-vazgec">Vazgeç</button></div>`,
+  durum(k, d, { su, renk, bos }) {
+    const yazi = k.querySelector(".sf-dugme b");
+    k.style.setProperty("--su", su + "%");
+    if (!k.classList.contains(d)) { k.classList.remove("bos", "hazir", "akiyor", "bitti"); k.classList.add(d); }
+    yazi.textContent = d === "bitti" ? "✓" : "Kilitle"; yazi.style.visibility = d === "akiyor" ? "hidden" : "";
+    k.querySelector("[role=status]").textContent = { bos, hazir: "Hazır, sifonu çek!", akiyor: "Sifon çekiliyor...", bitti: "Kilitlendi!" }[d];
+    k.querySelector(".sf-damla").innerHTML = d === "bitti" ? Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 25.7}deg;background:${i % 2 ? "#37bdf5" : renk}"></i>`).join("") : "";
+  },
+  get suruyor() { return [...document.querySelectorAll(".nt-sifon.akiyor, .nt-sifon.bitti")].some(k => k.offsetParent); }, // ekranda dönen sifon var mı
+};
 (() => {
   const SURELER = [
     { v: 0, ad: "Süre yok", acik: "Herkes istediği dakikayı istediği zaman kilitler." },
@@ -169,9 +183,8 @@
     let son = 0; try { const k = await api.fs.getDoc(D("acik", haftaNo(), "kisi", uid)); son = k.exists() ? k.data().t?.toMillis?.() || 0 : 0; } catch (e) {}
     const kalan = Math.ceil((son + ACIK_BEKLE * 60000 - Date.now()) / 60000);
     if (kalan > 0) { api.dialog({ title: "BİRAZ BEKLE", message: `Bu tabloda iki kutu arasında ${ACIK_BEKLE} dakika beklenir. ${Math.min(kalan, ACIK_BEKLE)} dakika sonra yeni kutu kapabilirsin.` }); return false; }
-    const s = await emojiSec(key, benim); if (!s) return false;
-    if (!acikMi(key)) { api.playSfx("error"); kapali(); return false; }
-    try {
+    const kaydet = async (s) => { // sifon dönerken çalışır; hata olursa pencere kapanır, uyarı çıkar
+      if (!acikMi(key)) throw new Error("KAPALI");
       const h = haftaNo(), u = uid;
       await api.fs.runTransaction(api.db, async (tx) => {
         const ref = D("acik", h), kr = D("acik", h, "kisi", u), d = await tx.get(ref), k = await tx.get(kr);
@@ -183,40 +196,53 @@
       // Gün rozetleri için (acik belgesinde tarih yok): bugün kaçıncı kutu, kaç farklı gün, hafta sonu mu
       const g = api.profile?.acikGun || {}, d = new Date(), gun = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, n = g.son === gun ? (g.n || 0) + 1 : 1;
       api.fs.updateDoc(D("users", u), { acikGun: { son: gun, n, en: Math.max(g.en || 0, n), say: (g.say || 0) + (g.son === gun ? 0 : 1), hs: !!g.hs || d.getDay() % 6 === 0 } }).catch(() => {});
-      api.playSfx("lock"); return true;
-    } catch (e) {
+    };
+    try { return await emojiSec(key, benim, kaydet); }
+    catch (e) {
       api.playSfx("error");
-      if (e?.message === "ALREADY_CLAIMED") api.dialog({ title: "KUTU DOLU", message: "Bu dakika az önce başka biri tarafından sahiplenildi!" });
+      if (e?.message === "KAPALI") kapali();
+      else if (e?.message === "ALREADY_CLAIMED") api.dialog({ title: "KUTU DOLU", message: "Bu dakika az önce başka biri tarafından sahiplenildi!" });
       else { console.warn(e); api.dialog({ title: "OLMADI", message: "Kutu kaydedilemedi, tekrar dene." }); }
       return false;
     }
   }
-  function emojiSec(key, benim) {
-    return new Promise((bitir) => {
+  // Emoji ve renk seçilir, sifon düğmesi kutuyu kaydeder. true = kapıldı, false = vazgeçildi, hata = kaydedilemedi
+  function emojiSec(key, benim, kaydet) {
+    return new Promise((bitir, hata) => {
       const onceki = document.activeElement, w = document.createElement("div"), r = acikRengim(); let emoji = "";
       w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Dakikayı kap");
       w.style.cssText = "position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
-      w.innerHTML = `<form class="win-window text-black" style="margin:auto;width:100%;max-width:400px;">
-        <div class="win-titlebar px-3 py-1.5 flex items-center justify-between"><span class="font-pixel text-[10px]">DAKİKAYI KAP</span><button type="button" data-kapat aria-label="Kapat" class="win-btn w-8 h-8 text-sm font-bold">×</button></div>
-        <div class="sn sn-panel p-3"><h2 class="sn-baslik">${key}</h2><p class="sn-alt">Nasıl geçti? Bir emoji seç. Bu kutu ${araligi(key)} arası kapılabilir.</p>
-          <div class="sn-emoji">${EMOJILER.map(e => `<button type="button" data-emoji="${e}" aria-pressed="false">${e}</button>`).join("")}</div>
+      w.innerHTML = `<form class="win-window nt" style="margin:auto;width:100%;max-width:430px;">
+        <div class="nt-ust"><b class="nt-saat">${key}</b><span class="nt-baslik">Bu dakikayı kap</span><button type="button" data-kapat aria-label="Kapat" class="win-btn nt-kapat">×</button></div>
+        <div class="nt-govde sn"><p class="nt-soluk">Nasıl geçti? Bir emoji seç. Bu kutu ${araligi(key)} arası kapılabilir.</p>
+          <div class="sn-emoji" style="margin-top:12px">${EMOJILER.map(e => `<button type="button" data-emoji="${e}" aria-pressed="false">${e}</button>`).join("")}</div>
           ${r.sabit ? "" : `<div class="rs-izgara sn-hazir" role="group" aria-label="Hazır renkler">${api.hazirRenkler.map(h => `<button type="button" data-hex="${h}" aria-label="${h}" aria-pressed="${h === r.hex}" ${r.dolu.has(h.toLowerCase()) ? 'class="dolu" disabled' : ""} style="background-color:${h}"></button>`).join("")}</div>`}
           <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Ya da başka bir renk seç"}</span></label>
-          <button type="submit" class="sn-ana" style="width:100%" disabled>Kap</button>
-          <p class="sn-alt" style="margin:10px 0 0">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p><p class="sn-alt" style="margin:4px 0 0">İki kutu arasında ${ACIK_BEKLE} dakika beklenir.</p></div></form>`;
+          ${Sifon.html()}
+          <p class="nt-soluk" style="text-align:center">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p><p class="nt-soluk" style="margin-top:4px;text-align:center">İki kutu arasında ${ACIK_BEKLE} dakika beklenir.</p></div></form>`;
       document.body.append(w);
-      const q = (x) => w.querySelector(x), kapat = (d) => { w.remove(); document.removeEventListener("keydown", tus); onceki?.focus?.({ preventScroll: true }); bitir(d); };
-      const tus = (e) => { if (e.key === "Escape") kapat(null); };
-      document.addEventListener("keydown", tus);
+      const q = (x) => w.querySelector(x), sf = q(".nt-sifon"), renk = () => q("[type=color]").value.toLowerCase(); let akiyor = false;
+      const kapat = () => { w.remove(); document.removeEventListener("keydown", tus); onceki?.focus?.({ preventScroll: true }); if (!akiyor) bitir(false); }; // kayıt sürerken kapatılırsa sonuç yine beklenir
+      const tus = (e) => { if (e.key === "Escape") kapat(); };
+      const durum = (d) => Sifon.durum(sf, d || (emoji ? "hazir" : "bos"), { su: emoji ? 100 : 14, renk: renk(), bos: "Önce emojini seç" });
+      document.addEventListener("keydown", tus); durum();
       w.addEventListener("click", (e) => {
-        if (e.target === w || e.target.closest("[data-kapat]")) return kapat(null);
+        if (e.target === w || e.target.closest("[data-kapat]")) return kapat();
+        if (akiyor) return;
         const h = e.target.closest("[data-hex]"); if (h) { q("[type=color]").value = h.dataset.hex; return isaretle(); }
         const b = e.target.closest("[data-emoji]"); if (!b) return;
-        api.playSfx("click"); emoji = b.dataset.emoji; w.querySelectorAll("[data-emoji]").forEach(x => x.setAttribute("aria-pressed", x === b)); q("[type=submit]").disabled = false;
+        api.playSfx("click"); emoji = b.dataset.emoji; w.querySelectorAll("[data-emoji]").forEach(x => x.setAttribute("aria-pressed", x === b)); durum();
       });
-      const isaretle = () => w.querySelectorAll("[data-hex]").forEach(x => x.setAttribute("aria-pressed", x.dataset.hex === q("[type=color]").value.toLowerCase()));
+      const isaretle = () => w.querySelectorAll("[data-hex]").forEach(x => x.setAttribute("aria-pressed", x.dataset.hex === renk()));
       q("[type=color]").addEventListener("input", isaretle);
-      q("form").addEventListener("submit", (e) => { e.preventDefault(); if (emoji) kapat({ emoji, renk: q("[type=color]").value.toLowerCase() }); });
+      q("form").addEventListener("submit", async (e) => {
+        e.preventDefault(); if (akiyor) return;
+        if (!emoji) { api.playSfx("error"); return; }
+        akiyor = true; api.playSfx("sifon"); navigator.vibrate?.(35); durum("akiyor");
+        const donus = Sifon.bekle(1250);
+        try { await kaydet({ emoji, renk: renk() }); await donus; durum("bitti"); api.playSfx("lock"); await Sifon.bekle(650); kapat(); bitir(true); }
+        catch (err) { kapat(); hata(err); }
+      });
       q("[data-emoji]").focus({ preventScroll: true });
     });
   }

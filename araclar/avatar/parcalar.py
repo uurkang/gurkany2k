@@ -147,6 +147,9 @@ for _a,_k in SO.KOSS.items(): parca('body',_a,{'ten':ACIK,**({'kolej':SO.KOL} if
 for _a,_f in SO.SOPA.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),'yatay')
 parca('eldiven','deriEldiven',tenuzak=lambda t,e:SO.eld_u(t,e),tenyakin=lambda t,e:SO.eld_y(t,e)); parca('eldiven','elSargi',tenuzak=lambda t,e:SO.srg_u(t,e),tenyakin=lambda t,e:SO.srg_y(t,e))
 parca('kemer','aletKemer',alt=lambda t,e:SO.kemer_a(t,e))
+# --- sırt süsü gitarlar (gitar.py)
+import gitar as GT
+for _a,(_f,_p) in GT.GITAR.items(): parca('body',_a,_p,sirt=(lambda g:lambda t,e:(g(t),None)[1])(_f),canta=lambda t,e:GT.aski(t,e))
 # --- beden katmanları (her avatarda)
 def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,55),ACIK); t.ekle(ala(B['uzak'],None,55),ACIK,2)
 def ten_yakin(t,e):

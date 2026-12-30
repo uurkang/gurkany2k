@@ -51,7 +51,7 @@
   const varMi = ad => !!(V && V.parca[ad]);
 
   // Çizim sırası: [katman adı, hangi yuvalar]
-  const SIRA = ["arka", "sacarka", "tenuzak", "uzak", "bacak", "ayak", "alt", "ayakust", "tenboyun", "govde", "yaka", "boyunluk", "canta", "elarka", "tenyakin", "yakin", "el", "tenkafa", "yuz", "sac", "yuzust", "sacust", "sapka", "kupe"];
+  const SIRA = ["sirt", "arka", "sacarka", "tenuzak", "uzak", "bacak", "ayak", "alt", "ayakust", "tenboyun", "govde", "yaka", "boyunluk", "canta", "elarka", "tenyakin", "yakin", "el", "tenkafa", "yuz", "sac", "yuzust", "sacust", "sapka", "kupe"];
   const YUVA = ["ten:beden", "shoeStyle", "bottom", "feet", "top", "body", "acc", "neck", "hand", "makeup", "eyes", "brows", "mouth", "facial", "glasses", "hair", "face", "burun", "head", "ear", "eldiven", "kemer"];
   const USTU_ACIK = new Set(["asciOnluk", "kaban", "kolejCeket", "kotYelek"]); // altındaki üst görünür
   const OZEL = new Set(["sapka", "bere", "bandana", "toka", "cicek", "tac", "kedi", "tavsan"]); // mağazada satılmayan temel başlıklar
@@ -65,7 +65,7 @@
 
   // Balık etli beden: aynı çizimlere satır satır sütun eklenir (kontur 1 piksel kalır), her kıyafete kendiliğinden oturur.
   // Sert eşyalar (kılıç, kahve...) esnemez, elle birlikte 3 piksel sağa kayar; baş, saç, şapka ve kolyeler hiç değişmez.
-  const SERT = { elarka: 3, canta: 2, sac: 0, sacarka: 0, sacust: 0, yuz: 0, yuzust: 0, sapka: 0, kupe: 0, tenkafa: 0, boyunluk: 0 };
+  const SERT = { sirt: 0, elarka: 3, canta: 2, sac: 0, sacarka: 0, sacust: 0, yuz: 0, yuzust: 0, sapka: 0, kupe: 0, tenkafa: 0, boyunluk: 0 };
   const ETLI = [0, 1].map(e => {
     const G = { 33: [0, 1], 34: [0, 1], 35: [0, 1], 36: [1, 1], 37: [1, 1], 38: [1, 2], 39: [1, 2], 40: [1, 2], 41: [1, 3], 42: [2, 3], 43: [2, 3] }, tablo = [];
     for (let y = -Y0; y < H - Y0; y++) {
@@ -124,7 +124,7 @@
     const renk = new Array(n), pal = new Array(n), z = new Int32Array(n), kn = new Uint8Array(n), det = new Uint8Array(n);
     const P = {
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
-      sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33"), kolej: kumas(av.kolejRenk || "#c1121f"), kask: kumas(av.kaskRenk || "#ffffff"), hawaii: kumas(av.hawaiiRenk || "#ff7840")
+      sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33"), kolej: kumas(av.kolejRenk || "#c1121f"), kask: kumas(av.kaskRenk || "#ffffff"), hawaii: kumas(av.hawaiiRenk || "#ff7840"), gitar: kumas(av.gitarRenk || "#7a1826"), bas: kumas(av.basRenk || "#2b2b33")
     };
     P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;
@@ -135,7 +135,7 @@
     // uzun etek çizmenin üstüne iner
     const sira = l.includes("bottom:uzunetek") ? SIRA.flatMap(k => k === "alt" ? ["ayakust", "alt"] : k === "ayakust" ? [] : [k]) : SIRA;
     sira.forEach(k => l.forEach(ad => {
-      const v = V.parca[ad][k]; if (!v || (tek && k === "el" && ad.startsWith("hand"))) return;
+      const v = V.parca[ad][k]; if (!v || (tek && (k === "el" && ad.startsWith("hand") || k === "canta" && V.parca[ad].sirt))) return;
       const kay = etli ? (k in SERT ? SERT[k] : null) : 0;
       const d = v[e] || v[0]; if (!d) return;
       const ustAlti = ad.startsWith("top:"), kabanAlti = s.body === "kaban" && ustAlti; if ((kabanAlti || (ustAlti && s.body === "kolejCeket")) && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz

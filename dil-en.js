@@ -2405,5 +2405,8 @@ window.DIL_EN = {
   "{} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin. E-postana bir onay bağlantısı gönderdik. Bundan sonra e-postanla giriş yapacaksın.": "{}, your account is ready. You'll pick your color when you join a board or start your own. We sent a confirmation link to your email. From now on, log in with your email.",
   "Şifre yanlış. Hesabına e-posta eklediysen isim yerine onu yaz.": "Wrong password. If you added an email to your account, type it instead of the name.",
   "Yukarıya hesabının e-postasını yaz, sonra tekrar dokun. E-postası olmayan hesaplarda şifre sıfırlanamıyor.": "Type your account's email above, then tap again. Passwords can't be reset on accounts without an email.",
-  "Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı. Gelmediyse istenmeyen klasörüne bak.": "If there's an account with this email, a reset link is on its way. If it doesn't arrive, check your spam folder."
+  "Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı. Gelmediyse istenmeyen klasörüne bak.": "If there's an account with this email, a reset link is on its way. If it doesn't arrive, check your spam folder.",
+  "Hesabını güvenceye al": "Secure your account",
+  "Şifreni unutursan hesabın geri gelmez. E-posta ya da Google ekle, 1 dakika sürer. Kimse görmez.": "If you forget your password, your account can't be recovered. Add an email or Google, it takes a minute. Nobody sees it.",
+  "Şimdi ekle": "Add now"
 };

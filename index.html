@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=26"></script>
+  <script src="dil.js?v=27"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -985,6 +985,10 @@
       <!-- 1440 DAKİKA IZGARASI (24 SAAT x 60 DAKİKA) -->
       <!-- Tüplü TV (tv.js): #tvCam bükülen cam. .cam-isik ve .cam-on sadece WebGL olmayan cihazda görünen düz hal içindir -->
       <div class="mt-3 cam-kasa">
+      <div id="hesapHatirla" class="tv-karsila" hidden>
+        <p><b>Hesabını güvenceye al</b><span>Şifreni unutursan hesabın geri gelmez. E-posta ya da Google ekle, 1 dakika sürer. Kimse görmez.</span></p>
+        <div><button type="button" id="hatirlaAc">Şimdi ekle</button><button type="button" id="hatirlaSonra" class="ikinci">Sonra</button></div>
+      </div>
       <div id="tvKarsila" class="tv-karsila" hidden></div>
       <!-- Dijital gösterge: kim kaç kutu doldurmuş, dokununca sadece onun kutuları görünür -->
       <div class="tv-gosterge" role="group" aria-label="Kim kaç kutu doldurdu">
@@ -3206,7 +3210,7 @@
 
     // ---------- Google ile giriş ----------
     // Kişinin gerçek e-postası Firestore'a ASLA yazılmaz (users ve usernames herkese açık); sadece Firebase Auth bilir.
-    const GOOGLE_ACIK = false; // Firebase konsolunda Google girişi açılınca true
+    const GOOGLE_ACIK = true; // konsolda Google girişi 30 Aralık 2026'da açıldı
     // Instagram, TikTok gibi uygulamaların içindeki tarayıcıda Google girişe izin vermez
     const uygulamaIci = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent);
     const googleSec = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return p; };
@@ -3221,6 +3225,13 @@
       if (k.includes("operation-not-allowed") || k.includes("unauthorized-domain")) return "Google ile giriş şu an kapalı. İsim ve şifreyle devam et.";
       return authErrorText(err);
     }
+    // E-postası da Google'ı da olmayan eski hesaplara Kapsül'de hatırlatma; "Sonra" 7 gün susturur
+    function hesapHatirlat() {
+      const k = "hatirla:" + (currentUser?.uid || ""); let son = 0; try { son = Number(localStorage.getItem(k)) || 0; } catch (e) {}
+      document.getElementById("hesapHatirla").hidden = !(currentUser && currentProfile && !gercekEposta() && !saglayici("google.com") && Date.now() - son > 604800000);
+    }
+    document.getElementById("hatirlaAc").addEventListener("click", () => { playSfx("click"); openAccountModal("edit"); });
+    document.getElementById("hatirlaSonra").addEventListener("click", () => { playSfx("click"); try { localStorage.setItem("hatirla:" + currentUser.uid, Date.now()); } catch (e) {} document.getElementById("hesapHatirla").hidden = true; });
     async function googleKayit(name) {
       const uid = currentUser.uid, nKey = nameKey(name);
       await runTransaction(db, async (tx) => {
@@ -3327,7 +3338,7 @@
       try {
         if (bagla) {
           await linkWithPopup(currentUser, googleSec());
-          playSfx("lock"); openAccountModal("edit", "Google hesabın bağlandı.");
+          playSfx("lock"); hesapHatirlat(); openAccountModal("edit", "Google hesabın bağlandı.");
         } else {
           const { user } = await signInWithPopup(auth, googleSec());
           setAccountNotice("Giriş yapılıyor...");
@@ -8078,6 +8089,7 @@
     }
 
     function onProfileChanged() {
+      hesapHatirlat();
       window.Cubun?.onProfileChanged();
       window.CubunMacera?.onProfileChanged();
       window.CubunArena?.onProfileChanged();

@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=19"></script>
+  <script src="dil.js?v=20"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -5983,7 +5983,7 @@
       setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 2600);
     }
     // Slotlar: her slotta aynı anda tek eşya giyilir
-    const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun", pelerin: "Pelerin", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" };
+    const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun", pelerin: "Sırt Süsü", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" };
     const SHOP_CATS = [["all", "Hepsi"], ["limited", "⏳ Sınırlı"], ["head", "Başlık"], ["body", "Kıyafet"], ["feet", "Ayakkabı"], ["acc", "Aksesuar"]];
     const W_ = "#ffffff", K_ = "#141010";
 
@@ -7476,7 +7476,7 @@
       return avatarEditorGroup === "kiyafet" && it && window.AvatarYeni?.altiKapatir(it.id) ? `<div class="text-xs leading-relaxed" style="color:#ffe07a">${escapeHtml(it.name)} altını da kapatıyor. Çıkarmak için ona tekrar dokun.</div>` : "";
     }
     const avSecili = (key, v, esya) => esya ? avatarDraft.shop?.[SHOP_BY_ID[esya].slot] === esya : key in SANAL ? !ortenEsya(key) : avatarDraft[key] === v && !ortenEsya(key) && !(key === "head" && v === "yok" && avatarDraft.kulaklik === "var");
-    const SANAL = { pelerin: "Pelerin", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" }; // sadece mağaza eşyasından oluşan bölümler
+    const SANAL = { pelerin: "Sırt Süsü", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" }; // sadece mağaza eşyasından oluşan bölümler
     function avIsaretle() {
       document.querySelectorAll("#avatarOptions [data-av-key]").forEach(b => { const on = avSecili(b.dataset.avKey, b.dataset.avVal, b.dataset.avShop); b.classList.toggle("secili", on); b.setAttribute("aria-pressed", on); });
       const n = document.getElementById("avNot"); if (n) n.innerHTML = avOrtuluNot();
@@ -7505,7 +7505,7 @@
       const isDress = avatarDraft.top === "elbise" || avatarDraft.top === "askili";
       const parts = AVATAR_PARTS.filter(p => p.group === avatarEditorGroup && !p.esya && !(isDress && (p.key === "bottom" || p.key === "bottomColor")));
       const sanal = (key) => ({ key, label: SANAL[key], type: "style", options: [["yok", "Yok"]] }), yeri = (k) => parts.findIndex(p => p.key === k);
-      if (avatarEditorGroup === "kiyafet") parts.splice(yeri("topColor") + 1, 0, sanal("pelerin"), ...["eldiven", "kemer"].filter(k => alinanlar(k).length).map(sanal));
+      if (avatarEditorGroup === "aksesuar") parts.push(sanal("pelerin"), ...["eldiven", "kemer"].filter(k => alinanlar(k).length).map(sanal));
       if (avatarEditorGroup === "yuz" && alinanlar("burun").length) parts.splice(yeri("mouth"), 0, sanal("burun"));
       if (avatarEditorGroup === "sac") parts.splice(yeri("kulaklik"), 1); // Başlık sırasında durur
       const sahip = new Set(currentProfile?.owned || []);
@@ -7521,7 +7521,7 @@
               <div class="${p.type === "color" || !AV_YENI ? "flex flex-wrap gap-1" : "av-gor"}">
                 ${p.type === "color"
                   ? p.colors.map(c => `<button type="button" data-av-key="${p.key}" data-av-val="${c}" title="${c}" class="av-renk ${avatarDraft[p.key] === c ? "secili" : ""}" style="background:${c}"></button>`).join("")
-                  : p.options.map(([v, label]) => avDugme(p.key, v, label)).join("") + (p.key === "head" ? avDugme("kulaklik", "var", "Kulaklık") : "") + alinanlar(p.key).map(it => avDugme(p.key, "", it.name, it.id)).join("") + (p.key === "pelerin" && !alinanlar("pelerin").length ? `<div class="text-xs self-center" style="grid-column:span 2">Henüz pelerinin yok. Mağazada Kıyafet bölümünde var.</div>` : "")}
+                  : p.options.map(([v, label]) => avDugme(p.key, v, label)).join("") + (p.key === "head" ? avDugme("kulaklik", "var", "Kulaklık") : "") + alinanlar(p.key).map(it => avDugme(p.key, "", it.name, it.id)).join("") + (p.key === "pelerin" && !alinanlar("pelerin").length ? `<div class="text-xs self-center" style="grid-column:span 2">Henüz sırt süsün yok. Mağazada Aksesuar bölümünde var.</div>` : "")}
               </div>
             </div>`).join("")}
           <div id="avNot">${avOrtuluNot()}</div>
@@ -7826,8 +7826,8 @@
       // Satın alınan (ve satılmayan hazine/hediye) vitrinde durmaz; alınanlar Dolabım'da kendi bölümünde
       let list = SHOP_ITEMS.filter(i => !owned.has(i.id) && !i.treasure && !i.gift && (!i.limited || limIds.has(i.id)));
       if (shopCat === "limited") list = list.filter(i => i.limited);
-      else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face", "burun", "eldiven", "kemer"].includes(i.slot));
-      else if (shopCat !== "all") list = list.filter(i => (i.slot === shopCat || (shopCat === "body" && i.slot === "pelerin")) && !i.acc);
+      else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face", "burun", "eldiven", "kemer", "pelerin"].includes(i.slot));
+      else if (shopCat !== "all") list = list.filter(i => i.slot === shopCat && !i.acc);
       const rank = (i) => i.noel ? -1 : i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : 3;
       return list.sort((a, b) => rank(a) - rank(b) || itemPrice(a) - itemPrice(b));
     }

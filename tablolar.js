@@ -746,6 +746,7 @@ window.Sifon = {
     $("tbKurForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKurHata", async () => {
       const ad = $("tbAd").value.trim().replace(/\s+/g, " ");
       if (ad.length < 2) throw new Error("Tablona en az 2 harflik bir ad ver.");
+      const yasak = Suzgec.ad(ad, { isim: false }); if (yasak) throw new Error(yasak);
       if (liste[uid]) throw new Error("Zaten bir tablon var.");
       const cagir = window.Sosyal?.secilenler() || [];
       await kur(ad, yeniSure, yeniGun); $("tbAd").value = ""; formAc(""); api.playSfx("lock"); sec(uid); api.goCapsule(); panelAc("davet", cagir);
@@ -906,6 +907,7 @@ window.Sifon = {
       e.preventDefault();
       const ad = q("#tbpAd").value.trim().replace(/\s+/g, " "), n = q("[data-ayarnot]"), s = +q("#tbpSure").value;
       if (ad.length < 2) { n.textContent = "Ad en az 2 harf olmalı."; return; }
+      const yasak = (ad !== liste[uid]?.name && Suzgec.ad(ad, { isim: false })) || Suzgec.metin(q("#tbpMesaj").value); if (yasak) { n.textContent = yasak; api.playSfx("error"); return; }
       try {
         const b = api.fs.writeBatch(api.db);
         const g = +q("#tbpGun").value;

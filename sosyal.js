@@ -7,7 +7,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const SEBEP = { hakaret: "Hakaret, nefret", cinsel: "Cinsel içerik", ozel: "Birinin özel bilgisi", tehdit: "Tehdit", diger: "Başka bir şey" };
+  const SEBEP = { nefret: "Nefret söylemi", hakaret: "Hakaret", cocuk: "Çocuk istismarı", cinsel: "Cinsel içerik", ozel: "Birinin özel bilgisi", tehdit: "Tehdit", diger: "Başka bir şey" };
   let api = null, uid = null, birak = [], var_ = null;
   let bild = {}, ark = new Set(), engel = new Set(), sikayet = {}, gonderilen = new Set(), arkHazir = false;
   let ilk = true, kuyruk = [], ekrandaki = null, zaman = 0, pencere = null, sekme = "bildirim", ara = "", secili = new Set();
@@ -20,7 +20,7 @@
   const d = (attr, yazi, ek = "") => `<button type="button" ${attr} class="sn-dugme ${ek}">${yazi}</button>`;
   const liste = () => Object.entries(bild).filter(([, b]) => api.users[b.kim] && !engel.has(b.kim)).sort((a, b) => ms(b[1].at) - ms(a[1].at));
   const sikayetler = () => Object.entries(sikayet).sort((a, b) => ms(b[1].at) - ms(a[1].at));
-  const yeni = () => liste().filter(([, b]) => !b.okundu).length + Object.keys(sikayet).length;
+  const yeni = () => liste().filter(([, b]) => !b.okundu).length + Object.keys(sikayet).length + (window.Denetim?.sikayetSayi() || 0);
 
   // ---------- Dinleme ----------
   function onUser(u) {
@@ -148,11 +148,11 @@
     pencere.querySelectorAll("[data-so-sekme]").forEach(b => b.setAttribute("aria-selected", b.dataset.soSekme === sekme));
     pencere.querySelectorAll("[data-so-sayfa]").forEach(s => s.classList.toggle("hidden", s.dataset.soSayfa !== sekme));
     const l = liste(), q = (s) => pencere.querySelector(s);
-    q('[data-so-sayfa="bildirim"]').innerHTML = `<div class="so-liste">${sikayetler().map(([id, s]) => `<div class="so-kart so-sikayet"><p><b>Not şikâyeti:</b> <span>${SEBEP[s.sebep] || SEBEP.diger}</span><small><span data-ham>${esc(Tablolar.adi(s.tablo) || "?")}</span> · ${esc(s.dakika)} · ${once(ms(s.at))}</small></p>
+    q('[data-so-sayfa="bildirim"]').innerHTML = `<div class="so-liste">${window.Denetim?.sikayetHtml() || ""}${sikayetler().map(([id, s]) => `<div class="so-kart so-sikayet"><p><b>Not şikâyeti:</b> <span>${SEBEP[s.sebep] || SEBEP.diger}</span><small><span data-ham>${esc(Tablolar.adi(s.tablo) || "?")}</span> · ${esc(s.dakika)} · ${once(ms(s.at))}</small></p>
         <blockquote data-ham>${esc(s.not)}</blockquote><p><small>Yazan: <b data-ham>${esc(ad(s.sahip))}</b> · Şikâyet eden: <b data-ham>${esc(ad(s.kim))}</b></small></p>
         <div class="sn-is">${d(`data-so="kutuSil" data-id="${esc(id)}"`, "Kutuyu sil", "so-kirmizi")}${d(`data-so="sikayetSil" data-id="${esc(id)}"`, "Sorun yok, kapat")}</div></div>`).join("")}
       ${l.map(([id, b]) => `<div class="so-kart ${b.okundu ? "" : "so-yeni"}"><div class="so-satir">${yuz(b.kim)}<p>${yazi(b)}<small>${once(ms(b.at))}</small></p>${dugmeler(id, b) ? "" : `<button type="button" data-so="sil" data-id="${esc(id)}" class="so-x" aria-label="Bildirimi sil">×</button>`}</div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}</div>`).join("")}
-      ${l.length || Object.keys(sikayet).length ? "" : `<p class="so-yok">Bildirim yok. Arkadaşlık istekleri ve tablo davetleri buraya düşer.</p>`}</div>`;
+      ${l.length || Object.keys(sikayet).length || window.Denetim?.sikayetSayi() ? "" : `<p class="so-yok">Bildirim yok. Arkadaşlık istekleri ve tablo davetleri buraya düşer.</p>`}</div>`;
     const benim = !!Tablolar.liste[uid], a = [...ark].filter(u => api.users[u]).sort((x, y) => ad(x).localeCompare(ad(y), "tr"));
     q("[data-so-ark]").innerHTML = a.map(u => satir(u, "", (benim ? davetDugme(u) : "") + d(`data-so="cikar" data-u="${esc(u)}"`, "Çıkar", "so-kucuk"))).join("") || `<p>Henüz arkadaşın yok. Yukarıdan adını yazarak ekle ya da birinin profilinde "Arkadaş ekle"ye dokun.</p>`;
     const e = [...engel].filter(u => api.users[u]);

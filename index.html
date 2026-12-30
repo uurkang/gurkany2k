@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=25"></script>
+  <script src="dil.js?v=26"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b1a'/%3E%3Cpath d='M16 3l3.6 8.8L29 13l-7.2 6.2L24 28.5 16 23.5 8 28.5l2.2-9.3L3 13l9.4-1.2z' fill='%2300f0ff' stroke='%23ff00aa' stroke-width='2'/%3E%3C/svg%3E" />
@@ -1583,14 +1583,15 @@
         <!-- GİRİŞ -->
         <form id="loginForm" class="space-y-2.5">
           <div>
-            <label class="block font-bold mb-1">İsim:</label>
-            <input id="loginName" type="text" maxlength="20" autocomplete="username" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+            <label for="loginName" class="block font-bold mb-1">İsim ya da e-posta:</label>
+            <input id="loginName" type="text" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
           <div>
             <label class="block font-bold mb-1">Şifre:</label>
             <input id="loginPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="sifreUnuttum" class="underline text-xs py-2">Şifremi unuttum</button>
             <button type="submit" class="win-btn-primary px-4 py-1.5 text-xs cursor-pointer">GİRİŞ</button>
           </div>
         </form>
@@ -1602,8 +1603,14 @@
             <input id="profileName" type="text" maxlength="20" autocomplete="username" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
 
+          <div id="profileEmailWrap">
+            <label for="profileEmail" class="block font-bold mb-1">E-posta <span class="font-normal text-gray-600">(isteğe bağlı)</span>:</label>
+            <input id="profileEmail" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
+            <p class="text-[11px] text-gray-700 mt-1">Şifreni unutursan hesabını bununla kurtarırsın. Sitede görünmez.</p>
+          </div>
+
           <div id="currentPasswordWrap" class="hidden">
-            <label class="block font-bold mb-1">Mevcut Şifre <span class="font-normal text-gray-600">(sadece şifre değiştirirken)</span>:</label>
+            <label class="block font-bold mb-1">Mevcut Şifre <span class="font-normal text-gray-600">(şifre ya da e-posta değiştirirken)</span>:</label>
             <input id="profileCurrentPassword" type="password" autocomplete="current-password" class="w-full win-inset px-2.5 py-1.5 text-xs focus:outline-none" />
           </div>
           <div id="profilePasswordWrap">
@@ -1801,7 +1808,10 @@
       GoogleAuthProvider,
       signInWithPopup,
       linkWithPopup,
-      reauthenticateWithPopup
+      reauthenticateWithPopup,
+      sendPasswordResetEmail,
+      sendEmailVerification,
+      verifyBeforeUpdateEmail
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // ---------- GÜVENLİK: veritabanından gelen her şey burada temizlenir ----------
@@ -1921,6 +1931,7 @@
     let auth = null;
     let currentUser = null;      // Firebase Auth kullanıcısı
     let currentProfile = null;   // users/{uid} belgesi
+    let profilGeldi = false;     // kendi belgesi okundu mu (okunmadan "adı yok" sanma)
     let colorOwners = {};        // "#hex" -> uid
     let usersById = {};          // uid -> { name, color, ... }
     let usersGeldi = false;      // ilk kullanıcı listesi geldi mi (gelmeden eski isim gösterme)
@@ -2985,6 +2996,8 @@
       const code = err?.code || err?.message || "";
       if (code.includes("wrong-password") || code.includes("invalid-credential")) return "Şifre yanlış.";
       if (code.includes("weak-password")) return "Şifre en az 8 karakter olmalı.";
+      if (code.includes("email-already-in-use")) return "Bu e-postayla açılmış bir hesap var. Giriş yap ya da şifreni sıfırla.";
+      if (code.includes("invalid-email") || code.includes("missing-email")) return "E-posta adresi hatalı görünüyor.";
       if (code.includes("too-many-requests")) return "Çok fazla deneme yapıldı, biraz bekle.";
       if (code.includes("operation-not-allowed") || code.includes("configuration-not-found")) return "Firebase'de E-posta/Şifre girişi henüz açılmamış.";
       if (code.includes("permission-denied")) return "Veritabanı kuralları bu işleme izin vermedi.";
@@ -2995,7 +3008,7 @@
     }
 
     function initAccounts(app) {
-      auth = getAuth(app);
+      auth = getAuth(app); auth.languageCode = window.Dil?.dil === "en" ? "en" : "tr"; // e-postaların dili
       initSocialListeners();
 
       onSnapshot(collection(db, "colors"), (snap) => {
@@ -3051,7 +3064,7 @@
       }, (err) => { console.warn("users izin uyarısı:", err.code); usersGeldi = true; renderActivityTicker(); });
 
       onAuthStateChanged(auth, (user) => {
-        currentUser = user;
+        currentUser = user; profilGeldi = false;
         if (unsubProfile) { unsubProfile(); unsubProfile = null; }
         setAdminState(!!user && user.uid === ADMIN_UID);
         if (!isAdmin || !document.getElementById("tab-suggest").classList.contains("hidden")) startSuggestions();
@@ -3064,7 +3077,9 @@
           return;
         }
         unsubProfile = onSnapshot(doc(db, "users", user.uid), (snap) => {
-          currentProfile = snap.exists() ? snap.data() : null;
+          currentProfile = snap.exists() ? snap.data() : null; profilGeldi = true;
+          // Sonradan eklediği e-posta onaylanmış: işaret konur, adres yazılmaz
+          if (currentProfile && gercekEposta() && saglayici("password") && !currentProfile.eposta) updateDoc(doc(db, "users", user.uid), { email: "", eposta: true }).catch(() => {});
           updateAccountButton();
           onProfileChanged();
         });
@@ -3103,7 +3118,7 @@
         return;
       }
       if (currentProfile && mode !== "edit") mode = "edit";
-      if (googleAdsiz()) { mode = "google"; notice = "Son adım: sitede görünecek adını seç."; }
+      if (adsiz()) { mode = "google"; notice = "Son adım: sitede görünecek adını seç."; }
       accountMode = mode;
       setAccountNotice(notice || "");
       const isEdit = mode === "edit";
@@ -3118,6 +3133,8 @@
       document.getElementById("googleNot").textContent = isEdit
         ? (bagli ? "✓ Google hesabın bağlı. Şifreni unutursan Google ile girebilirsin." : uygulamaIci ? "Google hesabını bağlamak için siteyi Safari ya da Chrome'da aç." : "Bağlarsan şifreni unutsan da hesabını kaybetmezsin.")
         : uygulamaIci ? "Google ile girmek için siteyi Safari ya da Chrome'da aç." : "E-postan sitede görünmez.";
+      document.getElementById("profileEmailWrap").classList.toggle("hidden", adSec || !sifreli);
+      document.getElementById("profileEmail").value = isEdit ? gercekEposta() : "";
       document.getElementById("googleVeya").classList.toggle("hidden", isEdit);
       document.getElementById("profilePasswordWrap").classList.toggle("hidden", adSec || !sifreli);
       document.querySelectorAll("[data-acc-tab]").forEach(b => {
@@ -3160,21 +3177,27 @@
       return keys.length;
     }
 
-    async function registerAccount(name, password) {
+    // İsimle açılan hesapların e-postası uydurmadır (SAHTE); gerçek e-posta Firestore'a ASLA yazılmaz, sadece users.eposta = true işareti konur.
+    const SAHTE = "@users.gurkany2k.app";
+    const gercekEposta = () => { const e = currentUser?.email || ""; return e && !e.endsWith(SAHTE) ? e : ""; };
+    const epostaDuzgun = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && !e.toLowerCase().endsWith(SAHTE);
+    async function registerAccount(name, password, eposta) {
       const nKey = nameKey(name);
       if ((await getDoc(doc(db, "usernames", nKey))).exists()) throw new Error("NAME_TAKEN");
 
       // Giriş için gizli, sabit bir e-posta üretilir; kullanıcı sadece ismini ve şifresini bilir
-      const loginEmail = `u${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}@users.gurkany2k.app`;
+      const loginEmail = eposta || `u${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}@users.gurkany2k.app`;
       const cred = await createUserWithEmailAndPassword(auth, loginEmail, password);
       const uid = cred.user.uid;
       try {
         await runTransaction(db, async (tx) => {
           const nRef = doc(db, "usernames", nKey);
           if ((await tx.get(nRef)).exists()) throw new Error("NAME_TAKEN");
-          tx.set(nRef, { uid, email: loginEmail });
-          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: loginEmail, createdAt: Date.now() });
+          const acikEposta = eposta ? "" : loginEmail;
+          tx.set(nRef, { uid, email: acikEposta });
+          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: acikEposta, ...(eposta ? { eposta: true } : {}), createdAt: Date.now() });
         });
+        if (eposta) sendEmailVerification(cred.user).catch(() => {});
       } catch (err) {
         try { await cred.user.delete(); } catch (e) {}
         throw err;
@@ -3188,7 +3211,7 @@
     const uygulamaIci = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent);
     const googleSec = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return p; };
     const saglayici = (id) => !!currentUser?.providerData?.some(p => p.providerId === id);
-    const googleAdsiz = () => !!currentUser && !currentProfile && saglayici("google.com"); // Google ile girdi, adını henüz seçmedi
+    const adsiz = () => !!currentUser && !currentProfile && profilGeldi && (saglayici("google.com") || !!gercekEposta()); // girdi ama adını henüz seçmedi
     function googleHata(err) {
       const k = err?.code || "";
       if (/popup-closed|cancelled-popup|user-cancelled/.test(k)) return ""; // vazgeçti
@@ -3206,19 +3229,21 @@
         if (var_) return; // başka sekmede tamamlanmış
         if (dolu) throw new Error("NAME_TAKEN");
         tx.set(nRef, { uid, email: "" });
-        tx.set(uRef, { name: normalizeName(name), nameKey: nKey, email: "", createdAt: Date.now() });
+        tx.set(uRef, { name: normalizeName(name), nameKey: nKey, email: "", ...(saglayici("password") ? { eposta: true } : {}), createdAt: Date.now() });
       });
     }
 
     async function loginAccount(name, password) {
+      if (name.includes("@")) return signInWithEmailAndPassword(auth, name.trim(), password); // isimde @ olamaz
       const snap = await getDoc(doc(db, "usernames", nameKey(name)));
       if (!snap.exists()) throw new Error("Bu isimde bir hesap yok.");
-      if (!snap.data().email) throw new Error("Bu hesap Google ile açılmış. Google düğmesini kullan.");
+      if (!snap.data().email) throw new Error(usersById[snap.data().uid]?.eposta ? "Bu hesabın e-postası var, isim yerine onu yaz." : "Bu hesap Google ile açılmış. Google düğmesini kullan.");
+      if (usersById[snap.data().uid]?.eposta) throw new Error("Bu hesabın e-postası var, isim yerine onu yaz.");
       await signInWithEmailAndPassword(auth, snap.data().email, password);
     }
 
     // color: Ana Tablo rengi (sadece Ana Tablo'da "Rengimi değiştir" ve ilk seçimde değişir)
-    async function saveProfileEdits(name, color, currentPw, newPw) {
+    async function saveProfileEdits(name, color, currentPw, newPw, eposta) {
       const uid = currentUser.uid;
       const oldName = currentProfile.name, oldColor = (currentProfile.color || "").toLowerCase(); color = (color || "").toLowerCase();
       const nameChanged = normalizeName(name) !== oldName;
@@ -3227,11 +3252,20 @@
 
       if (newPw) {
         // Şifresini unutan, bağlı Google hesabıyla kendini kanıtlayıp yenisini yazabilir
-        if (currentPw) await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentProfile.email, currentPw));
+        if (currentPw) await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, currentPw));
         else if (GOOGLE_ACIK && saglayici("google.com")) { try { await reauthenticateWithPopup(currentUser, googleSec()); } catch (e) { throw new Error(googleHata(e) || "Google onayı yarıda kaldı, şifre değişmedi."); } }
         else throw new Error("Şifreni değiştirmek için mevcut şifreni de yaz.");
         await updatePassword(currentUser, newPw);
         messages.push("Şifre güncellendi.");
+      }
+      if (eposta && eposta.toLowerCase() !== gercekEposta().toLowerCase()) {
+        if (!epostaDuzgun(eposta)) throw new Error("E-posta adresi hatalı görünüyor.");
+        if (!newPw) { // şifre değişmediyse kimlik burada sorulur
+          if (!currentPw) throw new Error("E-posta eklemek için mevcut şifreni de yaz.");
+          await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, currentPw));
+        }
+        await verifyBeforeUpdateEmail(currentUser, eposta);
+        messages.push("E-postana onay bağlantısı gönderdik. Ona dokununca e-postan bağlanır, sonra e-postan ve şifrenle yeniden giriş yap.");
       }
 
       if (nameChanged || colorChanged) {
@@ -3263,7 +3297,7 @@
           e => e.ownerUid === uid || (!e.ownerUid && !!oldColor && (e.color || "").toLowerCase() === oldColor),
           { ...minuteUpdates, ownerUid: uid }
         );
-        messages.push(`Profil güncellendi${n ? `, ${n} kutun da yenilendi` : ""}.`);
+        messages.unshift(`Profil güncellendi${n ? `, ${n} kutun da yenilendi` : ""}.`);
       }
       return messages.join(" ") || "Değişiklik yok.";
     }
@@ -3280,6 +3314,14 @@
       btn.addEventListener("click", () => { playSfx("click"); openAccountModal(btn.dataset.accTab); });
     });
 
+    document.getElementById("sifreUnuttum").addEventListener("click", async () => {
+      playSfx("click"); const e = document.getElementById("loginName").value.trim(), b = document.getElementById("sifreUnuttum");
+      if (!epostaDuzgun(e)) { document.getElementById("loginName").focus(); return setAccountNotice("Yukarıya hesabının e-postasını yaz, sonra tekrar dokun. E-postası olmayan hesaplarda şifre sıfırlanamıyor.", true); }
+      b.disabled = true;
+      try { await sendPasswordResetEmail(auth, e); } catch (err) { if (!/user-not-found/.test(err.code || "")) { b.disabled = false; playSfx("error"); return setAccountNotice(authErrorText(err), true); } }
+      b.disabled = false; setAccountNotice("Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı. Gelmediyse istenmeyen klasörüne bak.");
+    });
+
     document.getElementById("googleBtn").addEventListener("click", async () => {
       const btn = document.getElementById("googleBtn"), bagla = accountMode === "edit"; playSfx("click"); btn.disabled = true;
       try {
@@ -3291,7 +3333,7 @@
           setAccountNotice("Giriş yapılıyor...");
           const eski = (await getDoc(doc(db, "users", user.uid))).exists(); playSfx("lock");
           if (eski) accountModal.classList.add("hidden");
-          else { currentUser = user; openAccountModal("google"); }
+          else { currentUser = user; profilGeldi = true; openAccountModal("google"); }
         }
       } catch (err) { const m = googleHata(err); if (m) playSfx("error"); setAccountNotice(m, true); }
       finally { btn.disabled = false; }
@@ -3310,6 +3352,7 @@
         accountModal.classList.add("hidden");
       } catch (err) {
         playSfx("error");
+        if (!name.includes("@") && /wrong-password|invalid-credential/.test(err.code || "")) return setAccountNotice("Şifre yanlış. Hesabına e-posta eklediysen isim yerine onu yaz.", true);
         setAccountNotice(err.code ? authErrorText(err) : (err.message.length < 60 ? err.message : authErrorText(err)), true);
       }
     });
@@ -3321,6 +3364,8 @@
       const currentPw = document.getElementById("profileCurrentPassword").value;
       const nameErr = validateName(name);
       if (nameErr) return setAccountNotice(nameErr, true);
+      const eposta = document.getElementById("profileEmail").value.trim();
+      if (accountMode === "register" && eposta && !epostaDuzgun(eposta)) return setAccountNotice("E-posta adresi hatalı görünüyor.", true);
       if (accountMode === "register" && pw.length < 8) return setAccountNotice("Şifre en az 8 karakter olmalı.", true);
       if (accountMode === "edit" && pw && pw.length < 8) return setAccountNotice("Yeni şifre en az 8 karakter olmalı.", true);
 
@@ -3329,13 +3374,13 @@
       try {
         if (accountMode === "register" || accountMode === "google") {
           setAccountNotice("Hesap oluşturuluyor...");
-          if (accountMode === "google") await googleKayit(name); else await registerAccount(name, pw);
+          if (accountMode === "google") await googleKayit(name); else await registerAccount(name, pw, eposta);
           playSfx("lock");
           accountModal.classList.add("hidden");
-          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin.` });
+          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin.` + (eposta && accountMode === "register" ? " E-postana bir onay bağlantısı gönderdik. Bundan sonra e-postanla giriş yapacaksın." : "") });
         } else {
           setAccountNotice("Kaydediliyor...");
-          const msg = await saveProfileEdits(name, currentProfile.color, currentPw, pw);
+          const msg = await saveProfileEdits(name, currentProfile.color, currentPw, pw, saglayici("password") ? eposta : "");
           playSfx("lock");
           setAccountNotice(msg);
           document.getElementById("profilePassword").value = "";

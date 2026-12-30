@@ -2390,5 +2390,20 @@ window.DIL_EN = {
   "Bu tabloda henüz dolu dakika yok. İlkini sen kap, sonra resmini paylaş.": "No minutes are taken on this board yet. Grab the first one, then share the picture.",
   "Resimde notlar ve başkalarının adı yazmaz.": "The picture never shows notes or other people's names.",
   "dakika doldu": "minutes taken",
-  "{} dakikası benim": "{} minutes are mine"
+  "{} dakikası benim": "{} minutes are mine",
+  "İsim ya da e-posta:": "Name or email:",
+  "Şifremi unuttum": "Forgot my password",
+  "E-posta": "Email",
+  "(isteğe bağlı)": "(optional)",
+  "Şifreni unutursan hesabını bununla kurtarırsın. Sitede görünmez.": "Use it to get your account back if you forget your password. It's never shown on the site.",
+  "(şifre ya da e-posta değiştirirken)": "(when changing your password or email)",
+  "Bu e-postayla açılmış bir hesap var. Giriş yap ya da şifreni sıfırla.": "There's already an account with this email. Log in or reset your password.",
+  "E-posta adresi hatalı görünüyor.": "That email address doesn't look right.",
+  "Bu hesabın e-postası var, isim yerine onu yaz.": "This account has an email. Type it instead of the name.",
+  "E-posta eklemek için mevcut şifreni de yaz.": "Type your current password too to add an email.",
+  "E-postana onay bağlantısı gönderdik. Ona dokununca e-postan bağlanır, sonra e-postan ve şifrenle yeniden giriş yap.": "We sent a confirmation link to your email. Tap it to link your email, then log in again with your email and password.",
+  "{} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin. E-postana bir onay bağlantısı gönderdik. Bundan sonra e-postanla giriş yapacaksın.": "{}, your account is ready. You'll pick your color when you join a board or start your own. We sent a confirmation link to your email. From now on, log in with your email.",
+  "Şifre yanlış. Hesabına e-posta eklediysen isim yerine onu yaz.": "Wrong password. If you added an email to your account, type it instead of the name.",
+  "Yukarıya hesabının e-postasını yaz, sonra tekrar dokun. E-postası olmayan hesaplarda şifre sıfırlanamıyor.": "Type your account's email above, then tap again. Passwords can't be reset on accounts without an email.",
+  "Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı. Gelmediyse istenmeyen klasörüne bak.": "If there's an account with this email, a reset link is on its way. If it doesn't arrive, check your spam folder."
 };

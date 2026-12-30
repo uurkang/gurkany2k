@@ -19,7 +19,7 @@
     const enCok = Object.entries(saat).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
     const g = (t) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
     const bas = acik ? Date.now() - ((Date.now() + 270000000) % HAFTA) : sinir;
-    return { butun: Object.entries(veri), ad: api.profile?.name || "", uid, tablo: Tablolar.adi(Tablolar.aktif), n: benim.length, benim: new Set(benim), hepsi: son, erken: benim[0], gec: benim.at(-1), saat: enCok ? `${enCok}:00` : "-",
+    return { butun: Object.entries(veri), ad: window.Denetim ? Denetim.kucuk(api.profile?.name, api.profile) : api.profile?.name || "", uid, tablo: Tablolar.adi(Tablolar.aktif), n: benim.length, benim: new Set(benim), hepsi: son, erken: benim[0], gec: benim.at(-1), saat: enCok ? `${enCok}:00` : "-",
       sira: 1 + Object.values(say).filter(x => x > benim.length).length, kisi: Object.keys(say).length, renk: veri[benim[0]]?.color || "#00f0ff", aralik: `${g(bas)} - ${g(Date.now())}` };
   }
 

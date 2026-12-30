@@ -1775,10 +1775,10 @@
   <script src="sosyal.js?v=3"></script>
   <script src="seri.js?v=1"></script>
   <script src="enler.js?v=5"></script>
-  <script src="kart.js?v=2"></script>
+  <script src="kart.js?v=3"></script>
   <script src="olcum.js?v=1"></script>
   <script src="suzgec.js?v=3"></script>
-  <script src="denetim.js?v=1"></script>
+  <script src="denetim.js?v=2"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1946,7 +1946,8 @@
     let usersById = {};          // uid -> { name, color, ... }
     let usersGeldi = false;      // ilk kullanıcı listesi geldi mi (gelmeden eski isim gösterme)
     // Kayıtlara yazılan isim o anki isimdir; ekranda hep hesabın ŞİMDİKİ adı gösterilir
-    const guncelAd = (uid, eski) => usersById[uid]?.name || eski || "?";
+    const kucukAd = (s, k) => window.Denetim ? Denetim.kucuk(s, k) : s;
+    const guncelAd = (uid, eski) => usersById[uid]?.name || kucukAd(eski) || "?";
     let unsubProfile = null;
     let cloudMinuteKeys = new Set(); // Bulutta gerçekten var olan dakikalar
 
@@ -3102,7 +3103,7 @@
     function updateAccountButton() {
       const btn = document.getElementById("accountBtn"), yuz = document.getElementById("accountBtnYuz"), ico = document.getElementById("profilIco");
       const url = currentProfile && currentUser && usersById[currentUser.uid] ? avatarHeadUrl(currentUser.uid) : "";
-      const text = document.getElementById("accountBtnText"), ad = currentProfile ? `Profilim: ${currentProfile.name}` : "Giriş yap";
+      const text = document.getElementById("accountBtnText"), ad = currentProfile ? `Profilim: ${kucukAd(currentProfile.name, currentProfile)}` : "Giriş yap";
       text.textContent = currentProfile ? "PROFİL" : "GİRİŞ YAP";
       text.classList.toggle("hidden", !!url); yuz.classList.toggle("hidden", !url); btn.classList.toggle("yuzlu", !!url);
       btn.title = ad; btn.setAttribute("aria-label", ad);
@@ -3208,7 +3209,7 @@
           if ((await tx.get(nRef)).exists()) throw new Error("NAME_TAKEN");
           const acikEposta = eposta ? "" : loginEmail;
           tx.set(nRef, { uid, email: acikEposta });
-          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: acikEposta, ...(eposta ? { eposta: true } : {}), createdAt: Date.now() });
+          tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: acikEposta, ...(eposta ? { eposta: true } : {}), createdAt: Date.now(), ...(window.Dil?.dil === "en" ? { dil: "en" } : {}) });
         });
         if (eposta) sendEmailVerification(cred.user).catch(() => {});
       } catch (err) {
@@ -3249,7 +3250,7 @@
         if (var_) return; // başka sekmede tamamlanmış
         if (dolu) throw new Error("NAME_TAKEN");
         tx.set(nRef, { uid, email: "" });
-        tx.set(uRef, { name: normalizeName(name), nameKey: nKey, email: "", ...(saglayici("password") ? { eposta: true } : {}), createdAt: Date.now() });
+        tx.set(uRef, { name: normalizeName(name), nameKey: nKey, email: "", ...(saglayici("password") ? { eposta: true } : {}), createdAt: Date.now(), ...(window.Dil?.dil === "en" ? { dil: "en" } : {}) });
       });
     }
 
@@ -3399,7 +3400,7 @@
           if (accountMode === "google") await googleKayit(name); else await registerAccount(name, pw, eposta);
           playSfx("lock");
           accountModal.classList.add("hidden");
-          await showSystemDialog({ title: "HOŞ GELDİN", message: `${normalizeName(name)} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin.` + (eposta && accountMode === "register" ? " E-postana bir onay bağlantısı gönderdik. Bundan sonra e-postanla giriş yapacaksın." : "") });
+          await showSystemDialog({ title: "HOŞ GELDİN", message: `${kucukAd(normalizeName(name))} hesabı hazır. Rengini, bir tabloya katılırken ya da kendi tablonu kurarken seçeceksin.` + (eposta && accountMode === "register" ? " E-postana bir onay bağlantısı gönderdik. Bundan sonra e-postanla giriş yapacaksın." : "") });
         } else {
           setAccountNotice("Kaydediliyor...");
           const msg = await saveProfileEdits(name, currentProfile.color, currentPw, pw, saglayici("password") ? eposta : "");
@@ -3478,7 +3479,7 @@
         let renk; try { renk = await Tablolar.renkHazirla(); } catch (err) { showSystemDialog({ title: "OLMADI", message: err.message }); return; }
         if (!renk || tablo !== Tablolar.aktif) return;
         document.getElementById("claimAccountChip").style.backgroundColor = renk;
-        document.getElementById("claimAccountName").textContent = currentProfile.name;
+        document.getElementById("claimAccountName").textContent = kucukAd(currentProfile.name, currentProfile);
         activeMinuteKey = key;
         document.getElementById("claimModalTime").textContent = key;
         document.getElementById("noteInput").value = "";
@@ -4598,7 +4599,7 @@
       updateScoreDisplay();
       const saved = await saveScoreToLeaderboard(currentFloor, maxScore);
       gameOverlayTitle.textContent = "OYUN BİTTİ!";
-      const who = currentProfile ? currentProfile.name : (playerNameInput.value.trim() || "Misafir");
+      const who = currentProfile ? kucukAd(currentProfile.name, currentProfile) : (playerNameInput.value.trim() || "Misafir");
       gameOverlayMsg.innerHTML = `${escapeHtml(reason)}<br><strong>${escapeHtml(who)}</strong>: ${currentFloor}. kat · 🧻 ${coinsCollected} rulo · ${stompCount} ezme<br><span class="font-pixel text-[11px] text-[#ff00aa]">${maxScore} PUAN</span><br>
         <span class="text-[10px] ${saved ? "text-emerald-700" : "text-gray-600"}">${saved ? `Skor kaydedildi ✓ · +${coinsCollected} 🧻 rulo kazandın` : (currentProfile ? "Skor kaydedilemedi." : "Skorunun tabloya girmesi için giriş yap.")}</span>`;
       document.getElementById("startGameBtn").textContent = "↻ TEKRAR OYNA";
@@ -5806,7 +5807,7 @@
 
     function avatarOf(uid) {
       const u = usersById[uid];
-      return normalizeAvatar({ ...randomAvatar(u?.name || uid), ...(u?.avatar || {}), shop: giyNorm(u?.equipped) });
+      return normalizeAvatar({ ...randomAvatar(u?._ad || u?.name || uid), ...(u?.avatar || {}), shop: giyNorm(u?.equipped) });
     }
 
     function shade(hex, amt) {

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- Firebase e-postalarındaki bağlantıların açıldığı sayfa: e-posta onayı, e-posta ekleme, geri alma, şifre sıfırlama.
+     Firebase konsolu → Authentication → Templates → "customize action URL" = https://www.pisspost.com/hesap -->
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Piss Post</title>
+<style>
+@font-face{font-family:Paytone;src:url(fonts/PaytoneOne-latin-ext.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Paytone;src:url(fonts/PaytoneOne-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px 14px;background:#0b0f26 linear-gradient(#1d2850,#070914);color:#0b1000;font:16px/1.5 ui-monospace,"Space Mono",Menlo,Consolas,monospace}
+.tv{width:100%;max-width:440px;padding:16px 16px 14px;border-radius:26px;background:linear-gradient(#5b616d,#2d3139 45%,#181b20);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 #8b92a0}
+.cam{padding:30px 22px 26px;border-radius:16px;background:#aaff00;box-shadow:inset 0 0 0 5px #0a0b0e,inset 0 0 50px rgba(30,60,0,.45);text-align:center}
+.rulo{font-size:54px;line-height:1}
+h1{margin:12px 0 8px;font:400 27px/1.2 Paytone,sans-serif}
+p{margin:0 0 18px;overflow-wrap:anywhere}
+form{display:grid;gap:10px;text-align:left}label{font-weight:700}
+input{width:100%;min-height:48px;padding:0 14px;border:3px solid #0b1000;border-radius:8px;background:#fff;font:inherit;color:#0b1000}
+button,.git{display:block;width:100%;min-height:50px;padding:12px;border:0;border-radius:8px;background:#0b1000;color:#fff;font:700 16px/1.6 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}:focus-visible{outline:3px solid #ff00aa;outline-offset:2px}
+.hata{min-height:1.5em;margin:0;color:#a00020;font-weight:700}
+.alt{display:flex;justify-content:space-between;margin-top:12px;color:#c3c9d6;font-size:13px}.alt i{width:10px;height:10px;border-radius:50%;background:#aaff00;box-shadow:0 0 8px #aaff00}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="tv"><div class="cam" aria-live="polite"><div class="rulo" id="r" aria-hidden="true">🧻</div><h1 id="b"></h1><p id="y"></p>
+<form id="f" hidden><label for="s" id="sl"></label><input id="s" type="password" minlength="8" autocomplete="new-password" required><p class="hata" id="h" role="alert"></p><button id="k"></button></form>
+<a class="git" id="g" href="/" hidden></a></div><div class="alt"><span>pisspost.com</span><i aria-hidden="true"></i></div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, applyActionCode, checkActionCode, verifyPasswordResetCode, confirmPasswordReset } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const Q = new URLSearchParams(location.search), mode = Q.get("mode"), kod = Q.get("oobCode") || "";
+let sec = null; try { sec = localStorage.getItem("dil"); } catch (e) {}
+const en = (Q.get("lang") || sec || "tr").startsWith("en"); document.documentElement.lang = en ? "en" : "tr";
+const T = en ? {
+  bek: ["One moment", "Checking your link."], onay: ["Your email is confirmed", "All set. From now on, log in with your email."],
+  bag: ["Your email is linked", "Log in again with {} and your password. Your name on the site stays the same."],
+  geri: ["Your email was changed back", "Your account uses {} again. If you didn't make the change, reset your password too."],
+  sif: ["Pick a new password", "For {}."], oldu: ["Your password is changed", "Log in with your new password."],
+  esk: ["This link doesn't work anymore", "It may be expired or already used. Ask for a new one on the site."], ag: ["Couldn't connect", "Check your internet and refresh the page."],
+  lab: "New password (at least 8 characters)", kay: "Save", git: "Back to the site", kisa: "It must be at least 8 characters.", zay: "This password is too weak, pick another one."
+} : {
+  bek: ["Bir saniye", "Bağlantın kontrol ediliyor."], onay: ["E-postan onaylandı", "Hazırsın. Bundan sonra e-postanla giriş yap."],
+  bag: ["E-postan bağlandı", "{} ve şifrenle yeniden giriş yap. Sitedeki adın aynı kalır."],
+  geri: ["E-postan eski haline döndü", "Hesabın yeniden {} adresini kullanıyor. Değişikliği sen yapmadıysan şifreni de sıfırla."],
+  sif: ["Yeni şifreni seç", "{} hesabı için."], oldu: ["Şifren değişti", "Yeni şifrenle giriş yapabilirsin."],
+  esk: ["Bu bağlantı artık çalışmıyor", "Süresi dolmuş ya da daha önce kullanılmış olabilir. Siteden yenisini iste."], ag: ["Bağlanılamadı", "İnternetini kontrol edip sayfayı yenile."],
+  lab: "Yeni şifre (en az 8 karakter)", kay: "Kaydet", git: "Siteye dön", kisa: "En az 8 karakter olmalı.", zay: "Bu şifre çok kolay, başka bir tane seç."
+};
+const $ = (i) => document.getElementById(i);
+const yaz = (k, ad = "", ikon = "🧻", don = true) => { $("b").textContent = T[k][0]; $("y").textContent = T[k][1].replace("{}", ad); $("r").textContent = ikon; $("g").hidden = !don; $("f").hidden = k !== "sif"; };
+$("g").textContent = T.git; $("sl").textContent = T.lab; $("k").textContent = T.kay; yaz("bek", "", "🧻", false);
+const hata = (e) => { console.warn(e?.code); yaz(/network/.test(e?.code || "") ? "ag" : "esk", "", "🚽"); };
+const auth = getAuth(initializeApp({ apiKey: "AIzaSyCRPc1UvA4PHDWhfslhoQ54YzsrW_fvCOY", authDomain: "gurkany2k.firebaseapp.com", projectId: "gurkany2k" }));
+try {
+  if (!kod) throw { code: "yok" };
+  if (mode === "resetPassword") {
+    const ep = await verifyPasswordResetCode(auth, kod); yaz("sif", ep, "🔑", false); $("s").focus();
+    $("f").addEventListener("submit", async (e) => {
+      e.preventDefault(); const s = $("s").value; if (s.length < 8) { $("h").textContent = T.kisa; return; }
+      $("k").disabled = true; $("h").textContent = "";
+      try { await confirmPasswordReset(auth, kod, s); yaz("oldu", "", "✅"); } catch (x) { if (/weak|requirements/.test(x.code || "")) $("h").textContent = T.zay; else hata(x); } finally { $("k").disabled = false; }
+    });
+  } else {
+    const b = await checkActionCode(auth, kod); await applyActionCode(auth, kod);
+    yaz(mode === "recoverEmail" ? "geri" : mode === "verifyAndChangeEmail" ? "bag" : "onay", b.data?.email || "", "✅");
+  }
+} catch (e) { hata(e); }
+history.replaceState(null, "", location.pathname); // kod adres çubuğunda kalmasın
+</script>
+</body></html>

@@ -20,10 +20,12 @@
   const D = (...y) => api.fs.doc(api.db, ...y), C = (...y) => api.fs.collection(api.db, ...y), esc = (s) => api.escapeHtml(s), ben = () => api.user?.uid || null;
   const takma = (u) => "Oyuncu " + (parseInt([...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString().slice(-4), 10) + 1000);
 
+  // İsimler ekranda hep küçük harf (Gürkan, 31 Aralık 2026); kayıttaki hali değişmez. İngilizce kayıt olanda (users.dil "en") I → i
+  const kucuk = (s, k) => String(s || "").toLocaleLowerCase(k?.dil === "en" ? "en" : "tr");
   // Kullanıcı listesi her geldiğinde: gizlenen isim ve mottolar ekrana hiç çıkmaz. Asılları _ad / _motto'da (şikâyet ve yönetici için)
   function uygula(m) {
     for (const u in m) { const k = m[u], a = k._ad ?? k.name, b = k._motto ?? k.motto; k._ad = a; k._motto = b;
-      k.name = gizli.ad[u] && gizli.ad[u] === a ? takma(u) : a; k.motto = gizli.motto[u] && gizli.motto[u] === b ? "" : b; }
+      k.name = gizli.ad[u] && gizli.ad[u] === a ? takma(u).toLocaleLowerCase("tr") : kucuk(a, k); k.motto = gizli.motto[u] && gizli.motto[u] === b ? "" : b; }
     return m;
   }
   function init(a) {
@@ -80,5 +82,5 @@
       <div class="sn sn-panel p-3"><ol style="display:grid;gap:12px;margin:4px 0 14px;padding:0;list-style:none">${KURALLAR.map(([a, b], i) => `<li style="display:flex;gap:10px"><b style="flex:none;width:28px;height:28px;border-radius:50%;background:#0b1000;color:#aaff00;display:grid;place-items:center">${i + 1}</b><p style="margin:0"><b style="display:block">${a}</b><span>${b}</span></p></li>`).join("")}</ol><button type="button" data-dn="kapat" class="sn-ana" style="width:100%">Anladım</button></div></div>`;
     document.body.append(w); w.addEventListener("click", (e) => { if (e.target === w) w.remove(); }); w.addEventListener("keydown", (e) => { if (e.key === "Escape") w.remove(); }); w.querySelector(".sn-ana").focus({ preventScroll: true });
   }
-  window.Denetim = { init, onUser, uygula, profilCiz, sikayetHtml, sikayetSayi: () => Object.keys(sikayet).length, kurallar };
+  window.Denetim = { kucuk, init, onUser, uygula, profilCiz, sikayetHtml, sikayetSayi: () => Object.keys(sikayet).length, kurallar };
 })();

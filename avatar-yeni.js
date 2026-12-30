@@ -124,7 +124,7 @@
     const renk = new Array(n), pal = new Array(n), z = new Int32Array(n), kn = new Uint8Array(n), det = new Uint8Array(n);
     const P = {
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
-      sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33")
+      sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33"), kolej: kumas(av.kolejRenk || "#c1121f"), kask: kumas(av.kaskRenk || "#ffffff"), hawaii: kumas(av.hawaiiRenk || "#ff7840")
     };
     P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;

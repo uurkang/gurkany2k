@@ -109,7 +109,7 @@ from kucuk import kucult
 # Şapka ölçüleri (Gürkan: şapka kafaya geçer, küçük durur; ölçü en kabarık saça göre DEĞİL kafaya göre)
 OLCU={'sapka':(.86,.84),'bere':(.83,.8),'bandana':(.88,.9),'tac':(.86,.86,8,2),'kedi':(.9,.9,10,2),'tavsan':(.9,.84,10,2),'noelSapka':(.84,.84),'cinSapka':(.84,.84),'geyikBoynuz':(.86,.86,9,1),
  'sarik':(.84,.84),'bone':(.86,.84),'kovboy':(.78,.8),'silindir':(.82,.82),'asciSapka':(.82,.8),'ruloSapka':(.64,.6,5),'tesisatciSapka':(.84,.84),'kahramanSapka':(.82,.84),'soganKask':(.84,.86,23),'kareKafa':(.84,.86,23),'uzayKask':(.86,.88,24,2),
- 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2),'motorKask':(.86,.88,24,2)}
+ 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2)}
 def olc(ad,f):
     if ad not in OLCU: return f
     sx,sy,*g=OLCU[ad]; return kucult(f,sx,sy,g[0] if g else 10,dy=g[1] if len(g)>1 else 0)
@@ -139,11 +139,11 @@ for _a,_f in ES.AYAK.items(): parca('feet',_a,{'ten':ACIK},ayak=(lambda g:lambda
 import sapkalar as SK
 for _a,_f in SK.SAP.items(): parca('head',_a,sapka=kup(olc(_a,_f)),**({'arka':kup(olc(_a,SK.klozet_arka))} if _a=='altinKlozet' else {}))
 import kostumler as KS
-for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK,**({'kaban':KS.KBN} if _a=='kaban' else {})},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
+for _a,_k in KS.KOS.items(): parca('body',_a,{'ten':ACIK,**({'kaban':KS.KBN} if _a=='kaban' else {'hawaii':KS.TUR} if _a=='hawaii' else {})},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 # --- sokak takımı (sokak.py)
 import sokak as SO
-for _a,_f in SO.SAPS.items(): parca('head',_a,sapka=kup(olc(_a,_f)))
-for _a,_k in SO.KOSS.items(): parca('body',_a,{'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
+for _a,_f in SO.SAPS.items(): parca('head',_a,{'kask':SO.KSK} if _a=='motorKask' else None,sapka=kup(olc(_a,_f)))
+for _a,_k in SO.KOSS.items(): parca('body',_a,{'ten':ACIK,**({'kolej':SO.KOL} if _a=='kolejCeket' else {})},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
 for _a,_f in SO.SOPA.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),'yatay')
 parca('eldiven','deriEldiven',tenuzak=lambda t,e:SO.eld_u(t,e),tenyakin=lambda t,e:SO.eld_y(t,e)); parca('eldiven','elSargi',tenuzak=lambda t,e:SO.srg_u(t,e),tenyakin=lambda t,e:SO.srg_y(t,e))
 parca('kemer','aletKemer',alt=lambda t,e:SO.kemer_a(t,e))

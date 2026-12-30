@@ -1776,8 +1776,8 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="avatar-parca.js?v=21"></script>
-  <script src="avatar-yeni.js?v=17"></script>
+  <script src="avatar-parca.js?v=22"></script>
+  <script src="avatar-yeni.js?v=18"></script>
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
@@ -7479,6 +7479,13 @@
     function avIsaretle() {
       document.querySelectorAll("#avatarOptions [data-av-key]").forEach(b => { const on = avSecili(b.dataset.avKey, b.dataset.avVal, b.dataset.avShop); b.classList.toggle("secili", on); b.setAttribute("aria-pressed", on); });
       const n = document.getElementById("avNot"); if (n) n.innerHTML = avOrtuluNot();
+      avRenkSatirlari();
+    }
+    // İşe yaramayan renk sırası görünmez: eşya rengi sadece eşya giyiliyken, "Üst Rengi" sadece üst görünürken (Hawaii giyen "Üst Rengi"ne basıp renk değişmiyor sanıyordu)
+    function avRenkSatirlari() {
+      const giyili = Object.values(avatarDraft.shop || {}), satir = (k) => document.querySelector(`#avatarOptions [data-av-satir="${k}"]`);
+      AVATAR_PARTS.filter(p => p.esya).forEach(p => { if (satir(p.key)) satir(p.key).hidden = !giyili.includes(p.esya); });
+      if (satir("topColor")) satir("topColor").hidden = !!ortenEsya("top");
     }
     function avDugme(key, v, ad, esya) {
       const on = avSecili(key, v, esya), [, , w, h, k] = avKirp(key), veri = `data-av-key="${key}" data-av-val="${v}" ${esya ? `data-av-shop="${esya}"` : ""} aria-pressed="${on}" title="${escapeHtml(ad)}"`;
@@ -7508,7 +7515,7 @@
         </div>
         <div class="av-scroll dj-lcd space-y-3" data-group="${avatarEditorGroup}">
           ${avatarEditorGroup === "dolap" ? dolapHtml() : ""}${parts.map(p => `
-            <div>
+            <div data-av-satir="${p.key}">
               <div class="font-bold text-[11px] mb-1">${p.label}:</div>
               <div class="${p.type === "color" || !AV_YENI ? "flex flex-wrap gap-1" : "av-gor"}">
                 ${p.type === "color"
@@ -7546,7 +7553,7 @@
       }));
       wrap.querySelectorAll("[data-dolap]").forEach(btn => btn.addEventListener("click", () => dolapIslem(btn.dataset.dolap, btn.dataset.yer)));
       wrap.querySelectorAll("canvas[data-dolap-yer]").forEach(cv => drawAvatar(cv.getContext("2d"), dolapAvatar(cv.dataset.dolapYer), 0, 0, 2));
-      avKucuklerCiz();
+      avRenkSatirlari(); avKucuklerCiz();
     }
 
     // ---------- DOLAP: 5 kayıtlı görünüm, users.dolap.{y1..y5} = { avatar, equipped } ----------

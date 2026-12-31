@@ -1946,6 +1946,8 @@
     let usersById = {};          // uid -> { name, color, ... }
     let usersGeldi = false;      // ilk kullanıcı listesi geldi mi (gelmeden eski isim gösterme)
     // Kayıtlara yazılan isim o anki isimdir; ekranda hep hesabın ŞİMDİKİ adı gösterilir
+    // E-postadaki bağlantı bitince Firebase sayfasında siteye dönen "Devam" düğmesi çıkar
+    const EPOSTA_DONUS = { url: "https://www.pisspost.com/" };
     const kucukAd = (s, k) => window.Denetim ? Denetim.kucuk(s, k) : s;
     const guncelAd = (uid, eski) => usersById[uid]?.name || kucukAd(eski) || "?";
     let unsubProfile = null;
@@ -3211,7 +3213,7 @@
           tx.set(nRef, { uid, email: acikEposta });
           tx.set(doc(db, "users", uid), { name: normalizeName(name), nameKey: nKey, email: acikEposta, ...(eposta ? { eposta: true } : {}), createdAt: Date.now(), ...(window.Dil?.dil === "en" ? { dil: "en" } : {}) });
         });
-        if (eposta) sendEmailVerification(cred.user).catch(() => {});
+        if (eposta) sendEmailVerification(cred.user, EPOSTA_DONUS).catch(() => {});
       } catch (err) {
         try { await cred.user.delete(); } catch (e) {}
         throw err;
@@ -3285,7 +3287,7 @@
           if (!currentPw) throw new Error("E-posta eklemek için mevcut şifreni de yaz.");
           await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, currentPw));
         }
-        await verifyBeforeUpdateEmail(currentUser, eposta);
+        await verifyBeforeUpdateEmail(currentUser, eposta, EPOSTA_DONUS);
         messages.push("E-postana onay bağlantısı gönderdik. Ona dokununca e-postan bağlanır, sonra e-postan ve şifrenle yeniden giriş yap.");
       }
 
@@ -3339,7 +3341,7 @@
       playSfx("click"); const e = document.getElementById("loginName").value.trim(), b = document.getElementById("sifreUnuttum");
       if (!epostaDuzgun(e)) { document.getElementById("loginName").focus(); return setAccountNotice("Yukarıya hesabının e-postasını yaz, sonra tekrar dokun. E-postası olmayan hesaplarda şifre sıfırlanamıyor.", true); }
       b.disabled = true;
-      try { await sendPasswordResetEmail(auth, e); } catch (err) { if (!/user-not-found/.test(err.code || "")) { b.disabled = false; playSfx("error"); return setAccountNotice(authErrorText(err), true); } }
+      try { await sendPasswordResetEmail(auth, e, EPOSTA_DONUS); } catch (err) { if (!/user-not-found/.test(err.code || "")) { b.disabled = false; playSfx("error"); return setAccountNotice(authErrorText(err), true); } }
       b.disabled = false; setAccountNotice("Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı. Gelmediyse istenmeyen klasörüne bak.");
     });
 

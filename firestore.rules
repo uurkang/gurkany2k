@@ -425,7 +425,7 @@ service cloud.firestore {
           && kutu().u == request.auth.uid
           && kutu().e in ['💩', '🧻', '🚽', '💦', '🔥', '😌', '😱', '😂', '🥴', '👑', '💀', '🎉']
           && kutu().c.matches('^#[0-9a-f]{6}$')
-          && kacinci() == oncekiSayi() + 1 && kacinci() <= 20;
+          && kacinci() == oncekiSayi() + 1; // haftalık sayı sınırı yok (Gürkan, 31 Aralık 2026), sadece 30 dakika bekleme
       }
       allow read: if true;
       allow create: if gecerli() && request.resource.data.k.keys().hasOnly([request.resource.data.son]);
@@ -442,7 +442,7 @@ service cloud.firestore {
         allow update: if signedIn() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['n', 't']) && request.resource.data.t == request.time
           && (!('t' in resource.data) || request.time >= resource.data.t + duration.value(30, 'm'))
-          && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 20;
+          && request.resource.data.n == resource.data.n + 1;
       }
     }
     // === TABLOLAR BİTİŞ ===

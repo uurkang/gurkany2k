@@ -114,8 +114,8 @@ window.Sifon = {
 
   // ---------- Herkese açık tablo ----------
   // Belge: acik/{hafta} → k.{dakika} = {u: uid, e: emoji, c: renk}, son. Not YOK, sadece hazır emoji. Her pazartesi 00:00'da (Türkiye) yeni belge = boş tablo.
-  // Kişi başı haftalık sınır acik/{hafta}/kisi/{uid}.n ile kurallarda tutulur. Kurallar yayınlanmadan acikVar false kalır, site eskisi gibi çalışır.
-  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SINIR = 20, ACIK_SURE = 2, ACIK_BEKLE = 30, HAFTA_MS = 604800000;
+  // Haftalık kutu sınırı yok (Gürkan, 31 Aralık 2026); acik/{hafta}/kisi/{uid} = {n: kutu sayısı, t: son kutu, 30 dakika bekleme için}. Kurallar yayınlanmadan acikVar false kalır, site eskisi gibi çalışır.
+  const ACIK = "acik", ACIK_AD = "Herkese açık tablo", ACIK_SURE = 2, ACIK_BEKLE = 30, HAFTA_MS = 604800000;
   const EMOJILER = ["💩", "🧻", "🚽", "💦", "🔥", "😌", "😱", "😂", "🥴", "👑", "💀", "🎉"]; // değişirse firestore.rules da değişmeli
   const haftaNo = () => "h" + Math.floor((Date.now() + 270000000) / HAFTA_MS);
   let acikVar = null, acikHafta = "", acikBirak = null, acikVeri = {};
@@ -177,8 +177,6 @@ window.Sifon = {
     const kapali = () => api.dialog({ title: "KUTU ŞU AN KAPALI", message: `Burada her kutu sadece kendi saatinde kapılır: ${key} kutusu ${araligi(key)} arası. Şu an ${dkYaz(simdiDk())} kutusu açık.` });
     if (!acikMi(key)) { kapali(); return false; }
     if (!giris()) { api.openLogin("Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap."); return false; }
-    const benim = Object.values(acikVeri).filter(x => x.u === uid).length;
-    if (benim >= ACIK_SINIR) { api.dialog({ title: "HAFTALIK HAKKIN DOLDU", message: `Bu tabloda haftada en çok ${ACIK_SINIR} kutu kapabilirsin. Kendi tablonu kurarsan sınır yok.` }); return false; }
     // İki kutu arası bekleme: son kutunun zamanı kisi belgesinde (t), kural da aynısını denetler
     let son = 0; try { const k = await api.fs.getDoc(D("acik", haftaNo(), "kisi", uid)); son = k.exists() ? k.data().t?.toMillis?.() || 0 : 0; } catch (e) {}
     const kalan = Math.ceil((son + ACIK_BEKLE * 60000 - Date.now()) / 60000);
@@ -197,7 +195,7 @@ window.Sifon = {
       const g = api.profile?.acikGun || {}, d = new Date(), gun = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, n = g.son === gun ? (g.n || 0) + 1 : 1;
       api.fs.updateDoc(D("users", u), { acikGun: { son: gun, n, en: Math.max(g.en || 0, n), say: (g.say || 0) + (g.son === gun ? 0 : 1), hs: !!g.hs || d.getDay() % 6 === 0 } }).catch(() => {});
     };
-    try { return await emojiSec(key, benim, kaydet); }
+    try { return await emojiSec(key, kaydet); }
     catch (e) {
       api.playSfx("error");
       if (e?.message === "KAPALI") kapali();
@@ -207,7 +205,7 @@ window.Sifon = {
     }
   }
   // Emoji ve renk seçilir, sifon düğmesi kutuyu kaydeder. true = kapıldı, false = vazgeçildi, hata = kaydedilemedi
-  function emojiSec(key, benim, kaydet) {
+  function emojiSec(key, kaydet) {
     return new Promise((bitir, hata) => {
       const onceki = document.activeElement, w = document.createElement("div"), r = acikRengim(); let emoji = "";
       w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Dakikayı kap");
@@ -219,7 +217,7 @@ window.Sifon = {
           ${r.sabit ? "" : `<div class="rs-izgara sn-hazir" role="group" aria-label="Hazır renkler">${api.hazirRenkler.map(h => `<button type="button" data-hex="${h}" aria-label="${h}" aria-pressed="${h === r.hex}" ${r.dolu.has(h.toLowerCase()) ? 'class="dolu" disabled' : ""} style="background-color:${h}"></button>`).join("")}</div>`}
           <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Ya da başka bir renk seç"}</span></label>
           ${Sifon.html()}
-          <p class="nt-soluk" style="text-align:center">Bu hafta kalan hakkın: ${ACIK_SINIR - benim}</p><p class="nt-soluk" style="margin-top:4px;text-align:center">İki kutu arasında ${ACIK_BEKLE} dakika beklenir.</p></div></form>`;
+          <p class="nt-soluk" style="text-align:center">İki kutu arasında ${ACIK_BEKLE} dakika beklenir.</p></div></form>`;
       document.body.append(w);
       const q = (x) => w.querySelector(x), sf = q(".nt-sifon"), renk = () => q("[type=color]").value.toLowerCase(); let akiyor = false;
       const kapat = () => { w.remove(); document.removeEventListener("keydown", tus); onceki?.focus?.({ preventScroll: true }); if (!akiyor) bitir(false); }; // kayıt sürerken kapatılırsa sonuç yine beklenir

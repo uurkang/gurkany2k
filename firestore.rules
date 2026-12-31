@@ -45,9 +45,84 @@ service cloud.firestore {
           && (isAdmin() || !request.resource.data.name.lower().matches('(admin|yeis|piss ?post)[0-9]*|.*(atat[uü]rk|hitler).*'))
           && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.nameKey)).data.uid == uid;
       }
-      allow create: if aktif() && request.auth.uid == uid && isimTamam();
+      function eski() { return resource.data; }
+      function yeni() { return request.resource.data; }
+      function degisen(l) { return yeni().diff(eski()).affectedKeys().hasAny(l); }
+      // EŞYA KORUMASI: dolaba (owned) sadece sona ekleme yapılır. Mağaza eşyasında rulo en az fiyat kadar düşmeli
+      // (fiyatlar settings/fiyat belgesinde, yönetici siteye girince kendiliğinden güncellenir).
+      function fiyat(l, i) { return i < l.size() ? get(/databases/$(database)/documents/settings/fiyat).data.f[l[i]] : 0; }
+      function satinAldi(l, n) {
+        return yeni().rulo >= 0 && yeni().rulo <= eski().get('rulo', 0)
+          - (fiyat(l, n) + fiyat(l, n + 1) + fiyat(l, n + 2) + fiyat(l, n + 3) + fiyat(l, n + 4) + fiyat(l, n + 5)
+            + fiyat(l, n + 6) + fiyat(l, n + 7) + fiyat(l, n + 8) + fiyat(l, n + 9) + fiyat(l, n + 10) + fiyat(l, n + 11));
+      }
+      function hazineBuldu(l, n) {
+        return l.size() == n + 1 && l[n] in ['balikciSapka', 'dalgicMaske', 'altinOlta', 'denizYildizi', 'korsanSapka']
+          && yeni().get('fishCaught', 0) == eski().get('fishCaught', 0) + 1 && yeni().get('treasureFound', 0) == eski().get('treasureFound', 0) + 1;
+      }
+      function noelHediyesi(l, n) {
+        return l.size() == n + 1 && l[n] == 'noelSapka' && eski().get('noelHediye2027', false) == false && yeni().get('noelHediye2027', false) == true;
+      }
+      function esyaTamam() {
+        let e = eski().get('owned', []);
+        let y = yeni().get('owned', []);
+        let n = e.size();
+        return y is list && y.size() > n && y.size() <= n + 12 && (n == 0 || y[0:n] == e)
+          && (hazineBuldu(y, n) || noelHediyesi(y, n) || satinAldi(y, n));
+      }
+      // Sadece dolaptaki eşya takılır
+      function giyiliTamam() {
+        return yeni().get('equipped', {}).values().toSet().difference(yeni().get('owned', []).toSet()).size() == 0;
+      }
+      // REKOR KONTROLÜ: tavanlar bugünkü rekorların çok üstünde, normal oyuncu takılmaz
+      function boingTamam() {
+        return yeni().get('boingBestFloor', 0) >= 0 && yeni().get('boingBestFloor', 0) < 10000
+          && (!degisen(['boingBest']) || (yeni().boingBest >= 0 && yeni().boingBest < 100000
+            && yeni().boingBest <= yeni().get('boingBestFloor', 0) * 10
+              + (yeni().get('rulo', 0) - eski().get('rulo', 0)) * 5
+              + (yeni().get('boingStomps', 0) - eski().get('boingStomps', 0)) * 25));
+      }
+      function pinballTamam() {
+        return yeni().pinball.get('best', 0) >= 0 && yeni().pinball.get('best', 0) <= 1000000000
+          && (yeni().pinball.get('best', 0) == eski().get('pinball', {}).get('best', 0)
+            || yeni().pinball.oyun == eski().get('pinball', {}).get('oyun', 0) + 1);
+      }
+      function yilanTamam() {
+        return yeni().yilan.get('best', 0) >= 0 && yeni().yilan.get('best', 0) <= 200000 && yeni().yilan.get('boy', 0) <= 255
+          && (yeni().yilan.get('best', 0) == eski().get('yilan', {}).get('best', 0)
+            || yeni().yilan.oyun == eski().get('yilan', {}).get('oyun', 0) + 1);
+      }
+      function tuglaTamam() {
+        return yeni().tugla.get('bolum', 0) >= 0 && yeni().tugla.get('bolum', 0) <= 20 && yeni().tugla.get('bitirdi', 0) <= 1;
+      }
+      function ritimTamam() {
+        return yeni().ritim.get('turk0', 0) <= 20000 && yeni().ritim.get('turk1', 0) <= 20000
+          && yeni().ritim.get('gnos0', 0) <= 20000 && yeni().ritim.get('gnos1', 0) <= 20000
+          && yeni().ritim.get('ari0', 0) <= 20000 && yeni().ritim.get('ari1', 0) <= 20000;
+      }
+      // İkili seri 27 Aralık 2026'dan beri geçen günden uzun olamaz (2 gün pay)
+      function seriTamam() {
+        return yeni().seriEn is int && yeni().seriEn >= 0
+          && yeni().seriEn * 86400000 <= request.time.toMillis() - timestamp.date(2026, 12, 25).toMillis();
+      }
+      function kazancTamam() {
+        return (!degisen(['owned']) || esyaTamam())
+          && (!degisen(['owned', 'equipped']) || giyiliTamam())
+          && (!degisen(['boingBest', 'boingBestFloor']) || boingTamam())
+          && (!degisen(['pinball']) || pinballTamam())
+          && (!degisen(['yilan']) || yilanTamam())
+          && (!degisen(['tugla']) || tuglaTamam())
+          && (!degisen(['ritim']) || ritimTamam())
+          && (!degisen(['fishCaught']) || yeni().fishCaught == eski().get('fishCaught', 0) + 1)
+          && (!degisen(['seriEn']) || seriTamam())
+          && (!degisen(['anaOzet']) || yeni().anaOzet.n <= 1440);
+      }
+      allow create: if aktif() && request.auth.uid == uid && isimTamam()
+        && !request.resource.data.keys().hasAny(['owned', 'equipped', 'boingBest', 'boingBestFloor', 'pinball', 'yilan', 'tugla', 'ritim',
+          'fishCaught', 'treasureFound', 'seriEn', 'anaOzet']);
       allow update: if aktif() && request.auth.uid == uid
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'nameKey']) || isimTamam());
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'nameKey']) || isimTamam())
+        && (isAdmin() || kazancTamam());
       allow delete: if isAdmin();
     }
     match /usernames/{key} {

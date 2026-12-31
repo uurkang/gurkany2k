@@ -14,4 +14,5 @@ const pp = ciz({ R: 21.5, t: 1 }), dol = pp.p.reduce((a, v, i) => v ? [Math.min(
 pp.p.forEach((v, i) => { if (v) kare.p[(Math.floor(i / pp.w) + dy) * N + i % pp.w + dx] = v; });
 fs.writeFileSync(`${k}/pisspost-logo-tik.svg`, svg(kare, 0, true)); fs.writeFileSync(`${k}/pisspost-logo-tik-zeminsiz.svg`, svg(pp, 0, false));
 { const b = Buffer.alloc(N * N * 3, Buffer.from([16, 20, 21])); kare.p.forEach((v, i) => { if (v) { b[i * 3] = v === 1 ? 255 : 170; b[i * 3 + 1] = 255; b[i * 3 + 2] = v === 1 ? 255 : 0; } }); const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${N}x${N}`, "-i", "-", "-vf", "scale=1080:1080:flags=neighbor", "-frames:v", "1", "-update", "1", `${k}/pisspost-pp-tik.png`], { input: b }); if (r.status) console.error(String(r.stderr)); }
-video("pisspost-logo-hareketli", BUYUK, 180, 6); video("pisspost-pp-hareketli", { R: 21.5 }, 90, 12);
+video("pisspost-logo-hareketli", { R: 14.5, satir: ["PISSPOST"], hucre: 3, ara: 8 }, 180, 6); // yazılı kullanım hep yatay (Gürkan)
+ video("pisspost-pp-hareketli", { R: 21.5 }, 90, 12);

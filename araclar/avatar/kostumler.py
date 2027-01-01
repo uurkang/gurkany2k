@@ -36,7 +36,7 @@ def yag_g(t,e):
 def yag_k(t,e): y=US.U; US.U=SAR; US.kapus_k(t,e); US.U=y; t.koy(cz((19,30,19,37),(20,30,20,38),(24,30,24,37),(25,30,25,37)),SAR.r[3])
 # ---- deri ceket
 def der_g(t,e):
-    y=US.U; US.U=GEC; US.ceket_g(t,e); US.U=y; p=GEC
+    y=US.U; US.U=GEC; US.ceket_g(t,e,False); US.U=y; p=GEC
     R(t,cok((13,27),(17,26),(18,31),(16,38),(12,33)),p); R(t,cok((27+e,26),(30,28),(30,34),(25,39),(23,32)),p); t.ekle(cz((14,29,15,35),(28,29,26,36)),p,5); t.koy([(14,31),(29,31),(25,37),(16,36)],K('e8ecf4')); t.koy(cz((25,44,29,41),(13,43,15,46)),K('c8ccd8')); t.koy([(26,43),(28,42),(14,44)],K('7c8094')); t.koy([(29,41),(13,43)],K('ffffff'))
 def der_y(t,e): uzun_y(t,e,GEC); t.koy(cz((30+e,47,34+e,46)),K('c8ccd8')); t.ekle([(x,29) for x in range(28,36)],GEC,5)
 # ---- hawaii

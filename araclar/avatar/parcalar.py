@@ -29,6 +29,7 @@ def kol_t(t,e): S=R(t,YK[e],BOR); kiv_kol(t,BOR,e); R(t,[q for q in S if q[1]>51
 parca('top','takim',{'ust':BOR},uzak=lambda t,e:uzak(t,BOR,e),govde=takim_g,yakin=kol_t)
 import ustler
 for _a,_k in ustler.UST_.items(): parca('top',_a,{'ust':BOR,'ten':ACIK},**{x:(lambda g:lambda t,e:(g(t,e),None)[1])(y) for x,y in _k.items()})
+parca('dis','ceket',{'dis':BOR},uzak=lambda t,e:(ustler.uzun_u(t,e),None)[1],govde=lambda t,e:ustler.ceket_g(t,e,False),yakin=lambda t,e:(ustler.uzun_y(t,e),None)[1])   # dış giyimdeki temel ceket
 # --- altlar (boy ayakkabıya göre: 89 uzun, çizmede üstünü çizme örter)
 import altlar
 for _a,_g in altlar.ALTLAR.items(): parca('bottom',_a,{'alt':SIY,'ten':ACIK},alt=(lambda g:lambda t,e:(g(t,e),None)[1])(_g),**({'bacak':ustler.ten_bacak} if _a in altlar.CIPLAK else {}))

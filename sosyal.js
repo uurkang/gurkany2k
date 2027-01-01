@@ -18,13 +18,34 @@
   const once = (t) => { const d = Math.floor((Date.now() - t) / 60000); return d < 1 ? "az önce" : d < 60 ? `${d} dk önce` : d < 1440 ? `${Math.floor(d / 60)} saat önce` : `${Math.floor(d / 1440)} gün önce`; };
   const yuz = (u) => api.users[u] ? `<img src="${api.avatarHeadUrl(u)}" alt="" />` : `<i class="so-bos" aria-hidden="true">🧻</i>`;
   const d = (attr, yazi, ek = "") => `<button type="button" ${attr} class="sn-dugme ${ek}">${yazi}</button>`;
-  const liste = () => Object.entries(bild).filter(([, b]) => api.users[b.kim] && !engel.has(b.kim)).sort((a, b) => ms(b[1].at) - ms(a[1].at));
+  // SİTE DUYURULARI: herkesin posta kutusuna düşer, veritabanına yazılmaz. Yeni duyuru = listeye satır (benzersiz id, bitince kendiliğinden kalkar).
+  // git: düğmenin açtığı sekme, resim: kartta görünen mağaza eşyaları [yuva, kimlik]. Kişinin okuduğu/sildiği localStorage duyuru:{uid}'de
+  const DUYURU = [
+    { id: "gardirop", at: Date.UTC(2027, 0, 1, 13), son: Date.UTC(2027, 0, 14, 21), baslik: "Mağazaya 83 yeni parça geldi!", yazi: "Pantolonlar, şortlar, ceketler, ayakkabılar, şapkalar ve aksesuarlar. Çoğunun rengini sen seçiyorsun, tişörtün üstüne ceket de giyebilirsin.", git: "shop", dugme: "Mağazaya git",
+      resim: [["body", "batikTisort"], ["dis", "kotCeket"], ["bottom", "yirtikKot"], ["feet", "yuksekSpor"], ["head", "kurbagaSapka"]] }
+  ];
+  let duyuruIz = {}, duyuruResim = {};
+  const duyuruOku = () => { try { duyuruIz = JSON.parse(localStorage.getItem("duyuru:" + uid) || "{}"); } catch (e) { duyuruIz = {}; } };
+  const duyuruYaz = (id, ne) => { duyuruIz[id] = ne; try { localStorage.setItem("duyuru:" + uid, JSON.stringify(duyuruIz)); } catch (e) {} }; // ne: 1 ekrana düştü, 2 okundu, 3 silindi
+  const duyurular = () => !uid ? [] : DUYURU.filter(x => Date.now() > x.at && Date.now() < x.son && duyuruIz[x.id] !== 3).map(x => ["duyuru~" + x.id, { tur: "duyuru", d: x, at: { toMillis: () => x.at }, okundu: duyuruIz[x.id] === 2 }]);
+  const bul = (id) => bild[id] || duyurular().find(([i]) => i === id)?.[1];
+  const duyuruDussun = () => { const x = duyurular().find(([, b]) => !duyuruIz[b.d.id]); if (x && !kuyruk.includes(x[0])) { kuyruk.push(x[0]); duyuruYaz(x[1].d.id, 1); } }; // ekrana bir kere düşer, kutuda durur
+  function duyuruResmi(x) {
+    if (!(x.id in duyuruResim)) {
+      const l = (x.resim || []).map(([y, k]) => window.AvatarYeni?.esya(y, k)).filter(Boolean); if (!l.length) return "";
+      const cv = document.createElement("canvas"), g = cv.getContext("2d"), k = 92; cv.width = l.length * k; cv.height = k; g.imageSmoothingEnabled = false;
+      l.forEach((e, i) => { const w = e.x1 - e.x0 + 1, h = e.y1 - e.y0 + 1, b = Math.max(1, Math.min(3, Math.floor(Math.min(84 / w, 84 / h)))); g.drawImage(e.cv, e.x0, e.y0, w, h, i * k + Math.round((k - w * b) / 2), Math.round((k - h * b) / 2), w * b, h * b); });
+      duyuruResim[x.id] = cv.toDataURL();
+    }
+    return `<img src="${duyuruResim[x.id]}" alt="" style="display:block;width:100%;max-width:${(x.resim || []).length * 92}px;margin:0 auto 8px;border-radius:6px;background:#12305c;image-rendering:pixelated" />`;
+  }
+  const liste = () => [...duyurular(), ...Object.entries(bild).filter(([, b]) => api.users[b.kim] && !engel.has(b.kim))].sort((a, b) => ms(b[1].at) - ms(a[1].at));
   const sikayetler = () => Object.entries(sikayet).sort((a, b) => ms(b[1].at) - ms(a[1].at));
   const yeni = () => liste().filter(([, b]) => !b.okundu).length + Object.keys(sikayet).length + (window.Denetim?.sikayetSayi() || 0);
 
   // ---------- Dinleme ----------
   function onUser(u) {
-    birak.forEach(f => f()); birak = []; uid = u?.uid || null; bild = {}; ark = new Set(); engel = new Set(); sikayet = {}; secili.clear(); ilk = true; arkHazir = false; kuyruk = []; toastKapat(); kapat(); var_ = null;
+    birak.forEach(f => f()); birak = []; uid = u?.uid || null; bild = {}; ark = new Set(); engel = new Set(); sikayet = {}; secili.clear(); ilk = true; duyuruOku(); arkHazir = false; kuyruk = []; toastKapat(); kapat(); var_ = null;
     try { gonderilen = new Set(JSON.parse(localStorage.getItem("arkIstek:" + uid) || "[]")); } catch (e) { gonderilen = new Set(); }
     rozet(); if (!uid) return;
     const ben = uid, hata = () => { if (uid === ben && var_ === null) { var_ = false; rozet(); } };
@@ -32,8 +53,8 @@
       api.fs.onSnapshot(api.fs.query(C("bildirim", uid, "k"), api.fs.limit(100)), (s) => {
         if (uid !== ben) return; var_ = true;
         const eski = bild; bild = {}; s.forEach(x => { bild[x.id] = x.data(); });
-        const l = liste().filter(([id, b]) => !b.okundu && !eski[id]);
-        if (ilk) { ilk = false; const x = l.find(([, b]) => b.tur === "davet" || b.tur === "arkadas"); if (x) kuyruk.push(x[0]); } // girişte sadece en yeni bekleyen
+        const l = liste().filter(([id, b]) => !b.okundu && !eski[id] && b.tur !== "duyuru");
+        if (ilk) { ilk = false; const x = l.find(([, b]) => b.tur === "davet" || b.tur === "arkadas"); if (x) kuyruk.push(x[0]); duyuruDussun(); } // girişte sadece en yeni bekleyen
         else l.forEach(([id]) => kuyruk.push(id));
         rozet(); ciz(); sonraki();
       }, hata),
@@ -91,12 +112,14 @@
 
   // ---------- Bildirim yazıları ----------
   function yazi(b) {
+    if (b.tur === "duyuru") return `<b>${esc(b.d.baslik)}</b> <span>${esc(b.d.yazi)}</span>`;
     const k = `<b data-ham>${esc(ad(b.kim))}</b>`, t = (x) => `<b data-ham>${esc(Tablolar.adi(x) || "?")}</b>`;
     return b.tur === "arkadas" ? `${k} <span>seninle arkadaş olmak istiyor.</span>` : b.tur === "kabul" ? `${k} <span>arkadaşlık isteğini kabul etti.</span>`
       : b.tur === "seri" ? `${k} <span>seninle ikili seri başlattı. Her gün birer kutu doldurun.</span>` : b.tur === "sira" ? `${k} <span>bugünkü kutusunu doldurdu, seri için sıra sende.</span>`
       : b.tur === "davet" ? `${k} <span>seni tablosuna çağırıyor:</span> ${t(b.kim)}` : `${k} <span>tablona katıldı.</span>`;
   }
-  const dugmeler = (id, b) => b.tur === "arkadas" ? d(`data-so="kabul" data-id="${esc(id)}"`, "Kabul et", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet")
+  const dugmeler = (id, b) => b.tur === "duyuru" ? d(`data-so="duyuruGit" data-id="${esc(id)}"`, esc(b.d.dugme), "sn-yesil") + d(`data-so="duyuruSil" data-id="${esc(id)}"`, "Sil")
+    : b.tur === "arkadas" ? d(`data-so="kabul" data-id="${esc(id)}"`, "Kabul et", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet")
     : b.tur === "davet" ? (Tablolar.uyeMi(b.kim) ? d(`data-so="sil" data-id="${esc(id)}"`, "Zaten üyesin, sil") : d(`data-so="katil" data-id="${esc(id)}"`, "Katıl", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Reddet"))
     : b.tur === "seri" || b.tur === "sira" ? d(`data-so="seriler" data-id="${esc(id)}"`, "Seriye bak", "sn-yesil") + d(`data-so="sil" data-id="${esc(id)}"`, "Sil") : "";
 
@@ -104,9 +127,9 @@
   function toastKapat() { clearTimeout(zaman); ekrandaki?.remove(); ekrandaki = null; }
   function sonraki() {
     if (ekrandaki || pencere) { if (pencere) kuyruk = []; return; }
-    const id = kuyruk.shift(), b = id && bild[id]; if (!id) return; if (!b) return sonraki();
+    const id = kuyruk.shift(), b = id && bul(id); if (!id) return; if (!b) return sonraki();
     const w = ekrandaki = document.createElement("div"); w.className = "so-dusen sn"; w.setAttribute("role", "status");
-    w.innerHTML = `<div class="so-satir">${yuz(b.kim)}<p>${yazi(b)}</p><button type="button" data-so="gec" class="so-x" aria-label="Kapat">×</button></div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}`;
+    w.innerHTML = `${b.d ? duyuruResmi(b.d) : ""}<div class="so-satir">${b.d ? "" : yuz(b.kim)}<p>${yazi(b)}</p><button type="button" data-so="gec" class="so-x" aria-label="Kapat">×</button></div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}`;
     document.body.append(w); api.playSfx("click");
     zaman = setTimeout(() => { toastKapat(); sonraki(); }, dugmeler(id, b) ? 20000 : 6000);
   }
@@ -130,7 +153,9 @@
   // Pencere kapanınca görülenler okundu sayılır
   function kapatOku() {
     const l = liste().filter(([, b]) => !b.okundu); kapat(); if (!l.length) return;
-    const b = api.fs.writeBatch(api.db); l.forEach(([id]) => b.update(D("bildirim", uid, "k", id), { okundu: true })); b.commit().catch(() => {});
+    l.forEach(([, x]) => { if (x.d) duyuruYaz(x.d.id, 2); }); rozet();
+    const k = l.filter(([, x]) => !x.d); if (!k.length) return;
+    const b = api.fs.writeBatch(api.db); k.forEach(([id]) => b.update(D("bildirim", uid, "k", id), { okundu: true })); b.commit().catch(() => {});
   }
   const satir = (u, alt, sag) => `<div class="so-satir so-kart">${yuz(u)}<p><button type="button" data-so="profil" data-u="${esc(u)}" class="so-ad" data-ham>${esc(ad(u))}</button>${alt ? `<small>${alt}</small>` : ""}</p>${sag}</div>`;
   const engelBtn = (u) => d(`data-so="engelle" data-u="${esc(u)}"`, "Engelle", "so-kucuk");
@@ -151,7 +176,7 @@
     q('[data-so-sayfa="bildirim"]').innerHTML = `<div class="so-liste">${window.Denetim?.sikayetHtml() || ""}${sikayetler().map(([id, s]) => `<div class="so-kart so-sikayet"><p><b>Not şikâyeti:</b> <span>${SEBEP[s.sebep] || SEBEP.diger}</span><small><span data-ham>${esc(Tablolar.adi(s.tablo) || "?")}</span> · ${esc(s.dakika)} · ${once(ms(s.at))}</small></p>
         <blockquote data-ham>${esc(s.not)}</blockquote><p><small>Yazan: <b data-ham>${esc(ad(s.sahip))}</b> · Şikâyet eden: <b data-ham>${esc(ad(s.kim))}</b></small></p>
         <div class="sn-is">${d(`data-so="kutuSil" data-id="${esc(id)}"`, "Kutuyu sil", "so-kirmizi")}${d(`data-so="sikayetSil" data-id="${esc(id)}"`, "Sorun yok, kapat")}</div></div>`).join("")}
-      ${l.map(([id, b]) => `<div class="so-kart ${b.okundu ? "" : "so-yeni"}"><div class="so-satir">${yuz(b.kim)}<p>${yazi(b)}<small>${once(ms(b.at))}</small></p>${dugmeler(id, b) ? "" : `<button type="button" data-so="sil" data-id="${esc(id)}" class="so-x" aria-label="Bildirimi sil">×</button>`}</div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}</div>`).join("")}
+      ${l.map(([id, b]) => `<div class="so-kart ${b.okundu ? "" : "so-yeni"}">${b.d ? duyuruResmi(b.d) : ""}<div class="so-satir">${b.d ? "" : yuz(b.kim)}<p>${yazi(b)}<small>${once(ms(b.at))}</small></p>${dugmeler(id, b) ? "" : `<button type="button" data-so="sil" data-id="${esc(id)}" class="so-x" aria-label="Bildirimi sil">×</button>`}</div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}</div>`).join("")}
       ${l.length || Object.keys(sikayet).length || window.Denetim?.sikayetSayi() ? "" : `<p class="so-yok">Bildirim yok. Arkadaşlık istekleri ve tablo davetleri buraya düşer.</p>`}</div>`;
     const benim = !!Tablolar.liste[uid], a = [...ark].filter(u => api.users[u]).sort((x, y) => ad(x).localeCompare(ad(y), "tr"));
     q("[data-so-ark]").innerHTML = a.map(u => satir(u, "", (benim ? davetDugme(u) : "") + d(`data-so="cikar" data-u="${esc(u)}"`, "Çıkar", "so-kucuk"))).join("") || `<p>Henüz arkadaşın yok. Yukarıdan adını yazarak ekle ya da birinin profilinde "Arkadaş ekle"ye dokun.</p>`;
@@ -223,6 +248,11 @@
     if (i === "arkadaslar") { document.querySelector("#tbPanel [data-kapat]")?.click(); return ac("arkadas"); }
     if (i === "ac") return ac(b.dataset.s);
     if (i === "seriler") { api.fs.updateDoc(D("bildirim", uid, "k", id), { okundu: true }).catch(() => {}); return ac("seri"); }
+    if (i === "duyuruGit" || i === "duyuruSil") {
+      const x = bul(id)?.d; toastKapat(); if (!x) return; duyuruYaz(x.id, i === "duyuruSil" ? 3 : 2); rozet(); ciz();
+      if (i === "duyuruGit") { kapatOku(); document.querySelector(`.y2k-tab[data-tab="${x.git}"]`)?.click(); scrollTo({ top: 0 }); } else sonraki();
+      return;
+    }
     if (i === "sikayet") return sikayetEt();
     b.disabled = true;
     try {

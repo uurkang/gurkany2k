@@ -48,8 +48,9 @@ def kazak_g(t,e):
 def kazak_k(t,e):
     S=R(t,{23:(19,26+e),24:(18,27+e),27:(18,28+e),28:(19,27+e)},U); t.ekle([q for q in S if q[0]%2],U,4); t.ekle([(x,24) for x in range(19,28)],U,2); t.ekle([(x,27) for x in range(19,28)],U,1)
 # --- ceket: açık, içinde beyaz tişört
-def ceket_g(t,e):
-    R(t,govde_s(e,47),BEY); t.ekle(cz((18,40,20,46),(20,30,19,36)),BEY,2); t.ekle([(x,27) for x in range(19,27)],BEY,1); G=govde_s(e,54)
+def ceket_g(t,e,ic=True):                                # ic=False: dış giyim, içinde kişinin kendi üstü görünür
+    if ic: R(t,govde_s(e,47),BEY); t.ekle(cz((18,40,20,46),(20,30,19,36)),BEY,2); t.ekle([(x,27) for x in range(19,27)],BEY,1)
+    G=govde_s(e,54)
     a={q for q in G if q[0]<=16-(q[1]<31)+(q[1]>45)}; b={q for q in G if q[0]>=22+(q[1]<32)-(q[1]>45)}
     for S in (a,b): R(t,S,U,duz=True)
     t.ekle([q for q in a if q[0]>=14],U,2); t.ekle([q for q in b if q[0]>=27],U,2); t.ekle([q for q in b if q[0]>=29],U,1); t.ekle(cz((24,33,24,44),(25,33,25,40)),U,4); t.ekle(cz((14,32,14,40)),U,4); t.ekle(cz((25,42,28,40),(13,44,15,46)),U,1)

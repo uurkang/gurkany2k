@@ -53,7 +53,8 @@
   // Çizim sırası: [katman adı, hangi yuvalar]
   const SIRA = ["sirt", "arka", "sacarka", "tenuzak", "uzak", "bacak", "ayak", "alt", "ayakust", "tenboyun", "govde", "yaka", "boyunluk", "canta", "elarka", "tenyakin", "yakin", "el", "tenkafa", "yuz", "sac", "yuzust", "sacust", "sapka", "kupe"];
   const YUVA = ["ten:beden", "shoeStyle", "bottom", "feet", "top", "body", "acc", "neck", "hand", "makeup", "eyes", "brows", "mouth", "facial", "glasses", "hair", "face", "burun", "head", "ear", "eldiven", "kemer"];
-  const USTU_ACIK = new Set(["asciOnluk", "kaban", "kolejCeket", "kotYelek", "bomberCeket", "kotCeket"]); // altındaki üst görünür
+  // DIŞ GİYİM (equipped.dis, 1 Ocak 2027): içteki üstün ÜSTÜNE giyilir. Kapalı olanlar içini örter, yelek ve önlükte içteki kollar görünür
+  const DIS_KAPALI = new Set(["sismeMont", "yagmurluk", "bornoz"]), DIS_KOLSUZ = new Set(["kotYelek", "asciOnluk"]);
   const OZEL = new Set(["sapka", "bere", "bandana", "toka", "cicek", "tac", "kedi", "tavsan"]); // mağazada satılmayan temel başlıklar
   const PANTLI = new Set(["pijama", "tesisatciTulum", "hayaletTulum", "noelKostum", "cinKostum", "zirh"]); // kendi pantolonu olan kostüm
   const AGIZ = new Set(["noelSakal", "yuzBandana", "sakizBalon"]); // yüzün alt yarısı: gözlükle birlikte takılır, sakalın yerine geçer
@@ -97,10 +98,11 @@
       const k = yuva + ":" + ad; varMi(k) ? l.push(k) : eksik.push(k);
     };
     if (s.feet) ek("feet", s.feet); else ek("shoeStyle", av.shoeStyle);
-    const ustVar = !s.body || USTU_ACIK.has(s.body), elbise = ustVar && (av.top === "elbise" || av.top === "askili"); // elbisenin altına pantolon çizilmez
+    const ustVar = !s.body && !DIS_KAPALI.has(s.dis), elbise = ustVar && (av.top === "elbise" || av.top === "askili"); // elbisenin altına pantolon çizilmez
     if (!UZUN.has(s.body) && !PANTLI.has(s.body) && !elbise) ek("bottom", s.bottom || av.bottom);
     if (ustVar) ek("top", av.top);
-    ek("body", s.body); ek("body", s.pelerin); // pelerin her kıyafetin üstüne gelir
+    ek("body", s.body); if (s.dis) ek("body", s.dis); else ek("dis", av.dis);
+    ek("body", s.pelerin); // pelerin her kıyafetin üstüne gelir
     ek("kemer", s.kemer); ek("eldiven", s.eldiven);
     ek("acc", av.accCanta); if (!s.neck) ek("acc", av.accBoyun); if (!s.hand) ek("acc", av.accEl); if (!s.ear) ek("acc", av.accKupe);
     if (av.kulaklik === "var" && !s.head && (!av.head || av.head === "yok")) ek("acc", "kulaklik"); // başlıkla birlikte takılmaz (Gürkan, 27 Aralık 2026)
@@ -119,12 +121,15 @@
   }
 
   // tek: sadece bu parçayı çiz ("yuva:ad"), mağaza resmi için
+  const DIS = new Set(["asciOnluk", "kaban", "kolejCeket", "kotYelek", "bomberCeket", "kotCeket", "derict", "sismeMont", "yagmurluk", "bornoz"]);
+  const disAyir = (av) => DIS.has(av.shop?.body) ? { ...av, shop: { ...av.shop, body: undefined, dis: av.shop.dis || av.shop.body } } : av; // eski kayıt: ceket "body" yuvasındaysa
   function ciz(av, govde = av.govde, etli = av.kilo === "etli", tek = null) {
     if (!hazirla()) return null;
+    av = disAyir(av);
     const e = govde === "kadin" ? 0 : 1, { l, eksik } = tek ? { l: varMi(tek) ? [tek] : [], eksik: [] } : parcalar(av), n = W * H;
     const renk = new Array(n), pal = new Array(n), z = new Int32Array(n), kn = new Uint8Array(n), det = new Uint8Array(n);
     const P = {
-      ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
+      ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), dis: kumas(av.disRenk || "#2b2b33"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
       sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33"), kolej: kumas(av.kolejRenk || "#c1121f"), kask: kumas(av.kaskRenk || "#ffffff"), hawaii: kumas(av.hawaiiRenk || "#ff7840"), gitar: kumas(av.gitarRenk || "#7a1826"), bas: kumas(av.basRenk || "#2b2b33")
     };
     Object.entries(V.esyaRenk || {}).forEach(([a, c]) => { P["r:" + a] = kumas(av["r_" + a] || c); }); // rengi seçilebilen gardırop parçaları
@@ -140,10 +145,12 @@
       const v = V.parca[ad][k]; if (!v || (tek && (k === "bacak" || k === "el" && ad.startsWith("hand") || k === "canta" && V.parca[ad].sirt))) return;
       const kay = etli ? (k in SERT ? SERT[k] : null) : 0;
       const d = v[e] || v[0]; if (!d) return;
-      const ustAlti = ad.startsWith("top:"), kabanAlti = s.body === "kaban" && ustAlti; if ((kabanAlti || (ustAlti && ["kolejCeket", "bomberCeket", "kotCeket"].includes(s.body))) && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz
+      const disi = s.dis || (av.dis && av.dis !== "yok" ? av.dis : ""), icte = !!disi && (ad.startsWith("top:") || ad === "body:" + s.body); // dış giyimin altında kalan üst
+      if (icte && ((k === "uzak" || k === "yakin") && !DIS_KOLSUZ.has(disi) || DIS_KAPALI.has(disi) && !UZUN.has(s.body) && ["govde", "yaka", "boyunluk"].includes(k))) return; // içteki kol, kapalı dışta da gövde taşmaz
+      const kabanAlti = disi === "kaban" && icte, orter = Math.max(ORTER[s.body] || 0, ORTER[s.dis] || 0);
       const [x0, y0, tablo, sat] = d, R_ = k === "el" && ad.startsWith("hand:") ? { ...P, ten: elRenk } : P; kat++;
       sat.split("|").forEach((str, j) => {
-        const y = y0 + j; if (kabanAlti && k === "govde" && y > 44) return; if (k === "alt" && s.body === "kaban" && y < 75) return; if (k === "alt" && (ETEK.has(ad) ? y <= (ORTER[s.body] ? ORTER[s.body] + (ad !== "bottom:uzunetek" ? 5 : 0) : -99) : y > paca)) return;
+        const y = y0 + j; if (kabanAlti && k === "govde" && y > 44) return; if (k === "alt" && s.dis === "kaban" && y < 75) return; if (k === "alt" && (ETEK.has(ad) ? y <= (orter ? orter + (ad !== "bottom:uzunetek" ? 5 : 0) : -99) : y > paca)) return;
         const sac = k === "sac" || k === "sacarka";
         for (let i = 0; i < str.length; i++) {
           const no = V.sira[str[i]]; if (no === undefined) continue;
@@ -194,7 +201,7 @@
   const sakla = (k, f) => { if (resimler.has(k)) return resimler.get(k); const v = f(); resimler.set(k, v); if (resimler.size > 300) resimler.delete(resimler.keys().next().value); return v; };
   // 1:1 çizilmiş avatar: { cv, x0..y1 } (dolu kısmın sınırları)
   const resim = (av) => sakla(JSON.stringify(av), () => { const r = ciz(av); return r && boya(r.c); });
-  const esya = (yuva, ad) => sakla("#" + yuva + ad, () => { const r = ciz({}, "erkek", false, (yuva === "pelerin" ? "body" : yuva) + ":" + ad); return r && r.c.some(Boolean) ? boya(r.c) : null; });
+  const esya = (yuva, ad) => sakla("#" + yuva + ad, () => { const r = ciz({}, "erkek", false, (yuva === "pelerin" || yuva === "dis" ? "body" : yuva) + ":" + ad); return r && r.c.some(Boolean) ? boya(r.c) : null; });
 
   // Avatarı (x, y) köşeli, 64k x 124k'lık kutuya basar. Gövde ortalanır; asa, olta gibi yana taşan eşya kutuya sığacak kadar kaydırılır.
   function bas(ctx, av, x, y, k, { golge = false, ayna = false, sabit = false } = {}) {
@@ -207,5 +214,5 @@
     ctx.drawImage(r.cv, 0, 0); ctx.restore(); return true;
   }
 
-  window.AvatarYeni = { altiKapatir: id => PANTLI.has(id) || UZUN.has(id), hazir: hazirla, ciz, resim, esya, bas, W, H, X0, Y0 };
+  window.AvatarYeni = { disKapali: id => DIS_KAPALI.has(id), altiKapatir: id => PANTLI.has(id) || UZUN.has(id), hazir: hazirla, ciz, resim, esya, bas, W, H, X0, Y0 };
 })();

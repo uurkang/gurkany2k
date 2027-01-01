@@ -102,12 +102,15 @@ def kosuSort(t,e):
     for x,y in t.m:
         if t.m[x,y][2] is p: alt[x]=max(alt.get(x,0),y)
     t.koy([(x,alt[x]-1) for x in alt if alt[x]>59],BEY.r[4]); t.koy([(x,y) for y in range(54,61) for x in (max(a for a,b in t.m if b==y and t.m[a,b][2] is p)-1,)],BEY.r[4]); ton(t,p)(4,(13,55,12,59),(24,57,26,59)); AL.lastik(t,p); AL.ip(t)
-def ekoseEtek(t,e):
-    y=AL.A; AL.A=EKO; _pileli(t,e); AL.A=y; ekose(t,dolu(t,EKO,53),SYK,DR,BEY,7,0,1); kmr(t,EKO,DR,CEL)
-def _pileli(t,e):
-    R_=AL.R; AL.bel.__defaults__=(EKO,)
-    try: AL.pileli(t,e)
-    finally: AL.bel.__defaults__=(SIY,)
+def ekoseEtek(t,e):                                      # okul eteği: kalçaya oturur, dümdüz pili pili iner, hafif açılır (kabarık DEĞİL; Gürkan)
+    p=EKO; W=ala({47:(12,28),52:(11,30),58:(10,31),66:(9,32),70:(9,32)}); ar={}
+    for x,y in W: a,b=ar.get(y,(99,-99)); ar[y]=(min(a,x),max(b,x))
+    N=4; kx=lambda k,y:round(ar[y][0]+(ar[y][1]-ar[y][0])*k/N); egim=lambda x:1 if 12<x<29 else 0
+    S={(x,y) for x,y in W if y<=68+egim(x)}; R(t,S,p); I={q for q in S if not t.k[q] and q[1]>51}
+    for x,y in I: u=(x-ar[y][0])/(ar[y][1]-ar[y][0])*N%1; t.ekle([(x,y)],p,4 if u<.45 and x<26 else 3 if u<.85 else 2)
+    yy=lambda q:q[1]-egim(q[0]); yat={q for q in I if yy(q) in(56,57,64,65)}; dik={(kx(k+.5,y)+i,y) for y in range(53,69) for k in range(N) for i in(0,1)}&I   # her pilinin ortasında tek bant
+    des(t,list(yat^dik),SYK); des(t,list(yat&dik),DR); des(t,[q for q in I if yy(q)==61 and q not in dik],HDL)
+    t.koy([q for q in ((kx(k,y),y) for y in range(54,69) for k in range(1,N)) if q in I],p.r[0]); kmr(t,p,DR,CEL)          # pili kıvrımları
 def kotEtek(t,e):
     p=MVK; S=R(t,{47:(12,28),52:(11,30),58:(9,32),68:(8,33)},p); E=ton(t,p); E(1,(13,56,10,66),(27,55,30,66),(31,58,32,66)); E(4,(15,55,13,65),(23,55,24,65)); E(5,(15,57,14,62)); dikis(t,p,y=99); t.koy([(x,65) for x in range(9,33,2)],K('e0a850')); t.koy(cz((20,53,19,67)),p.r[0]); t.koy([(21,y) for y in (54,58,62)],K('e0c070')); t.koy([(x,69+(x%3==0)) for x in range(9,33)],K('dce8f4')); R(t,{54:(24,29),58:(24,29)},p); kmr(t,p,KAH)
 PANT={'yirtikKot':yirtikKot,'siyahYirtik':siyahYirtik,'bolKot':bolKot,'ispanyolPaca':ispanyol,'kargoPant':kargo,'kamuflajPant':kamuflaj,'ekosePant':ekosePant,'deriPant':deriPant,'kadifePant':kadife,'cizgiliPant':cizgiliPant,'seritliEsofman':ciftSerit,'yamaliKot':yamali,'ikiRenkKot':ikiRenk,'parasutPant':bagcikli}

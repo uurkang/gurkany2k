@@ -109,7 +109,7 @@ from kucuk import kucult
 # Şapka ölçüleri (Gürkan: şapka kafaya geçer, küçük durur; ölçü en kabarık saça göre DEĞİL kafaya göre)
 OLCU={'sapka':(.86,.84),'bere':(.83,.8),'bandana':(.88,.9),'tac':(.86,.86,8,2),'kedi':(.9,.9,10,2),'tavsan':(.9,.84,10,2),'noelSapka':(.84,.84),'cinSapka':(.84,.84),'geyikBoynuz':(.86,.86,9,1),
  'sarik':(.84,.84),'bone':(.86,.84),'kovboy':(.78,.8),'silindir':(.82,.82),'asciSapka':(.82,.8),'ruloSapka':(.64,.6,5),'tesisatciSapka':(.84,.84),'kahramanSapka':(.82,.84),'soganKask':(.84,.86,23),'kareKafa':(.84,.86,23),'uzayKask':(.86,.88,24,2),
- 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2),'tersSapka':(.86,.84),'kovaSapka':(.84,.84),'ressamSapka':(.84,.84),'fotrSapka':(.82,.82),'kisaBere':(.84,.84),'kulakliSapka':(.88,.88),'vizorSapka':(.86,.86),'kurbagaSapka':(.86,.86)}
+ 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2),'tersSapka':(.86,.84),'kovaSapka':(.84,.84),'fotrSapka':(.82,.82),'kisaBere':(.84,.84),'kulakliSapka':(.88,.88),'vizorSapka':(.86,.86),'kurbagaSapka':(.86,.86)}
 def olc(ad,f):
     if ad not in OLCU: return f
     sx,sy,*g=OLCU[ad]; return kucult(f,sx,sy,g[0] if g else 10,dy=g[1] if len(g)>1 else 0)

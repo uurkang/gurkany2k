@@ -67,8 +67,15 @@ def kova(t):
     p=MOR2; B={q for q in elips(21.8,8,15.5,5.6) if q[1]>4 or 11<q[0]<33}; S=R(t,B,p); t.ekle([q for q in S if q[1]>9],p,2); t.koy([q for q in elips(21.8,8,13.6,4)-elips(21.8,8,12.8,3.3) if q[1]>7],p.r[1]); t.ekle([q for q in S if q[0]<12 and q[1]<10],p,5)
     S=govde_sap(t,p,{-5:(15,29),-4:(14,30),0:(13,31),6:(12,32)},6); E=ton(t,p); E(5,(16,-3,15,4)); E(4,(17,-3,16,5)); E(1,(27,-3,29,5),(29,-3,30,4)); t.koy([(x,-3) for x in range(16,29,2)],p.r[1])
     g,q_=yerles(t,(21,1),[(21,-1),(19,1),(23,1),(21,3),(20,0),(22,0),(20,2),(22,2),(21,0),(20,1),(22,1),(21,2)]); g.koy(q_,K('fffdf4')); g,q_=yerles(t,(21,1),[(21,1),(21,0) if 0 else (21,1)]); g.koy(q_,K('ffc030'))
-def ressam(t):
-    p=BRD; S=R(t,elips(24,0,14,6.2)|ala({4:(13,33),7:(13,31)}),p); t.ekle([q for q in S if (q[0]-20)**2/130+(q[1]+2)**2/18<.55],p,4); t.ekle(cz((14,-2,19,-4)),p,5); t.ekle([q for q in S if q[1]>3],p,1); t.ekle([(x,3) for x in range(13,34)],p,2); S=R(t,{6:(13,31),8:(13,31)},p); t.ekle(S,p,2); R(t,{-8:(23,24),-6:(23,24)},p)
+def ressam(t):                                           # kafaya oturur: bant alında kavisli, yumuşak tepe arkaya (sağa) yığılıp sarkar (küçültülmez, OLCU yok)
+    p=BRD; ust={}; alt={}
+    for x in range(9,39):
+        u=(x-9)/29; ust[x]=round(3.5-7.2*math.sin(math.pi*u**.8)**.62+u*2.2); alt[x]=round(5.5+3.2*math.sin(math.pi*min(1,u*1.12)*.9)+max(0,u-.66)*7) if x<36 else 9
+    S={(x,y) for x in ust for y in range(ust[x],alt[x]+1)}; R(t,S,p); I=[q for q in S if not t.k[q]]
+    t.ekle(I,p,3); t.ekle([(x,y) for x,y in I if y<=ust[x]+3 and 12<x<26],p,4); t.ekle([(x,y) for x,y in I if y<=ust[x]+1 and 13<x<21],p,5); t.ekle([(x,y) for x,y in I if x>31 or y>=alt[x]-2],p,2); t.ekle([(x,y) for x,y in I if x>34 or y==alt[x]-1 and x>24],p,1)
+    t.ekle(yol((24,-2),(31,4)),p,2); t.ekle(yol((23,-1),(27,3)),p,2)                                            # kumaş kıvrımı
+    B={(x,alt_y(x,7,22,10,1.8)+j) for x in range(12,33) for j in (0,1,2)}; R(t,B,p); t.ekle(B,p,1); t.ekle([(x,alt_y(x,7,22,10,1.8)+1) for x in range(13,24)],p,2)
+    R(t,{min(ust.values())-2:(22,23),min(ust.values()):(22,23)},p)
 def fotr(t):
     p=FTR; siper(t,p,21.5,6.5,14.5,3.8,2); govde_sap(t,p,{-5:(15,20),-4:(14,29),0:(13,31),6:(12,32)}); R(t,{-6:(22,27),-5:(20,28),-3:(20,30)},p); E=ton(t,p); E(1,(21,-3,22,0),(28,-2,30,3),(29,-2,31,3)); E(5,(16,-3,15,2)); E(4,(17,-3,16,2)); serit_sap(t,SYK,3)
     R(t,cok((26,5),(27,-2),(30,-8),(31,-7),(30,0),(28,5)),KRMZ); t.koy(yol((27,4),(30,-6)),KRMZ.r[5])
@@ -78,7 +85,7 @@ def kalpak(t):
     p=HKI; f=KRM3
     def kurk_(S): S=R(t,S,f); t.ekle([(x,y) for x,y in S if (x*2+y*3)%7==0],f,2); t.ekle([(x,y) for x,y in S if (x*2+y*3)%7==3],f,5); t.ekle([(x,y) for x,y in S if (x*2+y*3)%7==1],f,4)
     kurk_({6:(28,34),16:(28,36),21:(29,35),23:(30,33)}); kurk_({6:(10,13),14:(9,12),17:(9,12),18:(10,11)})
-    S=R(t,{-5:(18,26),-4:(15,29),-1:(13,31),5:(12,32)},p); ton(t,p)(4,(17,-3,15,2)); ton(t,p)(1,(28,-3,30,3),(22,-4,22,0)); kurk_({0:(13,30),1:(11,32),7:(11,32),8:(13,31)}); R(t,disk(21.5,4,1.8),KRMZ); t.koy([(21,3)],KRMZ.r[5])
+    S=R(t,{-5:(18,26),-4:(15,29),-1:(13,31),5:(12,32)},p); ton(t,p)(4,(17,-3,15,2)); ton(t,p)(1,(28,-3,30,3),(22,-4,22,0)); kurk_({0:(13,30),1:(11,32),7:(11,32),8:(13,31)}); R(t,disk(17.5,4,1.8),KRMZ); t.koy([(17,3)],KRMZ.r[5])
 def vizor(t):
     p=BEY; S={(x,alt_y(x,8,22,11,1.6)-j) for x in range(11,34) for j in range(5)}; R(t,S,p); t.ekle([(x,alt_y(x,8,22,11,1.6)-3) for x in range(12,24)],p,5); t.koy([(x,alt_y(x,8,22,11,1.6)-2) for x in range(12,33)],K('ff78b4'))
     S=R(t,{(x,y) for x,y in elips(12,9.5,10,3.2) if x<=21},PEMB); t.ekle(S,PEMB,3); t.ekle(cz((4,9,14,7),(6,9,15,8)),PEMB,5); t.ekle([(x,12) for x in range(5,20)],PEMB,1)
@@ -130,9 +137,17 @@ def simsekK(t): t.koy([(27,18)],ALT.r[1]); t.koy([(28,19),(27,20),(28,20),(26,21
 def zarK(t): t.koy([(27,18)],CEL.r[3]); R(t,{19:(25,29),23:(25,29)},BEY); t.koy([(x,y) for x in range(26,29) for y in range(20,23)],K('ffffff')); t.koy([(26,20),(27,21),(28,22)],K('1c1c28'))
 KUPE2={'kirazKupe':kirazK,'simsekKupe':simsekK,'zarKupe':zarK}
 # ---- el
-def kaykay(t):                                           # yumruğun ardında dik tutulur; tekerler dışarı bakar
-    p=SUT; S=R(t,{39:(35,38),40:(34,39),43:(33,40),80:(33,40),83:(34,39),84:(35,38)},p); G=[q for q in S if not t.k[q]]; des(t,[q for q in G],MRR); t.koy([q for q in G if abs((q[1]-61)-(q[0]-36)*1.2)<3],K('ffe028')); t.koy([q for q in G if abs((q[1]-69)-(q[0]-36)*1.2)<2],K('40e0d0')); t.koy([q for q in G if abs((q[1]-53)-(q[0]-36)*1.2)<2],K('ff5ca8'))
-    for y in (46,75): R(t,{y:(32,41),y+1:(32,41)},CEL); [R(t,{y-1:(a,a+2),y+2:(a,a+2)},KRM3) for a in (30,41)]
+def kaykay(t):                                           # tepesinden tutulur, öbür ucu yere değer; hafif yana eğik
+    A,B_=(33,54),(37.5,101); n=math.hypot(B_[0]-A[0],B_[1]-A[1]); dx,dy=(B_[0]-A[0])/n,(B_[1]-A[1])/n; N={}
+    for x in range(24,48):
+        for y in range(48,106):
+            u=(x-A[0])*dx+(y-A[1])*dy; v=(x-A[0])*dy-(y-A[1])*dx; w=4.1*min(1,max(0,1-max(0,(4-u)/4.5)**2)**.5,max(0,1-max(0,(u-n+4)/4.5)**2)**.5)
+            if 0<=u<=n and abs(v)<=w: N[x,y]=(u,v)
+    S=R(t,set(N),SUT); G=[q for q in S if not t.k[q]]; des(t,G,MRR)
+    for c,k in ((15,'ff5ca8'),(24,'ffe028'),(33,'40e0d0')): t.koy([q for q in G if abs(N[q][0]-N[q][1]*1.1-c)<2.2],K(k))
+    for c in (9,38):
+        x,y=A[0]+dx*c,A[1]+dy*c; x0=round(x); y0=round(y); R(t,{y0:(x0-4,x0+5),y0+1:(x0-4,x0+5)},CEL)
+        for a in (x0-6,x0+5): R(t,{y0-1:(a,a+2),y0+2:(a,a+2)},KRM3)
 def balon(t):
     p=KRMZ; t.koy(yol((34,62),(36,40))+yol((36,40),(47,17)),K('e8e8f4')); S=elips(42.8,3.5,5.4,5.4)|elips(51.2,3.5,5.4,5.4)|cok((38,6),(56,6),(47,17)); R(t,S,p); t.ekle(elips(41.5,2,2.4,2.4),p,5); t.ekle([q for q in S if q[0]>53 or q[1]>12 and q[0]>47],p,1); t.koy([(40,1),(41,0),(40,2)],K('ffffff')); R(t,{17:(46,48),18:(46,48)},p)
 def kasetc(t):

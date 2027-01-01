@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=31"></script>
+  <script src="dil.js?v=32"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="simge.svg" />
@@ -235,6 +235,7 @@
       font-size: 13px; line-height: 1;
       background: #000080; color: #fff; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35);
     }
+    @keyframes yeniParla { 50% { box-shadow: 0 0 10px 3px #ff00aa; } } #updatesNewBadge:not(.hidden), #anaMenu:has(#updatesNewBadge:not(.hidden)) .menu-nokta { animation: yeniParla 1.4s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { #updatesNewBadge, .menu-nokta { animation: none !important; } }
     .y2k-tab .tab-new {
       font-family: 'Press Start 2P', monospace; font-size: 7px; padding: 2px 3px;
       background: #ff00aa; color: #fff; border: 1px solid #000; animation: blinkNew 1s steps(2) infinite;
@@ -421,6 +422,7 @@
     .pr-ust canvas { flex: none; margin: 8px 0 8px 10px; image-rendering: pixelated; }
     @media (max-width: 559px) { .pr-ust { flex-direction: column; align-items: center; } .pr-ust canvas { margin: 4px 0 0; } .pr-ust .pr-bilgi { align-self: stretch; padding: 4px 14px 18px; align-items: center; text-align: center; } .pr-ust .pr-bilgi > div { justify-content: center; } }
     .pr-bilgi { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 14px 16px 10px; position: relative; z-index: 1; }
+    #profileCark:not(.hidden) { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #fff; } #profileCark button { min-width: 38px; min-height: 38px; font-size: 22px; line-height: 1; cursor: pointer; } #profileCark [hidden] { display: none; }
     .pr-ad b { display: block; overflow-wrap: anywhere; font: 400 42px/.95 'VT323', monospace; color: #fff; text-shadow: 0 0 10px var(--isik); }
     .pr-motto { max-width: 100%; font: 400 21px/1.15 'VT323', monospace; color: #ffe07a; overflow-wrap: anywhere; text-wrap: balance; }
     @media (max-width: 559px) and (max-height: 600px) { #profileAvatarCanvas { width: 128px; height: 248px; } } /* iPhone SE: isim ve motto ilk bakışta görünsün */
@@ -1428,7 +1430,7 @@
           <div class="pr-ust dj-cam">
             <canvas id="profileAvatarCanvas" width="192" height="372"></canvas><i class="vhs" aria-hidden="true"><b>OYNAT ▶︎</b></i>
             <div class="pr-bilgi">
-              <div class="pr-ad"><b id="profileNameDisplay">-</b></div>
+              <div class="pr-ad"><b id="profileNameDisplay">-</b><span id="profileCark" class="hidden"><button type="button" data-nb-cark aria-expanded="false" aria-label="Otomatik karakter">⚙️</button><span hidden>otomatik karakter</span></span></div>
               <div id="profileTags" class="flex flex-wrap gap-1"></div>
               <div id="profileMottoDisplay" class="pr-motto"></div>
               <div id="profileUye" class="pr-uye"></div>
@@ -1777,15 +1779,16 @@
   <script src="ritim.js?v=6"></script>
   <script src="tv.js?v=4"></script>
   <script src="renk.js?v=1"></script>
-  <script src="tablolar.js?v=22"></script>
+  <script src="nobetci.js?v=1"></script>
+  <script src="tablolar.js?v=23"></script>
   <script src="logo.js?v=1" defer></script>
-  <script src="sosyal.js?v=3"></script>
+  <script src="sosyal.js?v=4"></script>
   <script src="seri.js?v=1"></script>
   <script src="enler.js?v=5"></script>
   <script src="kart.js?v=3"></script>
   <script src="olcum.js?v=1"></script>
   <script src="suzgec.js?v=3"></script>
-  <script src="denetim.js?v=3"></script>
+  <script src="denetim.js?v=4"></script>
   <script src="analitik.js?v=1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -2971,7 +2974,7 @@
         ttStatus.textContent = "DOLU";
         ttStatus.style.backgroundColor = entry.color || "#00f0ff";
         ttStatus.style.color = "#000";
-        ttBody.innerHTML = `<strong>${escapeHtml(guncelAd(entry.ownerUid, entry.author || "Anonim"))}:</strong> ${Tablolar.vitrin ? "Not gizli" : window.Sosyal?.engelli(entry.ownerUid) ? "Not gizli" : `<span data-ham>${escapeHtml(entry.note || "")}</span>`}`;
+        ttBody.innerHTML = `<strong>${escapeHtml(guncelAd(entry.ownerUid, entry.author || "Anonim"))}:</strong> ${window.Nobetci?.tabloMu(Tablolar.aktif) ? "Dolu" : Tablolar.vitrin ? "Not gizli" : window.Sosyal?.engelli(entry.ownerUid) ? "Not gizli" : `<span data-ham>${escapeHtml(entry.note || "")}</span>`}`;
       } else {
         ttStatus.textContent = "BOŞ";
         ttStatus.style.backgroundColor = "#000";
@@ -3067,7 +3070,7 @@
         async cikisYap(mesaj) { await signOut(auth); accountModal.classList.add("hidden"); showSystemDialog({ title: "HESAP KAPALI", message: mesaj }); },
         get colorOwners() { return colorOwners; }, hazirRenkler: Y2K_SWATCHES,
         async anaRenkYaz(hex) { try { await saveProfileEdits(currentProfile.name, hex, "", ""); } catch (e) { throw e.message === "COLOR_TAKEN" ? new Error("RENK_DOLU") : e; } },
-        refresh: refreshAllCells, setMain: setMainMinutes,
+        refresh: refreshAllCells, setMain: setMainMinutes, olaylarCiz: () => renderActivityTicker(),
         openLogin: (msg) => openAccountModal("login", msg),
         goCapsule: () => document.querySelector('.y2k-tab[data-tab="capsule"]').click(),
         closeModals: () => { claimModal.classList.add("hidden"); viewModal.classList.add("hidden"); hideTooltip(); selectedColorFilter = null; },
@@ -3078,7 +3081,7 @@
         const map = {};
         snap.forEach(d => { const u = map[d.id] = d.data(); if (u.nameKey && nameKey(u.name) !== u.nameKey) u.name = u.nameKey; }); // başkasının adını takınan, kendi kayıtlı adıyla görünür
         const adDegisti = !usersGeldi || Object.keys(map).some(id => map[id].name !== usersById[id]?.name);
-        usersById = window.Denetim ? Denetim.uygula(map) : map; usersGeldi = true; Dil.adEkle(Object.values(map).map(u => u.name)); updateAccountButton();
+        usersById = window.Denetim ? Denetim.uygula(map) : map; window.Nobetci?.kisiEkle(usersById); usersGeldi = true; Dil.adEkle([...Object.values(map).map(u => u.name), ...(window.Nobetci?.adlar() || [])]); updateAccountButton();
         if (adDegisti) { renderActivityTicker(); renderLeaderboard(); if (suggestionsStarted) renderSuggestions(); } // yeni isim her listeye hemen yansısın
         refreshAllCells();
         Tablolar.ciz(); window.Sosyal?.ciz(); window.Seri?.ciz(); window.Seri?.isaretle(); window.Enler?.ciz(); window.Olcum?.ciz();
@@ -6426,7 +6429,10 @@
     // Sayı rozetleri bütün haftaların + Ana Tablo'nun toplamı, dizilim rozetleri tek bir haftanın içinde aranır. Not ve tepki rozetleri yok (o tabloda ikisi de yok).
     const ACIK_NADIRLIK = new Set(["yaygin", "nadir", "epik"]);
     const ACIK_ROZET = new Set(["ilk_damla", "mudavim", "taht", "tren", "kombo", "asansor", "capraz", "kare", "baykus", "baykus2", "horoz", "horoz2", "ogle", "ogle2", "gunbatimi", "saatbasi", "avci", "ayna", "palindrom", "yarimtur", "komsu", "sandvic", "yalniz", "kalabalik", "hattrick", "maraton", "haftasonu"]);
+    const nobetBaglam = (uid, m, g) => ({ ...kutuBaglam(uid, Object.keys(m), k => m[k], k => m[k] ? { ownerUid: m[k] } : null), maxSameDay: g.en, dayCount: g.say, weekend: g.hs });
+    const nobetRozet = (uid, m, g) => { const c = nobetBaglam(uid, m, g); return BADGES.filter(b => ACIK_ROZET.has(b.id) && ACIK_NADIRLIK.has(b.rarity) && (Number(b.prog(c)) || 0) >= b.goal).map(b => ({ id: b.id, name: b.name, rarity: b.rarity, etiket: RARITIES[b.rarity]?.label || "" })); };
     function acikBaglam(uid, ana) {
+      if (window.Nobetci?.mi(uid)) { const m = Nobetci.haritasi(uid); return [nobetBaglam(uid, m, usersById[uid].acikGun)]; }
       const h = (Tablolar.acikHaftalar?.() || []).filter(m => Object.values(m).includes(uid)).map(m => kutuBaglam(uid, Object.keys(m), k => m[k], k => ({ ownerUid: m[k] })));
       if (!h.length) return null; const g = usersById[uid]?.acikGun || {}, t = { ...ana, mine: [] }, saat = new Set(ana.mine.map(x => x.h));
       for (const k of ["count", "night", "morning", "noon", "evening", "onTheHour"]) t[k] = h.reduce((a, c) => a + c[k], ana[k]);
@@ -6463,7 +6469,7 @@
       return { n: mine.length, t: mine.reduce((s, e) => s + Object.keys(e.reactions || {}).length, 0) };
     }
     // Profilde ve kürsüde görünen toplam: Ana Tablo + diğer tablolar + herkese açık tablonun bütün haftaları
-    const kutuSay = (uid) => anaSayi(uid).n + (Tablolar.disKutu?.(uid) || 0);
+    const kutuSay = (uid) => window.Nobetci?.mi(uid) ? Nobetci.kutuSay(uid) : anaSayi(uid).n + (Tablolar.disKutu?.(uid) || 0);
     function anaOzetYaz(earned) {
       if (Tablolar.anaDurum !== "acik" || !isFirebaseReady || !db) return;
       const uid = currentUser.uid, ozet = { ...anaSayi(uid), b: [...earned].sort() };
@@ -6731,8 +6737,10 @@
       const isMe = currentUser && currentUser.uid === uid;
       const status = badgeStatus(uid);
       const earned = status.earned;
-      document.getElementById("profileModalTitle").textContent = isMe ? "Profilin" : "Oyuncu profili";
+      document.getElementById("profileModalTitle").textContent = isMe ? "Profilin" : u.nobetci ? "Profil" : "Oyuncu profili";
       document.getElementById("profileNameDisplay").textContent = u.name;
+      const cark = document.getElementById("profileCark"); cark.classList.toggle("hidden", !u.nobetci);
+      if (cark.dataset.u !== uid) { cark.dataset.u = uid; cark.lastElementChild.hidden = true; cark.firstElementChild.setAttribute("aria-expanded", "false"); }
       document.getElementById("profileTags").innerHTML = userTagsHtml(uid);
       const motto = document.getElementById("profileMottoDisplay");
       motto.toggleAttribute("data-ham", !!u.motto);
@@ -7063,6 +7071,14 @@
     // ---------- GÜNCELLEME PANOSU ----------
     const BUILT_IN_UPDATES = [
       {
+        id: "nobetci_1", title: "Sifon Nöbetçileri geldi ⚙️", date: "01.01.2027", createdAt: Date.UTC(2027, 0, 1, 14, 30),
+        body: [
+          "⚙️ çark ne demek? Profilinde çark olan herkes sitenin otomatik karakteridir, kutularını kendi kendine doldurur.",
+          "Üç yeni tabloları var: Road98, Kent Ormanı ve Şırfıntı. Hepsini tablo listesinden açıp renklerine bakabilirsin.",
+          "Her birinin sevdiği saatler başka. Kutu doldurarak kazandıkları rozetler son olaylara düşer, En iyiler listesine girmezler."
+        ]
+      },
+      {
         id: "v2_3", title: "v2.3 // Unvanlar, 49 rozet ve bildirimler", date: "17.12.2026",
         body: [
           "Unvan sistemi geldi! Rozet kazandıkça unvanlar açılıyor. Profilinden birini seç, adının yanında görünsün. Renkler nadirliğe göre değişiyor.",
@@ -7116,7 +7132,9 @@
     ];
     let cloudUpdates = [];
 
-    function latestUpdateId() { return cloudUpdates[0]?.id || BUILT_IN_UPDATES[0].id; }
+    // Tarihi (createdAt) olan yerleşik notlar, yöneticinin yazdıklarıyla birlikte yeniden eskiye sıralanır
+    const guncellemeler = () => [...cloudUpdates.map(u => ({ ...u, cloud: true })), ...BUILT_IN_UPDATES].map((u, i) => ({ u, i })).sort((a, b) => (b.u.createdAt || 0) - (a.u.createdAt || 0) || a.i - b.i).map(x => x.u);
+    function latestUpdateId() { return guncellemeler()[0].id; }
     function markUpdatesSeen() {
       try { localStorage.setItem("y2k_seen_update", latestUpdateId()); } catch (e) {}
       document.getElementById("updatesNewBadge")?.classList.add("hidden");
@@ -7130,10 +7148,7 @@
       else document.getElementById("updatesNewBadge")?.classList.toggle("hidden", seen === latestUpdateId());
       const list = document.getElementById("updatesList");
       if (!list) return;
-      const all = [
-        ...cloudUpdates.map(u => ({ ...u, cloud: true })),
-        ...BUILT_IN_UPDATES
-      ].map(u => currentUser ? u : { ...u, body: (Array.isArray(u.body) ? u.body : String(u.body || "").split("\n")).filter(t => t && !sansYazisi(t)) })
+      const all = guncellemeler().map(u => currentUser ? u : { ...u, body: (Array.isArray(u.body) ? u.body : String(u.body || "").split("\n")).filter(t => t && !sansYazisi(t)) })
         .filter(u => !sansGizli(u.title) && u.body.length);
       list.innerHTML = all.map((u, i) => {
         const items = Array.isArray(u.body) ? u.body : String(u.body || "").split("\n").filter(Boolean);
@@ -7536,16 +7551,18 @@
       return `<span class="font-bold" style="color:${escapeHtml(a.color || "#00f0ff")}">${escapeHtml(guncelAd(a.uid, a.name))}</span> <span>${escapeHtml(a.text)}</span> <span class="opacity-60">· ${timeAgo(a.createdAt)}</span>`;
     }
 
+    // Gerçek olaylar + otomatik karakterlerin kazandığı rozetler (nobetci.js), zamana göre
+    const olayListesi = () => [...activityItems.filter(a => !sansYazisi(a.text)), ...(usersGeldi && window.Nobetci ? Nobetci.olaylar(nobetRozet) : [])].sort((a, b) => b.createdAt - a.createdAt);
     function renderActivityTicker() {
       const line = document.getElementById("activityLine");
       const list = document.getElementById("activityList");
       if (!line || (!usersGeldi && activityItems.length)) return;
-      const olaylar = activityItems.filter(a => !sansYazisi(a.text)); // şans oyunu başarıları kimseye gösterilmez;
+      const olaylar = olayListesi(); // şans oyunu başarıları kimseye gösterilmez;
       if (!olaylar.length) { line.innerHTML = `<span class="opacity-70">Henüz duyuru yok. İlk rozeti kim kapacak?</span>`; list.innerHTML = ""; return; }
       const a = olaylar[activityIdx % olaylar.length];
       line.innerHTML = `<span class="mr-1">${ACT_ICON[a.type] || "📢"}</span>${activityLineHtml(a)}`;
       line.classList.remove("act-in"); void line.offsetWidth; line.classList.add("act-in");
-      list.innerHTML = olaylar.map(x => `<div class="px-2 py-1 border-b border-gray-700 text-[11px] leading-snug"><span class="mr-1">${ACT_ICON[x.type] || "📢"}</span>${activityLineHtml(x)}</div>`).join("");
+      list.innerHTML = olaylar.map(x => `<div ${usersById[x.uid] ? `data-olay-u="${escapeHtml(x.uid)}" title="Profiline bak"` : ""} class="px-2 py-1 border-b border-gray-700 text-[11px] leading-snug"><span class="mr-1">${ACT_ICON[x.type] || "📢"}</span>${activityLineHtml(x)}</div>`).join("");
     }
 
     function startActivityFeed() {
@@ -7557,10 +7574,11 @@
         if (isNew) activityIdx = 0;
         renderActivityTicker();
       }, (err) => console.warn("activity izin uyarısı:", err.code));
-      setInterval(() => { if (activityItems.length > 1) { activityIdx = (activityIdx + 1) % activityItems.length; renderActivityTicker(); } }, 5000);
+      setInterval(() => { const n = olayListesi().length; if (n > 1) { activityIdx = (activityIdx + 1) % n; renderActivityTicker(); } }, 5000);
     }
-    document.getElementById("activityBar").addEventListener("click", () => {
+    document.getElementById("activityBar").addEventListener("click", (e) => {
       playSfx("click");
+      const o = e.target.closest("[data-olay-u]"); if (o) openProfileModal(o.dataset.olayU); // listedeki satır, kişinin profilini açar
       document.getElementById("activityList").classList.toggle("hidden");
     });
 

@@ -80,7 +80,6 @@
     ["hand", "kasetcalar", "Kasetçalar", 500],
     ["hand", "basketTopu", "Basketbol Topu", 220],
     ["hand", "semsiye", "Şemsiye", 220],
-    ["pelerin", "sirtCantasi", "Sırt Çantası", 400],
     ["pelerin", "melekKanat", "Melek Kanatları", 1500],
     ["pelerin", "yarasaKanat", "Yarasa Kanatları", 1300],
     ["kemer", "civiliKemer", "Çivili Kemer", 200],

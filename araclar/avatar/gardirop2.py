@@ -145,13 +145,6 @@ def semsiye(t):                                          # kapalı şemsiye, bas
     p=LIM; R(t,{44:(33,35),56:(33,35)},AHS); R(t,{41:(33,37),42:(33,38),43:(33,38)},AHS); R(t,{44:(37,38),46:(37,38)},AHS); S=R(t,{60:(32,36),64:(30,38),70:(30,38),92:(33,35)},p); ton(t,p)(1,(34,62,34,91),(36,64,35,88)); ton(t,p)(5,(32,64,33,86)); R(t,{74:(30,37),75:(30,37)},KBL); R(t,{93:(34,34),100:(34,34)},CEL)
 EL2={'kaykay':(kaykay,'yatay'),'kalpBalon':(balon,'dik'),'kasetcalar':(kasetc,'yatay'),'basketTopu':(topB,'yatay'),'semsiye':(semsiye,'dik')}
 # ---- sırt süsü
-def sirtC(t):
-    p=TRN2; S=R(t,{26:(22,36),27:(20,39),30:(18,41),51:(18,41),55:(20,40),56:(22,38)},p); t.ekle([q for q in S if q[0]>38],p,1); R(t,{42:(30,42),53:(30,42)},p); t.ekle([(x,43) for x in range(31,42)],p,5); t.koy(cz((33,32,40,32)),p.r[0]); t.koy([(39,33),(39,34)],K('ffe060'))
-def sirtA(t,e):                                          # askılar omuzdan DİK iner, koltuk altına doğru yana döner (eğik değil; Gürkan). 'yaka' katmanı
-    p=TRN2
-    for P_ in ({24:17,26:16,39:16,43:15,46:13},{24:25+e,26:24+e,37:24+e,40:26+e,43:29+e,45:31+e}):
-        S=R(t,{y:(x,x+3) for y,x in P_.items()},p,duz=True); I=[q for q in S if not t.k[q]]; t.ekle(I,p,4); t.ekle([q for q in I if (q[0]+1,q[1]) not in I],p,2)
-        x=P_[26]; t.koy([(x+1,35),(x+2,35)],CEL.r[4]); t.koy([(x+1,36),(x+2,36)],CEL.r[1])
 def melek(t):                                            # kavisli üst kemik, aşağı doğru yelpaze gibi açılan yuvarlak uçlu tüyler
     p=BEY
     for s,bx in ((-1,16),(1,27)):
@@ -173,7 +166,7 @@ def kanat_(p,tuy,ic):
                 for u in ((bx+s*20,33),(bx+s*14,41),(bx+s*6,47)): o=[q for q in yol((bx+s*10,11),u) if q in S and not t.k[q]]; t.koy(o,g.r[1]); t.koy([(x-s,y) for x,y in o if (x-s,y) in S and not t.k.get((x-s,y))],g.r[4])
                 t.koy([(bx+s*10,8),(bx+s*10,7),(bx+s*11,6)],BEY.r[2])
     return f
-SIRT={'sirtCantasi':(sirtC,sirtA),'melekKanat':(melek,None),'yarasaKanat':(kanat_(MRR,0,MRR),None)}
+SIRT={'melekKanat':(melek,None),'yarasaKanat':(kanat_(MRR,0,MRR),None)}
 # ---- kemer
 def civiliK(t,e): S=R(t,{47:(12,29),51:(12,29)},DER2); [t.koy([(x,48),(x,50)],CEL.r[5]) for x in (13,15,24,26,28)]; [t.koy([(x,49)],CEL.r[3]) for x in (14,25,27)]; R(t,{46:(17,22),52:(17,22)},CEL); t.koy(ala({48:(19,20),50:(19,20)}),K('14141c'))
 def zincirK(t,e):
@@ -195,4 +188,4 @@ RENKLI={'yirtikKot':AKT,'siyahYirtik':SYK,'bolKot':MVK,'ispanyolPaca':KOT2,'karg
 'oduncuGomlek':KRMZ,'cubukluForma':MRR,'basketForma':TRN2,'bomberCeket':ZYT,'kotCeket':MVK,'sismeMont':KRMZ,'baklavaKazak':YSL,'simsekKapuson':SYK,'retroEsofman':TRK,'poloTisort':MRC,
 'postalBot':VIS,'platformBot':SYK,'yuksekSpor':KRMZ,'neonSpor':LIM,'kovboyCizme':SUT,'kurkluBot':SUT,'parmakArasi':TRK,'makosen':VIS,
 'tersSapka':KBL,'kovaSapka':MOR2,'ressamSapka':BRD,'fotrSapka':FTR,'kisaBere':HDL,'kulakliSapka':HKI,'vizorSapka':PEMB,
-'yuzBandana':KRMZ,'kravat':LCV,'kalpBalon':KRMZ,'semsiye':LIM,'sirtCantasi':TRN2,'belCantasi':KBL,'orguEldiven':KRMZ}
+'yuzBandana':KRMZ,'kravat':LCV,'kalpBalon':KRMZ,'semsiye':LIM,'belCantasi':KBL,'orguEldiven':KRMZ}

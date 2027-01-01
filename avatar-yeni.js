@@ -137,8 +137,8 @@
     // uzun etek çizmenin üstüne iner
     const sira = l.includes("bottom:uzunetek") ? SIRA.flatMap(k => k === "alt" ? ["ayakust", "alt"] : k === "ayakust" ? [] : [k]) : SIRA;
     sira.forEach(k => l.forEach(ad => {
-      const v = V.parca[ad][k]; if (!v || (tek && (k === "bacak" || k === "el" && ad.startsWith("hand") || (k === "canta" || k === "yaka") && V.parca[ad].sirt))) return;
-      const kay = etli ? (ad === "body:sirtCantasi" ? (k === "sirt" ? 3 : 0) : k in SERT ? SERT[k] : null) : 0;
+      const v = V.parca[ad][k]; if (!v || (tek && (k === "bacak" || k === "el" && ad.startsWith("hand") || k === "canta" && V.parca[ad].sirt))) return;
+      const kay = etli ? (k in SERT ? SERT[k] : null) : 0;
       const d = v[e] || v[0]; if (!d) return;
       const ustAlti = ad.startsWith("top:"), kabanAlti = s.body === "kaban" && ustAlti; if ((kabanAlti || (ustAlti && ["kolejCeket", "bomberCeket", "kotCeket"].includes(s.body))) && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz
       const [x0, y0, tablo, sat] = d, R_ = k === "el" && ad.startsWith("hand:") ? { ...P, ten: elRenk } : P; kat++;

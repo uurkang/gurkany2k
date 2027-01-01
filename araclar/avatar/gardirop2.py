@@ -146,9 +146,12 @@ def semsiye(t):                                          # kapalı şemsiye, bas
 EL2={'kaykay':(kaykay,'yatay'),'kalpBalon':(balon,'dik'),'kasetcalar':(kasetc,'yatay'),'basketTopu':(topB,'yatay'),'semsiye':(semsiye,'dik')}
 # ---- sırt süsü
 def sirtC(t):
-    p=TRN2; S=R(t,{24:(22,34),25:(20,38),28:(18,40),50:(18,41),54:(20,40),55:(22,38)},p); t.ekle([q for q in S if q[0]>38],p,1); R(t,{40:(30,41),52:(30,41)},p); t.ekle([(x,41) for x in range(31,41)],p,5); R(t,{21:(27,32),24:(27,32)},p); t.koy(cz((33,29,40,29)),p.r[0]); t.koy([(40,30),(40,31)],K('ffe060'))
-def sirtA(t,e):
-    for a,b in (((17,26),(15,44)),((27+e,26),(26,44))): s=yol(a,b); t.koy([(x-1,y) for x,y in s],TRN2.r[0]); t.koy([(x+2,y) for x,y in s],TRN2.r[0]); t.koy(s,TRN2.r[4]); t.koy([(x+1,y) for x,y in s],TRN2.r[2])
+    p=TRN2; S=R(t,{26:(22,36),27:(20,39),30:(18,41),51:(18,41),55:(20,40),56:(22,38)},p); t.ekle([q for q in S if q[0]>38],p,1); R(t,{42:(30,42),53:(30,42)},p); t.ekle([(x,43) for x in range(31,42)],p,5); t.koy(cz((33,32,40,32)),p.r[0]); t.koy([(39,33),(39,34)],K('ffe060'))
+def sirtA(t,e):                                          # askılar omuzdan DİK iner, koltuk altına doğru yana döner (eğik değil; Gürkan). 'yaka' katmanı
+    p=TRN2
+    for P_ in ({24:17,26:16,39:16,43:15,46:13},{24:25+e,26:24+e,37:24+e,40:26+e,43:29+e,45:31+e}):
+        S=R(t,{y:(x,x+3) for y,x in P_.items()},p,duz=True); I=[q for q in S if not t.k[q]]; t.ekle(I,p,4); t.ekle([q for q in I if (q[0]+1,q[1]) not in I],p,2)
+        x=P_[26]; t.koy([(x+1,35),(x+2,35)],CEL.r[4]); t.koy([(x+1,36),(x+2,36)],CEL.r[1])
 def melek(t):                                            # kavisli üst kemik, aşağı doğru yelpaze gibi açılan yuvarlak uçlu tüyler
     p=BEY
     for s,bx in ((-1,16),(1,27)):

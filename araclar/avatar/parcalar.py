@@ -163,7 +163,7 @@ for _a,_f in G2.YUZ.items(): parca('face',_a,**{'sacust' if _a in ('kayakGozluk'
 for _a,_f in G2.BOYUN2.items(): parca('neck',_a,boyunluk=kup(_f))
 for _a,_f in G2.KUPE2.items(): parca('ear',_a,kupe=kup(_f))
 for _a,(_f,_i) in G2.EL2.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_i)
-for _a,(_f,_i) in G2.SIRT.items(): parca('body',_a,sirt=(lambda g:lambda t,e:(g(t),None)[1])(_f),**({'canta':_y(_i)} if _i else {}))
+for _a,(_f,_i) in G2.SIRT.items(): parca('body',_a,sirt=(lambda g:lambda t,e:(g(t),None)[1])(_f),**({'yaka':_y(_i)} if _i else {}))
 for _a,_f in G2.KEMER2.items(): parca('kemer',_a,alt=_y(_f))
 for _a,(_u,_i) in G2.ELDV.items(): parca('eldiven',_a,uzak=_y(_u),yakin=_y(_i))
 for _a,_p in G2.RENKLI.items():

@@ -65,6 +65,17 @@ window.Sifon = {
   const kodUret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => HARF[b % HARF.length]).join("");
   const kodYaz = (k) => k.slice(0, 4) + "-" + k.slice(4);
 
+  // ---------- Arşiv (Gürkan, 2 Ocak 2027) ----------
+  // Ana Tablo arşivlenince kilitlenir, tablo listelerinden kalkar; en az enAz kutusu olan üyelerin (ve yöneticinin) arşivinde kaset olarak durur.
+  // settings/general.anaArsiv: {at, enAz} = arşivde, false = arşivden çıkarıldı, hiç yoksa ANA_ARSIV geçerli. Özel tabloda arşivlemek = sezonu bitirmek.
+  const ANA_ARSIV = { at: Date.UTC(2027, 0, 1, 23, 30), enAz: 15 };
+  let anaKaset = false; // Kapsül'de arşivdeki Ana Tablo'ya bakılıyor
+  const anaArsivi = () => !api.anaVeri ? null : api.anaArsiv === undefined ? ANA_ARSIV : api.anaArsiv || null;
+  const anaBitti = () => !!anaArsivi();
+  const anaKasetim = () => !!uid && anaBitti() && anaDurum === "acik" && (api.isAdmin() || api.anaSayi(uid).n >= (anaArsivi().enAz || 0));
+  // Ana Tablo arşivdeyken onun yerine açılan tablo
+  const anaYerine = (haric) => benimkiler().find(id => id !== haric) || (acikVar ? ACIK : null);
+
   // ---------- Renkler tabloya özel ----------
   // Ana Tablo rengi users.color'da durur. Özel tabloda renk seçmemiş eski üyeler Ana Tablo renkleriyle görünmeye devam eder.
   const renkOf = (u, id) => { const k = api.users[u]; return (id && k?.renkler?.[id]) || k?.color || null; };
@@ -149,8 +160,8 @@ window.Sifon = {
   const acikHaftalar = () => [...Object.keys(gecmis).map(h => gecmis[h] || {}), buHafta()];
   const disKutu = (u) => (dis[u] || 0) + acikHaftalar().reduce((t, m) => t + Object.values(m).filter(x => x === u).length, 0);
   // Üye olduğu tablosu olmayan herkes (ve giriş yapmayanlar) herkese açık tabloyu görür
-  const yeniMi = () => !benimkiler().length && anaDurum !== "acik" && anaDurum !== "yukleniyor" && (!uid || uyelikHazir);
-  function varsayilan() { if (acikVar && !aktif && yeniMi()) sec(ACIK, true); }
+  const yeniMi = () => !benimkiler().length && (anaDurum !== "acik" || anaBitti()) && anaDurum !== "yukleniyor" && (!uid || uyelikHazir);
+  function varsayilan() { if (acikVar && !aktif && !anaKaset && yeniMi()) sec(ACIK, true); }
   function acikGorunen() {
     const m = {};
     for (const k in acikVeri) { const v = acikVeri[k], u = api.users[v.u]; m[k] = { minute: k, ownerUid: u ? v.u : null, color: v.c, author: u?.name || "?", note: v.e }; }
@@ -261,7 +272,7 @@ window.Sifon = {
   }
 
   // ---------- Vitrin: üye olmayanlar sadece renkleri, kişileri ve dakikaları görür ----------
-  const anaVitrin = () => !aktif && (anaDurum === "kapali" || anaDurum === "giris");
+  const anaVitrin = () => !aktif && !anaBitti() && (anaDurum === "kapali" || anaDurum === "giris");
   const vitrin = () => !!harita && (aktif ? izle : anaVitrin());
   function haritaAyarla() {
     const ist = aktif ? (izle ? haritaAdi(aktif, acikSezon) : null) : (anaVitrin() ? "ana" : null);
@@ -363,16 +374,18 @@ window.Sifon = {
   }
 
   // ---------- Tablo açma / kapama ----------
-  function tabloKapat() { tabloBirak.forEach(f => f()); tabloBirak = []; aktif = null; izle = false; arsiv = false; acikSezon = 0; veri = {}; veriHazir = false; mesaj = ""; }
+  function tabloKapat() { tabloBirak.forEach(f => f()); tabloBirak = []; aktif = null; anaKaset = false; izle = false; arsiv = false; acikSezon = 0; veri = {}; veriHazir = false; mesaj = ""; }
 
   function sec(id, sessiz, eskiSezon) {
-    if (!sessiz) { api.closeModals(); panelKapat(); ilkSecim = true; } tabloKapat();
+    const kaset = id === "ana"; if (kaset) id = null; // "ana" = arşivdeki Ana Tablo'ya bak, null = Ana Tablo (arşivdeyse yerine başka tablo)
+    if (!id && !kaset && anaBitti()) id = anaYerine(aktif);
+    if (!sessiz) { api.closeModals(); panelKapat(); ilkSecim = true; } tabloKapat(); anaKaset = kaset;
     if (id === ACIK) { aktif = ACIK; acikDinle(); api.refresh(); ciz(); return; }
     aktif = id; izle = !!id && !(uid && uyelik[id]);
     acikSezon = id ? sezonNo(id) : 0;
     if (id && !izle && eskiSezon >= 0 && eskiSezon < acikSezon) { acikSezon = eskiSezon; arsiv = true; }
     if (izle) { api.refresh(); ciz(); return; }
-    try { if (uid) localStorage.setItem("sonTablo:" + uid, id || ""); } catch (e) {}
+    try { if (uid && !kaset) localStorage.setItem("sonTablo:" + uid, id || ""); } catch (e) {}
     if (id) {
       const no = acikSezon, eski = arsiv, benim = () => aktif === id && acikSezon === no && arsiv === eski;
       if (!eski) sezonDuyur(id, no);
@@ -473,6 +486,7 @@ window.Sifon = {
     if (!s.exists()) throw new Error("Bu kod geçersiz ya da kurucu kodu yenilemiş.");
     const id = s.data().board;
     if (id === "ana") {
+      if (anaBitti() && anaDurum !== "acik") throw new Error("Bu tablo arşivlendi, artık yeni üye almıyor.");
       if (anaDurum !== "acik") {
         if (!await renkIste(null, anaAd())) throw new Error(RENK_YOK);
         try { await api.fs.setDoc(D("mainMembers", uid), { kod }); } catch (e) { throw new Error(`${anaAd()} tablosuna katılamadın, tekrar dene.`); }
@@ -601,24 +615,25 @@ window.Sifon = {
       ilkSecim = true;
       let son = ""; try { son = localStorage.getItem("sonTablo:" + uid) || ""; } catch (e) {}
       const b = benimkiler();
-      const hedef = b.includes(son) ? son : null; // yoksa ana ekranda Ana Tablo durur
+      const hedef = b.includes(son) ? son : anaBitti() ? b[0] : null; // yoksa ana ekranda Ana Tablo durur
       if (hedef) return sec(hedef);
       if (herkese() && !yeniMi()) return sec(null); // giriş yapınca Ana Tablo üyesi olduğu anlaşıldı
       varsayilan();
     }
-    karsilaCiz();
+    if (!aktif && !anaKaset && anaBitti() && (!uid || (ilkSecim && uyelikHazir && listeDurum === "hazir"))) { const y = anaYerine(); if (y) return sec(y, true); }
+    karsilaCiz(); anaDuyur();
     if (bekleyenKur && giris() && listeDurum === "hazir") setTimeout(() => { if (bekleyenKur) kurmayaGit(); }, 0);
     haritaAyarla();
     const gizli = (x) => $(x).classList.contains("hidden");
     if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
     const v = vitrin(), t = herkese() ? { name: ACIK_AD } : aktif && liste[aktif], bar = $("tabloBar");
     // Başlık = açık olan tablo. Dokununca liste açılır; yönetim işleri "Yönet" arkasında durur.
-    const diger = Object.keys(liste).length, yonet = herkese() ? false : aktif ? !izle : anaDurum === "acik", kurucu = aktif ? aktif === uid : api.isAdmin(), renk = renkim();
+    const diger = Object.keys(liste).length, yonet = herkese() ? false : aktif ? !izle : anaDurum === "acik" && (!anaBitti() || api.isAdmin()), kurucu = aktif ? aktif === uid : api.isAdmin(), renk = renkim();
     if (barAcik === "yonet" && !yonet) barAcik = "";
     const durum = (id) => id === uid && uid ? "Senin tablon" : (id ? uyelik[id] : anaDurum === "acik") ? "Üyesin" : "Sadece renkler";
     const satir = (id, ad) => { const s = (aktif || "") === id; return `<button type="button" data-tb-sec="${esc(id)}" class="tb-satir ${s ? "secili" : ""}" aria-pressed="${s}"><b>${ad}</b><span>${s ? "Şu an açık" : durum(id)}</span></button>`; };
     const bitis = t && !herkese() && !arsiv ? sezonBitis(aktif) : 0;
-    const altYazi = herkese() ? "Her pazartesi sıfırlanır" : arsiv ? `${acikSezon + 1}. sezon · bitti, arşiv` : t ? (bitis ? `${kalanYaz(bitis)} · ${acikSezon + 1}. sezon` : acikSezon ? `${acikSezon + 1}. sezon` : "Kurucu: " + esc(adOf(aktif))) : diger ? `${diger} tablo daha var` : "Tablo kur ya da katıl";
+    const altYazi = herkese() ? "Her pazartesi sıfırlanır" : anaKaset ? "Arşivdeki kaset" : arsiv ? `${acikSezon + 1}. sezon · bitti, arşiv` : t ? (bitis ? `${kalanYaz(bitis)} · ${acikSezon + 1}. sezon` : acikSezon ? `${acikSezon + 1}. sezon` : "Kurucu: " + esc(adOf(aktif))) : diger ? `${diger} tablo daha var` : "Tablo kur ya da katıl";
     bar.innerHTML = `
       <div class="tb-bas">
         <button type="button" data-tb-ac="sec" class="tb-ad" aria-expanded="${barAcik === "sec"}" aria-controls="tbSecim">
@@ -627,16 +642,18 @@ window.Sifon = {
         ${yonet ? `<button type="button" data-tb-ac="yonet" class="tb-yonet" aria-expanded="${barAcik === "yonet"}">${kurucu ? "Yönet" : "Seçenekler"}</button>` : ""}
       </div>
       ${barAcik === "sec" ? `<div id="tbSecim" class="tb-acilan ${barYeni}">
-        <div class="tb-liste">${acikVar ? `<button type="button" data-tb-sec="${ACIK}" class="tb-satir ${herkese() ? "secili" : ""}" aria-pressed="${herkese()}"><b>${ACIK_AD}</b><span>${herkese() ? "Şu an açık" : "Herkes katılabilir"}</span></button>` : ""}${satir("", esc(anaAd()))}${secenekler().map(id => satir(id, esc(liste[id].name))).join("")}</div>
-        <div class="tb-alt"><button type="button" data-tb-sunucu class="tb-kur">+ Tablo kur ya da katıl</button>${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tb-duz">Tüm tablolar</button>` : ""}</div>
+        <div class="tb-liste">${acikVar ? `<button type="button" data-tb-sec="${ACIK}" class="tb-satir ${herkese() ? "secili" : ""}" aria-pressed="${herkese()}"><b>${ACIK_AD}</b><span>${herkese() ? "Şu an açık" : "Herkes katılabilir"}</span></button>` : ""}${anaBitti() ? "" : satir("", esc(anaAd()))}${secenekler().map(id => satir(id, esc(liste[id].name))).join("")}</div>
+        <div class="tb-alt"><button type="button" data-tb-sunucu class="tb-kur">+ Tablo kur ya da katıl</button>${Object.keys(liste).length > secenekler().length ? `<button type="button" data-tb-sunucu class="tb-duz">Tüm tablolar</button>` : ""}${kasetler().length ? `<button type="button" data-tb-arsiv class="tb-duz">Arşiv</button>` : ""}</div>
       </div>` : ""}
       ${barAcik === "yonet" ? `<div class="tb-acilan tb-isler ${barYeni}">
         ${aktif && sezonNo(aktif) ? Array.from({ length: sezonNo(aktif) + 1 }, (_, i) => sezonNo(aktif) - i).slice(0, 12).map(n => `<button type="button" data-tb-sezon="${n}" class="tb-satir ${n === acikSezon ? "secili" : ""}" aria-pressed="${n === acikSezon}"><b>${n + 1}. sezon</b><span>${n === acikSezon ? "Şu an açık" : n === sezonNo(aktif) ? "Devam ediyor" : "Arşiv"}</span></button>`).join("") : ""}
-        <button type="button" data-tb-renk class="tb-satir"><b>Rengimi değiştir</b>${renk ? `<i class="tb-renk" style="background:${esc(renk)}"></i>` : "<span>Seçilmedi</span>"}</button>
+        ${anaKaset ? `<button type="button" data-tb-anageri class="tb-satir"><b>Arşivden çıkar</b><span>Tablo yeniden açılır</span></button>` : `<button type="button" data-tb-renk class="tb-satir"><b>Rengimi değiştir</b>${renk ? `<i class="tb-renk" style="background:${esc(renk)}"></i>` : "<span>Seçilmedi</span>"}</button>
+        ${kurucu && !arsiv ? `<button type="button" data-tb-arsivle class="tb-satir"><b>Tabloyu arşivle</b><span>Kasete alınır</span></button>` : ""}
         ${aktif ? (kurucu ? `<button type="button" data-tb-panel class="tb-satir"><b>Tablo ayarları</b><span>Ad, davet, sezon</span></button>` : `<button type="button" data-tb-ayril class="tb-satir"><b>Tablodan ayrıl</b></button>`)
           : !kurucu ? "" : `${anaKod ? `<div class="tb-kod"><span>Davet kodu</span><b>${kodYaz(anaKod)}</b>${btn("data-tb-anakopya", "Kopyala")}${btn("data-tb-anayeni", "Yenile")}</div>` : `<button type="button" data-tb-anakod class="tb-satir"><b>Davet kodunu göster</b></button>`}
-             <button type="button" data-tb-anaad class="tb-satir"><b>Tablo adını değiştir</b></button>`}
+             <button type="button" data-tb-anaad class="tb-satir"><b>Tablo adını değiştir</b></button>`}`}
       </div>` : ""}
+      ${anaKaset ? `<div class="tp-ek flex items-center justify-between gap-2"><span>Bu tablo arşivde. Notlar okunur, yeni kutu doldurulmaz.</span>${btn("data-tb-arsiv", "Arşive dön", "shrink-0")}</div>` : ""}
       ${arsiv ? `<div class="tp-ek flex items-center justify-between gap-2"><span>Bitmiş bir sezona bakıyorsun. Notlar okunur, yeni kutu doldurulmaz.</span>${btn(`data-tb-sezon="${sezonNo(aktif)}"`, "Yeni sezona dön", "shrink-0")}</div>` : ""}
       ${t && !arsiv && (mesaj || (sure() && !izle)) ? `<div class="tp-ek">
         ${mesaj ? `<div class="whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
@@ -645,7 +662,7 @@ window.Sifon = {
       ${v && !window.Nobetci?.tabloMu(aktif) ? `<div class="tp-ek flex items-center justify-between gap-2">
         <div class="flex-1 min-w-0"><b>🔒 Notlar üyelere özel.</b> Okumak için üye ol.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap", "shrink-0") : btn("data-tb-sunucu", "Kodla katıl", "shrink-0")}</div>` : ""}`;
-    const kapali = !aktif && anaDurum !== "acik" && !v;
+    const kapali = !aktif && (anaDurum !== "acik" || (anaBitti() && !anaKaset)) && !v;
     $("tabloNotlar").style.display = v || izle || herkese() ? "none" : "";
     $("tabloIcerik").style.display = kapali ? "none" : "";
     $("tabloAraclar").style.display = kapali ? "none" : "";
@@ -657,7 +674,7 @@ window.Sifon = {
         hata: ["Tabloya ulaşılamadı", "Bağlantını kontrol et, birazdan kendiliğinden tekrar denenecek."],
         giris: ["Tablo hazırlanıyor", "Renkler birazdan burada görünecek. Üyeysen giriş yap."],
         kapali: ["Tablo hazırlanıyor", "Renkler birazdan burada görünecek."]
-      }[anaDurum];
+      }[anaDurum === "acik" ? "yukleniyor" : anaDurum];
       k.innerHTML = `<div class="win-inset-dark p-6 text-white text-center">
         <div style="font-size:40px;line-height:1.2;">🧻</div>
         <h2 class="font-pixel text-sm text-[#00f0ff] my-2">${b}</h2><p class="text-xs text-gray-300 mx-auto" style="max-width:460px;">${m}</p>
@@ -717,12 +734,13 @@ window.Sifon = {
         </form>
       </div>
       <h3 class="sn-ara-baslik">Tablolarım</h3>
-      <div id="tbBenim" class="sn-liste"></div>
+      <div id="tbBenim"></div>
       <div id="tbDigerAlan">
         <div class="sn-ust"><h3 class="sn-ara-baslik">Diğer tablolar</h3><input id="tbAra" type="search" aria-label="Tablo ya da kurucu ara" placeholder="Ara" /></div>
         <p class="sn-alt">Renklere herkes bakabilir, notları sadece üyeler okur.</p>
         <div id="tbListe" class="sn-liste sn-iki"></div>
       </div></div>`;
+    window.ArsivTv?.kur($("tbBenim"), { api, sunucular, kasetler, oku, notlar, girisli: giris, buyukAc: (k) => { if (k.ana) sec("ana"); else sec(k.id, false, k.n); api.goCapsule(); } });
     $("tbAra").addEventListener("input", (e) => { arama = e.target.value; listeCiz(); });
     $("tbSure").addEventListener("click", (e) => { const b = e.target.closest("[data-sure]"); if (b) { api.playSfx("click"); yeniSure = +b.dataset.sure; sureCiz(); } });
     $("tbGun").addEventListener("click", (e) => { const b = e.target.closest("[data-gun]"); if (b) { api.playSfx("click"); yeniGun = +b.dataset.gun; sureCiz(); } });
@@ -791,25 +809,94 @@ window.Sifon = {
     if (benim && acikForm === "kur") formAc("");
     listeCiz();
   }
-  function kart(id, ad, kurucu, tur) { // tur: benim | uye | diger
-    const ana = !id, u = api.users[kurucu], suan = (aktif || "") === id;
-    return `<div class="sn-kart ${tur === "benim" ? "sn-benim" : ""}">
+  function kart(id, ad, kurucu) { // üye olunmayan tablo
+    const ana = !id, u = api.users[kurucu];
+    return `<div class="sn-kart">
       <div class="sn-kisi">${u ? `<img src="${api.avatarHeadUrl(kurucu)}" alt="" style="background:${esc(u.color || "#ccc")};" />` : `<span class="sn-bos" aria-hidden="true">🧻</span>`}
-        <div class="min-w-0 flex-1"><b>${esc(ad)}</b><span>${tur === "benim" ? "👑 Senin tablon" : "Kurucu: " + esc(adOf(kurucu))}</span>${!ana && sezonBitis(id) ? `<span>${kalanYaz(sezonBitis(id))} · ${sezonNo(id) + 1}. sezon</span>` : ""}</div>
-        ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}${api.isAdmin() && ana ? btn('data-tb-anaad title="Adını değiştir" aria-label="Adını değiştir"', "✎") : ""}</div>
-      ${tur === "benim" && kodum ? `<div class="sn-kod"><span>Davet kodu</span><b data-ham>${esc(kodYaz(kodum))}</b><button type="button" data-sn-davet class="sn-dugme sn-yesil">Daveti paylaş</button></div>` : ""}
-      <div class="sn-is"><button type="button" data-tb-gir="${esc(id)}" class="sn-dugme ${tur === "diger" ? "" : "sn-koyu"}">${tur === "diger" ? "Renklere bak" : suan ? "Şu an açık" : "Aç"}</button>${tur === "benim" ? `<button type="button" data-tb-panel class="sn-dugme">Yönet</button>` : ""}</div>
+        <div class="min-w-0 flex-1"><b>${esc(ad)}</b><span>${"Kurucu: " + esc(adOf(kurucu))}</span>${!ana && sezonBitis(id) ? `<span>${kalanYaz(sezonBitis(id))} · ${sezonNo(id) + 1}. sezon</span>` : ""}</div>
+        ${api.isAdmin() && !ana && id !== uid ? btn(`data-tb-ad="${esc(id)}" title="Uygunsuz adı değiştir"`, "✎") : ""}</div>
+      <div class="sn-is"><button type="button" data-tb-gir="${esc(id)}" class="sn-dugme">Renklere bak</button></div>
     </div>`;
+  }
+  // ---- Tablolar sayfasındaki TV'nin verisi (görünümü arsiv-tv.js) ----
+  function sunucular() { // kanal 1: üye olduklarım
+    const s = (id) => {
+      const t = liste[id], benim = id === uid, b = id && sezonBitis(id), uye = id ? uyeSayisi(id) : 0;
+      return { k: "s:" + (id || "ana"), id, n: id ? sezonNo(id) : 0, ana: !id, canli: true, gir: id, benim, ad: id ? t.name : anaAd(), acik: (aktif || "") === id && !arsiv, kod: benim && kodum ? kodYaz(kodum) : "",
+        kurucuYazi: benim ? "👑 Senin tablon" : `Kurucu: ${esc(adOf(id || api.adminUid))}`, alt: id ? `<span>${uye} üye</span><span>${b ? `${kalanYaz(b)} · ${sezonNo(id) + 1}. sezon` : sezonNo(id) ? `${sezonNo(id) + 1}. sezon` : ""}</span>` : "" };
+    };
+    if (!uid) return [];
+    return [...benimkiler().filter(id => id === uid), ...(anaDurum === "acik" && !anaBitti() ? [""] : []), ...benimkiler().filter(id => id !== uid)].map(s);
+  }
+  const uyeSayisi = (id) => Object.keys(api.users).filter(u => u === id || (Array.isArray(api.users[u].tablolar) && api.users[u].tablolar.includes(id))).length;
+  const bosSezon = new Set(); // hiç kutu doldurulmamış sezonun kaseti olmaz
+  function kasetler() { // kanal 2: arşiv
+    const l = []; if (!uid) return l;
+    if (anaKasetim()) { const n = Object.keys(api.anaVeri).length, e = `${n.toLocaleString("tr-TR")} kutu`; l.push({ k: "ana", ana: true, n: 0, ad: anaAd(), alt: e, etiket: e }); }
+    for (const id of benimkiler()) for (let n = sezonNo(id) - 1; n >= 0; n--) if (!bosSezon.has(id + "~" + n)) { const e = `${n + 1}. sezon`; l.push({ k: id + "~" + n, id, n, ad: liste[id].name, alt: e, etiket: e }); }
+    return l;
+  }
+  async function oku(k) { // {n, kutu: {dakika: {c: renk}}}
+    const m = {};
+    if (k.ana) for (const x in api.anaVeri) m[x] = { c: api.anaVeri[x].color || "#00f0ff" };
+    else {
+      const s = await api.fs.getDoc(D("haritalar", haritaAdi(k.id, k.n))), h = (s.exists() && s.data().k) || {};
+      for (const x in h) m[x] = { c: renkOf(h[x], k.id) || "#9e9e9e" };
+      if (!k.canli && !Object.keys(m).length && !s.metadata?.fromCache) bosSezon.add(k.k);
+    }
+    return { n: Object.keys(m).length, kutu: m };
+  }
+  async function notlar(k) { // kaset takılınca: kutular sahipleri ve notlarıyla (üyeye açık)
+    let v = api.anaVeri; const m = {};
+    if (!k.ana) { v = {}; (await api.fs.getDocs(C(...kutular(k.id, k.n)))).forEach(d => { v[d.id] = d.data(); }); }
+    for (const x in v) { const e = v[x], u = api.ownerOf(e), gizli = !!window.Sosyal?.engelli(u); m[x] = { c: (!k.ana && api.users[u] && renkOf(u, k.id)) || e.color || "#00f0ff", ad: api.users[u]?.name || e.author || "Eski kayıt", not: gizli ? "" : e.note || "", gizli }; }
+    return m;
+  }
+
+  // ---- Arşivleme ----
+  async function arsivle(id) { // id yoksa Ana Tablo (sadece yönetici)
+    if (id ? id !== uid || !liste[uid] : !api.isAdmin()) return;
+    const no = id ? sezonNo(id) : 0, ad = id ? liste[id].name : anaAd(), olmadi = () => { api.playSfx("error"); api.dialog({ title: "OLMADI", message: "Tablo arşivlenemedi, tekrar dene." }); };
+    let n; try { n = (await oku({ k: "", ana: !id, id, n: no, canli: true })).n; } catch (e) { return olmadi(); }
+    if (!n) return api.dialog({ title: "TABLO BOŞ", message: "Arşivlemek için tabloda en az bir dolu kutu olmalı." });
+    if (!await api.dialog({ title: "TABLOYU ARŞİVLE", confirm: true, message: id ? `"${ad}" bugünkü haliyle kasete alınır ve üyelerin arşivine girer. Tablo boşalır, yeni sezon başlar. Bu geri alınamaz. Arşivleyeyim mi?`
+      : `"${ad}" kasete alınır: yeni kutu doldurulmaz, en az ${ANA_ARSIV.enAz} kutusu olanların arşivinde görünür. İstersen sonra arşivden çıkarabilirsin. Arşivleyeyim mi?` })) return;
+    const kaset = id ? { k: id + "~" + no, id, n: no, ad, alt: `${no + 1}. sezon`, etiket: `${no + 1}. sezon` } : { k: "ana", ana: true, n: 0, ad, alt: "", etiket: `${n.toLocaleString("tr-TR")} kutu` };
+    try {
+      if (id) {
+        try { localStorage.setItem(`sezonGordu:${uid}:${id}`, no + 1); } catch (e) {} // kaset animasyonu varken "yeni sezon" penceresi çıkmasın
+        const x = { gun: liste[id].gun || 0, bas: Date.now(), ilk: no + 1 }; await api.fs.updateDoc(D("boards", id), x); liste[id] = { ...liste[id], ...x };
+      } else { const at = Date.now(); duyurdum(at); await api.anaArsivYaz({ at, enAz: ANA_ARSIV.enAz }); }
+    } catch (e) { console.warn(e); return olmadi(); }
+    window.ArsivTv?.unut("s:" + (id || "ana")); panelKapat(); barAcik = ""; api.goCapsule(); sec(id || null);
+    window.ArsivTv?.cikar(kaset, { baslik: `${ad} arşivlendi`, yazi: "Kaseti Tablolar sayfasındaki arşivde bulabilirsin." });
+  }
+  async function anaGeri() {
+    if (!api.isAdmin() || !await api.dialog({ title: "ARŞİVDEN ÇIKAR", confirm: true, message: `"${anaAd()}" yeniden açılsın mı? Üyeler kutu doldurmaya devam edebilir.` })) return;
+    try { await api.anaArsivYaz(false); api.playSfx("lock"); sec(null); } catch (e) { api.playSfx("error"); api.dialog({ title: "OLMADI", message: "Arşivden çıkarılamadı, tekrar dene." }); }
+  }
+  // Ana Tablo arşivlendikten sonra üyenin ilk girişi: kaset bir kere yuvadan çıkar (azı olanlara kısa açıklama)
+  const duyurdum = (at) => { try { localStorage.setItem("kasetGordu:" + uid, at); } catch (e) {} };
+  let duyuruyor = false;
+  function anaDuyur() {
+    if (duyuruyor || !uid || !anaBitti() || anaDurum !== "acik" || !ilkSecim || !giris() || !aktif || $("tab-capsule").classList.contains("hidden")) return;
+    const at = anaArsivi().at, u = uid; try { if (+localStorage.getItem("kasetGordu:" + u) >= at) return; } catch (e) { return; }
+    duyuruyor = true;
+    setTimeout(() => {
+      duyuruyor = false; if (uid !== u || !anaBitti() || $("tab-capsule").classList.contains("hidden")) return;
+      const k = kasetler().find(x => x.ana); duyurdum(at);
+      if (k) window.ArsivTv?.cikar(k, { baslik: `${k.ad} arşivlendi`, yazi: "Notlar ve kutular kasette duruyor. Kaset, Tablolar sayfasındaki arşivinde." });
+      else api.dialog({ title: "TABLO ARŞİVLENDİ", message: `"${anaAd()}" arşive kalktı. Kaseti, tabloda en az ${anaArsivi().enAz} kutusu olanların arşivinde duruyor.` });
+    }, 1500);
   }
   function listeCiz() {
     const q = arama.trim().toLocaleLowerCase("tr"), yonetici = api.adminUid, anaUye = anaDurum === "acik";
     const hepsi = Object.entries(liste).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-    const uye = hepsi.filter(([id]) => id !== uid && uyelik[id]), diger = [...hepsi.filter(([id]) => id !== uid && !uyelik[id]), ...(window.Nobetci?.tablolar() || []).filter(id => liste[id]).map(id => [id, liste[id]])];
+    const diger = [...hepsi.filter(([id]) => id !== uid && !uyelik[id]), ...(window.Nobetci?.tablolar() || []).filter(id => liste[id]).map(id => [id, liste[id]])];
     const uyar = (ad, k) => !q || ad.toLocaleLowerCase("tr").includes(q) || adOf(k).toLocaleLowerCase("tr").includes(q);
-    const benimki = (uid && liste[uid] ? kart(uid, liste[uid].name, uid, "benim") : "") + (anaUye ? kart("", anaAd(), yonetici, "uye") : "") + uye.map(([id, t]) => kart(id, t.name, id, "uye")).join("");
-    $("tbBenim").innerHTML = benimki || `<p class="sn-yok">${giris() ? "Henüz bir tablon yok. Yukarıdan kur ya da bir kodla katıl." : "Tablolarını görmek için giriş yap."}</p>`;
-    const d = (!anaUye && uyar(anaAd(), yonetici) ? kart("", anaAd(), yonetici, "diger") : "") + diger.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id, "diger")).join("");
-    const adet = diger.length + (anaUye ? 0 : 1);
+    window.ArsivTv?.ciz();
+    const anaGoster = !anaUye && !anaBitti(), d = (anaGoster && uyar(anaAd(), yonetici) ? kart("", anaAd(), yonetici) : "") + diger.filter(([id, t]) => uyar(t.name, id)).map(([id, t]) => kart(id, t.name, id)).join("");
+    const adet = diger.length + (anaGoster ? 1 : 0);
     const acikKart = acikVar && !q ? `<div class="sn-kart"><div class="sn-kisi"><span class="sn-bos" aria-hidden="true">🌍</span><div class="min-w-0 flex-1"><b>${ACIK_AD}</b><span>Her pazartesi sıfırlanır</span></div></div><div class="sn-is"><button type="button" data-tb-gir="${ACIK}" class="sn-dugme sn-koyu">${herkese() ? "Şu an açık" : "Aç"}</button></div></div>` : "";
     $("tbDigerAlan").classList.toggle("hidden", !adet && !acikKart); $("tbAra").classList.toggle("hidden", adet < 7 && !q);
     $("tbListe").innerHTML = acikKart + d || `<p class="sn-yok">Aramana uyan tablo yok.</p>`;
@@ -844,7 +931,7 @@ window.Sifon = {
             <button type="submit" class="sn-ana">Kaydet</button><p data-ayarnot role="status" class="font-bold"></p>
           </form>
           <p>Uygunsuz bir notu silmek için tabloda o kutuya dokun, "Kutuyu sil" düğmesi sadece sende çıkar.</p>
-          <button type="button" data-yenisezon class="sn-dugme" style="width:100%">Yeni sezonu şimdi başlat</button>
+          <button type="button" data-yenisezon class="sn-dugme" style="width:100%">Tabloyu arşivle</button>
           <button type="button" data-sil class="sn-sil">Tabloyu tamamen sil</button>
         </section>
       </div></div>`;
@@ -886,11 +973,7 @@ window.Sifon = {
       api.playSfx("click");
       if ("kapat" in b.dataset) return panelKapat();
       if ("sil" in b.dataset) { panelKapat(); return sil(); }
-      if ("yenisezon" in b.dataset) {
-        if (!await api.dialog({ title: "YENİ SEZON", confirm: true, message: "Bu sezon hemen biter ve arşive girer, bütün kutular yeniden boşalır. Başlatayım mı?" })) return;
-        try { const x = liste[uid]; await api.fs.updateDoc(D("boards", uid), { gun: x.gun || 0, bas: Date.now(), ilk: sezonNo(uid) + 1 }); api.playSfx("lock"); panelKapat(); } catch (err) { hata(err); }
-        return;
-      }
+      if ("yenisezon" in b.dataset) return arsivle(uid);
       if (b.dataset.sekme) return sekmeAc(b.dataset.sekme);
       if ("kopya" in b.dataset) return kopyala(b, kodYaz(kod));
       if ("paylas" in b.dataset) return davetPaylas(b, kod, t.name);
@@ -955,11 +1038,14 @@ window.Sifon = {
   function init(a) {
     api = a; iskelet(); ciz();
     document.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad],[data-tb-kur],[data-tb-kap],[data-tb-sezon]"); if (!b) return;
+      const b = e.target.closest("[data-tb-ac],[data-tb-renk],[data-tb-sec],[data-tb-gir],[data-tb-sunucu],[data-tb-giris],[data-tb-panel],[data-tb-ayril],[data-tb-ad],[data-tb-git],[data-tb-anakod],[data-tb-anayeni],[data-tb-anakopya],[data-tb-anaad],[data-tb-kur],[data-tb-kap],[data-tb-sezon],[data-tb-arsiv],[data-tb-arsivle],[data-tb-anageri]"); if (!b) return;
       const d = b.dataset; api.playSfx("click");
       if ("tbAc" in d) { barAcik = barAcik === d.tbAc ? "" : d.tbAc; barYeni = "yeni"; ciz(); barYeni = ""; $("tabloBar").querySelector(`[data-tb-ac="${d.tbAc}"]`)?.focus({ preventScroll: true }); return; }
-      if (["tbSec", "tbSezon", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad"].some(x => x in d)) barAcik = "";
+      if (["tbSec", "tbSezon", "tbSunucu", "tbPanel", "tbAyril", "tbAnaad", "tbArsiv", "tbArsivle", "tbAnageri"].some(x => x in d)) barAcik = "";
       if ("tbSec" in d) { const h = d.tbSec || null; if (h === (aktif || null)) ciz(); else sec(h); }
+      else if ("tbArsiv" in d) { ciz(); window.ArsivTv?.git(); }
+      else if ("tbArsivle" in d) { ciz(); arsivle(aktif); }
+      else if ("tbAnageri" in d) { ciz(); anaGeri(); }
       else if ("tbSezon" in d) sec(aktif, false, +d.tbSezon);
       else if ("tbGir" in d) { sec(d.tbGir || null); api.goCapsule(); }
       else if ("tbSunucu" in d) document.querySelector('.y2k-tab[data-tab="servers"]').click();
@@ -999,7 +1085,7 @@ window.Sifon = {
 
   // TV'nin kanal düğmesi: sıradaki tabloya geçer
   function sonraki() {
-    const k = [...(acikVar ? [ACIK] : []), null, ...secenekler()], i = (k.indexOf(aktif || null) + 1) % k.length;
+    const k = [...(acikVar ? [ACIK] : []), ...(anaBitti() ? [] : [null]), ...secenekler()], i = (k.indexOf(aktif || null) + 1) % k.length;
     if (k.length > 1) { barAcik = ""; sec(k[i]); }
     return { no: i + 1, ad: k[i] === ACIK ? ACIK_AD : k[i] ? liste[k[i]].name : anaAd(), tek: k.length < 2 };
   }
@@ -1010,7 +1096,7 @@ window.Sifon = {
     acikKutu, get herkese() { return herkese(); }, get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? [...kutular(aktif, acikSezon), key] : ["minutes", key],
     disKutu, disTopla, acikHaftalar, get disHazir() { return disHazir; }, get surum() { return surum; },
-    get arsiv() { return arsiv; }, get sezon() { return acikSezon; }, sezonNo, sec, uyeOl, get liste() { return liste; }, uyeMi: (id) => !!uyelik[id],
+    get arsiv() { return arsiv || (!aktif && anaBitti()); }, get sezon() { return acikSezon; }, sezonNo, sec, uyeOl, get liste() { return liste; }, uyeMi: (id) => !!uyelik[id],
     adi: (id) => !id || id === "ana" ? anaAd() : id === ACIK ? ACIK_AD : liste[id]?.name || "",
     uyeleri: (id) => Object.keys(api.users).filter(u => u === id || (Array.isArray(api.users[u].tablolar) && api.users[u].tablolar.includes(id))),
     tepki(key, r) { if (veri[key]) veri[key] = { ...veri[key], reactions: r }; }

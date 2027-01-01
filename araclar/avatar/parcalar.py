@@ -109,7 +109,7 @@ from kucuk import kucult
 # Şapka ölçüleri (Gürkan: şapka kafaya geçer, küçük durur; ölçü en kabarık saça göre DEĞİL kafaya göre)
 OLCU={'sapka':(.86,.84),'bere':(.83,.8),'bandana':(.88,.9),'tac':(.86,.86,8,2),'kedi':(.9,.9,10,2),'tavsan':(.9,.84,10,2),'noelSapka':(.84,.84),'cinSapka':(.84,.84),'geyikBoynuz':(.86,.86,9,1),
  'sarik':(.84,.84),'bone':(.86,.84),'kovboy':(.78,.8),'silindir':(.82,.82),'asciSapka':(.82,.8),'ruloSapka':(.64,.6,5),'tesisatciSapka':(.84,.84),'kahramanSapka':(.82,.84),'soganKask':(.84,.86,23),'kareKafa':(.84,.86,23),'uzayKask':(.86,.88,24,2),
- 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2)}
+ 'ninjaBant':(.88,.9),'hasirSapka':(.78,.82),'buyucuSapka':(.78,.82),'dedektif':(.85,.85),'balikciSapka':(.78,.84),'korsanSapka':(.8,.84),'altinKlozet':(.86,.88,27),'partiSapka':(.8,.8,6),'samurayKask':(.85,.85),'agacSapka':(.76,.78),'horozMaske':(.86,.86,24,2),'tersSapka':(.86,.84),'kovaSapka':(.84,.84),'ressamSapka':(.84,.84),'fotrSapka':(.82,.82),'kisaBere':(.84,.84),'kulakliSapka':(.88,.88),'vizorSapka':(.86,.86),'kurbagaSapka':(.86,.86)}
 def olc(ad,f):
     if ad not in OLCU: return f
     sx,sy,*g=OLCU[ad]; return kucult(f,sx,sy,g[0] if g else 10,dy=g[1] if len(g)>1 else 0)
@@ -150,6 +150,24 @@ parca('kemer','aletKemer',alt=lambda t,e:SO.kemer_a(t,e))
 # --- sırt süsü gitarlar (gitar.py)
 import gitar as GT
 for _a,(_f,_p) in GT.GITAR.items(): parca('body',_a,_p,sirt=(lambda g:lambda t,e:(g(t),None)[1])(_f),canta=lambda t,e:GT.aski(t,e))
+# --- gardırop reyonu (gardirop.py: pantolon, şort, üst)
+import gardirop as GD
+_y=lambda g:lambda t,e:(g(t,e),None)[1]
+for _a,_g in {**GD.PANT,**GD.SORT}.items(): parca('bottom',_a,{'ten':ACIK},alt=_y(_g),**({'bacak':ustler.ten_bacak} if _a in GD.SORT else {}))
+for _a,_k in GD.UST.items(): parca('body',_a,{'ten':ACIK},**{x:_y(y) for x,y in _k.items()})
+# --- gardırop reyonu 2 (gardirop2.py: ayakkabı, şapka, aksesuar)
+import gardirop2 as G2
+for _a,_f in G2.AYAK2.items(): parca('feet',_a,{'ten':ACIK},**{'ayakust' if _a in ('postalBot','platformBot','yuksekSpor','kovboyCizme','kurkluBot','tekerPaten') else 'ayak':_y(_f)})
+for _a,_f in G2.SAP2.items(): parca('head',_a,sapka=kup(olc(_a,_f)))
+for _a,_f in G2.YUZ.items(): parca('face',_a,**{'sacust' if _a in ('kayakGozluk','gozBandi','yuzBandana') else 'yuzust':_y(_f)})
+for _a,_f in G2.BOYUN2.items(): parca('neck',_a,boyunluk=kup(_f))
+for _a,_f in G2.KUPE2.items(): parca('ear',_a,kupe=kup(_f))
+for _a,(_f,_i) in G2.EL2.items(): elp(_a,(lambda g:lambda t,e:(g(t),None)[1])(_f),_i)
+for _a,(_f,_i) in G2.SIRT.items(): parca('body',_a,sirt=(lambda g:lambda t,e:(g(t),None)[1])(_f),**({'canta':_y(_i)} if _i else {}))
+for _a,_f in G2.KEMER2.items(): parca('kemer',_a,alt=_y(_f))
+for _a,(_u,_i) in G2.ELDV.items(): parca('eldiven',_a,uzak=_y(_u),yakin=_y(_i))
+for _a,_p in G2.RENKLI.items():
+    _k,=[k for k in P if k.split(':')[1]==_a]; P[_k][0]['r:'+_a]=_p
 # --- beden katmanları (her avatarda)
 def ten_uzak(t,e): B=ERK if e else KF; t.boya(ala(B['uzak'],None,55),ACIK); t.ekle(ala(B['uzak'],None,55),ACIK,2)
 def ten_yakin(t,e):

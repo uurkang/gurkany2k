@@ -53,15 +53,16 @@
   // Çizim sırası: [katman adı, hangi yuvalar]
   const SIRA = ["sirt", "arka", "sacarka", "tenuzak", "uzak", "bacak", "ayak", "alt", "ayakust", "tenboyun", "govde", "yaka", "boyunluk", "canta", "elarka", "tenyakin", "yakin", "el", "tenkafa", "yuz", "sac", "yuzust", "sacust", "sapka", "kupe"];
   const YUVA = ["ten:beden", "shoeStyle", "bottom", "feet", "top", "body", "acc", "neck", "hand", "makeup", "eyes", "brows", "mouth", "facial", "glasses", "hair", "face", "burun", "head", "ear", "eldiven", "kemer"];
-  const USTU_ACIK = new Set(["asciOnluk", "kaban", "kolejCeket", "kotYelek"]); // altındaki üst görünür
+  const USTU_ACIK = new Set(["asciOnluk", "kaban", "kolejCeket", "kotYelek", "bomberCeket", "kotCeket"]); // altındaki üst görünür
   const OZEL = new Set(["sapka", "bere", "bandana", "toka", "cicek", "tac", "kedi", "tavsan"]); // mağazada satılmayan temel başlıklar
   const PANTLI = new Set(["pijama", "tesisatciTulum", "hayaletTulum", "noelKostum", "cinKostum", "zirh"]); // kendi pantolonu olan kostüm
+  const AGIZ = new Set(["noelSakal", "yuzBandana", "sakizBalon"]); // yüzün alt yarısı: gözlükle birlikte takılır, sakalın yerine geçer
   const UZUN = new Set(["kardanAdam"]);           // bacakları kapatan kostüm
-  const PACA = { cinAyakkabi: 82, sandalet: 89, bot: 75, noelBot: 75, topuklu: 83, kanvas: 83, cizme: 75 }; // pantolon bu satırda biter
+  const PACA = { cinAyakkabi: 82, sandalet: 89, bot: 75, postalBot: 77, platformBot: 77, yuksekSpor: 81, kovboyCizme: 75, kurkluBot: 80, tekerPaten: 79, noelBot: 75, topuklu: 83, kanvas: 83, cizme: 75 }; // pantolon bu satırda biter
 
-  const ETEK = new Set(["bottom:sort", "bottom:etek", "bottom:pileli", "bottom:uzunetek", "manken:alt"]); // paçası kesilmez
+  const ETEK = new Set(["bottom:sort", "bottom:etek", "bottom:pileli", "bottom:uzunetek", "manken:alt", ...["kotSort", "kargoSort", "basketSort", "cicekliSort", "ekoseBermuda", "bisikletSort", "boksSort", "kosuSort", "ekoseEtek", "kotEtek"].map(a => "bottom:" + a)]); // paçası kesilmez
   const ORTER = { kaban: 78, bornoz: 72, yagmurluk: 66, kahramanTunik: 66 }; // uzun üst: etek bu satıra kadar gizlenir, yandan taşmaz
-  const KES = { noelSapka: 9, cinSapka: 9, sapka: 8, bere: 9, sarik: 9, bone: 9, kovboy: 8, silindir: 8, asciSapka: 9, tesisatciSapka: 8, kahramanSapka: 8, soganKask: 21, kareKafa: 21, uzayKask: 24, hasirSapka: 8, buyucuSapka: 8, dedektif: 9, balikciSapka: 9, korsanSapka: 8, samurayKask: 8, agacSapka: 8, horozMaske: 24, motorKask: 24 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
+  const KES = { noelSapka: 9, cinSapka: 9, sapka: 8, bere: 9, sarik: 9, bone: 9, kovboy: 8, silindir: 8, asciSapka: 9, tesisatciSapka: 8, kahramanSapka: 8, soganKask: 21, kareKafa: 21, uzayKask: 24, hasirSapka: 8, buyucuSapka: 8, dedektif: 9, balikciSapka: 9, korsanSapka: 8, samurayKask: 8, agacSapka: 8, horozMaske: 24, motorKask: 24, tersSapka: 8, kovaSapka: 8, ressamSapka: 7, fotrSapka: 8, kisaBere: 7, kulakliSapka: 8, kurbagaSapka: 8 };       // şapkanın altında kalan saç bu satırın üstünde çizilmez
 
   // Balık etli beden: aynı çizimlere satır satır sütun eklenir (kontur 1 piksel kalır), her kıyafete kendiliğinden oturur.
   // Sert eşyalar (kılıç, kahve...) esnemez, elle birlikte 3 piksel sağa kayar; baş, saç, şapka ve kolyeler hiç değişmez.
@@ -97,15 +98,15 @@
     };
     if (s.feet) ek("feet", s.feet); else ek("shoeStyle", av.shoeStyle);
     const ustVar = !s.body || USTU_ACIK.has(s.body), elbise = ustVar && (av.top === "elbise" || av.top === "askili"); // elbisenin altına pantolon çizilmez
-    if (!UZUN.has(s.body) && !PANTLI.has(s.body) && !elbise) ek("bottom", av.bottom);
+    if (!UZUN.has(s.body) && !PANTLI.has(s.body) && !elbise) ek("bottom", s.bottom || av.bottom);
     if (ustVar) ek("top", av.top);
     ek("body", s.body); ek("body", s.pelerin); // pelerin her kıyafetin üstüne gelir
     ek("kemer", s.kemer); ek("eldiven", s.eldiven);
     ek("acc", av.accCanta); if (!s.neck) ek("acc", av.accBoyun); if (!s.hand) ek("acc", av.accEl); if (!s.ear) ek("acc", av.accKupe);
     if (av.kulaklik === "var" && !s.head && (!av.head || av.head === "yok")) ek("acc", "kulaklik"); // başlıkla birlikte takılmaz (Gürkan, 27 Aralık 2026)
     ek("neck", s.neck); ek("hand", s.hand);
-    ek("makeup", av.makeup); ek("eyes", av.eyes); ek("lashes", av.lashes); ek("brows", av.brows); if (s.face !== "noelSakal") ek("facial", av.facial); ek("mouth", av.mouth);
-    if (!s.face || s.face === "noelSakal") ek("glasses", av.glasses);
+    ek("makeup", av.makeup); ek("eyes", av.eyes); ek("lashes", av.lashes); ek("brows", av.brows); if (!AGIZ.has(s.face)) ek("facial", av.facial); ek("mouth", av.mouth);
+    if (!s.face || AGIZ.has(s.face)) ek("glasses", av.glasses);
     ek("hair", av.hair); ek("face", s.face); ek("burun", s.burun); // burun gözlüğün üstünde
     s.head ? ek("head", s.head) : ek("head", av.head);
     ek("ear", s.ear);
@@ -126,19 +127,20 @@
       ten: ten(av.skin), ust: kumas(av.topColor || "#682639"), alt: kumas(av.bottomColor || "#2b2b33"), ayak: kumas(av.shoes || "#2b2b33"),
       sac: kumas(av.hairColor || "#3b2a20", .46), baslik: kumas(av.headColor || "#ff3b30"), goz: kumas(av.eyeColor || "#2a7fff"), kas: null, kaban: kumas(av.kabanRenk || "#2b2b33"), kolej: kumas(av.kolejRenk || "#c1121f"), kask: kumas(av.kaskRenk || "#ffffff"), hawaii: kumas(av.hawaiiRenk || "#ff7840"), gitar: kumas(av.gitarRenk || "#7a1826"), bas: kumas(av.basRenk || "#2b2b33")
     };
+    Object.entries(V.esyaRenk || {}).forEach(([a, c]) => { P["r:" + a] = kumas(av["r_" + a] || c); }); // rengi seçilebilen gardırop parçaları
     P.kas = P.sac; P.dudak = kumas(av.makeup === "ruj" || av.makeup === "ikisi" ? "#d8203f" : "#7c2c30");
     const s = av.shop || {}, paca = PACA[s.feet || av.shoeStyle] || 89;
     const kes = KES[s.head || av.head] ?? -99, kesik = x => kes + Math.round(Math.max(12 - x, x - 31, 0) * .9); // şapkadan taşan saç yuvarlak iner
     // eldiven takılıysa eşyayı saran parmaklar ten değil eldiven rengindedir
-    const elRenk = s.eldiven === "deriEldiven" ? kumas("#5e5e78") : s.eldiven === "elSargi" ? kumas("#f0e8d8") : P.ten;
+    const elRenk = s.eldiven === "deriEldiven" ? kumas("#5e5e78") : s.eldiven === "elSargi" ? kumas("#f0e8d8") : s.eldiven === "orguEldiven" ? P["r:orguEldiven"] || P.ten : P.ten;
     let kat = 0;
     // uzun etek çizmenin üstüne iner
     const sira = l.includes("bottom:uzunetek") ? SIRA.flatMap(k => k === "alt" ? ["ayakust", "alt"] : k === "ayakust" ? [] : [k]) : SIRA;
     sira.forEach(k => l.forEach(ad => {
-      const v = V.parca[ad][k]; if (!v || (tek && (k === "el" && ad.startsWith("hand") || k === "canta" && V.parca[ad].sirt))) return;
+      const v = V.parca[ad][k]; if (!v || (tek && (k === "bacak" || k === "el" && ad.startsWith("hand") || k === "canta" && V.parca[ad].sirt))) return;
       const kay = etli ? (k in SERT ? SERT[k] : null) : 0;
       const d = v[e] || v[0]; if (!d) return;
-      const ustAlti = ad.startsWith("top:"), kabanAlti = s.body === "kaban" && ustAlti; if ((kabanAlti || (ustAlti && s.body === "kolejCeket")) && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz
+      const ustAlti = ad.startsWith("top:"), kabanAlti = s.body === "kaban" && ustAlti; if ((kabanAlti || (ustAlti && ["kolejCeket", "bomberCeket", "kotCeket"].includes(s.body))) && (k === "uzak" || k === "yakin")) return; // üstün kolu ve eteği kabandan taşmaz
       const [x0, y0, tablo, sat] = d, R_ = k === "el" && ad.startsWith("hand:") ? { ...P, ten: elRenk } : P; kat++;
       sat.split("|").forEach((str, j) => {
         const y = y0 + j; if (kabanAlti && k === "govde" && y > 44) return; if (k === "alt" && s.body === "kaban" && y < 75) return; if (k === "alt" && (ETEK.has(ad) ? y <= (ORTER[s.body] ? ORTER[s.body] + (ad !== "bottom:uzunetek" ? 5 : 0) : -99) : y > paca)) return;

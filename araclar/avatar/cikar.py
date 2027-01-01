@@ -52,6 +52,6 @@ def main():
         for k,fn in kat.items():
             iki=[kaydet(deg,fn,TABAN.get(k,()),e) for e in (0,1)]
             V[ad][k]=iki if json.dumps(iki[0])!=json.dumps(iki[1]) else [iki[0]]
-    js='// OTOMATİK DOSYA: araclar/avatar/cikar.py üretir, elle değiştirme.\nwindow.AVATAR_PARCA='+json.dumps({'harf':HARF,'renk':sabitL,'parca':V},ensure_ascii=False,separators=(',',':'))+';\n'
+    js='// OTOMATİK DOSYA: araclar/avatar/cikar.py üretir, elle değiştirme.\nwindow.AVATAR_PARCA='+json.dumps({'harf':HARF,'renk':sabitL,'parca':V,'esyaRenk':{a:'#'+hx(p[2]) for a,p in G2.RENKLI.items()}},ensure_ascii=False,separators=(',',':'))+';\n'
     yol=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../avatar-parca.js'); open(yol,'w').write(js); print(len(js)//1024,'KB',len(V),'parça',len(sabitL),'sabit palet')
 if __name__=='__main__': main()

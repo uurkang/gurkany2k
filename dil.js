@@ -23,7 +23,7 @@
   if (dil !== "en") return;
 
   document.documentElement.lang = "en";
-  document.write('<script src="dil-en.js?v=28"><\/script>');
+  document.write('<script src="dil-en.js?v=29"><\/script>');
 
   // ---- sözlük
   let tam = null, kalip = [];

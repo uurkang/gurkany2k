@@ -21,7 +21,7 @@
   // SİTE DUYURULARI: herkesin posta kutusuna düşer, veritabanına yazılmaz. Yeni duyuru = listeye satır (benzersiz id, bitince kendiliğinden kalkar).
   // git: düğmenin açtığı sekme, resim: kartta görünen mağaza eşyaları [yuva, kimlik]. Kişinin okuduğu/sildiği localStorage duyuru:{uid}'de
   const DUYURU = [
-    { id: "gardirop", at: Date.UTC(2027, 0, 1, 13), son: Date.UTC(2027, 0, 14, 21), baslik: "Mağazaya 83 yeni parça geldi!", yazi: "Pantolonlar, şortlar, ceketler, ayakkabılar, şapkalar ve aksesuarlar. Çoğunun rengini sen seçiyorsun, tişörtün üstüne ceket de giyebilirsin.", git: "shop", dugme: "Mağazaya git",
+    { id: "gardirop", at: Date.UTC(2027, 0, 1, 13), son: Date.UTC(2027, 0, 14, 21), baslik: "Yeni parçalar geldi!", git: "shop", dugme: "Mağazaya git",
       resim: [["body", "batikTisort"], ["dis", "kotCeket"], ["bottom", "yirtikKot"], ["feet", "yuksekSpor"], ["head", "kurbagaSapka"]] }
   ];
   let duyuruIz = {}, duyuruResim = {};
@@ -112,7 +112,7 @@
 
   // ---------- Bildirim yazıları ----------
   function yazi(b) {
-    if (b.tur === "duyuru") return `<b>${esc(b.d.baslik)}</b> <span>${esc(b.d.yazi)}</span>`;
+    if (b.tur === "duyuru") return `<b>${esc(b.d.baslik)}</b>${b.d.yazi ? ` <span>${esc(b.d.yazi)}</span>` : ""}`;
     const k = `<b data-ham>${esc(ad(b.kim))}</b>`, t = (x) => `<b data-ham>${esc(Tablolar.adi(x) || "?")}</b>`;
     return b.tur === "arkadas" ? `${k} <span>seninle arkadaş olmak istiyor.</span>` : b.tur === "kabul" ? `${k} <span>arkadaşlık isteğini kabul etti.</span>`
       : b.tur === "seri" ? `${k} <span>seninle ikili seri başlattı. Her gün birer kutu doldurun.</span>` : b.tur === "sira" ? `${k} <span>bugünkü kutusunu doldurdu, seri için sıra sende.</span>`

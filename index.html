@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>/* Telefon ve tablet: iPad kendini Mac diye tanıtır, klavye/fare takılıyken de öyle davranabilir */ window.DOKUNMATIK = matchMedia("(pointer: coarse)").matches || (/Mac|iP/.test(navigator.platform) && navigator.maxTouchPoints > 1); if (window.DOKUNMATIK) document.documentElement.classList.add("dokunmatik");</script>
   <script>/* ?fps=1: köşede gerçek kare hızı (cihazda ölçmek için) */ if (/[?&]fps=1/.test(location.search)) addEventListener("load", () => { const k = document.body.appendChild(document.createElement("div")); k.style.cssText = "position:fixed;left:6px;top:6px;z-index:10000;background:#000;color:#aaff00;font:700 16px monospace;padding:6px 8px;pointer-events:none"; let n = 0, u = 0, p = 0, s = performance.now(); const f = (t) => { n++; if (p) u = Math.max(u, t - p); p = t; if (t - s >= 1000) { k.textContent = `${Math.round(n * 1000 / (t - s))} FPS / ${Math.round(u)} ms${window.DOKUNMATIK ? " / D" : ""}`; n = u = 0; s = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); });</script>
-  <script src="dil.js?v=30"></script>
+  <script src="dil.js?v=31"></script>
   <title>1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ</title>
   <!-- Tarayıcı Sekme İkonu (Favicon): Y2K Yıldız SVG + İsteğe bağlı favicon.png desteği -->
   <link rel="icon" type="image/svg+xml" href="simge.svg" />
@@ -1329,7 +1329,7 @@
         <div class="lg:col-span-8 dj">
           <div class="dj-serit"><span>Mağaza</span><span style="color:#ffe07a">🧻 <span id="shopBalance">—</span> rulo</span><button id="shopDolap" type="button" class="dj-tus hidden" style="min-height:38px;padding:0 12px;font:700 13px 'Space Mono',monospace;">Dolabım</button></div>
           <div id="shopCats" role="group" aria-label="Eşya türü">
-            <button type="button" data-cat="all" class="dj-tus">Hepsi</button><button type="button" data-cat="limited" class="dj-tus">⏳ Sınırlı</button><button type="button" data-cat="head" class="dj-tus">Başlık</button><button type="button" data-cat="body" class="dj-tus">Kıyafet</button><button type="button" data-cat="feet" class="dj-tus">Ayakkabı</button><button type="button" data-cat="acc" class="dj-tus">Aksesuar</button>
+            <button type="button" data-cat="all" class="dj-tus">Hepsi</button><button type="button" data-cat="limited" class="dj-tus">⏳ Sınırlı</button><button type="button" data-cat="ust" class="dj-tus">Üstler</button><button type="button" data-cat="pantolon" class="dj-tus">Pantolonlar</button><button type="button" data-cat="sort" class="dj-tus">Şort ve Etek</button><button type="button" data-cat="feet" class="dj-tus">Ayakkabılar</button><button type="button" data-cat="head" class="dj-tus">Şapkalar</button><button type="button" data-cat="kostum" class="dj-tus">Kostümler</button><button type="button" data-cat="acc" class="dj-tus">Aksesuarlar</button>
           </div>
           <div id="shopGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2.5"></div>
         </div>
@@ -1732,8 +1732,8 @@
     <button type="button" id="txtEditCloseBtn" class="win-btn px-2 py-0.5 font-bold">BİTİR</button>
   </div>
 
-  <script src="avatar-parca.js?v=26"></script>
-  <script src="avatar-yeni.js?v=19"></script>
+  <script src="avatar-parca.js?v=27"></script>
+  <script src="avatar-yeni.js?v=20"></script>
   <script src="avatar-isik.js?v=1"></script>
   <script src="rezervuar-sahne.js?v=1"></script>
   <script src="cubun-data.js?v=7"></script>
@@ -1757,6 +1757,7 @@
   <script src="kul-yaratik.js?v=1"></script>
   <script src="kul-cizim.js?v=1"></script>
   <script src="noel.js?v=8"></script>
+  <script src="gardirop.js?v=1"></script>
   <script src="hediye.js?v=4"></script>
   <script src="rulo-konsol.js?v=1"></script>
   <script src="oyun-salonu.js?v=12"></script>
@@ -5365,7 +5366,7 @@
       setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 2600);
     }
     // Slotlar: her slotta aynı anda tek eşya giyilir
-    const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Kıyafet", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun", pelerin: "Sırt Süsü", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" };
+    const SHOP_SLOTS = { head: "Başlık", face: "Yüz", body: "Üst", bottom: "Alt", feet: "Ayakkabı", hand: "El", ear: "Küpe", neck: "Boyun", pelerin: "Sırt Süsü", burun: "Burun", eldiven: "Eldiven", kemer: "Kemer" };
     const W_ = "#ffffff", K_ = "#141010";
 
     // d(p): p = { set, r, span, skin, hc, ec }
@@ -5586,6 +5587,7 @@
       { id: "aletKemer", name: "Alet Kemeri", slot: "kemer", price: 250, acc: true, d: ({ r, span }) => { span(34, 7, 22, "#c4642c"); r(14, 33, 2, 3, "#ccd4e2"); r(19, 35, 4, 5, "#c4642c"); } },
       // ---------- YILBAŞI (noel.js) ----------
       ...(window.NOEL_ITEMS || []),
+      ...(window.GARDIROP_ITEMS || []), // pantolon, şort, üst, ayakkabı, şapka, aksesuar (gardirop.js)
       // ---------- YÜZÜKLER DİYARINA GÖZ KIRPANLAR ----------
       { id: "elfPelerin", name: "Elf Pelerini", slot: "pelerin", price: 1400, ref: true, limited: 7, event: true, until: Date.UTC(2026, 11, 23, 21, 0, 0), d: ({ r, span, set }) => {
         const c = "#4f7a3a", cl = "#6f9a52";
@@ -5704,7 +5706,7 @@
       } }
     ];
     const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map(i => [i.id, i]));
-    const SLOT_ORDER = ["feet", "body", "kemer", "pelerin", "neck", "ear", "face", "burun", "head", "eldiven", "hand"];
+    const SLOT_ORDER = ["bottom", "feet", "body", "kemer", "pelerin", "neck", "ear", "face", "burun", "head", "eldiven", "hand"];
     // Eski kayıtlarda pelerin "body", geyik burnu "face" yuvasındaydı: her eşyayı kendi yuvasına koyar
     const giyNorm = (eq) => { const o = {}; Object.entries(eq || {}).forEach(([slot, id]) => { if (id) o[SHOP_BY_ID[id]?.slot || slot] = id; }); return o; };
     const itemPrice = (it) => it.discount ? Math.round(it.price * (100 - it.discount) / 100) : it.price;
@@ -5736,7 +5738,7 @@
       const eq = av.shop || {};
       // Çizme gibi "ustte" ayakkabılar pantolonun üstüne çizilir (ayağa kadar inen "uzun" kostümler hariç)
       const feetOver = SHOP_BY_ID[eq.feet]?.ustte && !SHOP_BY_ID[eq.body]?.uzun;
-      const order = feetOver ? ["body", "feet", ...SLOT_ORDER.filter(s => s !== "body" && s !== "feet")] : SLOT_ORDER;
+      const order = feetOver ? ["bottom", "body", "feet", ...SLOT_ORDER.filter(s => !["bottom", "body", "feet"].includes(s))] : SLOT_ORDER;
       order.forEach(slot => {
         const it = SHOP_BY_ID[eq[slot]];
         if (it && it.slot === slot) { try { it.d(helpers); } catch (e) {} }
@@ -5790,6 +5792,10 @@
       { key: "basRenk", group: "aksesuar", label: "Bas Gitar Rengi", type: "color", colors: [...new Set(["#2b2b33", "#7a1826", "#c1121f", ...AV_CLOTH_COLORS])], esya: "basGitar", ustunde: "pelerin", ilk: "#2b2b33" },
       { key: "kaskRenk", group: "sac", label: "Kask Rengi", type: "color", colors: AV_CLOTH_COLORS, esya: "motorKask", ustunde: "headColor", ilk: "#ffffff" }
     ];
+    // Gardırop reyonunda rengi seçilebilen standart parçalar: avatar.r_{kimlik} (gardirop.js). "tembel": eşya alınmadan kayda yazılmaz
+    const GARDIROP_YER = { bottom: ["kiyafet", "bottomColor"], body: ["kiyafet", "topColor"], feet: ["kiyafet", "shoes"], head: ["sac", "headColor"], face: ["yuz", "facial"], neck: ["aksesuar", "accBoyun"], hand: ["aksesuar", "accEl"], pelerin: ["aksesuar", "pelerin"], kemer: ["aksesuar", "kemer"], eldiven: ["aksesuar", "eldiven"] };
+    const BEYAZSIZ = ["cubukluForma", "basketForma"]; // beyazda deseni kaybolur
+    (window.GARDIROP_ITEMS || []).filter(i => i.renk).forEach(i => AVATAR_PARTS.push({ key: "r_" + i.id, group: GARDIROP_YER[i.slot][0], label: i.name + " Rengi", type: "color", colors: [i.renk, ...AV_CLOTH_COLORS.filter(c => c !== i.renk && !(c === "#ffffff" && BEYAZSIZ.includes(i.id)))], esya: i.id, ustunde: GARDIROP_YER[i.slot][1], ilk: i.renk, tembel: true }));
     const ACC_ALAN = { accBoyun: ["kolye", "atki"], accKupe: ["kupe"], accCanta: ["canta"], accEl: ["kagit"] };
     const KADIN_BASLAR = new Set(["schwarskopf", "evlul", "tembelizor"]); // beden seçmemiş eski oyuncular: bunlar kadın, diğerleri erkek, hepsi zayıf
 
@@ -5804,7 +5810,7 @@
       let s = seed === undefined ? Math.floor(Math.random() * 1e9) : hashStr(String(seed));
       const pick = (arr) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return arr[(s >>> 8) % arr.length]; };
       const av = {};
-      AVATAR_PARTS.forEach(p => { if (p.ilk) { av[p.key] = p.ilk; return; } av[p.key] = p.type === "color" ? pick(p.colors) : pick(seed !== undefined && p.key === "shoeStyle" ? p.options.slice(0, 4) : p.options)[0]; });
+      AVATAR_PARTS.forEach(p => { if (p.tembel) return; if (p.ilk) { av[p.key] = p.ilk; return; } av[p.key] = p.type === "color" ? pick(p.colors) : pick(seed !== undefined && p.key === "shoeStyle" ? p.options.slice(0, 4) : p.options)[0]; });
       if (seed !== undefined) { av.head = "yok"; av.acc = "yok"; av.glasses = "yok"; av.makeup = "yok"; av.facial = "yok"; av.govde = KADIN_BASLAR.has(String(seed)) ? "kadin" : "erkek"; av.kilo = "zayif"; }
       const takilar = ["kulaklik", ...Object.keys(ACC_ALAN)];
       takilar.forEach(k => { if (seed !== undefined) delete av[k]; else if (Math.random() < .6) av[k] = "yok"; }); // isme göre avatarda boş: eski kayıttan okunur
@@ -6831,10 +6837,10 @@
     const AV_KIRP = { govde: [0, -4, 44, 76, 2], kilo: [0, 20, 44, 58, 2], hair: [1, -15, 42, 46, 2], head: [1, -19, 42, 44, 2], top: [3, 20, 38, 38, 2], bottom: [1, 44, 40, 48, 2], shoeStyle: [0, 72, 42, 32, 2], glasses: [10, 7, 21, 16, 4], burun: [10, 7, 21, 16, 4], pelerin: [-5, -10, 64, 94, 2], eldiven: [1, 34, 42, 38, 2], kemer: [1, 34, 42, 38, 2], kulaklik: [1, -19, 42, 44, 2], accKupe: [9, 5, 27, 25, 3], accBoyun: [1, 16, 42, 38, 2], accCanta: [1, 22, 42, 46, 2], accEl: [-3, 32, 48, 54, 2], eyes: [13, 10, 16, 12, 5], lashes: [13, 10, 16, 12, 5], brows: [13, 8, 16, 12, 5], yuz: [12, 11, 17, 14, 5] };
     const avKirp = (key) => AV_KIRP[key] || AV_KIRP.yuz;
     // Alınan eşya düzenlemede hangi bölümde durur (kendi bölümü olmayanlar: pelerin, burun)
-    const esyaYeri = (it) => ({ head: "head", body: "top", feet: "shoeStyle", hand: "accEl", neck: "accBoyun", ear: "accKupe", pelerin: "pelerin", burun: "burun", eldiven: "eldiven", kemer: "kemer" })[it.slot] || (it.id === "noelSakal" ? "facial" : "glasses");
+    const esyaYeri = (it) => ({ head: "head", body: "top", bottom: "bottom", feet: "shoeStyle", hand: "accEl", neck: "accBoyun", ear: "accKupe", pelerin: "pelerin", burun: "burun", eldiven: "eldiven", kemer: "kemer" })[it.slot] || (["noelSakal", "yuzBandana", "sakizBalon"].includes(it.id) ? "facial" : "glasses");
     const alinanlar = (key) => [...new Set(currentProfile?.owned || [])].map(id => SHOP_BY_ID[id]).filter(it => it && esyaYeri(it) === key);
     // Bu bölümün temel seçimini örten, şu an takılı eşya (önlük üstü örtmez)
-    const ortenEsya = (key) => Object.values(avatarDraft.shop || {}).map(id => SHOP_BY_ID[id]).find(it => it && esyaYeri(it) === key && !["asciOnluk", "kaban", "kolejCeket", "kotYelek"].includes(it.id)); // bunların altındaki üst görünür
+    const ortenEsya = (key) => Object.values(avatarDraft.shop || {}).map(id => SHOP_BY_ID[id]).find(it => it && esyaYeri(it) === key && !["asciOnluk", "kaban", "kolejCeket", "kotYelek", "bomberCeket", "kotCeket"].includes(it.id)); // bunların altındaki üst görünür
     // Seçeneği kapatacak her şey (şapka, kostüm, gözlük...) küçük resimde çıkarılır; ilgisiz ayrıntılar sabit tutulur ki çizim bellekten gelsin
     function avSecenek(key, v, esya) {
       const a = { ...avatarDraft, head: "yok", kulaklik: "yok", accBoyun: "yok", accKupe: "yok", accCanta: "yok", accEl: "yok", shop: esya ? { [esya.slot]: esya.id } : {} };
@@ -6876,7 +6882,7 @@
     function avRenkSatirlari() {
       const giyili = Object.values(avatarDraft.shop || {}), satir = (k) => document.querySelector(`#avatarOptions [data-av-satir="${k}"]`);
       AVATAR_PARTS.filter(p => p.esya).forEach(p => { if (satir(p.key)) satir(p.key).hidden = !giyili.includes(p.esya); });
-      Object.entries({ topColor: "top", headColor: "head", shoes: "shoeStyle" }).forEach(([renk, yer]) => { if (satir(renk)) satir(renk).hidden = !!ortenEsya(yer); });
+      Object.entries({ topColor: "top", headColor: "head", shoes: "shoeStyle", bottomColor: "bottom" }).forEach(([renk, yer]) => { if (satir(renk)) satir(renk).hidden = !!ortenEsya(yer); });
     }
     function avDugme(key, v, ad, esya) {
       const on = avSecili(key, v, esya), [, , w, h, k] = avKirp(key), veri = `data-av-key="${key}" data-av-val="${v}" ${esya ? `data-av-shop="${esya}"` : ""} aria-pressed="${on}" title="${escapeHtml(ad)}"`;
@@ -6899,7 +6905,7 @@
       if (avatarEditorGroup === "yuz" && alinanlar("burun").length) parts.splice(yeri("mouth"), 0, sanal("burun"));
       if (avatarEditorGroup === "sac") parts.splice(yeri("kulaklik"), 1); // Başlık sırasında durur
       const sahip = new Set(currentProfile?.owned || []);
-      AVATAR_PARTS.filter(p => p.esya && p.group === avatarEditorGroup && sahip.has(p.esya)).forEach(p => { if (!avatarDraft[p.key]) avatarDraft[p.key] = p.ilk; parts.splice(yeri(p.ustunde) + 1, 0, p); });
+      AVATAR_PARTS.filter(p => p.esya && p.group === avatarEditorGroup && sahip.has(p.esya)).forEach(p => { if (!avatarDraft[p.key]) avatarDraft[p.key] = p.ilk; if (yeri(p.ustunde) >= 0) parts.splice(yeri(p.ustunde) + 1, 0, p); });
       wrap.innerHTML = `
         <div class="av-gr">
           ${AVATAR_GROUPS.map(([g, label]) => `<button type="button" data-av-group="${g}" class="av-tab ${g === avatarEditorGroup ? "av-tab-active" : ""}">${label}</button>`).join("")}
@@ -7211,6 +7217,8 @@
       if (sb) sb.textContent = currentProfile ? myRulo().toLocaleString("tr-TR") : "—";
     }
 
+    // Kostüm: altı da kapatan takım (tulum, zırh, pijama...)
+    const kostumMu = (i) => i?.slot === "body" && !!window.AvatarYeni?.altiKapatir(i.id);
     function shopItemsForCat() {
       const lim = currentLimited();
       const limIds = new Set(lim.map(l => l.item.id));
@@ -7219,8 +7227,12 @@
       let list = SHOP_ITEMS.filter(i => !owned.has(i.id) && !i.treasure && !i.gift && (!i.limited || limIds.has(i.id)));
       if (shopCat === "limited") list = list.filter(i => i.limited);
       else if (shopCat === "acc") list = list.filter(i => i.acc || ["hand", "ear", "neck", "face", "burun", "eldiven", "kemer", "pelerin"].includes(i.slot));
+      else if (shopCat === "ust") list = list.filter(i => i.slot === "body" && !kostumMu(i));
+      else if (shopCat === "kostum") list = list.filter(kostumMu);
+      else if (shopCat === "pantolon") list = list.filter(i => i.slot === "bottom" && i.kat !== "sort");
+      else if (shopCat === "sort") list = list.filter(i => i.kat === "sort");
       else if (shopCat !== "all") list = list.filter(i => i.slot === shopCat && !i.acc);
-      const rank = (i) => i.noel ? -1 : i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : 3;
+      const rank = (i) => i.noel ? -1 : i.limited ? 0 : i.discount ? 1 : i.rare ? 2 : i.yeni > Date.now() ? 3 : 4;
       return list.sort((a, b) => rank(a) - rank(b) || itemPrice(a) - itemPrice(b));
     }
 
@@ -7285,6 +7297,10 @@
       const base = currentUser && usersById[currentUser.uid] ? avatarOf(currentUser.uid) : randomAvatar("vitrin");
       const av = { ...base, shop: { ...(base.shop || {}), ...shopTry } };
       Object.keys(av.shop).forEach(k => { if (!av.shop[k]) delete av.shop[k]; });
+      if (shopTry.bottom && !shopTry.body) { // denenen pantolon görünsün: üstünü örten kostüm ya da elbise provada çıkar
+        if (kostumMu(SHOP_BY_ID[av.shop.body])) delete av.shop.body;
+        if (av.top === "elbise" || av.top === "askili") av.top = "tisort";
+      }
       drawAvatar(ctx, av, 0, 0, 6, true); window.AvatarIsik?.(cv);
       const tried = Object.values(shopTry).filter(Boolean).map(id => SHOP_BY_ID[id]?.name).filter(Boolean);
       document.getElementById("shopTryLabel").textContent = tried.length ? "Üstünde denediğin: " + tried.join(", ") : "";
@@ -7307,7 +7323,7 @@
       else btn = `<button data-shop-act="buy" class="${can ? "win-btn-primary" : "dj-tus"} shop-buyuk" ${can ? "" : "disabled"}>${can ? "Satın al" : `${price - myRulo()} rulo eksik`}</button>`;
       box.innerHTML = `
         <div class="shop-ad">${escapeHtml(it.name)}</div>
-        <div class="text-xs mt-1" style="color:#a9c6d8">${SHOP_SLOTS[it.slot]}${it.rare ? ", en nadir" : ""}${lim ? `, ${timeLeftText(lim.endsAt - Date.now())} kaldı` : ""}</div>
+        <div class="text-xs mt-1" style="color:#a9c6d8">${kostumMu(it) ? "Kostüm" : SHOP_SLOTS[it.slot]}${AVATAR_PARTS.some(p => p.esya === it.id) ? ", rengi seçilir" : ""}${it.rare ? ", en nadir" : ""}${lim ? `, ${timeLeftText(lim.endsAt - Date.now())} kaldı` : ""}</div>
         <div class="shop-fiyat" style="font-size:27px;margin:9px 0 11px">${owned ? `<span class="sende">Sende var</span>` : `${it.discount ? `<s>${it.price}</s> ` : ""}🧻 ${price}`}</div>
         ${btn}`;
     }
@@ -7363,6 +7379,19 @@
       } finally { shopBusy = false; renderShop(); }
     }
 
+    // İlk açılışta vitrin resimleri karede birkaç tane çizilir: 140+ eşya telefonu dondurmasın
+    let vitrinSira = 0;
+    function vitrinCiz() {
+      const sira = ++vitrinSira, liste = [...document.querySelectorAll("#shopGrid img[data-ciz]")];
+      const adim = () => {
+        if (sira !== vitrinSira) return;
+        const son = performance.now() + 10;
+        while (liste.length && performance.now() < son) { const im = liste.shift(); im.src = itemThumb(SHOP_BY_ID[im.dataset.ciz]); im.removeAttribute("data-ciz"); }
+        if (liste.length) requestAnimationFrame(adim);
+      };
+      adim();
+    }
+
     function renderShop() {
       const grid = document.getElementById("shopGrid");
       if (!grid) return;
@@ -7383,13 +7412,15 @@
           : it.rare ? `<span class="shop-tag bg-[#ffcc00]" style="color:#141010">En nadir</span>`
           : it.treasure ? `<span class="shop-tag bg-[#8b5a2b]">Hazine</span>`
           : it.gift ? `<span class="shop-tag bg-[#d6244d]">Hediye</span>`
+          : it.yeni > Date.now() ? `<span class="shop-tag" style="background:#aaff00;color:#141010">Yeni</span>`
           : "";
         return `<button type="button" data-shop-item="${it.id}" class="${cls.join(" ")}">
-          <span class="shop-cam">${tag}<img src="${itemThumb(it)}" alt="" loading="lazy" class="object-contain" style="image-rendering:${AV_YENI ? "auto" : "pixelated"}" /></span>
+          <span class="shop-cam">${tag}<img ${thumbBellek.has(it.id) ? `src="${itemThumb(it)}"` : `data-ciz="${it.id}"`} alt="" loading="lazy" class="object-contain" style="image-rendering:${AV_YENI ? "auto" : "pixelated"}" /></span>
           <span class="shop-isim">${escapeHtml(it.name)}</span>
           <span class="shop-fiyat">${it.discount ? `<s>${it.price}</s> ` : ""}🧻 ${price}</span>
         </button>`;
       }).join("") || `<div class="col-span-full text-sm p-3">${currentProfile ? "Bu bölümdeki her şey zaten sende." : "Bu bölümde şimdilik bir şey yok."}</div>`;
+      vitrinCiz();
       renderShopPreview();
       renderShopDetail();
       renderShopCart();
@@ -7445,6 +7476,8 @@
       playSfx("click");
       shopSelected = it.id;
       shopTry[it.slot] = shopTry[it.slot] === it.id && myEquipped()[it.slot] !== it.id ? null : it.id;
+      if (it.slot === "bottom" && shopTry.bottom && kostumMu(SHOP_BY_ID[shopTry.body])) delete shopTry.body; // altı kapatan kostümle pantolon birlikte denenmez
+      if (kostumMu(it) && shopTry.body) delete shopTry.bottom;
       renderShop();
     });
     const shopIslem = (e) => {

@@ -8,9 +8,9 @@
   const SEBEP = { nefret: "Nefret söylemi", hakaret: "Hakaret", cocuk: "Çocuk istismarı", taklit: "Başkasını taklit ediyor", ozel: "Birinin özel bilgisi", diger: "Başka bir şey" };
   const KURALLAR = [
     ["Rahat ol.", "Küfür de argo da serbest. Burası tuvalet."],
-    ["Nefret yok.", "Kimseyi ırkı, dini, cinsiyeti ya da yönelimi yüzünden aşağılama. Nazi övgüsü yok."],
+    ["Nefret yok.", "Kimseyi ırkı, dini, cinsiyeti ya da yönelimi yüzünden aşağılama. Irkçı ve nefret yayan ideolojileri övme."],
     ["Çocuklar konusunda sıfır tolerans.", "Çocuk istismarıyla ilgili hiçbir şey olmaz. Hesap doğrudan kapanır."],
-    ["Değerlere saygı.", "Atatürk'e ve dini değerlere hakaret yok."],
+    ["Değerlere saygı.", "Milli ve dini değerlere hakaret yok."],
     ["Kimseyi hedef alma.", "Tehdit etme, özel hayatını ya da numarasını izinsiz yazma, başkasıymış gibi davranma."],
     ["Bağlantı ve uyuşturucu yok.", "Hiçbir yere bağlantı koyma. Uyuşturucu ya da silah satma, tanıtma."],
     ["Bir not, 20 dakika.", "Her tabloda 20 dakikada bir kutu doldurabilirsin. Yeni notunu silersen süre sıfırlanır."],

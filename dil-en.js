@@ -2476,5 +2476,10 @@ window.DIL_EN = {
   "Gizli isim:": "Hidden name:",
   "Profil şikâyeti:": "Profile report:",
   "Profile git": "Go to profile",
-  "Bitti, kapat": "Done, close"
+  "Bitti, kapat": "Done, close",
+  "ÇEREZ": "COOKIES",
+  "Çerez tercihi": "Cookie choice",
+  "Siteye kaç kişinin geldiğini Google Analytics ile sayıyoruz, bunun için çerez gerekiyor. Notların ve adın gönderilmez.": "We use Google Analytics to count visitors, and it needs cookies. Your notes and name are not sent.",
+  "İstemiyorum": "No thanks",
+  "Olur": "OK"
 };

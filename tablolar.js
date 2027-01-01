@@ -148,13 +148,38 @@ window.Sifon = {
   const ILK_HAFTA = 2973; let gecmis = {}, dis = {}, disZaman = 0, disHazir = false, surum = 0;
   async function disTopla() {
     if (Date.now() - disZaman < 300000) return; disZaman = Date.now();
-    const say = {}, is = [], bu = +haftaNo().slice(1);
-    for (const id in liste) for (let n = 0; n <= sezonNo(id); n++) is.push(api.fs.getDoc(D("haritalar", n ? `${id}~${n}` : id)).then(s => { if (s.exists()) Object.values(s.data().k || {}).forEach(u => { say[u] = (say[u] || 0) + 1; }); }));
+    const say = {}, oz = {}, is = [], bu = +haftaNo().slice(1);
+    for (const id in liste) for (let n = 0; n <= sezonNo(id); n++) is.push(api.fs.getDoc(D("haritalar", n ? `${id}~${n}` : id)).then(s => { if (!s.exists()) return; const k = s.data().k || {}; (oz[id] = oz[id] || {})[n] = k; Object.values(k).forEach(u => { say[u] = (say[u] || 0) + 1; }); }));
     if (acikVar) for (let h = ILK_HAFTA; h < bu; h++) {
       if (gecmis[h]) continue; const a = "acikGecmis:" + h; try { gecmis[h] = JSON.parse(localStorage.getItem(a)); } catch (e) {} if (gecmis[h]) continue;
       is.push(api.fs.getDoc(D("acik", "h" + h)).then(s => { const m = {}; if (s.exists()) for (const [k, v] of Object.entries(s.data().k || {})) m[k] = v.u; gecmis[h] = m; if (!s.metadata?.fromCache) try { localStorage.setItem(a, JSON.stringify(m)); } catch (e) {} }));
     }
-    try { await Promise.all(is); dis = say; disHazir = true; surum++; api.sayiDegisti?.(); } catch (e) { console.warn("Sayım:", e?.code || e); disZaman = Date.now() - 270000; }
+    try { await Promise.all(is); dis = say; ozel = oz; disHazir = true; ozelOku(); surum++; api.sayiDegisti?.(); } catch (e) { console.warn("Sayım:", e?.code || e); disZaman = Date.now() - 270000; }
+  }
+  // ---- Özel tablolardan rozet (Gürkan, 2 Ocak 2027): tabloda en az 3 kişi olmalı (üyeler + kutusu olanlar) ----
+  // ozelHaritalar(): herkesin gördüğü {dakika: uid} haritaları, sezon sezon. ozelVeri(): üyenin kendi tablolarının notlu kutuları (şimdiki sezon, oturumda bir kez okunur).
+  const OZEL_KISI = 3; let ozel = {}, ozelBelge = {}, ozelIz = "", ozelOlan = [];
+  function ozelTablolar() {
+    const iz = surum + "|" + Object.keys(api.users).length; if (iz === ozelIz) return ozelOlan; ozelIz = iz;
+    const kisi = {}; for (const id in ozel) { kisi[id] = new Set([id]); for (const n in ozel[id]) for (const u of Object.values(ozel[id][n])) if (api.users[u]) kisi[id].add(u); }
+    for (const u in api.users) for (const id of Array.isArray(api.users[u].tablolar) ? api.users[u].tablolar : []) kisi[id]?.add(u);
+    return ozelOlan = Object.keys(kisi).filter(id => kisi[id].size >= OZEL_KISI);
+  }
+  function ozelHaritalar() {
+    const l = [];
+    for (const id of ozelTablolar()) for (const n in ozel[id]) {
+      const b = ozelBelge[id + "~" + n]; // kendi tablomda canlı hali
+      l.push(b ? Object.fromEntries(Object.entries(b).map(([k, e]) => [k, e.ownerUid])) : ozel[id][n]);
+    }
+    return l;
+  }
+  const ozelVeri = () => ozelTablolar().map(id => ozelBelge[id + "~" + sezonNo(id)]).filter(Boolean);
+  function ozelOku() {
+    if (!uid || !disHazir) return; const u = uid;
+    for (const id of ozelTablolar()) {
+      const n = sezonNo(id), a = id + "~" + n; if (!uyelik[id] || a in ozelBelge) continue; ozelBelge[a] = null;
+      api.fs.getDocs(C(...kutular(id, n))).then(s => { if (uid !== u || ozelBelge[a]) return; const m = {}; s.forEach(d => { m[d.id] = d.data(); }); ozelBelge[a] = m; api.sayiDegisti?.(); }).catch(() => {});
+    }
   }
   const buHafta = () => Object.fromEntries(Object.entries(acikVeri).map(([k, v]) => [k, v.u]));
   const acikHaftalar = () => [...Object.keys(gecmis).map(h => gecmis[h] || {}), buHafta()];
@@ -353,7 +378,7 @@ window.Sifon = {
 
   function onUser(user) {
     const yeni = user?.uid || null, n = ++sira;
-    uid = yeni;
+    uid = yeni; ozelBelge = {};
     tabloKapat(); uyelikBirak?.(); uyelikBirak = null; uyelik = {}; uyelikHazir = false; ilkSecim = false;
     panelKapat(); anaKod = null;
     anaKapat(uid ? "yukleniyor" : "giris");
@@ -361,7 +386,7 @@ window.Sifon = {
     acikDinle(); varsayilan();
     if (!uid) return;
     anaGiris(n);
-    uyelikBirak = api.fs.onSnapshot(D("uyelik", uid), (s) => { uyelik = s.exists() ? s.data() : {}; uyelikHazir = true; if (aktif && !herkese() && !izle && !uyelik[aktif]) sec(null); ciz(); }, () => {});
+    uyelikBirak = api.fs.onSnapshot(D("uyelik", uid), (s) => { uyelik = s.exists() ? s.data() : {}; uyelikHazir = true; ozelOku(); if (aktif && !herkese() && !izle && !uyelik[aktif]) sec(null); ciz(); }, () => {});
   }
 
   function listeBaslat() {
@@ -392,7 +417,7 @@ window.Sifon = {
       tabloBirak = [
         api.fs.onSnapshot(C(...kutular(id, no)), (s) => {
           if (!benim()) return;
-          veri = {}; s.forEach(d => { veri[d.id] = d.data(); }); veriHazir = true; api.refresh(); ciz();
+          veri = {}; s.forEach(d => { veri[d.id] = d.data(); }); veriHazir = true; if (!eski) ozelBelge[id + "~" + no] = veri; api.refresh(); ciz();
           if (id === uid && !eski) haritaEsitle(haritaAdi(id, no), veri);
         }, (e) => { if (benim() && izinYok(e)) cikarildin(id); }),
         api.fs.onSnapshot(D("boards", id, "members", uid), (s) => {
@@ -1095,7 +1120,7 @@ window.Sifon = {
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     acikKutu, get herkese() { return herkese(); }, get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
     kutuYolu: (key) => aktif ? [...kutular(aktif, acikSezon), key] : ["minutes", key],
-    disKutu, disTopla, acikHaftalar, get disHazir() { return disHazir; }, get surum() { return surum; },
+    disKutu, disTopla, acikHaftalar, ozelHaritalar, ozelVeri, get disHazir() { return disHazir; }, get surum() { return surum; },
     get arsiv() { return arsiv || (!aktif && anaBitti()); }, get sezon() { return acikSezon; }, sezonNo, sec, uyeOl, get liste() { return liste; }, uyeMi: (id) => !!uyelik[id],
     adi: (id) => !id || id === "ana" ? anaAd() : id === ACIK ? ACIK_AD : liste[id]?.name || "",
     uyeleri: (id) => Object.keys(api.users).filter(u => u === id || (Array.isArray(api.users[u].tablolar) && api.users[u].tablolar.includes(id))),

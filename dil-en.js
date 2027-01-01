@@ -2734,5 +2734,7 @@ window.DIL_EN = {
   "Kaset arşivi açıldı 📼": "The tape archive is open 📼",
   "Rise and Shine arşive kalktı. En az 15 kutusu olanlar kasetini arşivinde bulur, kutuları ve notları okuyabilir.": "Rise and Shine has been archived. Everyone with at least 15 boxes finds its tape in their archive and can read the boxes and notes.",
   "Tablolar sayfasına TV geldi: 1. kanalda tabloların, 2. kanalda arşivin var. Kasete dokununca TV'nin altına takılır ve oynar.": "The Boards page has a TV now: channel 1 shows your boards, channel 2 your archive. Tap a tape and it slides in under the TV and plays.",
-  "Tablonu Yönet menüsünden arşivleyebilirsin. Biten sezonlar da kendiliğinden kaset olur.": "You can archive your own board from the Manage menu. Finished seasons turn into tapes by themselves."
+  "Tablonu Yönet menüsünden arşivleyebilirsin. Biten sezonlar da kendiliğinden kaset olur.": "You can archive your own board from the Manage menu. Finished seasons turn into tapes by themselves.",
+  "Kutu rozetleri en az 3 kişilik özel tablolarda da kazanılır. Herkese açık tabloda en fazla epik (Gece Yarısı ve Son Dakika hariç).": "Box badges can be earned on private boards with at least 3 people too. On the public board, up to epic (except Midnight and Last Minute).",
+  "Kendi tablolarındaki kutular artık rozetlere sayılıyor, efsaneviler dahil. Tabloda en az 3 kişi olmalı.": "Boxes on your own boards now count toward badges, legendary ones included. The board needs at least 3 people."
 };

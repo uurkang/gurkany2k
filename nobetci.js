@@ -2,7 +2,7 @@
 // hangi gün hangi dakikayı dolduracakları tarihten hesaplanır, herkes aynı tabloyu görür. Hepsini kaldırmak için ACIK = false yap.
 // Profillerindeki çark (⚙️, dokununca "otomatik karakter") ve güncelleme notu ne olduklarını söyler, kaldırma.
 // usersById ve tablo listesine "sayılmayan" alan olarak eklenirler: kimliğiyle okunur ama Object.keys'te çıkmaz;
-// bu yüzden En iyiler, oyuncu listesi, ölçüm, arama ve rulo konsolunda kendiliğinden yer almazlar.
+// bu yüzden En iyiler, oyuncu sayısı, ölçüm, arama ve rulo konsolunda kendiliğinden yer almazlar.
 (() => {
   "use strict";
   const ACIK = true;
@@ -66,11 +66,17 @@
     for (let i = 0; i < n; i++) { const saat = r() < .7 ? p.saat[Math.floor(r() * p.saat.length)] : 8 + Math.floor(r() * 16); l.push((saat * 60 + Math.floor(r() * 60)) * 60000 + Math.floor(r() * 50000)); }
     return l.map(x => gun * GUN - TR + x).filter(x => x >= BAS);
   }
+  // Açılış kutuları: tablo boş görünmesin diye 12-15 kutu dolu başlar (Gürkan). Tarihleri yok; gün sayısına ve son olaylara girmez.
+  function acilis(id, uyeler) {
+    const r = rasgele(id + ":acilis"), n = 12 + Math.floor(r() * 4), l = [], dolu = new Set();
+    for (let i = 0; l.length < n; i++) { const u = uyeler[i % uyeler.length], s = KISI[u]._plan.saat, k = dk(s[Math.floor(r() * s.length)] * 60 + Math.floor(r() * 60)); if (!dolu.has(k)) { dolu.add(k); l.push({ t: BAS, k, u, acilis: true }); } }
+    return l;
+  }
   // Tablonun başından şu ana kadarki kutuları, sırayla: [{t, k: "10:05", u}]
   const bellek = {}; let sonDakika = -1;
   function kutular(id) {
     const simdi = Date.now(), dakika = Math.floor(simdi / 60000), b = bellek[id]; if (b && b.dakika === dakika) return b.l;
-    const uyeler = Object.keys(KISI).filter(u => KISI[u]._tablo === id), ham = [], l = [], dolu = new Set(), son = {};
+    const uyeler = Object.keys(KISI).filter(u => KISI[u]._tablo === id), ham = [], l = acilis(id, uyeler), dolu = new Set(l.map(x => x.k)), son = {};
     for (let g = Math.floor((BAS + TR) / GUN); g <= Math.floor((simdi + TR) / GUN); g++) for (const u of uyeler) for (const t of gunPlani(u, g)) if (t <= simdi) ham.push({ t, u });
     ham.sort((a, b) => a.t - b.t || (a.u < b.u ? -1 : 1));
     for (const x of ham) {
@@ -81,7 +87,7 @@
     for (const u of uyeler) KISI[u].acikGun = gunler(l.filter(x => x.u === u));
     return l;
   }
-  function gunler(l) { const g = {}; let hs = false; for (const x of l) { const d = Math.floor((x.t + TR) / GUN); g[d] = (g[d] || 0) + 1; if ([0, 6].includes(new Date(x.t + TR).getUTCDay())) hs = true; } return { say: Object.keys(g).length, en: Math.max(0, ...Object.values(g)), hs }; }
+  function gunler(l) { const g = {}; let hs = false; for (const x of l) { if (x.acilis) continue; const d = Math.floor((x.t + TR) / GUN); g[d] = (g[d] || 0) + 1; if ([0, 6].includes(new Date(x.t + TR).getUTCDay())) hs = true; } return { say: Object.keys(g).length, en: Math.max(0, ...Object.values(g)), hs }; }
   const harita = (id) => Object.fromEntries(kutular(id).map(x => [x.k, x.u]));
 
   // Son olaylar: SADECE kutu doldurarak gerçekten kazandıkları rozetler. hesap(uid, harita, gunler) -> [{id, name, rarity, etiket}]
@@ -91,7 +97,7 @@
     const SIRA = ["yaygin", "nadir", "epik"], sinir = Date.now() - 2 * GUN, hepsi = [];
     for (const id in TABLO) {
       const l = kutular(id), m = {}, benim = {}, var_ = {}; let i = 0;
-      for (; i < l.length && l[i].t < sinir; i++) { m[l[i].k] = l[i].u; (benim[l[i].u] ||= []).push(l[i]); }
+      for (; i < l.length && (l[i].acilis || l[i].t < sinir); i++) { m[l[i].k] = l[i].u; (benim[l[i].u] ||= []).push(l[i]); }
       for (const u in benim) var_[u] = new Set(hesap(u, m, gunler(benim[u])).map(b => b.id));
       for (; i < l.length; i++) {
         const { t, k, u } = l[i]; m[k] = u; (benim[u] ||= []).push(l[i]); var_[u] ||= new Set();
@@ -106,7 +112,7 @@
 
   const ekle = (hedef, kaynak) => { for (const id in kaynak) Object.defineProperty(hedef, id, { value: kaynak[id], enumerable: false, configurable: true, writable: true }); return hedef; };
   window.Nobetci = {
-    mi: (u) => !!KISI[u], tabloMu: (id) => !!TABLO[id], tablolar: () => Object.keys(TABLO), adlar: () => [...Object.values(KISI), ...Object.values(TABLO)].map(x => x.name),
+    kisiler: () => Object.keys(KISI), mi: (u) => !!KISI[u], tabloMu: (id) => !!TABLO[id], tablolar: () => Object.keys(TABLO), adlar: () => [...Object.values(KISI), ...Object.values(TABLO)].map(x => x.name),
     kisiEkle: (m) => ekle(m, KISI), tabloEkle: (m) => ekle(m, TABLO), harita, olaylar,
     haritasi: (u) => harita(KISI[u]._tablo), kutuSay: (u) => kutular(KISI[u]._tablo).filter(x => x.u === u).length,
     // Yeni dakikada true: ekran tazelensin

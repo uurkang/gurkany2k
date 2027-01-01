@@ -2632,5 +2632,15 @@ window.DIL_EN = {
   "Çerez tercihi": "Cookie choice",
   "Siteye kaç kişinin geldiğini Google Analytics ile sayıyoruz, bunun için çerez gerekiyor. Notların ve adın gönderilmez.": "We use Google Analytics to count visitors, and it needs cookies. Your notes and name are not sent.",
   "İstemiyorum": "No thanks",
-  "Olur": "OK"
+  "Olur": "OK",
+  "otomatik karakter": "automatic character",
+  "Otomatik karakter": "Automatic character",
+  "Profil": "Profile",
+  "Profiline bak": "View profile",
+  "Dolu": "Filled",
+  "{} kutusunu {} doldurmuş. Profiline bakmak ister misin?": "{1} was filled by {2}. Want to see their profile?",
+  "Sifon Nöbetçileri geldi ⚙️": "The Flush Guards are here ⚙️",
+  "⚙️ çark ne demek? Profilinde çark olan herkes sitenin otomatik karakteridir, kutularını kendi kendine doldurur.": "What does the ⚙️ gear mean? Everyone with a gear on their profile is one of the site's automatic characters. They fill their boxes on their own.",
+  "Üç yeni tabloları var: Road98, Kent Ormanı ve Şırfıntı. Hepsini tablo listesinden açıp renklerine bakabilirsin.": "They have three new boards: Road98, Kent Ormanı and Şırfıntı. Open them from the board list to see their colors.",
+  "Her birinin sevdiği saatler başka. Kutu doldurarak kazandıkları rozetler son olaylara düşer, En iyiler listesine girmezler.": "Each one has favorite hours. Badges they earn by filling boxes show up in recent events, and they never enter the Top players list."
 };

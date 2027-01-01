@@ -46,7 +46,7 @@
 
   // ---------- Profil penceresi ----------
   function profilCiz(u) {
-    sonU = u; const k = $("profileDenetim"); if (!k || !u) return; const v = api.users[u], b = ben(); if (!v || !b || u === b) { k.innerHTML = ""; return; }
+    sonU = u; const k = $("profileDenetim"); if (!k || !u) return; const v = api.users[u], b = ben(); if (!v || !b || u === b || window.Nobetci?.mi(u)) { k.innerHTML = ""; return; }
     const d = (i, y) => `<button type="button" class="win-btn" data-dn="${i}" data-u="${esc(u)}">${y}</button>`;
     k.innerHTML = !api.isAdmin() ? d("sikayet", "Profili şikâyet et")
       : `${adGizli(u) ? `<span class="text-xs text-white">Gizli isim: <b data-ham>${esc(v._ad)}</b></span>` : ""}${d("ad", adGizli(u) ? "İsmi geri aç" : "İsmi gizle")}${v._motto ? d("motto", gizli.motto[u] === v._motto ? "Mottoyu geri aç" : "Mottoyu gizle") : ""}${d("yasak", yasakli.has(u) ? "Hesabı geri aç" : "Hesabı kapat")}`;

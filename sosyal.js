@@ -183,7 +183,7 @@
   let sonProfil = null;
   function profilCiz(u) {
     sonProfil = u; const k = $("profileSosyal"); if (!k) return;
-    if (!u || u === uid || var_ === false) { k.innerHTML = ""; return; }
+    if (!u || u === uid || var_ === false || window.Nobetci?.mi(u)) { k.innerHTML = ""; return; }
     k.innerHTML = engel.has(u) ? `<button type="button" class="win-btn" data-so="engelAc" data-u="${esc(u)}">Engeli kaldır</button>`
       : `${ark.has(u) ? `<span class="dj-lcd pr-cip">Arkadaşsınız</span>${window.Seri?.profil(u) || ""}` : gonderilen.has(u) && !bild["arkadas~" + u] ? `<span class="dj-lcd pr-cip">Arkadaşlık isteği gitti</span>` : `<button type="button" class="win-btn-primary cursor-pointer" data-so="istek" data-u="${esc(u)}">${bild["arkadas~" + u] ? "Arkadaşlık isteğini kabul et" : "Arkadaş ekle"}</button>`}
         ${uid ? `<button type="button" class="win-btn" data-so="engelle" data-u="${esc(u)}">Engelle</button>` : ""}`;

@@ -265,6 +265,10 @@ window.Sifon = {
   const vitrin = () => !!harita && (aktif ? izle : anaVitrin());
   function haritaAyarla() {
     const ist = aktif ? (izle ? haritaAdi(aktif, acikSezon) : null) : (anaVitrin() ? "ana" : null);
+    if (ist && window.Nobetci?.tabloMu(ist)) { // otomatik karakterlerin tablosu: veritabanından değil, saatten hesaplanır
+      if (ist !== haritaId) { haritaBirak?.(); haritaBirak = null; haritaId = ist; harita = Nobetci.harita(ist); api.refresh(); }
+      return;
+    }
     if (ist === haritaId) return;
     haritaBirak?.(); haritaBirak = null; harita = null; haritaId = ist;
     if (!ist) return;
@@ -352,7 +356,7 @@ window.Sifon = {
   function listeBaslat() {
     if (listeBirak) return;
     listeBirak = api.fs.onSnapshot(api.fs.query(C("boards"), api.fs.limit(300)), (s) => {
-      liste = {}; s.forEach(d => { liste[d.id] = d.data(); }); window.Dil?.adEkle(Object.values(liste).map(t => t.name)); listeDurum = "hazir";
+      liste = {}; s.forEach(d => { liste[d.id] = d.data(); }); window.Nobetci?.tabloEkle(liste); window.Dil?.adEkle(Object.values(liste).map(t => t.name)); listeDurum = "hazir";
       if (aktif && !herkese() && !liste[aktif] && !s.metadata?.fromCache) { sec(null); api.dialog({ title: "TABLO KAPANDI", message: "Bu tablo kurucusu tarafından silindi." }); }
       ciz(); sureBoya();
     }, (e) => { listeBirak = null; listeDurum = izinYok(e) ? "kurulum" : "hata"; ciz(); });
@@ -567,6 +571,7 @@ window.Sifon = {
   // Kapsül'deki tablo düğmeleri: benimkiler + en yeni diğer tablolar (bakılan hep görünür)
   function secenekler() {
     const b = benimkiler(), d = Object.keys(liste).filter(id => !b.includes(id)).sort((x, y) => (liste[y].createdAt || 0) - (liste[x].createdAt || 0)).slice(0, 8);
+    d.push(...(window.Nobetci?.tablolar() || []).filter(id => liste[id]));
     if (aktif && liste[aktif] && !b.includes(aktif) && !d.includes(aktif)) d.push(aktif);
     return [...b, ...d];
   }
@@ -637,7 +642,7 @@ window.Sifon = {
         ${mesaj ? `<div class="whitespace-pre-wrap break-words">${esc(mesaj)}</div>` : ""}
         ${sure() && !izle ? `<div class="flex items-center justify-between gap-2 ${mesaj ? "mt-2" : ""}"><span>⏱ Kutular kendi saatinden sonraki <b>${sure() === 60 ? "1 saat" : sure() + " dakika"}</b> içinde kilitlenir. Açık olanlar yeşil çerçeveli.</span>${btn("data-tb-git", "Açık kutu", "shrink-0")}</div>` : ""}
       </div>` : ""}
-      ${v ? `<div class="tp-ek flex items-center justify-between gap-2">
+      ${v && !window.Nobetci?.tabloMu(aktif) ? `<div class="tp-ek flex items-center justify-between gap-2">
         <div class="flex-1 min-w-0"><b>🔒 Notlar üyelere özel.</b> Okumak için üye ol.</div>
         ${!uid ? btn("data-tb-giris", "Giriş yap", "shrink-0") : btn("data-tb-sunucu", "Kodla katıl", "shrink-0")}</div>` : ""}`;
     const kapali = !aktif && anaDurum !== "acik" && !v;
@@ -799,7 +804,7 @@ window.Sifon = {
   function listeCiz() {
     const q = arama.trim().toLocaleLowerCase("tr"), yonetici = api.adminUid, anaUye = anaDurum === "acik";
     const hepsi = Object.entries(liste).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-    const uye = hepsi.filter(([id]) => id !== uid && uyelik[id]), diger = hepsi.filter(([id]) => id !== uid && !uyelik[id]);
+    const uye = hepsi.filter(([id]) => id !== uid && uyelik[id]), diger = [...hepsi.filter(([id]) => id !== uid && !uyelik[id]), ...(window.Nobetci?.tablolar() || []).filter(id => liste[id]).map(id => [id, liste[id]])];
     const uyar = (ad, k) => !q || ad.toLocaleLowerCase("tr").includes(q) || adOf(k).toLocaleLowerCase("tr").includes(q);
     const benimki = (uid && liste[uid] ? kart(uid, liste[uid].name, uid, "benim") : "") + (anaUye ? kart("", anaAd(), yonetici, "uye") : "") + uye.map(([id, t]) => kart(id, t.name, id, "uye")).join("");
     $("tbBenim").innerHTML = benimki || `<p class="sn-yok">${giris() ? "Henüz bir tablon yok. Yukarıdan kur ya da bir kodla katıl." : "Tablolarını görmek için giriş yap."}</p>`;
@@ -926,6 +931,10 @@ window.Sifon = {
   // Vitrinde kutuya dokununca: kim, hangi dakika (not yok)
   function vitrinKutu(key) {
     const e = vitrinVeri()[key];
+    if (window.Nobetci?.tabloMu(aktif)) { // bu tablolara üye olunmaz; dolu kutudan karakterin profiline gidilir
+      if (!e) return api.dialog({ title: `KUTU ${key}`, message: "Bu kutu boş." });
+      return Promise.resolve(api.dialog({ title: `KUTU ${key}`, confirm: true, message: `${key} kutusunu ${e.author} doldurmuş. Profiline bakmak ister misin?` })).then(t => { if (t) api.profilAc(e.ownerUid); });
+    }
     api.dialog(e ? { title: `KUTU ${key}`, message: `${key} kutusunu ${e.author} doldurmuş. Notu sadece tablonun üyeleri okuyabilir.` }
       : { title: `KUTU ${key}`, message: "Bu kutu boş. Doldurmak için tablonun davet koduyla üye olman gerekir." });
   }
@@ -983,6 +992,7 @@ window.Sifon = {
     });
     setInterval(() => {
       if (aktif && !herkese() && !arsiv && liste[aktif] && sezonNo(aktif) !== acikSezon) sec(aktif, true); // sezon döndü
+      if (window.Nobetci?.yeniDakika()) { if (window.Nobetci.tabloMu(haritaId)) { harita = Nobetci.harita(haritaId); api.refresh(); } api.olaylarCiz?.(); }
       const m = simdiDk(); if (m !== sonDk) { sonDk = m; if (sure()) sureBoya(); if (acikVar && haftaNo() !== acikHafta) { acikDinle(); if (herkese()) api.refresh(); } }
     }, 2000);
   }

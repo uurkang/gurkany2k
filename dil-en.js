@@ -1,6 +1,6 @@
 // Türkçe -> İngilizce sözlük. {} değişen kısım; sıra değişirse {1} {2}. Yeni Türkçe yazı eklenince buraya da satır ekle.
 window.DIL_EN = {
-  "1440 DAKİKA // Y2K ZAMAN KAPSÜLÜ": "1440 MINUTES // Y2K TIME CAPSULE",
+  "Piss Post: Tuvalet dakikanı kap": "Piss Post: Claim your toilet minute",
   "Noel reyonuna git": "Go to the Christmas aisle",
   "ADMIN AKTİF": "ADMIN ACTIVE",
   "Rulo bakiyen — mağazaya git": "Your roll balance — go to the shop",

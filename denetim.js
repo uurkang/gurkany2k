@@ -13,7 +13,7 @@
     ["Değerlere saygı.", "Milli ve dini değerlere hakaret yok."],
     ["Kimseyi hedef alma.", "Tehdit etme, özel hayatını ya da numarasını izinsiz yazma, başkasıymış gibi davranma."],
     ["Bağlantı ve uyuşturucu yok.", "Hiçbir yere bağlantı koyma. Uyuşturucu ya da silah satma, tanıtma."],
-    ["Bir not, 20 dakika.", "Her tabloda 20 dakikada bir kutu doldurabilirsin. Yeni notunu silersen süre sıfırlanır."],
+    ["Bir not, 30 dakika.", "Her tabloda 30 dakikada bir kutu doldurabilirsin. Notunu ilk 20 dakikada silersen süre sıfırlanır."],
     ["Kötü bir şey görürsen şikâyet et.", "Notun ya da profilin altındaki düğmeyle. Kurala uymayan not silinir, isim gizlenir, hesap kapanabilir."]
   ];
   let api = null, gizli = { ad: {}, motto: {} }, yasakli = new Set(), sikayet = {}, birak = [], sonU = null;

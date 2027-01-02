@@ -7,7 +7,7 @@
   "use strict";
   const ACIK = true;
   const BAS = Date.UTC(2027, 0, 1, 14, 30), TR = 3 * 3600e3, GUN = 86400000; // ilk kutu 1 Ocak 2027 17:30'dan sonra
-  const ARA = 25 * 60000; // aynı karakterin iki kutusu arasında en az 25 dakika
+  const ARA_30 = Date.UTC(2027, 0, 2, 13, 20), ara = (t) => (t < ARA_30 ? 25 : 30) * 60000; // iki kutu arası en az 30 dakika (oyuncularla aynı); 2 Ocak 2027 16:20'den önceki kutular kaybolmasın diye eski 25'le hesaplanır
   // saat: en çok geldiği saatler · adet: günde en az / en çok kutu · g: avatar.giy = mağaza eşyaları
   const kiz = (o) => ({ govde: "kadin", kilo: "zayif", lashes: "var", facial: "yok", head: "yok", glasses: "yok", makeup: "allik", eyes: "normal", brows: "ince", mouth: "gulumseme", kulaklik: "yok", accBoyun: "yok", accKupe: "yok", accCanta: "yok", accEl: "yok", ...o });
   const erkek = (o) => ({ govde: "erkek", kilo: "zayif", lashes: "yok", facial: "yok", head: "yok", glasses: "yok", makeup: "yok", eyes: "normal", brows: "normal", mouth: "gulumseme", kulaklik: "yok", accBoyun: "yok", accKupe: "yok", accCanta: "yok", accEl: "yok", ...o });
@@ -80,7 +80,7 @@
     for (let g = Math.floor((BAS + TR) / GUN); g <= Math.floor((simdi + TR) / GUN); g++) for (const u of uyeler) for (const t of gunPlani(u, g)) if (t <= simdi) ham.push({ t, u });
     ham.sort((a, b) => a.t - b.t || (a.u < b.u ? -1 : 1));
     for (const x of ham) {
-      const k = dk(Math.floor((x.t + TR) % GUN / 60000)); if (dolu.has(k) || x.t - (son[x.u] || 0) < ARA) continue; // dakika doluysa o sefer boş döner
+      const k = dk(Math.floor((x.t + TR) % GUN / 60000)); if (dolu.has(k) || x.t - (son[x.u] || 0) < ara(x.t)) continue; // dakika doluysa o sefer boş döner
       dolu.add(k); son[x.u] = x.t; l.push({ t: x.t, k, u: x.u });
     }
     bellek[id] = { dakika, l };

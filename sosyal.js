@@ -127,6 +127,7 @@
   function toastKapat() { clearTimeout(zaman); ekrandaki?.remove(); ekrandaki = null; }
   function sonraki() {
     if (ekrandaki || pencere) { if (pencere) kuyruk = []; return; }
+    if (kuyruk.length && window.Tablolar?.mesgul) { clearTimeout(zaman); zaman = setTimeout(sonraki, 1500); return; } // kutu kaparken araya girmez
     const id = kuyruk.shift(), b = id && bul(id); if (!id) return; if (!b) return sonraki();
     const w = ekrandaki = document.createElement("div"); w.className = "so-dusen sn"; w.setAttribute("role", "status");
     w.innerHTML = `${b.d ? duyuruResmi(b.d) : ""}<div class="so-satir">${b.d ? "" : yuz(b.kim)}<p>${yazi(b)}</p><button type="button" data-so="gec" class="so-x" aria-label="Kapat">×</button></div>${dugmeler(id, b) ? `<div class="sn-is">${dugmeler(id, b)}</div>` : ""}`;

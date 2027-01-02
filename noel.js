@@ -193,7 +193,7 @@
         tx.update(ref, upd);
         verildi = { sapka: !!upd.noelHediye2027, rulo: !!upd.noelRulo2027 };
       });
-      if (verildi) { deneme = 0; setTimeout(() => goster(u.uid, verildi), 900); }
+      if (verildi) { deneme = 0; const ac = () => window.Tablolar?.mesgul ? setTimeout(ac, 1000) : goster(u.uid, verildi); setTimeout(ac, 900); } // ilk kutusunu kapan kişinin önüne çıkmaz
     } catch (e) { console.warn("Noel hediyesi verilemedi:", e); }
     finally { calisiyor = false; }
   }

@@ -35,10 +35,9 @@
   function sor() {
     document.getElementById("cerezKutu")?.remove();
     const k = document.createElement("div"); k.id = "cerezKutu"; k.className = "win-window text-black"; k.setAttribute("role", "region"); k.setAttribute("aria-label", "Çerez tercihi");
-    k.innerHTML = `<style>#cerezKutu { position: fixed; right: 12px; bottom: 12px; z-index: 41; width: min(360px, calc(100vw - 24px)); } #cerezKutu p { margin: 0 0 10px; font-size: 13px; line-height: 1.5; } #cerezKutu .cz-is { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #cerezKutu .cz-is button { min-height: 42px; font-size: 13px; font-weight: 700; } @media (max-width: 767px) { #cerezKutu { bottom: calc(76px + env(safe-area-inset-bottom)); } } body.oyunda #cerezKutu { display: none; }</style>
-      <div class="win-titlebar px-3 py-1.5"><span class="font-pixel text-[10px]">ÇEREZ</span></div>
-      <div class="p-3"><p>Siteye kaç kişinin geldiğini Google Analytics ile sayıyoruz, bunun için çerez gerekiyor. Notların ve adın gönderilmez.</p>
-      <div class="cz-is"><button type="button" class="win-btn" data-cz="hayir">İstemiyorum</button><button type="button" class="win-btn" data-cz="evet">Olur</button></div></div>`;
+    k.innerHTML = `<style>#cerezKutu { position: fixed; right: 12px; bottom: 12px; z-index: 41; width: min(360px, calc(100vw - 24px)); padding: 8px 10px; } #cerezKutu p { margin: 0 0 7px; font-size: 12px; line-height: 1.4; } #cerezKutu .cz-is { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #cerezKutu .cz-is button { min-height: 38px; font-size: 13px; font-weight: 700; } @media (max-width: 767px) { #cerezKutu { bottom: calc(76px + env(safe-area-inset-bottom)); } } body.oyunda #cerezKutu { display: none; }</style>
+      <p>Ziyaretçileri Google Analytics çereziyle sayabilir miyiz? Notların ve adın gönderilmez.</p>
+      <div class="cz-is"><button type="button" class="win-btn" data-cz="hayir">İstemiyorum</button><button type="button" class="win-btn" data-cz="evet">Olur</button></div>`;
     document.body.append(k);
   }
   document.addEventListener("click", (e) => {

@@ -201,7 +201,7 @@ window.Sifon = {
   }
   // Kutuya dokunuldu. Kutu kapıldıysa true döner.
   async function acikKutu(key) {
-    const v = acikVeri[key];
+    const v = acikVeri[key], kacti = kacan; kacan = "";
     if (v) {
       const mesaj_ = `${adOf(v.u)} bu dakikayı kaptı: ${v.e}`;
       if (!api.isAdmin()) { api.dialog({ title: `KUTU ${key}`, message: mesaj_ }); return false; }
@@ -210,9 +210,12 @@ window.Sifon = {
       }
       return false;
     }
-    const kapali = () => api.dialog({ title: "KUTU ŞU AN KAPALI", message: `Burada her kutu sadece kendi saatinde kapılır: ${key} kutusu ${araligi(key)} arası. Şu an ${dkYaz(simdiDk())} kutusu açık.` });
-    if (!acikMi(key)) { kapali(); return false; }
-    if (!giris()) { api.openLogin("Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap."); return false; }
+    const kapali = async () => { // açık ve boş kutu varsa düğmesi doğrudan onu kapar
+      const y = bosKutu(), tamam = await api.dialog({ title: "KUTU ŞU AN KAPALI", message: `Burada her kutu sadece kendi saatinde kapılır: ${key} kutusu ${araligi(key)} arası. Şu an ${y || dkYaz(simdiDk())} kutusu açık.`, ...(y ? { confirm: true, tamam: `${y} KUTUSUNU KAP` } : {}) });
+      return !!(y && tamam) && acikKutu(bosKutu() || y);
+    };
+    if (!acikMi(key)) return kapali();
+    if (!giris()) { niyet = { t: "kap", key }; api.openLogin("Bu dakikayı kapmak için ücretsiz hesap aç ya da giriş yap.", "register"); return false; }
     // İki kutu arası bekleme: son kutunun zamanı kisi belgesinde (t), kural da aynısını denetler
     let son = 0; try { const k = await api.fs.getDoc(D("acik", haftaNo(), "kisi", uid)); son = k.exists() ? k.data().t?.toMillis?.() || 0 : 0; } catch (e) {}
     const kalan = Math.ceil((son + ACIK_BEKLE * 60000 - Date.now()) / 60000);
@@ -231,24 +234,24 @@ window.Sifon = {
       const g = api.profile?.acikGun || {}, d = new Date(), gun = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, n = g.son === gun ? (g.n || 0) + 1 : 1;
       api.fs.updateDoc(D("users", u), { acikGun: { son: gun, n, en: Math.max(g.en || 0, n), say: (g.say || 0) + (g.son === gun ? 0 : 1), hs: !!g.hs || d.getDay() % 6 === 0 } }).catch(() => {});
     };
-    try { return await emojiSec(key, kaydet); }
+    try { return await emojiSec(key, kaydet, kacti); }
     catch (e) {
       api.playSfx("error");
-      if (e?.message === "KAPALI") kapali();
+      if (e?.message === "KAPALI") return kapali();
       else if (e?.message === "ALREADY_CLAIMED") api.dialog({ title: "KUTU DOLU", message: "Bu dakika az önce başka biri tarafından sahiplenildi!" });
       else { console.warn(e); api.dialog({ title: "OLMADI", message: "Kutu kaydedilemedi, tekrar dene." }); }
       return false;
     }
   }
   // Emoji ve renk seçilir, sifon düğmesi kutuyu kaydeder. true = kapıldı, false = vazgeçildi, hata = kaydedilemedi
-  function emojiSec(key, kaydet) {
+  function emojiSec(key, kaydet, kacti) { // kacti: üye olurken kapanan kutu
     return new Promise((bitir, hata) => {
       const onceki = document.activeElement, w = document.createElement("div"), r = acikRengim(); let emoji = "";
-      w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Dakikayı kap");
+      w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Dakikayı kap"); w.dataset.kapma = "";
       w.style.cssText = "position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:flex;padding:12px;overflow-y:auto;";
       w.innerHTML = `<form class="win-window nt" style="margin:auto;width:100%;max-width:430px;">
         <div class="nt-ust"><b class="nt-saat">${key}</b><span class="nt-baslik">Bu dakikayı kap</span><button type="button" data-kapat aria-label="Kapat" class="win-btn nt-kapat">×</button></div>
-        <div class="nt-govde sn"><p class="nt-soluk">Nasıl geçti? Bir emoji seç. Bu kutu ${araligi(key)} arası kapılabilir.</p>
+        <div class="nt-govde sn">${kacti ? `<p style="margin-bottom:8px;font-weight:700">${kacti} kapandı, şimdi ${key} açık.</p>` : ""}<p class="nt-soluk">Nasıl geçti? Bir emoji seç. Bu kutu ${araligi(key)} arası kapılabilir.</p>
           <div class="sn-emoji" style="margin-top:12px">${EMOJILER.map(e => `<button type="button" data-emoji="${e}" aria-pressed="false">${e}</button>`).join("")}</div>
           ${r.sabit ? "" : `<div class="rs-izgara sn-hazir" role="group" aria-label="Hazır renkler">${api.hazirRenkler.map(h => `<button type="button" data-hex="${h}" aria-label="${h}" aria-pressed="${h === r.hex}" ${r.dolu.has(h.toLowerCase()) ? 'class="dolu" disabled' : ""} style="background-color:${h}"></button>`).join("")}</div>`}
           <label class="sn-renk"><input type="color" value="${r.hex}" ${r.sabit ? "disabled" : ""} /><span>${r.sabit ? "Bu haftaki rengin" : "Ya da başka bir renk seç"}</span></label>
@@ -281,7 +284,29 @@ window.Sifon = {
     });
   }
   // TV'nin üstündeki tanıtım: henüz tablosu olmayana kısa açıklama + "Tablo kur"
-  let bekleyenKur = false;
+  // Üye olmadan başlanan iş (kutu kap, tablo kur, davetle katıl) hesap açılınca kaldığı yerden sürer. Pencere kapatılırsa unutulur.
+  let niyet = null, kacan = "", davetli = false, sureT = 0;
+  // Yeni üye ilk kutusunu kaparken, renk seçerken ya da tablosunu kurarken hediye ve duyuru pencereleri bekler
+  const mesgul = () => !!niyet || Date.now() < sureT || api.hesapAcik?.() || !$("promptModal").classList.contains("hidden") || !!document.querySelector("[data-kapma], .rs[role=dialog]") || (acikForm === "kur" && giris() && !$("tab-servers").classList.contains("hidden"));
+  function bosKutu() { for (let i = 0; i <= ACIK_SURE; i++) { const k = dkYaz(simdiDk() - i); if (!acikVeri[k]) return k; } return ""; }
+  function devam() {
+    if (!niyet || !giris() || api.hesapAcik?.() || !ilkSecim || !uyelikHazir || listeDurum !== "hazir" || anaDurum === "yukleniyor") return;
+    const n = niyet; niyet = null; sureT = Date.now() + 4000;
+    setTimeout(() => {
+      if (n.t === "kur") return kurmayaGit();
+      if (n.t === "katil") {
+        document.querySelector('.y2k-tab[data-tab="servers"]').click();
+        const kod = $("tbKod").value.trim(); formAc("katil", !!kod);
+        if (kod) $("tbKatilForm").dispatchEvent(new Event("submit", { cancelable: true }));
+        return;
+      }
+      if ($("tab-capsule").classList.contains("hidden")) api.goCapsule();
+      if (!herkese()) sec(ACIK);
+      const k = acikMi(n.key) && !acikVeri[n.key] ? n.key : bosKutu() || dkYaz(simdiDk());
+      kacan = k === n.key ? "" : n.key; api.kutuAc?.(k);
+    }, 0);
+  }
+  function kapBasla() { const y = new Date(); niyet = { t: "kap", key: p2(y.getHours()) + ":" + p2(y.getMinutes()) }; devam(); }
   function karsilaCiz() {
     const k = $("tvKarsila"); if (!k) return;
     const goster = yeniMi(); k.hidden = !goster; const iz = String(!!acikVar); if (!goster || k.dataset.iz === iz) return;
@@ -292,8 +317,8 @@ window.Sifon = {
       <div>${acikVar ? '<button type="button" data-tb-kap>Bu dakikayı kap</button>' : ""}<button type="button" data-tb-kur class="${acikVar ? "ikinci" : ""}">+ Tablo kur</button></div>`;
   }
   function kurmayaGit() {
-    if (!giris()) { bekleyenKur = true; return api.openLogin("Tablo kurmak için ücretsiz hesap aç ya da giriş yap."); }
-    bekleyenKur = false; document.querySelector('.y2k-tab[data-tab="servers"]').click(); if (!liste[uid]) formAc("kur");
+    if (!giris()) { niyet = { t: "kur" }; return api.openLogin("Tablo kurmak için ücretsiz hesap aç ya da giriş yap.", "register"); }
+    document.querySelector('.y2k-tab[data-tab="servers"]').click(); if (!liste[uid]) formAc("kur");
   }
 
   // ---------- Vitrin: üye olmayanlar sadece renkleri, kişileri ve dakikaları görür ----------
@@ -647,7 +672,7 @@ window.Sifon = {
     }
     if (!aktif && !anaKaset && anaBitti() && (!uid || (ilkSecim && uyelikHazir && listeDurum === "hazir"))) { const y = anaYerine(); if (y) return sec(y, true); }
     karsilaCiz(); anaDuyur();
-    if (bekleyenKur && giris() && listeDurum === "hazir") setTimeout(() => { if (bekleyenKur) kurmayaGit(); }, 0);
+    devam();
     haritaAyarla();
     const gizli = (x) => $(x).classList.contains("hidden");
     if (gizli("tab-capsule") && gizli("tab-servers")) return; // başka sekmede boşuna çizme, sekme açılınca çizilir
@@ -753,6 +778,7 @@ window.Sifon = {
           <p id="tbKurHata" role="alert" class="sn-hata"></p>
         </form>
         <form id="tbKatilForm" class="sn-form hidden">
+          <p id="tbDavet" class="hidden" style="margin:0 0 12px;font-weight:700"></p>
           <label for="tbKod">Davet kodu</label>
           <div class="sn-satir"><input id="tbKod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700;" /><button type="submit" class="sn-ana">Katıl</button></div>
           <p id="tbKatilHata" role="alert" class="sn-hata"></p>
@@ -773,21 +799,22 @@ window.Sifon = {
       const f = e.target.closest("[data-form]"), k = e.target.closest("[data-sn-davet]");
       if (f) {
         api.playSfx("click");
-        if (!giris()) { if (f.dataset.form === "kur") return kurmayaGit(); return api.openLogin("Tablo kurmak ya da katılmak için giriş yap."); }
+        if (!giris()) { if (f.dataset.form === "kur") return kurmayaGit(); return katilGiris(); }
         if (f.dataset.form === "kur" && liste[uid]) return panelAc("davet");
         formAc(acikForm === f.dataset.form ? "" : f.dataset.form);
       } else if (k && kodum) { api.playSfx("click"); davetPaylas(k, kodum, liste[uid].name); }
     });
     sureCiz();
+    const katilGiris = () => { niyet = { t: "katil" }; api.openLogin("Tabloya katılmak için ücretsiz hesap aç ya da giriş yap.", "register"); };
     const kilitle = async (form, hataId, is) => {
       const b = form.querySelector("[type=submit]"), h = $(hataId); h.textContent = "";
-      if (!giris()) return api.openLogin("Tablo kurmak ya da katılmak için giriş yap.");
+      if (!giris()) return form.id === "tbKurForm" ? kurmayaGit() : katilGiris();
       b.disabled = true;
       try { await is(); } catch (e) { api.playSfx("error"); h.textContent = e.code || !e.message ? "Olmadı, tekrar dene." : e.message; if (e.code) console.warn(e); }
       finally { b.disabled = false; }
     };
     $("tbKatilForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKatilHata", async () => {
-      const id = await katil($("tbKod").value); $("tbKod").value = ""; formAc(""); api.playSfx("lock"); sec(id); api.goCapsule();
+      const id = await katil($("tbKod").value); $("tbKod").value = ""; davetli = false; formAc(""); api.playSfx("lock"); sec(id); api.goCapsule();
     }); });
     $("tbKurForm").addEventListener("submit", (e) => { e.preventDefault(); kilitle(e.target, "tbKurHata", async () => {
       const ad = $("tbAd").value.trim().replace(/\s+/g, " ");
@@ -801,7 +828,7 @@ window.Sifon = {
     const d = new URLSearchParams(location.search).get("davet");
     if (d) {
       const u = new URL(location.href); u.searchParams.delete("davet"); history.replaceState(null, "", u);
-      $("tbKod").value = d.slice(0, 12).toUpperCase(); formAc("katil", true); setTimeout(() => document.querySelector('[data-tab="servers"]')?.click(), 0);
+      $("tbKod").value = d.slice(0, 12).toUpperCase(); davetli = true; formAc("katil", true); setTimeout(() => document.querySelector('[data-tab="servers"]')?.click(), 0);
     }
   }
   function formAc(ad, odaksiz) {
@@ -824,6 +851,8 @@ window.Sifon = {
   }
   function sunucuCiz() {
     if (!$("tbListe")) return;
+    const dv = $("tbDavet"), dvHal = !davetli ? "" : giris() ? "uye" : "yeni";
+    if ((dv.dataset.hal || "") !== dvHal) { dv.dataset.hal = dvHal; dv.classList.toggle("hidden", !dvHal); dv.textContent = dvHal === "uye" ? "Davet edildin. Katıl'a dokun, sonra rengini seç." : dvHal ? "Davet edildin. Katılmak için ücretsiz hesap aç." : ""; }
     const kapali = listeDurum === "kurulum";
     $("tbFormlar").style.display = kapali ? "none" : "";
     $("tbNot").innerHTML = kapali || listeDurum === "hata" ? `<div class="sn-kart mb-4 font-bold">${kapali ? "Tablo kurma çok yakında açılıyor, son ayarlar yapılıyor." : "Tablolara ulaşılamadı, sayfayı yenileyip tekrar dene."}</div>` : "";
@@ -1116,6 +1145,8 @@ window.Sifon = {
   }
 
   window.Tablolar = {
+    devam, kapBasla, get mesgul() { return mesgul(); }, niyetSil: () => { niyet = null; }, get niyetVar() { return !!niyet; }, get acikVar() { return !!acikVar; },
+    niyetBasla: () => { niyet = davetli && $("tbKod").value.trim() ? { t: "katil" } : null; }, // üstteki "Giriş yap": davetle gelen yine tablosuna katılır
     init, sonraki, renkim, renkHazirla, onUser, ciz, tablolari, claim, odul, acikMi, araligi, sureBoya, kutuPenceresi, gorunen, gunlukOdul: GUNLUK_ODUL,
     vitrinVeri, vitrinKutu, haritayaIsle, get vitrin() { return vitrin(); },
     acikKutu, get herkese() { return herkese(); }, get aktif() { return aktif; }, get anaDurum() { return anaDurum; },
